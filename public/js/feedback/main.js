@@ -17,11 +17,21 @@
     });
   }
 
+  function initCaptcha() {
+    if (captchaEnabled) {
+      var captchaScript = document.createElement('script');
+      captchaScript.setAttribute('src','https://www.google.com/recaptcha/api.js?render=' + recaptchaKey);
+      document.body.appendChild(captchaScript);
+    }
+  }
+
   function initialize() {
     BrowserStorage.subscribe('pollSettings', function(data) {
       if (data) {
         audienceQaLink = data.audienceQaLink;
         audienceQaEnabled = data.audienceQaEnabled;
+      }
+      if ((data || {}).pollInfo) {
         initPollId = data.pollInfo.id;
         demoData = data.pollInfo;
         isFreeAccount = data.isFreeAccount;
@@ -30,7 +40,7 @@
       $('input[type="checkbox"].switch').checkbox({
         toggle: true
       });
-
+      initCaptcha();
       initAnimation();
       setupListeners();
       accountName && filters.push(accountName);
@@ -72,8 +82,12 @@
 
   function setupListeners() {
     var isEmbed = getParameterByName('e');
-    if(isEmbed) {
+    var layout = getParameterByName('l') || 'v';
+    if (isEmbed) {
       $('body').addClass('embed-version');
+      if (layout === 'h') {
+        $('body').addClass('embed-horizontal');
+      }
     }
     $('form').on('submit', function(e) {
       e.preventDefault();

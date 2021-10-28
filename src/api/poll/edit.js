@@ -1,78 +1,126 @@
-import update from '../../controllers/poll/update';
-import insertDataIntoDDB from '../../controllers/poll/DDB/insertPollIntoDDB';
-import getPoll from '../../controllers/poll/getPoll';
-import editAnalytics from '../../controllers/poll/DDB/editAnalytics';
-import responseController from '../../controllers/responseLimit';
+import * as pollLib from '../../lib/poll';
+import * as analyticsLib from '../../lib/analytics';
+import * as responseLimitApi from '../responseLimit';
+import BallotError from '../../lib/errors/BallotError';
 
-
-let editPollInRDS = (req, res, next) => {
-  update.updatePollType(req.user.id, req.body, (err) => {
-    if (err) return res.status(400);
-    update.updatePollQuestion(req.body, (err) => {
-      if (err) return res.status(400);
-      update.updatePollSettings(req.body, (err) => {
-        if (err) return res.status(400);
-        update.updateOptions(req.body, (err) => {
-          next();
-        });
-      });
-    });
-  });
-};
-
-let editPollInDDB = (req, res) => {
-  const { oldPoll } = req;
-  getPoll.getPollByPollIdAndUserId(req.body.pollId, req.user.id, poll => {
-    let optionsToResetVotes = {
-      TW: [],
-      FB: ''
-    };
-    if(req.body.sideEffects && req.body.sideEffects.length) {
-      req.body.sideEffects.forEach((sideEffect) => {
-        if(sideEffect === 'TWHashtagsChanged') {
-          optionsToResetVotes.TW = req.body.TW.optionsToResetVotes;
-        } else if(sideEffect === 'FBSelectedPostChanged') {
-          optionsToResetVotes.FB = 'all';
-        }
-      });
-    }
-    editAnalytics({
-      poll,
-      optionsToResetVotes
-    }, (err) => {
-      if (err) {
-        return res.status(400);
-      }
-
-      insertDataIntoDDB({
-        poll,
-        userData: req.user,
-        makePollActive: poll.isActive,
-        isNew: !oldPoll.poll_setting.WEBVotingEnabled && poll.poll_setting.WEBVotingEnabled
-      }, (err) => {
-        if (err) {
-          return res.status(400);
-        }
-        res.send({pollId: req.body.pollId});
-      });
-    });
-  }, () => {
-    // Failed to get poll
-    res.send({pollId: null});
-  });
-};
-
-
-const attachOldPollStateToRequest = async (req, res, next) => {
+const editPollInRDS = async (req, res, next) => {
   try {
-    const poll = await getPoll.getPollByPollIdAndUserIdAsync(req.user.id, req.body.pollId);
-    req.oldPoll = poll;
+    const {
+      body: {
+        pollId,
+        type,
+        questionId,
+        question,
+        options,
+        deletedOptions
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+
+    await Promise.all([
+      pollLib.update.pollType(pollId, userId, type),
+      pollLib.update.pollQuestion(questionId, question),
+      pollLib.update.pollSettings(pollId, req.body),
+      pollLib.update.updateOptions({
+        questionId,
+        options,
+        deletedOptions,
+      })
+    ]);
+
     next();
   } catch (err) {
     next(err);
   }
 };
 
-export default function() {
-  return [responseController.checkResponseLimit(), attachOldPollStateToRequest, editPollInRDS, editPollInDDB];
-}
+const editPollInDDB = async (req, res, next) => {
+  try {
+    const {
+      oldPoll,
+      user: { id: userId },
+      body: {
+        pollId,
+        sideEffects,
+        TW
+      }
+    } = req;
+
+    const poll = await pollLib.get.byIdAndUserId(pollId, userId);
+    const optionsToResetVotes = {
+      TW: [],
+      FB: ''
+    };
+
+    sideEffects && sideEffects.length && sideEffects.forEach((sideEffect) => {
+      if (sideEffect === 'TWHashtagsChanged') {
+        optionsToResetVotes.TW = TW.optionsToResetVotes;
+      } else if (sideEffect === 'FBSelectedPostChanged') {
+        optionsToResetVotes.FB = 'all';
+      }
+    });
+
+    await analyticsLib.edit({
+      poll,
+      optionsToResetVotes
+    });
+
+    await pollLib.create.insertDataIntoDDB({
+      poll,
+      userData: req.user,
+      makePollActive: poll.isActive,
+      isNew: !oldPoll.poll_setting.WEBVotingEnabled && poll.poll_setting.WEBVotingEnabled
+    });
+
+    res.send({ pollId: req.body.pollId });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const attachOldPollStateToRequest = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        pollId
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    req.oldPoll = await pollLib.get.byIdAndUserId(pollId, userId);
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** @type {import('express').RequestHandler} */
+const validateSource = async (req, res, next) => {
+  try {
+    const { sources } = req.body;
+    const isSourceSelected = sources && Object.keys(sources).filter((key) => sources[key]).length;
+
+    if (!isSourceSelected) {
+      throw new BallotError({
+        id: 'INVALID_SOURCE',
+        message: 'no_source_selected',
+        statusCode: 400
+      });
+    }
+
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const editPoll = [
+  responseLimitApi.checkResponseLimit,
+  validateSource,
+  attachOldPollStateToRequest,
+  editPollInRDS,
+  editPollInDDB
+];

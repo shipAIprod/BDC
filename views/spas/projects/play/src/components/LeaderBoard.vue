@@ -338,7 +338,8 @@ h2 {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     top: 10px;
@@ -410,39 +411,7 @@ h2 {
           }
         }
 
-        &:nth-child(1) {
-          background: rgba(255,215,0,0.9);
-          .swimg {
-            background: #fff;
-          }
-          .text {
-            p {
-              color: #fff;
-            }
-          }
-          .swperc {
-            .swvalue {
-              color: #fff;
-            }
-          }
-        }
 
-        &.self {
-          background: rgba(0,215,255,0.9);
-          .swimg {
-            background: #fff;
-          }
-          .text {
-            p {
-              color: #fff;
-            }
-          }
-          .swperc {
-            .swvalue {
-              color: #fff;
-            }
-          }
-        }
 
         &:nth-child(5),
         &:nth-child(6) {
@@ -454,4 +423,63 @@ h2 {
     }
   }
 }
+
+.style-bbl section ul {
+  &:nth-child(1) {
+    background: rgba(255,215,0,0.9);
+    .swimg {
+      background: #fff;
+    }
+    .text {
+      p {
+        color: #fff;
+      }
+    }
+    .swperc {
+      .swvalue {
+        color: #fff;
+      }
+    }
+  }
+
+  &.self {
+    background: rgba(0,215,255,0.9);
+    .swimg {
+      background: #fff;
+    }
+    .text {
+      p {
+        color: #fff;
+      }
+    }
+    .swperc {
+      .swvalue {
+        color: #fff;
+      }
+    }
+  }
+}
+
+.style-veev section ul .swpoll-vote .swimg {
+  height: 30px;
+  width: 30px;
+  border-radius: 50%;
+  margin-top: -6px;
+  margin-bottom: -6px;
+  margin-left: -14px;
+}
+
+.style-veev section ul .swpoll-vote .swimg {
+  background: #a28452 !important;
+}
+.style-veev.isHorizontal section {
+  .swimg,
+  .swperc {
+    color: white;
+  }
+}
+.style-veev section ul .swpoll-vote .text {
+  padding-right: 50px;
+}
+
 </style>

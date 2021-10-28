@@ -99,7 +99,8 @@ export default {
     ...mapGetters('poll', [
       'isVoteable',
       'showMultiVote',
-      'selectedMaxOptions'
+      'selectedMaxOptions',
+      'captchaEnabled'
     ])
   },
   methods: {
@@ -137,10 +138,16 @@ export default {
     async _submitVote(option, event) {
       event.preventDefault();
       if (this.view === 'correctAnswer') return;
-      // const recaptchaToken = await this.$recaptcha('vote');
+      let recaptchaToken = null;
+
+      if (this.captchaEnabled) {
+        await this.$recaptchaLoaded();
+        recaptchaToken = await this.$recaptcha('vote');
+      }
+      
       this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
-        recaptchaToken: null,
+        recaptchaToken,
         registerVote: this.registerVote
       });
       if (!this.showMultiVote && option.nextLink) {
@@ -153,6 +160,7 @@ export default {
   },
   created() {
     this.submitVote = this.throttle(this._submitVote, 750);
+    this.captchaEnabled && this.$recaptchaInstance.hideBadge();
   }
 }
 </script>
@@ -418,6 +426,13 @@ ul {
   }
 }
 
+.style-veev .has-voted .correct .swbar {
+  background-color: transparent;
+  .swbar-bar {
+    background-color: var(--result-bar-correct-bg) !important;
+  }
+}
+
 .show-results {
 
   .swperc {
@@ -633,7 +648,8 @@ ul {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     margin-left: 175px;
@@ -682,5 +698,9 @@ ul {
       padding-right: 40px;
     }
   }
+}
+
+.style-veev section ul .swpoll-vote .text {
+  white-space: normal;
 }
 </style>

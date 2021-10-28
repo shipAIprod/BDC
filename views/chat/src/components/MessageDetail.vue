@@ -38,13 +38,14 @@
         <div class="line"></div>
       </div>
 
-      <div v-for="reply in sortedReplies" :key="reply.actionId">
+      <div v-for="(reply, index) in sortedReplies" :key="index">
         <Message 
           :text="reply.value"
           :time="reply.actionId"
           :sender="userById(reply.userUuid)"
           :channelId="activeMessage.channelId"
           :disabled="true"
+          :showTime="true"
         />
       </div>
 
@@ -90,10 +91,18 @@ export default {
       });
     },
     sortedReplies() {
-      return this.messageActionsById({
+      const actionIds = [];
+      const actions = [];
+      this.messageActionsById({
         channelId: this.activeChannel.id,
         messageId: this.activeMessageId
-      }).filter((action) => (action.type === 'reply')).map((action) => {
+      }).forEach((action) => {
+        if (!actionIds.includes(action.actionId)) {
+          actions.push(action);
+          actionIds.push(action.actionId);
+        }
+      });
+      return actions.filter((action) => (action.type === 'reply')).map((action) => {
         return {
           ...action,
           value: action.value.substring(action.value.indexOf(':')+1)
@@ -118,11 +127,16 @@ export default {
       container.scrollTop = container.scrollHeight;
     }
   },
-  created() { },
+  mounted() { 
+    if (this.$refs.vsl) {
+      console.log('mounted');
+      this.scrollToBottom();
+    }
+  },
   destroyed() { },
   updated() {
     if (this.$refs.vsl) {
-      console.log('go');
+      console.log('updated');
       this.scrollToBottom();
     }
   }

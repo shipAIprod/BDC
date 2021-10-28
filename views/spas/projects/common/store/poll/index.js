@@ -61,7 +61,7 @@ const state = {
   presentationBackground: '',
   resetEnabled: false,
   position: 0,
-  hasPreviousPoll: true,
+  hasNextPoll: true,
 
   // FROM EJS
   staticContentLink: window.staticContentLink,
@@ -74,7 +74,6 @@ const state = {
   basePath: window.basePath,
   viewType: window.viewType,
   lastWebPollId: window.lastWebPollId,
-  captchaEnabled: window.captchaEnabled,
   audienceQaEnabled: window.audienceQaEnabled,
   audienceQaLink: window.audienceQaLink,
   templateLinks: window.templateLinks,
@@ -82,6 +81,7 @@ const state = {
   pollSettingsLink: window.pollSettingsLink,
   previewData: window.previewData,
   permissions: window.permissions,
+  captchaEnabled: window.captchaEnabled,
   isFreeAccount: false,
   group: '',
   trustedDomains: [],
@@ -217,6 +217,9 @@ export default {
     },
     isFeedbackPoll(state) {
       return ['wordCloud', 'qa'].includes(state.pollType);
+    },
+    captchaEnabled(state) {
+      return state.captchaEnabled;
     }
   },
   mutations: {
@@ -290,8 +293,8 @@ export default {
     setPosition(state, position) {
       state.position = position;
     },
-    setPreviousPoll(state, hasPrevious) {
-      state.hasPreviousPoll = hasPrevious;
+    setNextPoll(state, hasNext) {
+      state.hasNextPoll = hasNext;
     },
     setSubmitButtonText(state, value) {
       state.submitButtonText = value;
@@ -607,13 +610,17 @@ export default {
           if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
             return commit('setActive', false);
           }
+          // @todo find a better way for all the group styles
+          if (state.group === 'veev') {
+            pollInfo.poll_setting.answerBackgroundColor = '#a28452';
+          }
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
         }
       } catch (e) {
         if ((e.response || {}).status === 404) {
           commit('setPollId', null);
-          commit('setPreviousPoll', false);
+          commit('setNextPoll', false);
         }
         Sentry.captureException(e);
       }
@@ -729,13 +736,14 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async submitFeedback({dispatch, state}) {
+    async submitFeedback({dispatch, state}, recaptchaToken) {
       dispatch('completeVoting');
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
         message: state.feedback,
-        voterId: new UserToken().getByPollId(state.pollId)
+        voterId: new UserToken().getByPollId(state.pollId),
+        recaptchaToken
       });
     },
     completeVoting({commit, state}) {
@@ -841,7 +849,7 @@ export default {
       console.log('setNewActivePoll', data);
       if (state.pollId === (data.payload || {}).removedPollId) {
         commit('setPollId', null);
-        commit('setPreviousPoll', false);
+        commit('setNextPoll', false);
       }
       if (!data.payload || !data.payload.id) {
         commit('setActive', false);
@@ -865,12 +873,12 @@ export default {
     resetStateData({ state }) {
       state = Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
     },
-    async checkPreviousPoll({ commit, dispatch }) {
+    async checkNextPoll({ commit, dispatch }) {
       try {
-        const pollId = await dispatch('getPreviousPollId');
-        pollId ? commit('setPreviousPoll', true) : commit('setPreviousPoll', false);
+        const pollId = await dispatch('getNextPollId');
+        pollId ? commit('setNextPoll', true) : commit('setNextPoll', false);
       } catch (e) {
-        commit('setPreviousPoll', false);
+        commit('setNextPoll', false);
       }
     }
   }

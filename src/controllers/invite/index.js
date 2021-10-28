@@ -66,13 +66,13 @@ export const create = [
         }
       } = req;
 
-      EmailController.sendEmail({
+      await EmailController.sendEmail({
         subject: `${name} invited you to join Swift Polling!`,
         email,
         body: `Hi <br><br>
         ${name} invited you to join Swift Polling!
         Click the button below to Sign Up. <br><br>
-        <a href="${`${config.registrationLink}?code=${token}&email=${email}`}" style="display: inline-block;
+        <a href="${`${config.registrationLink}?code=${token}&email=${encodeURIComponent(email)}`}" style="display: inline-block;
           padding: 6px 12px;
           margin-bottom: 0;
           font-size: 14px;
@@ -90,15 +90,8 @@ export const create = [
 
         Thanks, <br>
         Swift Support`
-      }, (err) =>
-        err ?
-        next(new BallotError({
-          message: err,
-          id: 'INVITE_EMAIL',
-          status: 500
-        })):
-        res.sendStatus(200)
-      );
+      });
+      res.sendStatus(200);
     } catch (e) {
       next(e);
     }

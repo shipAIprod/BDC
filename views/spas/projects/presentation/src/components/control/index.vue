@@ -11,11 +11,11 @@
       <a href="#" class="btn btn-outline" @click="changeActiveState" v-if="canStartStopPolls">
         <svg-icon :icon="isActive ? 'pause' : 'play'"></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasPreviousPoll || !pollId}" @click="loadPreviousPoll">
-        <svg-icon icon="angle-left" :colorClass="hasPreviousPoll ? 'white' : 'disabled'"></svg-icon>
+      <a href="#" class="btn btn-outline" :class="{'btn-disabled': position === 1 || !pollId}" @click="loadPreviousPoll">
+        <svg-icon icon="angle-left" :colorClass="position === 1 || !pollId ? 'disabled' : 'white' "></svg-icon>
       </a>
-      <a href="#" class="btn btn-outline" :class="{'btn-disabled': position === 1 || !pollId}" @click="loadNextPoll">
-        <svg-icon icon="angle-right" :colorClass="position === 1 || !pollId ? 'disabled' : 'white' "></svg-icon>
+      <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasNextPoll || !pollId}" @click="loadNextPoll">
+        <svg-icon icon="angle-right" :colorClass="hasNextPoll ? 'white' : 'disabled'"></svg-icon>
       </a>
       <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
         <svg-icon :icon="showPercentages ? 'number' : 'percent'"></svg-icon>
@@ -79,7 +79,7 @@ export default {
       isActive: (state) => state.poll.isActive,
       accountName: (state) => state.user.accountName,
       position: (state) => state.poll.position,
-      hasPreviousPoll: (state) => state.poll.hasPreviousPoll,
+      hasNextPoll: (state) => state.poll.hasNextPoll,
       canStartStopPolls: (state) => (state.poll.permissions || {}).canStartStopPolls || false
     })
   },
@@ -107,7 +107,7 @@ export default {
       'loadQaResults',
       'toggleActive',
       'resetStateData',
-      'checkPreviousPoll'
+      'checkNextPoll'
     ]),
     ...mapActions([
       'togglePageSetting',
@@ -151,9 +151,10 @@ export default {
     },
     async loadNextPoll() {
       try {
-        if (this.position === 1) return;
+        if (!this.hasNextPoll) return;
         const pollId = await this.getNextPollId();
         await this.loadPoll(pollId);
+        await this.checkNextPoll();
         this.setLoaded(true);
       } catch (e) {
         this.setLoaded(true);
@@ -226,10 +227,9 @@ export default {
     },
     async loadPreviousPoll() {
       try {
-        if (!this.hasPreviousPoll) return;
+        if (this.position === 1) return;
         const pollId = await this.getPreviousPollId();
         await this.loadPoll(pollId);
-        await this.checkPreviousPoll();
         this.setLoaded(true);
       } catch (e) {
         this.setLoaded(true);

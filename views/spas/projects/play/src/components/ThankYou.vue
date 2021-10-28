@@ -112,7 +112,8 @@ section {
   }
 }
 
-.style-bbl {
+.style-bbl,
+.style-veev {
 
   section {
     width: calc(100% - 60px);

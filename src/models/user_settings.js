@@ -51,6 +51,10 @@ let UserSettings = database.define('user_settings', {
   messagingSid: {
     type: Sequelize.STRING,
     allowNull: true
+  },
+  captchaEnabled: {
+    type: Sequelize.BOOLEAN,
+    default: false
   }
 });
 

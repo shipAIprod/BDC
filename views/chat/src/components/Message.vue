@@ -19,7 +19,7 @@
           <UserCard :user="sender" />
         </div>
         <div class="overlay"></div>
-        <span class="time">{{time/10000 | moment('h:mm A')}}</span>
+        <span class="time">{{formattedTime}}</span>
         <div class="actions" v-if="!disabled">
           <button 
             aria-label="React with emoji"
@@ -136,7 +136,8 @@ export default {
     'isNotification',
     'isCall',
     'reply',
-    'disabled'
+    'disabled',
+    'showTime'
   ],
   data() {
     return {
@@ -154,10 +155,18 @@ export default {
   },
   computed: {
     replies() {
-      return this.messageActionsById({
+      const actionIds = [];
+      const actions = [];
+      this.messageActionsById({
         channelId: this.channelId,
         messageId: this.time
-      }).filter((action) => action.type === 'reply')
+      }).forEach((action) => {
+        if (!actionIds.includes(action.actionId)) {
+          actions.push(action);
+          actionIds.push(action.actionId);
+        }
+      });
+      return actions.filter((action) => (action.type === 'reply'));
     },
     sortedReactions() {
       const reactions = {};
@@ -184,6 +193,26 @@ export default {
         reactions[action.value].value++;
       });
       return reactions;
+    },
+    formattedTime() {
+      if (this.showTime || this.reply) {
+        const date = this.$moment(this.$moment(this.time/10000).format('YYYY-MM-DD'));
+        let formatted = '';
+        switch(this.diffDays(date)) {
+          case 0:
+            formatted = 'Today';
+            break;
+          case 1:
+            formatted = 'Yesterday';
+            break;
+          default:
+            formatted = date.format('dddd, MMMM Do');
+        }
+
+        return `${formatted}, ${this.$moment(this.time/10000).format('h:mm A')}`;
+      }
+
+      return this.$moment(this.time/10000).format('h:mm A');
     },
     isPinned() {
       return this.messageActionsById({
@@ -213,6 +242,9 @@ export default {
       'createAdminAction',
       'removeAdminAction'
     ]),
+    diffDays(date) {
+      return this.$moment(new Date(),'HH').diff(date, 'days');
+    },
     async openReply() {
       this.setActiveMessageId(this.time);
     },

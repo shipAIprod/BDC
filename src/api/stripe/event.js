@@ -2,9 +2,8 @@ import Stripe from 'stripe';
 import Invoice from './invoice';
 import Customer from './customer';
 import Plan from './plan';
-import Registration from '../registration/controller';
-import PlanController from '../../controllers/plan';
 import * as userLib from '../../lib/users';
+import * as planLib from '../../lib/plans';
 
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;
@@ -15,7 +14,7 @@ const injest = async (req, res, next) => {
     const event = stripe.webhooks.constructEvent(req.rawBody, signature, stripeWebhookSecret);
     res.status(200).end();
     console.log('Stripe Event:', JSON.stringify(event));
-    switch(event.type) {
+    switch (event.type) {
       case 'plan.created':
       case 'plan.deleted':
       case 'plan.updated':
@@ -57,9 +56,9 @@ const injest = async (req, res, next) => {
         try {
           if (!event.data.object.metadata.planId) return;
           const user = await userLib.getByCustomerId(event.data.object.customer);
-          const plan = await PlanController.getPlanByIdAsync(event.data.object.metadata.planId);
-          plan.previousPlan = await PlanController.getPlanByIdAsync(user.planId);
-          Registration.onPlanUpgrade(user, plan, () => {});
+          const plan = await planLib.getPlanById(event.data.object.metadata.planId);
+          plan.previousPlan = await planLib.getPlanById(user.planId);
+          await planLib.onPlanUpgrade(user, plan);
         } catch (error) {
           console.log('Failed to upgrade user:', error);
           return res.status(400).end();

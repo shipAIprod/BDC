@@ -1,107 +1,289 @@
-import express from 'express';
 import passport from 'passport';
-import expressJwt from 'express-jwt';
-import config from '../../config/environment';
-import tokenStore from './tokenStore';
-import * as controller from './auth.controller';
-import * as userApi from '../users';
-import create from '../poll/create';
-import registrationController from '../registration/controller';
-import resourceLimitController from '../../controllers/responseLimit';
-import model from '../../controllers/model/template';
-import * as appsumoController from '../../controllers/appsumo';
+import randomString from 'crypto-random-string';
+import { param as paramValidator } from 'express-validator';
 
-const basePath = process.env.API_ROOT;
+import * as securityLib from '../../lib/security';
+import * as tokenLib from '../../lib/token';
+import * as userLib from '../../lib/users';
+import * as templateLib from '../../lib/template';
+import BallotError from '../../lib/errors/BallotError';
+import track from '../../lib/providers/tracking';
 
-const router = express.Router();
-const supportedProviders = ['google', 'facebook'];
+const basePath = process.env.SERVER_ORIGIN;
+const oneHourInSeconds = 3600;
+const SUPPORTED_PROVIDERS = ['google', 'facebook'];
 
-router.post('/', controller.login);
-router.delete('/', controller.logout);
-router.get('/facebook', passport.authenticate('facebook', {
+const generateRandomPassword = () => {
+  const shuffle = () => Math.random() - 0.5 > 0;
+
+  const lower = randomString({ length: 5 });
+  const upper = randomString({ length: 5, type: 'distinguishable' });
+  const numeric = randomString({ length: 3, type: 'numeric' });
+  const symbols = randomString({ length: 3, characters: '!@#$%^&*' });
+
+  return [...lower, ...upper, ...numeric, ...symbols].sort(shuffle).join('');
+};
+
+const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
+  if (!id) {
+    return cb(null, true);
+  }
+  const message = token || errorMessage;
+  const isError = !token && errorMessage;
+  // The browser is acting as a proxy, so save the token for the actual requester
+  tokenLib.setMessage({ id, message, isError }, cb);
+};
+
+// controllers
+const login = (req, res, next) => {
+  const ERROR_ID = 'AUTHENTICATION_FAILED';
+
+  passport.authenticate('local', async (err, user) => {
+    try {
+      if (err) throw new BallotError({ message: err, id: ERROR_ID });
+
+      if (!user) {
+        throw new BallotError({
+          message: 'Incorrect credentials. Authentication failed.',
+          id: ERROR_ID,
+          statusCode: 401
+        });
+      }
+      const token = securityLib.createJwtToken(user.token());
+      await track({
+        event_type: 'login',
+        user_id: user.email,
+        event_properties: {
+          type: 'email'
+        }
+      });
+      return res.json({ token, user });
+    } catch (err) {
+      next(err);
+    }
+  })(req, res, next);
+};
+
+const logout = (req, res) => {
+  req.logout();
+  res.json({ status: 'success' });
+};
+
+const refresh = (req, res, next) => {
+  try {
+    const { id: userId, revision } = req.token || {};
+    if (!userId || !revision) {
+      throw new BallotError({
+        id: 'REFRESH',
+        error: 'MISSED_REQUIRED_PARAMS',
+        statusCode: 400
+      });
+    }
+    const elapsedTime = Math.round(Date.now() / 1000) - req.token.iat;
+    if (elapsedTime >= oneHourInSeconds) {
+      return res.json({
+        token: securityLib.createJwtToken({ id: userId, revision })
+      });
+    }
+
+    return res.sendStatus(200);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const attachSocialProfile = async (req, res, next) => {
+  try {
+    const response = {
+      token: null,
+      url: basePath
+    };
+    if (Object.keys(req.query).length) {
+      const { email, id, provider, name, type, origin, windowId } = req.query;
+
+      const user = await userLib.findByEmailOrSocialId(email, id);
+
+      let errorMessage = 'Something went wrong. Please try again';
+
+      if (user && type === 'signup') {
+        if (user.socialId || user.email) {
+          errorMessage =
+            'An account for this user already exists, please sign in.';
+        }
+
+        response.url +=
+          !origin || origin === 'web'
+            ? `/auth/login?error=${errorMessage}`
+            : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
+
+        return socialAuthResponse(
+          { id: windowId, token: response.token, errorMessage },
+          (err, sendResponse) => res.json(sendResponse ? response : {})
+        );
+      }
+
+      if (type === 'signin' && user) {
+        if (user.socialId === id && user.provider === provider) {
+          response.token = securityLib.createJwtToken(user.token());
+          response.url +=
+            !origin || origin === 'web'
+              ? '/poll/list'
+              : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
+
+          return socialAuthResponse(
+            { id: windowId, token: response.token },
+            (err, sendResponse) => res.json(sendResponse ? response : {})
+          );
+        }
+
+        if (email && user.email === email && user.provider !== provider) {
+          errorMessage =
+            'Please sign in with the method you used to initially sign up (one of email, Facebook, or Google).';
+          response.url +=
+            !origin || origin === 'web'
+              ? `/auth/login?error=${errorMessage}`
+              : `${process.env.API_ROOT}api/v1/ppt/authorization?error=${errorMessage}`;
+
+          return socialAuthResponse(
+            { id: windowId, token: response.token, errorMessage },
+            (err, sendResponse) => res.json(sendResponse ? response : {})
+          );
+        }
+      }
+
+      if (!user) {
+        req.data = req.data || {};
+        req.data = {
+          ...req.data,
+          ...{
+            provider,
+            name,
+            socialId: id,
+            email: email || `${new Date().getTime()}_blank@swift.com`,
+            password: generateRandomPassword()
+          }
+        };
+
+        req.body = req.data;
+      }
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+const socialCallback = async (req, res, next) => {
+  try {
+    const { planId, origin, windowId } = req.query;
+    const response = {
+      token: securityLib.createJwtToken(req.user.token()),
+      url: basePath
+    };
+
+    if (req.data.email.includes('_blank@swift.com')) {
+      response.url += `${
+        process.env.API_ROOT
+      }api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
+    } else if (planId) {
+      response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
+    } else if (!origin || origin === 'web') {
+      response.url += '/poll/list';
+    } else {
+      response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
+    }
+
+    await track({
+      event_type: 'login',
+      user_id: req.data.email,
+      event_properties: {
+        type: 'social'
+      }
+    });
+    socialAuthResponse(
+      { id: windowId, token: response.token },
+      (err, sendResponse) => res.json(sendResponse ? response : {})
+    );
+  } catch (err) {
+    next(err);
+  }
+};
+
+const facebookAuth = passport.authenticate('facebook', {
   scope: 'email',
   session: false,
   authType: 'reauthenticate'
-}));
+});
 
-router.get('/google', passport.authenticate('google', {
+const googleAuth = passport.authenticate('google', {
   scope: [
     'https://www.googleapis.com/auth/userinfo.email',
-    'https://www.googleapis.com/auth/userinfo.profile',
+    'https://www.googleapis.com/auth/userinfo.profile'
   ],
   session: false,
   prompt: 'select_account'
-}));
+});
 
-router.get('/social',
-  controller.attachSocialProfile,
-  userApi.create,
-  registrationController.giveInitialAccountName,
-  userApi.setEventCode,
-  registrationController.setDefaultTemplates,
-  registrationController.setInitialTours,
-  registrationController.giveInitialPlan,
-  resourceLimitController.setPlanResponseLimit,
-  userApi.saveUserInfo,
-  registrationController.insertUserSettings,
-  registrationController.insertEndpointSettings,
-  registrationController.insertDefaultFeatures,
-  registrationController.addDefaultView,
-  registrationController.checkForSpecialCodes,
-  appsumoController.applyAppSumoPlan,
-  create.gatherDemoWebPollData,
-  create.prepareData,
-  create.createPoll(),
-  controller.socialCallback
-);
-
-router.get('/:provider/callback',
+const authProvider = [
+  paramValidator('provider').isIn(SUPPORTED_PROVIDERS),
   (req, res, next) => {
-    passport.authenticate(req.params.provider, {
-      session: false,
-    }, (err, user, info) => {
-      if(err || !user) {
-        console.log('Social auth failed:', req.params.provider, err);
-        return res.redirect(`${basePath}api/v1/registration/signup`);
+    const { provider } = req.params;
+    passport.authenticate(provider, { session: false }, (err, user) => {
+      if (err || !user) {
+        console.log('Social auth failed:', provider, err);
+        return res.redirect(
+          `${process.env.API_ROOT}api/v1/registration/signup`
+        );
       }
       req.user = user;
       next();
     })(req, res, next);
-  },
-  (req, res) => {
-    const { name: { familyName, givenName }, emails, id, provider, displayName } = req.user;
+  }
+];
+
+const completeSocialAuth = (req, res, next) => {
+  try {
+    const {
+      name: { familyName, givenName },
+      emails,
+      id,
+      provider,
+      displayName
+    } = req.user;
     const email = emails && emails.length ? emails[0].value : '';
     const name = displayName || `${givenName} ${familyName}`;
     const user = { id, provider, email, name };
-    const templateModel = Object.assign(model.get(), {
-      socialAuthLink: `${basePath}api/v1/auth/social`,
-      user: JSON.stringify(user),
+    const templateModel = Object.assign(templateLib.getGeneralTemplateModel(), {
+      socialAuthLink: `${process.env.API_ROOT}api/v1/auth/social`,
+      user: JSON.stringify(user)
     });
     res.render('registration/social-auth-callback-template', templateModel);
-  },
-);
-
-router.get('/:provider/init', (req, res) => {
-  const provider = req.params.provider;
-  if(supportedProviders.indexOf(provider) === -1) {
-    return res.status(404).end();
+  } catch (err) {
+    next(err);
   }
-  const templateModel = Object.assign(model.get(), {
-    socialAuthLink: `${basePath}api/v1/auth/${provider}`,
-    provider,
-  });
-  res.render('registration/social-auth-init-template', templateModel);
-});
+};
 
-// TODO: Switch these to JWT
-router.post('/social/token', tokenStore.create);
-router.get('/social/token', tokenStore.getMessage);
+const initSocialAuth = [
+  paramValidator('provider').isIn(SUPPORTED_PROVIDERS),
+  (req, res) => {
+    const { provider } = req.params;
 
-router.use(expressJwt({
-  secret: config.jwt.secret,
-  requestProperty: 'token',
-  credentialsRequired: false
-}));
-router.post('/refresh', controller.refresh);
+    const templateModel = Object.assign(templateLib.getGeneralTemplateModel(), {
+      socialAuthLink: `${process.env.API_ROOT}api/v1/auth/${provider}`,
+      provider
+    });
+    res.render('registration/social-auth-init-template', templateModel);
+  }
+];
 
-module.exports = router;
+export default {
+  login,
+  logout,
+  refresh,
+  attachSocialProfile,
+  socialCallback,
+  facebookAuth,
+  googleAuth,
+  initSocialAuth,
+  completeSocialAuth: [authProvider, completeSocialAuth]
+};

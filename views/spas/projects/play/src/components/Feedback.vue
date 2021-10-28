@@ -366,6 +366,11 @@ section {
     min-width: 24px;
     text-align: center;
   }
+
+  .invalid-counter {
+    background-color: #ff0000de;
+  }
+
   .form-question {
     height: 20px;
     font-size: 16px !important;
@@ -492,6 +497,7 @@ section {
 .form-question.bigger-textarea {
   height: 120px;
 }
+
 .button-enter-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 }

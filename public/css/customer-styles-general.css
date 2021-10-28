@@ -44,6 +44,38 @@
   box-shadow: inset 0 -3px 0 #96CDA0;
 }
 
+.style-obexp .main-content {
+  align-items: center;
+  justify-content: center;
+}
+
+.style-obexp .main-content > .content {
+  flex: 0;
+}
+
+.style-obexp .results-section {
+  align-items: center;
+  justify-content: center;
+}
+
+.style-obexp .results-section > .head {
+  display: none;
+}
+
+.style-obexp .results-section > .body {
+  flex: 0 !important;
+}
+
+.style-obexp .results-section > .body .resultsPageMessage {
+  color: #007E59;
+  font-weight: 400;
+  margin-bottom: 30px;
+}
+
+.style-obexp .results-section > .body .chart-results ul li p {
+  font-weight: 400;
+}
+
 .style-detune-mcd .swbg {
   background: #fff !important;
 }
@@ -108,4 +140,8 @@
 
 .style-wes .header .question p {
   color: #000;
+}
+
+.grecaptcha-badge { 
+  visibility: hidden;
 }

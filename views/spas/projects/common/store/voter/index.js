@@ -135,7 +135,52 @@ export default {
     switchView({ commit }, viewName) {
       commit('setView', viewName);
     },
-    async loginByToken({ state, commit, rootState }) {
+    initAuthorizedState({state, commit}, {
+      authorizationToken,
+      voterId,
+      name
+    }) {
+      commit('setView', state.hashSettings.view || 'poll');
+      commit('setAuthorizationToken', authorizationToken);
+      commit('setVoterId', voterId);
+      commit('setAuthState', true);
+      commit('setAuthType', 'email'); //@todo add support for social networks
+      commit('setName', name);
+      commit('setAuthState', !!voterId);
+    },
+    async loginVeevUser({ state, commit, dispatch }) {
+      const params = new URLSearchParams(window.location.search);
+      const query = params.get('query') || '';
+      if (!query) {
+        throw new Error('Missing parameters');
+      }
+      //const query = location.search.substr(location.search.indexOf('query=') + 6, queryParam.length);
+      const {
+        data: {
+          body
+        }
+      } = await axios.post(`${state.gamificationLinks.veevSignIn}/veev`, { query });
+
+      const {
+        authorization_token: authorizationToken,
+        id: voterId,
+        errorMessage
+      } = JSON.parse(body);
+      if (errorMessage) {
+        commit('setError', errorMessage);
+        throw new Error(state.errorMessage);
+      }
+      if (!authorizationToken) {
+        return commit('setView', 'signup');
+      }
+
+      dispatch('initAuthorizedState', {
+        authorizationToken,
+        voterId,
+        name
+      });
+    },
+    async loginByToken({ state, commit, dispatch, rootState }) {
       try {
         if (!state.externalToken) {
           return commit('setView', 'signup');
@@ -162,18 +207,17 @@ export default {
         if (!authorizationToken) {
           return commit('setView', 'signup');
         }
-        commit('setView', state.hashSettings.view || 'poll');
-        commit('setAuthorizationToken', authorizationToken);
-        commit('setVoterId', voterId);
-        commit('setAuthState', true);
-        commit('setAuthType', 'email'); //@todo add support for social networks
-        commit('setName', name);
-        commit('setAuthState', !!voterId);
+
+        dispatch('initAuthorizedState', {
+          authorizationToken,
+          voterId,
+          name
+        });
       } catch (e) {
         throw new Error(e);
       }
     },
-    async signup({ state, commit, rootState }, {
+    async signup({ state, commit, rootState, dispatch }, {
       email,
       name,
       password,
@@ -206,16 +250,14 @@ export default {
           commit('setError', errorMessage);
           throw new Error(state.errorMessage);
         }
-        commit('setView', state.hashSettings.view || 'poll');
-        commit('setAuthorizationToken', authorizationToken);
-        commit('setVoterId', voterId);
-        commit('setAuthState', true);
-        commit('setAuthType', 'email'); //@todo add support for social networks
-        commit('setName', name);
-        commit('setAuthState', !!voterId);
+        dispatch('initAuthorizedState', {
+          authorizationToken,
+          voterId,
+          name
+        });
       } catch (e) {
-        throw new Error(e);
         Sentry.captureException(e);
+        throw new Error(e);
       }
     },
     logout({ commit }) {

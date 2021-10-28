@@ -1,6 +1,6 @@
-import getVotersByPollId from '../../controllers/poll/DDB/getVoters';
+import * as pollLib from '../../lib/poll';
 
-const getVoters = async (req, res, next) => {
+export const getVoters = async (req, res, next) => {
   try {
     const {
       params: {
@@ -10,13 +10,9 @@ const getVoters = async (req, res, next) => {
         source
       }
     } = req;
-    const voters = await getVotersByPollId(pollId, source);
-    res.send(voters.Items);
-  } catch (error) {
-    error.status = 400;
-    next(error);
+    const voters = await pollLib.get.getVotersByPollId(pollId, source);
+    res.send(voters);
+  } catch (err) {
+    next(err);
   }
 };
-
-export default getVoters;
-

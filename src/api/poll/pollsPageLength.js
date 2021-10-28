@@ -1,31 +1,29 @@
 import userSettings from '../../controllers/user/settings';
+import BallotError from '../../lib/errors/BallotError';
 
-const get = async (req, res) => {
+export const get = async (req, res, next) => {
   try {
-    const length = await userSettings.pollsPerPage.get(req.user.id);
-    res.json(length ? length : null);
-  } catch(e) {
-    console.log('Failed to get pollsPerPage', e);
-    res.status(500).end();
+    const length = await userSettings.pollsPerPage.get(req.user.id); // update
+    res.json(length || null);
+  } catch (err) {
+    next(err);
   }
 };
 
-const update = async (req, res) => {
-  const { length } = req.body;
-  if(typeof length !== 'number') {
-    return res.status(400).end();
-  }
+export const update = async (req, res, next) => {
   try {
+    const { length } = req.body;
+    if (typeof length !== 'number') {
+      throw new BallotError({
+        id: 'UPDATE_POLLS_PAGE_LENGTH',
+        message: 'Missed length parameter',
+        statusCode: 400
+      });
+    }
+
     await userSettings.pollsPerPage.update(req.user.id, length);
-    res.status(200).end();
-  } catch(e) {
-    console.log('Failed to update pollsPerPage', e);
-    res.status(500).end();
+    res.sendStatus(200);
+  } catch (err) {
+    next(err);
   }
-};
-
-
-export default {
-  get,
-  update
 };

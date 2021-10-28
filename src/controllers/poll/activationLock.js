@@ -1,5 +1,4 @@
 import Redis from 'redis';
-const { promisify } = require('util');
 import * as Sentry from '@sentry/node';
 const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',

@@ -1,19 +1,6 @@
 import Sequelize from 'sequelize';
 import UserSettings from '../../models/user_settings';
-import UserPlan from '../../controllers/user/plan';
 import BallotError from '../../lib/errors/BallotError';
-
-const updateActivatingDate = async (userId, planLength, strict = false) => {
-  const daysToExpiry = (await UserPlan.getTimeToExpiry(userId)) / 60 / 60 / 24;
-  if(!strict && planLength === 'month' && daysToExpiry > 30) return;
-  return await UserSettings.update({
-    activatingDate: (planLength === 'year') ? Sequelize.fn('DATE_ADD', (new Date()).toISOString().slice(0, 19).replace('T', ' '), Sequelize.literal('INTERVAL 11 MONTH')) : (new Date()).toISOString()
-  }, {
-    where: {
-      userId
-    }
-  });
-};
 
 const extendActivatingDate = async ({ userId, lengthInMonths }) => {
   try {
@@ -59,15 +46,6 @@ const updatePollsPageLength = async (userId, pollsPerPage = 10) =>
     }
   });
 
-const enableTextReply = async (userId, enable = 0) =>
-  await UserSettings.update({
-    textReplyEnabled: enable
-  }, {
-    where: {
-      userId
-    }
-  });
-
 const updateMessagingServiceSid = (userId, serviceSid) =>
   UserSettings.update({
     messagingSid: serviceSid
@@ -80,14 +58,12 @@ const updateMessagingServiceSid = (userId, serviceSid) =>
 const getUserSettingByServiceSid = (serviceSid) => UserSettings.findOne({ where: { messagingSid: serviceSid } });
 
 export default {
-  updateActivatingDate: updateActivatingDate,
   extendActivatingDate,
   resetDeactivatingDate,
   pollsPerPage: {
     get: getPollsPageLength,
     update: updatePollsPageLength
   },
-  enableTextReply,
   updateMessagingServiceSid,
   getUserSettingByServiceSid
 };

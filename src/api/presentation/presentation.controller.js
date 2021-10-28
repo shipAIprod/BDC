@@ -1,16 +1,15 @@
 import passport from 'passport';
 import { body as checkBody } from 'express-validator';
 
-import getPoll from '../../controllers/poll/getPoll';
 import * as settings from '../../controllers/presentation/settings';
 import * as customPresentation from '../../controllers/presentation/custom';
 import { getLinkInfo, upsertPresentationPageLink } from '../../controllers/poll/presentation';
 import hashGen from 'hash.js';
-import model from '../../controllers/model/template';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as userLib from '../../lib/users';
 import * as pollLib from '../../lib/poll';
+import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
 
 export const getPresentationPage = async (req, res) => {
@@ -110,7 +109,7 @@ export const presentationPageOldRoute = (req, res) => {
 };
 
 const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} }) => {
-  const viewModel = model.get();
+  const viewModel = templateLib.getGeneralTemplateModel();
   Object.assign(viewModel, {
     ...mergeProps,
     options: JSON.stringify(options),
@@ -186,67 +185,45 @@ export const authenticate = (req, res, next) => {
   }
 };
 
-export const getPollData = (req, res) => {
-  if (!req.pollId) {
-    return res.status(404).end();
-  }
-
-  if (req.userId) {
-    getPollDataByUserId(req.userId, req.pollId, (err, data) => {
-      if (err) {
-        return res.status(404).end();
-      }
-      res.json({
-        pollInfo: data
-      });
-    });
-  } else {
-    getPollDataByPollId(req.pollId, (err, data) => {
-      if (err) {
-        return res.status(404).end();
-      }
-      res.json({
-        pollInfo: data
-      });
-    });
-  }
-};
-
-const getPollDataByUserId = (userId, pollId, cb) => {
-  if (!pollId) {
-    getPoll.getActiveInfoByUserId(userId, (err, data) => {
-      if (err || !data.polls.length || !data.polls[0].id) {
-        return cb(true);
-      }
-      getPollDataByPollId(data.polls[0].id, (err, data) => {
-        if (err || !data) {
-          return cb(true);
-        }
-        cb(null, data);
-      });
-    });
-  } else {
-    getPoll.havePollAccess(pollId, userId, (err, data) => {
-      if (err || !data) {
-        return cb(true);
-      }
-      getPollDataByPollId(pollId, (err, data) => {
-        if (err || !data) {
-          return cb(true);
-        }
-        cb(null, data);
-      });
-    });
-  }
-};
-
-const getPollDataByPollId = (pollId, cb) => {
-  getPoll.getPollByPollId(pollId, (err, data) => {
-    if (err || !data) {
-      return cb(true);
-    }
-    cb(null, data);
+export const getPollData = async (req, res, next) => {
+  const notFoundError = new BallotError({
+    id: 'GET_POLL_DATA',
+    message: 'Poll not found',
+    statusCode: 404
   });
+  try {
+    if (!req.pollId) throw notFoundError;
+
+    const poll = req.userId
+      ? await getPollDataByUserId(req.userId, req.pollId)
+      : await pollLib.get.byId(req.pollId);
+
+    if (!poll) throw notFoundError;
+
+    res.json({
+      pollInfo: poll
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const getPollDataByUserId = async (userId, pollId) => {
+  if (!pollId) {
+    const data = await pollLib.get.getActiveInfoByUserId(userId);
+    if (!data.polls.length || !data.polls[0].id) {
+      return null;
+    }
+
+    const poll = await pollLib.get.byId(data.polls[0].id);
+    return poll || null;
+  }
+
+  const data = await pollLib.get.havePollAccess(pollId, userId);
+  if (!data) return null;
+
+  const poll = await pollLib.get.byId(pollId);
+  return poll || null;
 };
 
 // This is a hack middleware until BAL-1401 is completed
@@ -326,7 +303,7 @@ export const assignAsset = [
           await userLib.setUserLogo(assetPath, userId);
           break;
         case 'presentationBackground':
-          await pollLib.assignPresentationBackground({
+          await pollLib.update.assignPresentationBackground({
             assetPath,
             pollId
           });
@@ -339,32 +316,42 @@ export const assignAsset = [
   }
 ];
 
-export const getNextPollId = (req, res) => {
-  if (!req.pollId) {
-    return res.status(400).end();
-  }
-  getPoll.getAdjacentPollByPollId(req.pollId, (err, nextPollId) => {
-    if (err || !nextPollId) {
-      return res.status(404).end();
-    }
-    res.json({
-      nextPollId
-    });
+export const getNextPollId = async (req, res, next) => {
+  const notFoundError = new BallotError({
+    id: 'GET_NEXT_POLL_ID',
+    message: 'Poll not found',
+    statusCode: 404
   });
+  try {
+    if (!req.pollId) throw notFoundError;
+
+    const nextPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, true);
+
+    if (!nextPollId) throw notFoundError;
+
+    res.json({ nextPollId });
+  } catch (err) {
+    next(err);
+  }
 };
 
-export const getPreviousPollId = (req, res) => {
-  if (!req.pollId) {
-    return res.status(400).end();
+export const getPreviousPollId = async (req, res, next) => {
+  const notFoundError = new BallotError({
+    id: 'GET_PREVIOUS_POLL_ID',
+    message: 'Poll not found',
+    statusCode: 404
+  });
+  try {
+    if (!req.pollId) throw notFoundError;
+
+    const prevPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, false);
+
+    if (!prevPollId) throw notFoundError;
+
+    res.json({ prevPollId });
+  } catch (err) {
+    next(err);
   }
-  getPoll.getAdjacentPollByPollId(req.pollId, (err, prevPollId) => {
-    if (err || !prevPollId) {
-      return res.status(404).end();
-    }
-    res.json({
-      prevPollId
-    });
-  }, false);
 };
 
 export const savePresentationPageLink = (req, res) => {
@@ -436,27 +423,48 @@ export const presentationLogin = (req, res, next) => {
   })(req, res, next);
 };
 
-export const getLatestUserPoll = (req, res, next) => {
-  getPoll.getLatestPollByUserId(req.user.id, (err, pollData) => {
-    if (err || !pollData) {
-      return res.status(400).end();
+export const getLatestUserPoll = async (req, res, next) => {
+  try {
+    const pollData = await pollLib.get.latestPollByUserId(req.user.id);
+    if (!pollData) {
+      throw new BallotError({
+        id: 'GET_LATEST_USER_POLL',
+        message: 'Poll not found',
+        statusCode: 404
+      });
     }
+
     req.poll = pollData;
     next();
-  });
+  } catch (err) {
+    next(err);
+  }
 };
 
 export const checkAndSetPoll = async (req, res, next) => {
-  if (req.poll && req.poll.id) {
+  try {
+    if ((req.poll || {}).id) return next();
+
+    if (!req.body.id) {
+      throw new BallotError({
+        id: 'CHECK_AND_SET_POLL',
+        message: 'Poll id not provided',
+        statusCode: 404
+      });
+    }
+    const pollData = await pollLib.get.byId(req.body.id);
+    if (!pollData) {
+      throw new BallotError({
+        id: 'CHECK_AND_SET_POLL',
+        message: 'Poll not found',
+        statusCode: 404
+      });
+    }
+
+    req.poll = pollData;
     next();
-  } else if (req.body.id) {
-    getPoll.getPollByPollId(req.body.id, (err, pollData) => {
-      if (err || !pollData) {
-        return res.status(400).end();
-      }
-      req.poll = pollData;
-      next();
-    }, false);
+  } catch (err) {
+    next(err);
   }
 };
 

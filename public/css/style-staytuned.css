@@ -3,6 +3,10 @@ body {
   background-color: #F17C58;
 }
 
+body.style-obexp {
+  font-family: "FB Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
 .custom {
   position: absolute;
   background-repeat: no-repeat;
@@ -76,6 +80,18 @@ body {
   color: #fff;
 }
 
+.style-obexp .staytuned {
+  background: #007e59;
+}
+
+.style-obexp .staytuned p::before {
+  content: "For the next poll" !important;
+}
+
+.style-obexp .star {
+  display: none;
+}
+
 .staytuned-2 {
   overflow: hidden;
   background: #FFC072;
@@ -142,6 +158,10 @@ body {
 
 .staytuned-msg h2 {
   text-transform: uppercase;
+}
+
+.staytuned-msg p::before {
+  content: "There is currently no active poll";
 }
 
 .waitingline {

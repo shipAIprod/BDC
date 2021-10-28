@@ -1,7 +1,7 @@
 import * as userLib from '../../lib/users';
 import BallotError from '../../lib/errors/BallotError';
 
-const attachToRequest = async (req, res, next) => {
+export const attachToRequest = async (req, res, next) => {
   try {
     req.data = req.data || {};
     const {
@@ -18,12 +18,12 @@ const attachToRequest = async (req, res, next) => {
       producerMode: (userToken || {}).producerMode || true
     };
     next();
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };
 
-const get = (req) => {
+export const get = (req) => {
   if (req.headers.authorization) {
     const [tokenType, token] = req.headers.authorization.split(' ');
     if (tokenType === 'Bearer') return token;
@@ -35,9 +35,5 @@ const get = (req) => {
     }
   }
   return null;
-}
-
-export default {
-  get,
-  attachToRequest
 };
+

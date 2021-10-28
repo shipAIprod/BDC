@@ -46,7 +46,7 @@ var View = (function() {
   function init() {
     browserCheck();
     if (!captchaEnabled) {
-      $('#captcha').remove();
+      $('#recaptcha-container').remove();
     }
     //-- Fast click for mobile devices
     FastClick.attach(document.body);
@@ -63,8 +63,9 @@ var View = (function() {
   }
 
   function initNoActivePoll() {
+    var group = getParameterByName('group');
     var stayTunedFrame = $('<iframe>', {
-      src: basePath + 'play/stay-tuned-template/' + Poll.getStayTunedTemplate(),
+      src: basePath + 'play/stay-tuned-template/' + Poll.getStayTunedTemplate() + '?group=' + group,
       id: 'stay-tuned-iframe',
       frameborder: 0,
       scrolling: 'no',

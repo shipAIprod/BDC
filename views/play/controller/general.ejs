@@ -27,12 +27,30 @@ var initAnim = false,
         if(--numVotes > 0) return;
         cb();
       }
-      for(var i = 0; i < votes.length; ++i) {
-        Poll.vote({
-          optionId: votes[i].optionId,
-          count: votes[i].count || 1
-        }, onVote);
+      if (captchaEnabled) {
+        grecaptcha.ready(function() {
+          grecaptcha.execute(recaptchaKey, {
+            action: 'vote'
+          })
+          .then((token) => {
+            for (var i = 0; i < votes.length; ++i) {
+              Poll.vote({
+                optionId: votes[i].optionId,
+                count: votes[i].count || 1,
+                recaptchaToken: token
+              }, onVote);
+            }
+          });
+        });
+      } else {
+        for (var i = 0; i < votes.length; ++i) {
+          Poll.vote({
+            optionId: votes[i].optionId,
+            count: votes[i].count || 1
+          }, onVote);
+        }
       }
+      
     }, 500, true);
 
 $(document).ready(function() {
@@ -48,6 +66,9 @@ $(document).ready(function() {
     setupReactivity();
     Poll.isDynamicLink() && detectMissedActivePollEvent();
   });
+
+  // attach google captcha script
+  initCaptcha();
 });
 
 //-- Show Form and Results --//
@@ -199,6 +220,14 @@ function setupReactivity() {
   }, true);
 }
 
+function initCaptcha() {
+  if (captchaEnabled) {
+    var captchaScript = document.createElement('script');
+    captchaScript.setAttribute('src','https://www.google.com/recaptcha/api.js?render=' + recaptchaKey);
+    document.body.appendChild(captchaScript);
+  }
+}
+
 function detectMissedActivePollEvent() {
   accountName && Poll.getActivePollByAccountName(accountName, function(err, activePoll) {
     ++activePollRequestCount;
@@ -345,13 +374,17 @@ function onVotesSubmissionComplete(data, optionId) {
 function switchToResults(optionId) {
   if(noResults) return;
   $('body').addClass('show-results');
+console.log('switchToResults');
   showUserVote && $('.results-section .result-item[data-option="' + optionId + '"]').addClass('result-item--selected');
   View.showResults();
   setTimeout(initAnimateBars, 900);
 }
 
 function thankYouForVoting() {
-  $('.thankyou-end').addClass('roll-in');
+  $('body').hasClass('custom-thank-you') ?
+    $('body').addClass('show-thank-you') :
+    $('.thankyou-end').addClass('roll-in');
+
 }
 
 function showResults() {
@@ -458,10 +491,6 @@ function initAnimateBars() {
   animateBars();
   setTimeout(function() {
     initAnim = true;
-    /*if (captchaEnabled && grecaptcha && $('#captcha').length) {
-      showHideCaptcha();
-      grecaptcha.reset();
-    }*/
   }, 700);
 }
 

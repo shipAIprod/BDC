@@ -6,17 +6,13 @@ import Notifications from 'vue-notification';
 import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import * as Sentry from '@sentry/vue';
-import { Integrations } from "@sentry/tracing";
 import VueWorker from 'vue-worker';
 
 process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
   Vue,
   dsn: "https://529891733acc4f3994caa513bfdf481e@o109565.ingest.sentry.io/5554712",
   autoSessionTracking: true,
-  environment: process.env.VUE_APP_ENVIRONMENT,
-  integrations: [
-    new Integrations.BrowserTracing()
-  ]
+  environment: process.env.VUE_APP_ENVIRONMENT
 });
 
 import {
@@ -45,7 +41,10 @@ import {
   faVideo,
   faVideoSlash,
   faReply,
-  faIcons
+  faIcons,
+  faVideo,
+  faPhone,
+  faMicrophoneAlt
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import linkify from 'vue-linkify';
@@ -83,6 +82,9 @@ library.add(faVideo);
 library.add(faVideoSlash);
 library.add(faReply);
 library.add(faIcons);
+library.add(faVideo);
+library.add(faPhone);
+library.add(faMicrophoneAlt);
 Vue.component('fa-icon', FontAwesomeIcon);
 
 Vue.use(VModal);

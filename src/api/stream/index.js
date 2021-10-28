@@ -120,6 +120,7 @@ export const insertPresetTimedMetaData = async (req, res, next) => {
       metadata: JSON.stringify(metadata)
     });
     // iOS support
+    // @todo remove this once both BBL and veev have a new IVS-player version
     setTimeout(() =>
       clients.broadcast('/user', accountName, 'stream', metadata), 15000); // IVS for iOS current doesn't support ultra-low latency mode, hence the 15s, otherwise 3s would be enough
     await webPollLib.setPollStreamStart(pollId);
