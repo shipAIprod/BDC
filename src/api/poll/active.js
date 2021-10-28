@@ -44,7 +44,9 @@ export const getWebPollByPollId = async (req, res, next) => {
     }
 
     const poll = await pollLib.get.byId(pollId);
-    if (!poll) return res.json(null);
+    if (!poll || !poll.poll_setting ||
+      !poll.poll_setting.WEBVotingEnabled ||
+      !poll.poll_setting.WEBTemplateName) return res.json(null);
 
     if (!['nextPoll', 'static'].includes(viewType)) {
       poll.isActive = true;
