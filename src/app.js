@@ -28,8 +28,12 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   if (err.name === 'UnauthorizedError') {
     res.status(401).end();
   } else {
-    // eslint-disable-next-line no-console
-    process.env.NODE_ENV === 'local' ? console.error(err) : Sentry.captureException(err);
+    if (process.env.NODE_ENV === 'local') {
+      // eslint-disable-next-line no-console
+      console.error(err);
+    } else if (err.status !== 400) {
+      Sentry.captureException(err);
+    }
     !res.headersSent && res.status(err.status || 500).send({
       id: err.id || 'error',
       message: err.reason ? err.reason : undefined
