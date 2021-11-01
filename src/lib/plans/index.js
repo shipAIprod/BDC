@@ -428,25 +428,17 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
   }
 
   if (!plan.recurring) {
-    await Subscription.cancel(user.user_setting.stripeSubscriptionId);
-
-    if (plan.id > 2 && plan.id !== 8) {
-      await updatePollTextReplies(user.id);
+    await userSettingsLib.updateActivatingDate(user.id, plan.length);
+    await userSettingsLib.resetDeactivatingDate(user.id);
+    if (plan.length === 'year') {
+      plan.responses *= 12;
     }
-
-    if (!plan.recurring) {
-      await userSettingsLib.updateActivatingDate(user.id, plan.length);
-      await userSettingsLib.resetDeactivatingDate(user.id);
-      if (plan.length === 'year') {
-        plan.responses *= 12;
-      }
-      if (plan.previousPlan.name === 'Free') {
-        plan.responses -= plan.previousPlan.responses;
-        plan.clearUsedResponses = true;
-      }
-      await userInfoLib.update({userId: user.id, planId: plan.id});
-      await responseLimitLib.updateLimit({plan, userId: user.id});
+    if (plan.previousPlan.name === 'Free') {
+      plan.responses -= plan.previousPlan.responses;
+      plan.clearUsedResponses = true;
     }
+    await userInfoLib.update({userId: user.id, planId: plan.id});
+    await responseLimitLib.updateLimit({plan, userId: user.id});
   }
 
   if (plan.previousPlan.name === 'Web Only') {
