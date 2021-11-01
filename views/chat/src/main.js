@@ -34,7 +34,6 @@ import {
   faThumbtack,
   faEyeSlash,
   faSearch,
-  faPhone,
   faPhoneSlash,
   faMicrophone,
   faMicrophoneSlash,
@@ -73,7 +72,6 @@ library.add(faEnvelope);
 library.add(faThumbtack);
 library.add(faEyeSlash);
 library.add(faSearch);
-library.add(faPhone);
 library.add(faPhoneSlash);
 library.add(faMicrophone);
 library.add(faMicrophoneSlash);
