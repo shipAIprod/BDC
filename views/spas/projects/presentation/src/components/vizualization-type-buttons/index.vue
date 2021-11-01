@@ -5,7 +5,7 @@
         :key="index"
         class="switch-btn"
         v-bind:class="{ active: switchBtn.type === vizualizationType }"
-        @click="onClick(switchBtn)"
+        @click="setVizualizationType(switchBtn.type)"
       >
         <svg-icon :icon="switchBtn.icon"></svg-icon>
         <p>{{ switchBtn.label }}</p>
@@ -26,19 +26,13 @@ export default {
   props: {
     buttonsData: {
       type: Array
-    },
+    }
   },
   computed: {
-    ...mapGetters('poll', ['vizualizationType']),
+    ...mapGetters('poll', ['vizualizationType'])
   },
   methods: {
-    ...mapMutations('poll', ['setVizualizationType']),
-    onClick(switchBtn) {
-      this.setVizualizationType(switchBtn.type);
-    },
-  },
-  mounted() {
-    console.log('VIZUALIZATON TYPE:', this.vizualizationType);
+    ...mapMutations('poll', ['setVizualizationType'])
   }
 };
 </script>
