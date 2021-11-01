@@ -38,7 +38,6 @@ import {
   faPhoneSlash,
   faMicrophone,
   faMicrophoneSlash,
-  faVideo,
   faVideoSlash,
   faReply,
   faIcons,
@@ -78,7 +77,6 @@ library.add(faPhone);
 library.add(faPhoneSlash);
 library.add(faMicrophone);
 library.add(faMicrophoneSlash);
-library.add(faVideo);
 library.add(faVideoSlash);
 library.add(faReply);
 library.add(faIcons);
