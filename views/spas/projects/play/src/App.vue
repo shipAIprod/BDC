@@ -30,6 +30,7 @@
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
       </transition>
       <div class="page-end-marker" data-iframe-height="1">.</div>
+      <OptionActionModal></OptionActionModal>
       <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
     </div>
     <notifications group="general" position="top right" />
@@ -57,6 +58,7 @@ import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import Winner from './components/Winner';
+import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
 
 export default {
@@ -75,6 +77,7 @@ export default {
     AuthHeader,
     Leaderboard,
     Winner,
+    OptionActionModal,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
     SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp')
   },

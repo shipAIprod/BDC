@@ -1043,7 +1043,8 @@ button:focus {
   perspective: 5000px;
 }
 
-.thankyou-inner {
+.thankyou-inner,
+.option-text-message-inner {
   background-color: #fff;
   padding: 45px 25px;
   border-radius: 15px;
@@ -1054,7 +1055,8 @@ button:focus {
   max-width: 500px;
 }
 
-.thankyou-inner .picto {
+.thankyou-inner .picto,
+.option-text-message-inner .picto {
   width: 150px;
   height: auto;
   margin-bottom: 10px;
@@ -1063,13 +1065,15 @@ button:focus {
   transform: scale(.3);
 }
 
-.thankyou-inner h5 {
+.thankyou-inner h5,
+.option-text-message-inner h5 {
   font-size: 1.5em;
   margin: 0;
   margin-bottom: 10px;
 }
 
-.thankyou-inner .btn {
+.thankyou-inner .btn,
+.option-text-message-inner .btn {
   margin-top: 25px;
 }
 
@@ -1078,13 +1082,15 @@ button:focus {
   opacity: 1;
 }
 
-.thankyou.roll-in .thankyou-inner {
+.thankyou.roll-in .thankyou-inner,
+.option-text-message.roll-in .option-text-message-inner {
   transform: scale(1) rotate3d(1, 0, 0, 0deg);
   transition-delay: 400ms;
   opacity: 1;
 }
 
-.thankyou.roll-in .thankyou-inner .picto {
+.thankyou.roll-in .thankyou-inner .picto,
+.option-text-message.roll-in .option-text-message-inner .picto {
   transform: scale(1);
   opacity: 1;
   transition-delay: 1000ms;
@@ -1338,7 +1344,8 @@ button:focus {
 
 @media only screen and (max-width: 360px) {
 
-  .thankyou-inner .picto {
+  .thankyou-inner .picto,
+  .option-text-message-inner .picto {
     width: 100px;
   }
 }
