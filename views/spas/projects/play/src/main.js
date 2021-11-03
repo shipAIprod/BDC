@@ -28,7 +28,7 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   reconnectionDelay: 2000
 });
 Vue.use(Notifications);
-Vue.use(VueReCaptcha, {
+window.captchaEnabled && Vue.use(VueReCaptcha, {
   siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
 });
 

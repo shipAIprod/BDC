@@ -160,7 +160,6 @@ export default {
   },
   created() {
     this.submitVote = this.throttle(this._submitVote, 750);
-    this.captchaEnabled && this.$recaptchaInstance.hideBadge();
   }
 }
 </script>
