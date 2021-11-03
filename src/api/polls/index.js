@@ -1,6 +1,7 @@
+import { parseAsync } from 'json2csv';
+
 import * as pollsLib from '../../lib/polls';
 import * as gamifiedPollsLib from '../../lib/gamification/poll';
-import { parseAsync } from 'json2csv';
 
 export const allPollsGamificationResultsCSV = async (req, res, next) => {
   try {
@@ -20,14 +21,24 @@ export const allPollsGamificationResultsCSV = async (req, res, next) => {
         options
       };
     });
-    for (const id in polls) {
-      const rows = await gamifiedPollsLib.getVoteLogs(id);
-      logs.push(...rows);
+
+    const pollIds = Object.keys(polls);
+
+    while (pollIds.length) {
+      const chunks = await Promise.all(
+        pollIds.splice(0, 20).map(gamifiedPollsLib.getVoteLogs)
+      );
+
+      for (const chunk of chunks) {
+        logs.push(...chunk);
+      }
     }
+
     for (const row of logs) {
       if (!row.voterId || voterInfo[row.voterId]) continue;
       voterInfo[row.voterId] = await gamifiedPollsLib.getVoterInfo(row.voterId);
     }
+
     const csvRows = [];
     for (const voterId in voterInfo) {
       if (!voterInfo[voterId]) continue;
