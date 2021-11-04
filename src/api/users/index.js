@@ -195,7 +195,7 @@ export const saveUserTour = [
         throw new BallotError({ message: e, id: 'USER_SAVE_TOUR_CORRUPT', statusCode: 400 });
       }
 
-      await userTourLib.saveUserTour(userId, tourData);
+      await userTourLib.saveUserTour(userId, JSON.stringify(tourData));
       res.sendStatus(200);
     } catch (e) {
       next(e);
