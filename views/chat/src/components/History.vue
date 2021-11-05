@@ -456,6 +456,9 @@ export default {
     ])
   },
   watch: {
+    callRoom(newVal) {
+      console.log(newVal);
+    },
     callLocalTrack(newVal) {
       newVal && this.$refs.local.appendChild(this.localVideoTrack.attach());
     },
