@@ -68,6 +68,7 @@ export default {
 
 .modal-body {
   margin: 20px 0;
+  word-break: break-word;
 }
 
 .modal-default-button {
