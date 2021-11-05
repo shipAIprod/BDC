@@ -458,6 +458,18 @@ export default {
   watch: {
     callRoom(newVal) {
       console.log(newVal);
+
+      if (newVal) {
+        // When a Participant joins the Room, log the event.
+        newVal.on('participantConnected', (participant) => {
+          console.log('participantConnected', participant);
+        });
+
+        // When a Participant leaves the Room, detach its Tracks.
+        newVal.on('participantDisconnected', (participant) => {
+          console.log('participantDisconnected', participant);
+        });
+      }
     },
     callLocalTrack(newVal) {
       newVal && this.$refs.local.appendChild(this.localVideoTrack.attach());
