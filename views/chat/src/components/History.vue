@@ -184,7 +184,7 @@ export default {
       localTrack: false,
       remoteTrack: null,
       room: null,
-      localVideoTrack: null,
+      // localVideoTrack: null,
       muted: false,
       video: false
     }
