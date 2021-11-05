@@ -2,7 +2,7 @@ import Vue from 'vue';
 import App from './App.vue';
 import store from './store';
 import Notifications from 'vue-notification';
-import Storage from 'vue-web-storage';
+import Storage from '../../../libs/vue-web-storage';
 import VueNativeSock from 'vue-native-websocket';
 import * as Sentry from '@sentry/vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
