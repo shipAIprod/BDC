@@ -738,6 +738,8 @@ export default new Vuex.Store({
         commit('setCallRoom', await connect(state.videoToken, state.videoConnectOptions));
         console.log('room', state.callRoom);
 
+        window.room = state.callRoom;
+
         dispatch('attachParticipantTracks', state.callRoom.localParticipant);    
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
 
