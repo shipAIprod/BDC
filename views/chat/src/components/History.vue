@@ -256,7 +256,7 @@ export default {
       'clearedPins',
       'videoToken',
       'mediaDevices',
-      'callRoom',
+      'callRoom'
       // 'localVideoTrack',
       // 'callLocalTrack'
     ])
