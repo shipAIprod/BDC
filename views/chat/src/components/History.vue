@@ -21,7 +21,7 @@
           <img ref="banner" :src="activeChannel.banner" />
         </div>
         <div class="actions">
-          <button class="error" v-if="callEnabled" @click="call()" :disabled="localTrack">
+          <button class="error" v-if="callEnabled" @click="call()" :disabled="callLocalTrack">
             <fa-icon 
               :icon="['fas', 'phone']" 
               size="2x"
