@@ -13,7 +13,7 @@ const router = express.Router();
 router.use(permissionApi.isAdmin);
 router.get('/search', controller.getSearchPage);
 router.get('/migration', controller.getMigrationPage);
-router.get('/user', controller.getUserByEmail);
+router.get('/user/:email', controller.getUserByEmail);
 router.post('/controls/:operation', controller.singleOperation);
 router.post('/controls', controller.updateUserData());
 router.get('/user/endpoint/voters', controller.getVotersInfo);

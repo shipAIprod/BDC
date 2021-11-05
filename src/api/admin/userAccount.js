@@ -45,7 +45,7 @@ export const getUserByEmail = [
   queryValidator('email').isEmail(),
   async (req, res, next) => {
     try {
-      const { email } = req.query;
+      const { email } = req.params;
 
       const userData = await controller.findUserByEmail(email);
       res.send({ userData });
