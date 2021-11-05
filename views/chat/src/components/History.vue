@@ -161,6 +161,7 @@
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import VirtualList from 'vue-virtual-scroll-list';
 import { createLocalVideoTrack } from 'twilio-video';
+import { connect } from 'twilio-video';
 
 import Notification from '@/components/Notification';
 import MessageVirtualItem from '@/components/MessageVirtualItem';
