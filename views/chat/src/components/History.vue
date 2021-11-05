@@ -181,7 +181,7 @@ export default {
       sticky: true,
       identity: null,
       sid: null,
-      localTrack: false,
+      callLocalTrack: false,
       remoteTrack: null,
       room: null,
       localVideoTrack: null,
@@ -258,7 +258,7 @@ export default {
       'mediaDevices',
       'callRoom',
       // 'localVideoTrack',
-      'callLocalTrack'
+      // 'callLocalTrack'
     ])
   },
   methods: {
