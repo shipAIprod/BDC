@@ -4,7 +4,7 @@ import interServerCom from 'socket.io-redis';
 
 const rt = new SocketServer({
   transports: ['websocket', 'polling'],
-  origin: '*'
+  origin: '*:*'
 });
 rt.adapter(interServerCom({
   host: process.env.CACHE_URL,
