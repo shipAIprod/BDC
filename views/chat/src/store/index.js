@@ -70,7 +70,7 @@ export default new Vuex.Store({
     visualSettings(state) {
       return { ...state.visualSettings, ...state.hashVisualSettings };
     },
-    videoConnectOptions(state) {
+    videoConnectOptions: (state) => () => {
       return {
         logLevel: 'debug',
         bandwidthProfile: {
