@@ -463,7 +463,7 @@ export default {
         // When a Participant joins the Room, log the event.
         newVal.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
-          dispatch('attachParticipantTracks', participant);    
+          // dispatch('attachParticipantTracks', participant);    
         });
 
         // When a Participant leaves the Room, detach its Tracks.
