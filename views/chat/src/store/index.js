@@ -740,22 +740,22 @@ export default new Vuex.Store({
 
         window.room = state.callRoom;
 
-        dispatch('attachParticipantTracks', state.callRoom.localParticipant);    
+        dispatch('attachParticipantTracks', window.room.localParticipant);    
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
-
+      
         state.callRoom.participants.forEach((participant) => {
           console.log('participant', participant);
           dispatch('attachParticipantTracks', participant);
         });
 
         // When a Participant joins the Room, log the event.
-        state.callRoom.on('participantConnected', (participant) => {
+        window.room.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
           dispatch('attachParticipantTracks', participant);    
         });
 
         // When a Participant leaves the Room, detach its Tracks.
-        state.callRoom.on('participantDisconnected', (participant) => {
+        window.room.on('participantDisconnected', (participant) => {
           console.log('participantDisconnected', participant);
         });
 
