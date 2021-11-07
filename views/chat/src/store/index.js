@@ -72,7 +72,7 @@ export default new Vuex.Store({
     },
     videoConnectOptions(state) {
       return {
-        // logLevel: 'debug',
+        logLevel: 'debug',
         bandwidthProfile: {
           video: {
             dominantSpeakerPriority: 'high',
@@ -738,6 +738,7 @@ export default new Vuex.Store({
       try {
         commit('setCallRoom', await connect(state.videoToken, state.videoConnectOptions));
         console.log('room', state.callRoom);
+        console.log('videoConnectOptions', state.videoConnectOptions);
 
         window.room = state.callRoom;
 
