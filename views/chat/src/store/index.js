@@ -734,11 +734,11 @@ export default new Vuex.Store({
       let tracks = Array.from(participant.tracks.values());
       dispatch('detachTracks', tracks);
     },
-    async initCall({ commit, state, dispatch }) {
+    async initCall({ commit, state, dispatch, getters }) {
       try {
-        commit('setCallRoom', await connect(state.videoToken, state.videoConnectOptions));
+        commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
         console.log('room', state.callRoom);
-        console.log('videoConnectOptions', state.videoConnectOptions);
+        console.log('videoConnectOptions', getters.videoConnectOptions());
 
         window.room = state.callRoom;
 
