@@ -42,12 +42,14 @@
           id="home"
           role="tabpanel"
           aria-labelledby="home-tab">
-          <h5>Visualization type</h5>
+          <div v-if="pollType === 'poll'">
+            <h5>Visualization type</h5>
 
-          <vizualization-type-buttons
-            :buttonsData="buttonsData"
-            class="mb-3"
-          ></vizualization-type-buttons>
+            <vizualization-type-buttons
+              :buttonsData="buttonsData"
+              class="mb-3"
+            ></vizualization-type-buttons>
+          </div>
 
           <!-- <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
 
