@@ -1,6 +1,14 @@
 <template>
   <div class="chart-container">
-    <div class="ex-pie-chart" ref="chart"></div>
+    <div v-if="hasVotes" class="ex-pie-chart" ref="chart"></div>
+    <div class="no-votes-block">
+      <h1
+        v-if="!hasVotes"
+        :style="{ color: fontColor }"
+      >
+        There are no votes yet
+      </h1>
+    </div>
     <div class="legend">
       <div
         v-for="(item, index) in legendData"
@@ -48,6 +56,9 @@ export default {
     ...mapGetters('poll', ['options', 'vizualizationType']),
     isDonut() {
       return this.vizualizationType === 'donut';
+    },
+    hasVotes() {
+      return this.options.some(option => option.displayPercent > 0);
     }
   },
   methods: {
@@ -133,6 +144,14 @@ export default {
   height: calc(100vh - 210px);
   display: flex;
   align-items: center;
+
+  .no-votes-block {
+    width: 100%;
+
+    h1 {
+      font-weight: 600;
+    }
+  }
 }
 .ex-pie-chart {
   width: 100%;
