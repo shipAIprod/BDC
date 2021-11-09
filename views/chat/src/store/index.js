@@ -734,7 +734,7 @@ export default new Vuex.Store({
       let tracks = Array.from(participant.tracks.values());
       dispatch('detachTracks', tracks);
     },
-    async initCall({ commit, state, dispatch, getters }) {
+    async initCall({ commit, state, dispatch, getters }, { isAnswer }) {
       try {
         commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
         console.log('room', state.callRoom);
@@ -768,8 +768,8 @@ export default new Vuex.Store({
           commit('setCallLocalTrack', true);
 
           dispatch('sendMessage', {
-            message: `has initiated an audio/video call`,
-            isCall: true,
+            message: isAnswer ? 'has answered the call' : `has initiated a call`,
+            isCall: !isAnswer,
             isNotification: true
           });
         }

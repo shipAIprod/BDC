@@ -265,7 +265,7 @@ export default {
       });
     },
     async answerCall() {
-      this.initCall();
+      this.initCall({ isAnswer });
     },
     async pin() {
       try {
