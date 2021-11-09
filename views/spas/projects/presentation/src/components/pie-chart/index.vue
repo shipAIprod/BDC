@@ -1,11 +1,8 @@
 <template>
   <div class="chart-container">
     <div v-if="hasVotes" class="ex-pie-chart" ref="chart"></div>
-    <div class="no-votes-block">
-      <h1
-        v-if="!hasVotes"
-        :style="{ color: fontColor }"
-      >
+    <div v-if="!hasVotes" class="no-votes-block">
+      <h1 :style="{ color: fontColor }">
         There are no votes yet
       </h1>
     </div>
