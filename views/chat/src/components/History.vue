@@ -255,6 +255,9 @@ export default {
     ])
   },
   methods: {
+    ...mapMutations([
+      'setLocalVideoTrack'
+    ]),
     ...mapActions([
       'sendMessage',
       'getTracks',
@@ -283,7 +286,7 @@ export default {
           }
         });
       } else {
-        this.localVideoTrack = await createLocalVideoTrack(this.videoConnectOptions.video);
+        this.setLocalVideoTrack(await createLocalVideoTrack(this.videoConnectOptions.video));
         await this.callRoom.localParticipant.publishTrack(this.localVideoTrack);
         this.$refs.local.appendChild(this.localVideoTrack.attach());
       }
