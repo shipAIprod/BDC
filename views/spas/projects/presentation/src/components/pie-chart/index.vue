@@ -157,7 +157,6 @@ export default {
 
   .legend-item {
     display: flex;
-    // justify-content: space-around;
     width: 100%;
     border-radius: 10px;
     background-color: #fff;
