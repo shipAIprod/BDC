@@ -279,6 +279,7 @@ export default {
       this.video = !this.video;
       if (this.video) {
         this.getTracks(this.callRoom.localParticipant).forEach((track) => {
+          console.log('toggleVideo', track);
           if (track.kind === 'video') {
             this.localVideoTrack.stop();
             this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
