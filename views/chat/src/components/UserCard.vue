@@ -39,7 +39,7 @@
       <div v-if="showDirectMessageButton" class="actions">
         <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
         <div class="spacer"></div>
-        <a class="button" @click="setActiveChannelById(user.channelId); initCall(); return false;">Call</a>
+        <a class="button" @click="setActiveChannelById(user.channelId); initCall({}); return false;">Call</a>
       </div>
     </div>
   </div>
