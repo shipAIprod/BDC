@@ -46,7 +46,7 @@
         <div class="spacer"></div>
         <a class="button" @click="setActiveChannelById(user.channelId); initCall({}); return false;">
           <fa-icon 
-            :icon="['fas', 'microphone-alt']" 
+            :icon="['fas', 'phone']" 
             size="2x"
           />
         </a>
@@ -171,7 +171,7 @@ hr {
   a.button {
     display: table-cell;
     margin: 0 0 0 0;
-    width: 100%;
+    width: 33%;
     font-size: 10px;
     font-family: "Poppins";
     text-align: center;
@@ -184,6 +184,11 @@ hr {
     border: 0;
     background: #2bbd7e;
     cursor: pointer;
+
+    > * {
+      position: relative;
+      top: 6px;
+    }
   }
 }
 </style>
