@@ -89,7 +89,7 @@ export default {
       return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
     },
     callEnabled() {
-      console.log(this.user, this.activeUser);
+      console.log(this.user.uuid, this.activeUser.uuid, this.user.uuid !== this.activeUser.uuid);
       return this.user.channelId !== this.activeUser.channelId;
     }
     // formattedPhone() {
