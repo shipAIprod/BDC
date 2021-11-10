@@ -43,14 +43,14 @@
             size="2x"
           />
         </a>
-        <div class="spacer"></div>
+        <div class="spacer" v-if="callEnabled"></div>
         <a class="button" v-if="callEnabled" @click="setActiveChannelById(user.channelId); initCall({ audio: true }); return false;">
           <fa-icon 
             :icon="['fas', 'phone']" 
             size="2x"
           />
         </a>
-        <div class="spacer"></div>
+        <div class="spacer" v-if="callEnabled"></div>
         <a class="button" v-if="callEnabled" @click="setActiveChannelById(user.channelId); initCall({ video: true, audio: true }); return false;">
           <fa-icon 
             :icon="['fas', 'video']" 
@@ -176,7 +176,8 @@ hr {
   a.button {
     display: table-cell;
     margin: 0 0 0 0;
-    width: 33%;
+    min-width: 33%;
+    width: 100%;
     font-size: 8px;
     font-family: "Poppins";
     text-align: center;
