@@ -737,7 +737,7 @@ export default new Vuex.Store({
     async initCall({ commit, state, dispatch, getters }, { isAnswer, audio, video }) {
       try {
         commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
-        console.log('room', state.callRoom);
+        console.log('room', state.callRoom, audio, video);
         console.log('videoConnectOptions', getters.videoConnectOptions());
 
         window.room = state.callRoom;

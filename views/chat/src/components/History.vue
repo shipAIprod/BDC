@@ -21,15 +21,15 @@
           <img ref="banner" :src="activeChannel.banner" />
         </div>
         <div class="actions">
-          <button class="error" v-if="callEnabled" @click="call()" :disabled="callLocalTrack">
+          <button class="error" v-if="callEnabled" @click="this.initCall({ audio: true });" :disabled="callLocalTrack">
             <fa-icon 
               :icon="['fas', 'phone']" 
               size="2x"
             />
           </button>
-          <button class="error" v-if="callEnabled" @click="call()" :disabled="callLocalTrack">
+          <button class="error" v-if="callEnabled" @click="this.initCall({ audio: true, video: true });" :disabled="callLocalTrack">
             <fa-icon 
-              :icon="['fas', 'phone']" 
+              :icon="['fas', 'video']" 
               size="2x"
             />
           </button>
@@ -316,9 +316,6 @@ export default {
         isNotification: true
       });
     },
-    async call() {
-      this.initCall({ audio: true, video: true });
-    },
     async loadNextPage() {
       if (this.fetching || this.activeChannel.doneFetching) {
         return;
@@ -485,6 +482,7 @@ section {
     display: table-cell;
     vertical-align: middle;
     font-size: 0;
+    white-space: nowrap;
 
     button {
       border: 0;
@@ -494,9 +492,15 @@ section {
       font-size: 8px;
       cursor: pointer;
       background: rgba(234, 235, 239, 0.5);
+      margin-left: 6px;
+      display: inline-block;
 
       &:hover {
         background: #eaebef;
+      }
+      
+      &:first-child {
+        margin-left: 0;
       }
     }
   }

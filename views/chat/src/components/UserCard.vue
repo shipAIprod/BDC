@@ -82,7 +82,8 @@ export default {
       'visualSettings'
     ]),
     ...mapState([
-      'activeChannel'
+      'activeChannel',
+      'activeUser'
     ]),
     showDirectMessageButton() {
       return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
