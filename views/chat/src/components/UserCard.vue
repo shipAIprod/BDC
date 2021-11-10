@@ -172,7 +172,7 @@ hr {
     display: table-cell;
     margin: 0 0 0 0;
     width: 33%;
-    font-size: 10px;
+    font-size: 8px;
     font-family: "Poppins";
     text-align: center;
     height: 30px;
@@ -187,7 +187,7 @@ hr {
 
     > * {
       position: relative;
-      top: 6px;
+      top: 3px;
     }
   }
 }
