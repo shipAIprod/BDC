@@ -37,9 +37,26 @@
       <hr v-if="showDirectMessageButton" />
 
       <div v-if="showDirectMessageButton" class="actions">
-        <a class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+        <a class="button" @click="setActiveChannelById(user.channelId); return false;">
+          <fa-icon 
+            :icon="['fas', 'comments']" 
+            size="2x"
+          />
+        </a>
         <div class="spacer"></div>
-        <a class="button" @click="setActiveChannelById(user.channelId); initCall({}); return false;">Call</a>
+        <a class="button" @click="setActiveChannelById(user.channelId); initCall({}); return false;">
+          <fa-icon 
+            :icon="['fas', 'microphone-alt']" 
+            size="2x"
+          />
+        </a>
+        <div class="spacer"></div>
+        <a class="button" @click="setActiveChannelById(user.channelId); initCall({ video: true, audio: true }); return false;">
+          <fa-icon 
+            :icon="['fas', 'video']" 
+            size="2x"
+          />
+        </a>
       </div>
     </div>
   </div>
