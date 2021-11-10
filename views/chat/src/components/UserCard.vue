@@ -44,14 +44,14 @@
           />
         </a>
         <div class="spacer"></div>
-        <a class="button" @click="setActiveChannelById(user.channelId); initCall({}); return false;">
+        <a class="button" @click="setActiveChannelById(user.channelId); initCall({ audio: true }); return false;" :disabled="!callEnabled">
           <fa-icon 
             :icon="['fas', 'phone']" 
             size="2x"
           />
         </a>
         <div class="spacer"></div>
-        <a class="button" @click="setActiveChannelById(user.channelId); initCall({ video: true, audio: true }); return false;">
+        <a class="button" @click="setActiveChannelById(user.channelId); initCall({ video: true, audio: true }); return false;" :disabled="!callEnabled">
           <fa-icon 
             :icon="['fas', 'video']" 
             size="2x"
@@ -86,7 +86,10 @@ export default {
     ]),
     showDirectMessageButton() {
       return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
-    }
+    },
+    callEnabled() {
+      return this.activeChannel.type === 'direct' && this.activeChannel.id !== this.activeUser.channelId;
+    },
     // formattedPhone() {
     //   return this.user.phone && this.user.phone.replace(/[^0-9]/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
     // }

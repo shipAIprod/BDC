@@ -27,6 +27,12 @@
               size="2x"
             />
           </button>
+          <button class="error" v-if="callEnabled" @click="call()" :disabled="callLocalTrack">
+            <fa-icon 
+              :icon="['fas', 'phone']" 
+              size="2x"
+            />
+          </button>
         </div>
       </div>
     </div>
@@ -311,7 +317,7 @@ export default {
       });
     },
     async call() {
-      this.initCall({});
+      this.initCall({ audio: true, video: true });
     },
     async loadNextPage() {
       if (this.fetching || this.activeChannel.doneFetching) {
