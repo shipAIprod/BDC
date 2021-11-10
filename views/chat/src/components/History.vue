@@ -21,13 +21,13 @@
           <img ref="banner" :src="activeChannel.banner" />
         </div>
         <div class="actions">
-          <button class="error" v-if="callEnabled" @click="this.initCall({ audio: true });" :disabled="callLocalTrack">
+          <button class="error" v-if="callEnabled" @click="initCall({ audio: true });" :disabled="callLocalTrack">
             <fa-icon 
               :icon="['fas', 'phone']" 
               size="2x"
             />
           </button>
-          <button class="error" v-if="callEnabled" @click="this.initCall({ audio: true, video: true });" :disabled="callLocalTrack">
+          <button class="error" v-if="callEnabled" @click="initCall({ audio: true, video: true });" :disabled="callLocalTrack">
             <fa-icon 
               :icon="['fas', 'video']" 
               size="2x"
