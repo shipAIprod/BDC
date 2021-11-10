@@ -44,14 +44,14 @@
           />
         </a>
         <div class="spacer"></div>
-        <a class="button" @click="setActiveChannelById(user.channelId); initCall({ audio: true }); return false;" :disabled="!callEnabled">
+        <a class="button" v-if="callEnabled" @click="setActiveChannelById(user.channelId); initCall({ audio: true }); return false;">
           <fa-icon 
             :icon="['fas', 'phone']" 
             size="2x"
           />
         </a>
         <div class="spacer"></div>
-        <a class="button" @click="setActiveChannelById(user.channelId); initCall({ video: true, audio: true }); return false;" :disabled="!callEnabled">
+        <a class="button" v-if="callEnabled" @click="setActiveChannelById(user.channelId); initCall({ video: true, audio: true }); return false;">
           <fa-icon 
             :icon="['fas', 'video']" 
             size="2x"
