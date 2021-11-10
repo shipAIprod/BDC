@@ -82,13 +82,14 @@ export default {
       'visualSettings'
     ]),
     ...mapState([
-      'activeChannel',
-      'activeUser'
+      'uuid',
+      'activeChannel'
     ]),
     showDirectMessageButton() {
       return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
     },
     callEnabled() {
+      console.log(this.user.uuid !== this.uuid)
       return this.user.uuid !== this.uuid;
     }
     // formattedPhone() {
