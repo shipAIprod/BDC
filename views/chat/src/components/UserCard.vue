@@ -89,7 +89,7 @@ export default {
     },
     callEnabled() {
       return this.activeChannel.type === 'direct' && this.activeChannel.id !== this.activeUser.channelId;
-    },
+    }
     // formattedPhone() {
     //   return this.user.phone && this.user.phone.replace(/[^0-9]/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
     // }
