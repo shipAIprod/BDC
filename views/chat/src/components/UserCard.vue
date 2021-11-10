@@ -172,10 +172,10 @@ hr {
     display: table-cell;
     margin: 0 0 0 0;
     width: 100%;
-    font-size: 16px;
+    font-size: 10px;
     font-family: "Poppins";
     text-align: center;
-    height: 40px;
+    height: 30px;
     line-height: 40px;
     padding: 0 15px;
     color: #fff;
