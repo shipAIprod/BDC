@@ -21,13 +21,13 @@
           <img ref="banner" :src="activeChannel.banner" />
         </div>
         <div class="actions">
-          <button class="error" v-if="callEnabled" @click="initCall({ audio: true });" :disabled="callLocalTrack">
+          <button class="error" v-if="callEnabled" @click="call({ audio: true });" :disabled="callLocalTrack">
             <fa-icon 
               :icon="['fas', 'phone']" 
               size="2x"
             />
           </button>
-          <button class="error" v-if="callEnabled" @click="initCall({ audio: true, video: true });" :disabled="callLocalTrack">
+          <button class="error" v-if="callEnabled" @click="call({ audio: true, video: true });" :disabled="callLocalTrack">
             <fa-icon 
               :icon="['fas', 'video']" 
               size="2x"
@@ -247,7 +247,8 @@ export default {
     },
     ...mapGetters([
       'visualSettings',
-      'videoConnectOptions'
+      'videoConnectOptions',
+      'hasVideoOrAudioInput'
     ]),
     ...mapState([
       'activeChannel',
@@ -269,6 +270,19 @@ export default {
       'getTracks',
       'initCall'
     ]),
+    call({ audio, video }) {
+      if (this.hasVideoOrAudioInput) {
+        this.initCall({ audio, video });
+      } else {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Not Found',
+          text: 'Unable to find audio or video devices to begin call. Please check your browser settings.',
+          duration: 5000
+        })
+      }
+    },
     toggleMute() {
       this.muted = !this.muted;
       this.getTracks(this.callRoom.localParticipant).forEach((track) => {
