@@ -744,6 +744,18 @@ ul {
     ul {
       width: 100%;
     }
+    margin-top: 0;
+  }
+}
+@media screen and (max-width: 768px) {
+  .style-covenant {
+    section {
+      max-width: 550px;
+      padding: 10px 15px;
+    }
+    .swpoll-vote {
+      padding: 10px 10px;
+    }
   }
 }
 </style>
