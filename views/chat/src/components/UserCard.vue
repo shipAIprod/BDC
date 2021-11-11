@@ -44,14 +44,14 @@
           />
         </a>
         <div class="spacer" v-if="callEnabled"></div>
-        <a class="button" v-if="callEnabled" @click="setActiveChannelById(user.channelId); initCall({ audio: true }); return false;">
+        <a class="button" v-if="callEnabled" @click="call({ audio: true }); return false;">
           <fa-icon 
             :icon="['fas', 'phone']" 
             size="2x"
           />
         </a>
         <div class="spacer" v-if="callEnabled"></div>
-        <a class="button" v-if="callEnabled" @click="setActiveChannelById(user.channelId); initCall({ video: true, audio: true }); return false;">
+        <a class="button" v-if="callEnabled" @click="call({ video: true, audio: true }); return false;">
           <fa-icon 
             :icon="['fas', 'video']" 
             size="2x"
@@ -79,7 +79,8 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'visualSettings'
+      'visualSettings',
+      'hasVideoOrAudioInput'
     ]),
     ...mapState([
       'uuid',
@@ -100,7 +101,21 @@ export default {
     ...mapActions([
       'setActiveChannelById',
       'initCall'
-    ])
+    ]),
+    call({ audio, video }) {
+      if (this.hasVideoOrAudioInput) {
+        this.setActiveChannelById(this.user.channelId);
+        this.initCall({ audio, video });
+      } else {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Not Found',
+          text: 'Unable to find audio or video devices to begin call. Please check your browser settings.',
+          duration: 5000
+        })
+      }
+    }
   }
 }
 </script>
