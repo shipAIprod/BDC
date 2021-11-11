@@ -280,7 +280,7 @@ export default {
           title: 'Audio/Video Not Found',
           text: 'Unable to find audio or video devices to begin call. Please check your browser settings.',
           duration: 5000
-        })
+        });
       }
     },
     toggleMute() {

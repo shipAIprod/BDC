@@ -222,7 +222,8 @@ export default {
     },
     ...mapGetters([
       'visualSettings',
-      'messageActionsById'
+      'messageActionsById',
+      'hasVideoOrAudioInput'
     ]),
     ...mapState([
       'demoMode',
@@ -265,7 +266,17 @@ export default {
       });
     },
     async answerCall() {
-      this.initCall({ isAnswer: true, audio: true, video: true });
+      if (this.hasVideoOrAudioInput) {
+        this.initCall({ isAnswer: true, audio: true, video: true });
+      } else {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Not Found',
+          text: 'Unable to find audio or video devices to begin call. Please check your browser settings.',
+          duration: 5000
+        });
+      }
     },
     async pin() {
       try {
