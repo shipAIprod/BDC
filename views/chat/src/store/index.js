@@ -73,6 +73,7 @@ export default new Vuex.Store({
     videoConnectOptions: (state) => () => {
       const videoInput = state.mediaDevices.find((device) => device.kind === 'videoinput');
       const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
+      console.log(videoInput, audioInput)
       return {
         // logLevel: 'debug',
         bandwidthProfile: {
