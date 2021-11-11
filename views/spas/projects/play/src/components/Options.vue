@@ -721,7 +721,7 @@ ul {
   }
   .show-results {
     .text p {
-      top: -30px;
+      top: -25px;
       position: relative;
       color: var(--text-color) !important;
     }
@@ -748,6 +748,9 @@ ul {
   &.isHorizontal section {
     margin-top: 0;
   }
+  &.isHorizontal .show-results {
+    margin-top: 30px;
+  }
 }
 @media screen and (max-width: 768px) {
   .style-covenant {
@@ -757,6 +760,13 @@ ul {
     }
     .swpoll-vote {
       padding: 10px 10px;
+    }
+    .show-results {
+      .swpoll-vote {
+        height: 16px;
+        padding: 0;
+        margin: 0 20px;
+      }
     }
   }
 }
