@@ -798,7 +798,7 @@ export default new Vuex.Store({
     async createAdminAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/action`, {
         type,
-        valueF
+        value
       }, {
         headers: {
           Authorization: `Bearer ${state.token}`
