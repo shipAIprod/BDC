@@ -165,7 +165,6 @@ export default new Vuex.Store({
       state.videoToken = token;
     },
     setMediaDevices(state, devices) {
-      console.log('devices', devices);
       state.mediaDevices = devices;
     },
     setCallRoom(state, callRoom) {
@@ -687,6 +686,8 @@ export default new Vuex.Store({
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
       console.log(token);
       commit('setVideoToken', token);
+      console.log('a', navigator.mediaDevices);
+      console.log('b', navigator.mediaDevices.enumerateDevices);
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
     getTracks(obj, participant) {
