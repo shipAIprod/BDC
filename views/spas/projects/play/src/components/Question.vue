@@ -101,5 +101,13 @@ h2 {
     }
   }
 }
+@media only screen and (max-width: 567px) {
+  .style-covenant {
+    h2 {
+      font-size: 1.2rem;
+      line-height: 1em;
+    }
+  }
+}
 
 </style>

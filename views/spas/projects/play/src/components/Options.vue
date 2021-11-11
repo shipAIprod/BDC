@@ -768,6 +768,28 @@ ul {
         margin: 0 20px;
       }
     }
+    &.isHorizontal .show-results {
+      margin-top: 25px;
+    }
+  }
+}
+@media only screen and (max-width: 567px) {
+  .style-covenant {
+    .swpoll-vote {
+      padding: 5px 9px;
+      .text p {
+        font-size: 12px;
+      }
+    }
+    section {
+      padding: 10px 0;
+    }
+    .show-results .swpoll-vote {
+      margin: 0 10px;
+      .text p {
+        top: -20px;
+      }
+    }
   }
 }
 </style>
