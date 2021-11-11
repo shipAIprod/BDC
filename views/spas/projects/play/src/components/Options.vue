@@ -751,6 +751,14 @@ ul {
   &.isHorizontal .show-results {
     margin-top: 30px;
   }
+  .has-voted .correct {
+    .swbar {
+      background-color: transparent;
+      .swbar-bar {
+        background-color: var(--result-bar-correct-bg) !important;
+      }
+    }
+  }
 }
 @media screen and (max-width: 768px) {
   .style-covenant {
