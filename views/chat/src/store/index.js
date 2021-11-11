@@ -165,6 +165,7 @@ export default new Vuex.Store({
       state.videoToken = token;
     },
     setMediaDevices(state, devices) {
+      console.log('devices', devices);
       state.mediaDevices = devices;
     },
     setCallRoom(state, callRoom) {
