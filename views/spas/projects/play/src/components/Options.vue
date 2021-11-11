@@ -144,7 +144,7 @@ export default {
         await this.$recaptchaLoaded();
         recaptchaToken = await this.$recaptcha('vote');
       }
-      
+
       this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
         recaptchaToken,
@@ -701,5 +701,49 @@ ul {
 
 .style-veev section ul .swpoll-vote .text {
   white-space: normal;
+}
+
+.style-covenant {
+  .swpoll-vote {
+    border: none;
+    .text {
+      padding-right: 0;
+    }
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-align: center;
+  }
+  .swpoll-vote:hover,
+  .swpoll-vote:active {
+    transform: scale(1.05);
+    box-shadow: none;
+  }
+  .show-results {
+    .text p {
+      top: -30px;
+      position: relative;
+      color: var(--text-color) !important;
+    }
+    .swpoll-vote {
+      height: 16px;
+      padding: 0;
+      margin: 0 40px;
+    }
+    .swperc {
+      display: none;
+    }
+  }
+  section {
+    max-width: 720px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 35px;
+    ul {
+      width: 100%;
+    }
+  }
 }
 </style>
