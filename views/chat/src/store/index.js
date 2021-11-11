@@ -71,6 +71,8 @@ export default new Vuex.Store({
       return { ...state.visualSettings, ...state.hashVisualSettings };
     },
     videoConnectOptions: (state) => () => {
+      const videoInput = state.mediaDevices.find((device) => device.kind === 'videoinput');
+      const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
       return {
         // logLevel: 'debug',
         bandwidthProfile: {
@@ -87,19 +89,19 @@ export default new Vuex.Store({
           codec: 'VP8',
           simulcast: true
         }],
-        video: { 
+        video: videoInput ? { 
           height: 720,
           frameRate: 24,
           width: 1280,
           deviceId: { 
-            exact: (state.mediaDevices.find((device) => device.kind === 'videoinput') || {}).deviceId
+            exact: videoInput.deviceId
           }
-        },
-        audio: {
+        } : false,
+        audio: audioInput ? {
           deviceId: { 
-            exact: (state.mediaDevices.find((device) => device.kind === 'audioinput') || {}).deviceId
-          } 
-        },
+            exact: audioInput.deviceId
+          }
+        } : false,
         name: (state.activeChannel || {}).id
       }
     },
@@ -686,9 +688,6 @@ export default new Vuex.Store({
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
       console.log(token);
       commit('setVideoToken', token);
-      console.log('a', navigator.mediaDevices);
-      console.log('b', navigator.mediaDevices.enumerateDevices);
-      console.log('c', await navigator.mediaDevices.enumerateDevices());
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
     getTracks(obj, participant) {
