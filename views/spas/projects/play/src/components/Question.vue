@@ -85,4 +85,9 @@ h2 {
     }
   }
 }
+.style-covenant {
+  .show-results h2 {
+    display: none;
+  }
+}
 </style>
