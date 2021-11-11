@@ -89,6 +89,9 @@ h2 {
   .show-results h2 {
     display: none;
   }
+  &.isHorizontal section {
+    margin-bottom: 0;
+  }
 }
 @media screen and (max-width: 768px) {
   .style-covenant {
