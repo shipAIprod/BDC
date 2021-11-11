@@ -688,6 +688,7 @@ export default new Vuex.Store({
       commit('setVideoToken', token);
       console.log('a', navigator.mediaDevices);
       console.log('b', navigator.mediaDevices.enumerateDevices);
+      console.log('c', await navigator.mediaDevices.enumerateDevices());
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
     getTracks(obj, participant) {
