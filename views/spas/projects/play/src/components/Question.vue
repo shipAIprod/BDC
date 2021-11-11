@@ -90,4 +90,19 @@ h2 {
     display: none;
   }
 }
+@media screen and (min-width: 700px) {
+  .style-covenant {
+    .isHorizontal h2 {
+      font-size: 1.6em;
+    }
+  }
+}
+
+@media screen and (max-width: 745px) {
+  .style-covenant {
+    .isHorizontal h2 {
+      font-size: 1.8rem;
+    }
+  }
+}
 </style>
