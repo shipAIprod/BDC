@@ -744,6 +744,8 @@ ul {
     ul {
       width: 100%;
     }
+  }
+  &.isHorizontal section {
     margin-top: 0;
   }
 }
