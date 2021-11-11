@@ -95,7 +95,7 @@ export default new Vuex.Store({
           codec: 'VP8',
           simulcast: true
         }],
-        video: videoInput ? { 
+        video: (videoInput && videoInput.deviceId) ? { 
           height: 720,
           frameRate: 24,
           width: 1280,
@@ -103,7 +103,7 @@ export default new Vuex.Store({
             exact: videoInput.deviceId
           }
         } : false,
-        audio: audioInput ? {
+        audio: (audioInput && audioInput.deviceId) ? {
           deviceId: { 
             exact: audioInput.deviceId
           }
