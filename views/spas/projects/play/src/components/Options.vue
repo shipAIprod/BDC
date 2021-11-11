@@ -728,7 +728,7 @@ ul {
     .swpoll-vote {
       height: 16px;
       padding: 0;
-      margin: 0 40px;
+      margin: 0 22px;
     }
     .swperc {
       display: none;
@@ -793,7 +793,7 @@ ul {
       padding: 10px 0;
     }
     .show-results .swpoll-vote {
-      margin: 0 10px;
+      margin: 0 3px;
       .text p {
         top: -20px;
       }
