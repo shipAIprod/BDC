@@ -451,8 +451,8 @@ export default {
   .style-covenant {
     --font-body: Open Sans, Helvetica Neue, Helvetica, Arial, sans-serif;
     --font-head: Open Sans, Helvetica Neue, Helvetica, Arial, sans-serif;
-    --question-fontsize: 1.8em;
-    --question-hor-fontsize: 1.8em;
+    --question-fontsize: 1.9em;
+    --question-hor-fontsize: 1.9em;
     --answer-hor-fontsize: 1.1em;
     background-image: url("~@/assets/img/covenant-bg.jpg");
     background-repeat: no-repeat;
