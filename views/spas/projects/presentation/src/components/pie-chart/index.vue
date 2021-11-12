@@ -2,9 +2,9 @@
   <div class="chart-container">
     <div v-if="hasVotes" class="ex-pie-chart" ref="chart"></div>
     <div v-if="!hasVotes" class="no-votes-block">
-      <h1 :style="{ color: fontColor }">
+      <h3 :style="{ color: fontColor }">
         There are no votes yet
-      </h1>
+      </h3>
     </div>
     <div class="legend">
       <div
@@ -145,8 +145,8 @@ export default {
   .no-votes-block {
     width: 100%;
 
-    h1 {
-      font-weight: 600;
+    h3 {
+      text-align: center;
     }
   }
 }
