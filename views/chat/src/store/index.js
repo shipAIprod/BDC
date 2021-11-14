@@ -697,11 +697,11 @@ export default new Vuex.Store({
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
     getTracks(obj, participant) {
-      console.log(participant.tracks.values())
       return Array.from(participant.tracks.values()).filter((publication) => {
-        console.log('publication', publication);
+        console.log('publication', publication.track);
         return publication.track;
       }).map((publication) => {
+        console.log('publication', publication.track);
         return publication.track;
       });
     },
