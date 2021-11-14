@@ -699,6 +699,7 @@ export default new Vuex.Store({
     getTracks(obj, participant) {
       console.log(participant.tracks.values())
       return Array.from(participant.tracks.values()).filter((publication) => {
+        console.log('publication', publication);
         return publication.track;
       }).map((publication) => {
         return publication.track;
