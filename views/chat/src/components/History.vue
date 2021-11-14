@@ -766,7 +766,8 @@ p.empty {
 
   > .inner {
     position: relative;
-    padding-bottom: 56.25%;
+    // padding-bottom: 56.25%;
+    height: 100%;
     box-sizing: border-box;
   }
 
