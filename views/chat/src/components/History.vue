@@ -296,20 +296,24 @@ export default {
       });
     },
     async toggleVideo() {
-      this.video = !this.video;
-      if (this.video) {
-        this.getTracks(this.callRoom.localParticipant).forEach((track) => {
-          console.log('toggleVideo', track);
-          if (track.kind === 'video') {
-            this.localVideoTrack.stop();
-            this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
-            this.$refs.local.innerHTML = '';
-          }
-        });
-      } else {
-        this.setLocalVideoTrack(await createLocalVideoTrack(this.videoConnectOptions.video));
-        await this.callRoom.localParticipant.publishTrack(this.localVideoTrack);
-        this.$refs.local.appendChild(this.localVideoTrack.attach());
+      try {
+        this.video = !this.video;
+        if (this.video) {
+          this.getTracks(this.callRoom.localParticipant).forEach((track) => {
+            console.log('toggleVideo', track);
+            if (track.kind === 'video') {
+              this.localVideoTrack.stop();
+              this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
+              this.$refs.local.innerHTML = '';
+            }
+          });
+        } else {
+          this.setLocalVideoTrack(await createLocalVideoTrack(this.videoConnectOptions.video));
+          await this.callRoom.localParticipant.publishTrack(this.localVideoTrack);
+          this.$refs.local.appendChild(this.localVideoTrack.attach());
+        }
+      } catch(e) {
+        console.error(e);
       }
     },
     clear(actionId) {
