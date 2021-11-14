@@ -1,6 +1,6 @@
 <template>
   <section>
-    <div class="header" :style="{
+    <div class="header" :class="{ 'in-call': callLocalTrack }" :style="{
       borderTopColor: visualSettings.channelHeaderBackgroundColor,
       borderTopWidth: visualSettings.channelHeaderBorderWidth,
       borderBottomColor: visualSettings.channelHeaderBorderColor, 
@@ -81,7 +81,7 @@
       </div>
     </div>
     
-    <div class="camera" :class="{ 'in-call': callLocalTrack }">
+    <div class="camera">
       <div class="inner">
         <div class="remote" ref="remote"></div>
         <div class="local" ref="local"></div>
@@ -749,10 +749,10 @@ p.empty {
 
 .camera {
   position: fixed;
-  top: 64px;
-  right: 34px;
+  top: 73px;
+  right: 300px;
   left: 270px;
-  // bottom: 150px;
+  bottom: 80px;
   z-index: 2;
   display: none;
   background: rgba(0,0,0,1);
@@ -865,8 +865,16 @@ p.empty {
       object-fit: contain;  
     }
   }
+}
 
-  &.in-call {
+.in-call {
+
+  .messages {
+    width: 300px;
+    left: auto;
+  }
+
+  .camera {
     display: block;
   }
 }
