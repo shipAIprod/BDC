@@ -1,6 +1,6 @@
 <template>
-  <section>
-    <div class="header" :class="{ 'in-call': callLocalTrack }" :style="{
+  <section :class="{ 'in-call': callLocalTrack }" >
+    <div class="header" :style="{
       borderTopColor: visualSettings.channelHeaderBackgroundColor,
       borderTopWidth: visualSettings.channelHeaderBorderWidth,
       borderBottomColor: visualSettings.channelHeaderBorderColor, 
