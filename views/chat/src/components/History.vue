@@ -283,9 +283,9 @@ export default {
         });
       }
     },
-    toggleMute() {
+    async toggleMute() {
       this.muted = !this.muted;
-      this.getTracks(this.callRoom.localParticipant).forEach((track) => {
+      (await this.getTracks(this.callRoom.localParticipant)).forEach((track) => {
         if (track.kind === 'audio') {
           if (this.muted) {
             track.disable();
@@ -300,7 +300,7 @@ export default {
         this.video = !this.video;
         if (this.video) {
           console.log(await this.getTracks(this.callRoom.localParticipant));
-          await this.getTracks(this.callRoom.localParticipant).forEach((track) => {
+          (await this.getTracks(this.callRoom.localParticipant)).forEach((track) => {
             console.log('toggleVideo', track);
             if (track.kind === 'video') {
               this.localVideoTrack.stop();
