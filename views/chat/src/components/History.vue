@@ -774,8 +774,8 @@ p.empty {
   .notification-block {
     position: absolute;
     top: 0;
-    right: 0;
-    left: 0;
+    right: 20px;
+    left: 20px;
     bottom: 0;
 
     .v-align {
