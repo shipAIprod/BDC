@@ -299,8 +299,8 @@ export default {
       try {
         this.video = !this.video;
         if (this.video) {
-          console.log(this.getTracks(this.callRoom.localParticipant));
-          this.getTracks(this.callRoom.localParticipant).forEach((track) => {
+          console.log(await this.getTracks(this.callRoom.localParticipant));
+          await this.getTracks(this.callRoom.localParticipant).forEach((track) => {
             console.log('toggleVideo', track);
             if (track.kind === 'video') {
               this.localVideoTrack.stop();
