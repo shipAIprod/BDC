@@ -110,7 +110,7 @@
                 size="2x"
               />
             </button>
-            <button @click="hangUp()" class="error">
+            <button @click="hangUp({})" class="error">
               <fa-icon 
                 :icon="['fas', 'phone-slash']" 
                 size="2x"
@@ -299,9 +299,7 @@ export default {
       try {
         this.video = !this.video;
         if (this.video) {
-          console.log(await this.getTracks(this.callRoom.localParticipant));
           (await this.getTracks(this.callRoom.localParticipant)).forEach((track) => {
-            console.log('toggleVideo', track);
             if (track.kind === 'video') {
               this.localVideoTrack.stop();
               this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
@@ -323,14 +321,14 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
-    hangUp() {
+    hangUp({ otherHungUp }) {
       this.callRoom && this.callRoom.disconnect();
       this.localVideoTrack.stop();
       this.setCallLocalTrack(false);
       this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
       this.$refs.local.innerHTML = '';
 
-      this.sendMessage({
+      !otherHungUp && this.sendMessage({
         message: `has ended the call`,
         isNotification: true
       });
@@ -393,7 +391,11 @@ export default {
   },
   watch: {
     callLocalTrack(newVal) {
-      newVal && this.$refs.local.appendChild(this.localVideoTrack.attach());
+      if (newVal) {
+        this.$refs.local.appendChild(this.localVideoTrack.attach());
+      } else {
+        this.hangUp({ otherHungUp: true });
+      }
     },
     activeChannel() {
       this.fetching = true;

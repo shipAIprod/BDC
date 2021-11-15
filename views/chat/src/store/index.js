@@ -705,12 +705,10 @@ export default new Vuex.Store({
     },
     attachTracks({ state }, publication) {
       publication.on('subscribed', track => {
-        console.log('subscribed', track);
         state.callRemoteRef.appendChild(track.attach());
       });
 
       publication.on('unsubscribed', track => {
-        console.log('unsubscribed', track);
         track.detach().forEach(function(element) {
           element.remove();
         });
@@ -725,12 +723,10 @@ export default new Vuex.Store({
     },  
     attachParticipantTracks({ dispatch }, participant) {
       participant.tracks.forEach(publication => {
-        console.log('attachTracks', publication);
         dispatch('attachTracks', publication);
       });
 
       participant.on('trackPublished', publication => {
-        console.log('trackPublished', publication);
         dispatch('attachTracks', publication);
       });
 
@@ -744,23 +740,20 @@ export default new Vuex.Store({
     },
     async initCall({ commit, state, dispatch, getters }, { isAnswer, audio, video }) {
       try {
+        console.log(isAnswer, audio, video);
         commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
-        console.log('room', state.callRoom, audio, video);
-        console.log('videoConnectOptions', getters.videoConnectOptions());
 
         window.room = state.callRoom;
 
-        dispatch('attachParticipantTracks', window.room.localParticipant);    
+        dispatch('attachParticipantTracks', window.room.localParticipant);
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
       
         state.callRoom.participants.forEach((participant) => {
-          console.log('participant', participant);
           dispatch('attachParticipantTracks', participant);
         });
 
         // When a Participant joins the Room, log the event.
         window.room.on('participantConnected', (participant) => {
-          console.log('participantConnected', participant);
           dispatch('attachParticipantTracks', participant);    
         });
 
@@ -772,15 +765,14 @@ export default new Vuex.Store({
         // if local preview is not active, create it
         if(!state.callLocalTrack) {
           await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
-          // this.$refs.local.appendChild(state.localVideoTrack.attach());
           commit('setCallLocalTrack', true);
-
-          dispatch('sendMessage', {
-            message: isAnswer ? 'has answered the call' : `has initiated a call`,
-            isCall: !isAnswer,
-            isNotification: true
-          });
         }
+
+        dispatch('sendMessage', {
+          message: isAnswer ? 'has answered the call' : `has initiated a call`,
+          isCall: !isAnswer,
+          isNotification: true
+        });
       } catch (e) {
         console.log(e);
       }
