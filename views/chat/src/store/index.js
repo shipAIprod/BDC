@@ -72,7 +72,7 @@ export default new Vuex.Store({
       return { ...state.visualSettings, ...state.hashVisualSettings };
     },
     hasCallParticipants(state) {
-      return state.callParticipants.length > 1;
+      return state.callParticipants.length > 0;
     },
     hasVideoOrAudioInput(state) {
       const videoInput = state.mediaDevices.find((device) => device.kind === 'videoinput');
