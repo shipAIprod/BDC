@@ -721,8 +721,8 @@ export default new Vuex.Store({
         });
       });
     },
-    detachTracks({ dispatch }, participant) {
-      dispatch('getTracks', participant).forEach((track) => {
+    async detachTracks({ dispatch }, participant) {
+      (await dispatch('getTracks', participant)).forEach((track) => {
         track.detach().forEach((detachedElement) => {
           detachedElement.remove();
         });
@@ -769,6 +769,8 @@ export default new Vuex.Store({
         // When a Participant leaves the Room, detach its Tracks.
         window.room.on('participantDisconnected', (participant) => {
           console.log('participantDisconnected', participant);
+          commit('setCallParticipants', []);
+          dispatch('detachParticipantTracks', participant);    
         });
 
         // if local preview is not active, create it
