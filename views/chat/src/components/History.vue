@@ -272,7 +272,7 @@ export default {
       'initCall',
       'hangUp'
     ]),
-    call({ audio, video }) {
+    async call({ audio, video }) {
       console.log(await navigator.mediaDevices.enumerateDevices());
       if (this.hasVideoOrAudioInput) {
         this.initCall({ audio, video });
