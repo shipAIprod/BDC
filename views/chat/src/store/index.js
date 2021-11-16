@@ -57,6 +57,7 @@ export default new Vuex.Store({
     localVideoTrack:  null,
     callParticipants: [],
     callLocalTrack: null,
+    callLocalRef: null,
     callRemoteRef: null,
     demoUser: new User({
       uuid: 'demo',
@@ -190,6 +191,9 @@ export default new Vuex.Store({
     },
     setCallLocalTrack(state, callLocalTrack) {
       state.callLocalTrack = callLocalTrack;
+    },
+    setCallLocalRef(state, callLocalRef) {
+      state.callLocalRef = callLocalRef;
     },
     setCallRemoteRef(state, callRemoteRef) {
       state.callRemoteRef = callRemoteRef;
@@ -747,6 +751,20 @@ export default new Vuex.Store({
       let tracks = Array.from(participant.tracks.values());
       dispatch('detachTracks', tracks);
     },
+    hangUp({ commit, state, dispatch }, { otherHungUp }) {
+      if (state.callRoom) {
+        state.callRoom.disconnect();
+        state.localVideoTrack.stop();
+        commit('setCallLocalTrack', false);
+        state.callRoom.localParticipant.unpublishTrack(state.localVideoTrack);
+        state.callLocalRef.innerHTML = '';
+
+        !otherHungUp && dispatch('sendMessage', {
+          message: `has ended the call`,
+          isNotification: true
+        });
+      }
+    },
     async initCall({ commit, state, dispatch, getters }, { isAnswer, audio, video }) {
       try {
         console.log(isAnswer, audio, video);
@@ -773,6 +791,7 @@ export default new Vuex.Store({
           console.log('participantDisconnected', participant);
           commit('setCallParticipants', []);
           dispatch('detachParticipantTracks', participant);    
+          dispatch('hangUp', { otherHungUp: true });
         });
 
         // if local preview is not active, create it
@@ -1161,6 +1180,7 @@ export default new Vuex.Store({
                   channelId: senderDirectChannelId,
                   senderUuid: e.publisher
                 });
+
                 if (e.userMetadata.isCall && e.publisher !== state.uuid) {
                   Vue.prototype.$notify({
                     group: 'app',

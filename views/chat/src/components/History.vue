@@ -269,7 +269,8 @@ export default {
     ...mapActions([
       'sendMessage',
       'getTracks',
-      'initCall'
+      'initCall',
+      'hangUp'
     ]),
     call({ audio, video }) {
       if (this.hasVideoOrAudioInput) {
@@ -322,18 +323,6 @@ export default {
     back() {
       this.setSidebarOpen(true);
     },
-    hangUp({ otherHungUp }) {
-      this.callRoom && this.callRoom.disconnect();
-      this.localVideoTrack.stop();
-      this.setCallLocalTrack(false);
-      this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
-      this.$refs.local.innerHTML = '';
-
-      !otherHungUp && this.sendMessage({
-        message: `has ended the call`,
-        isNotification: true
-      });
-    },
     async loadNextPage() {
       if (this.fetching || this.activeChannel.doneFetching) {
         return;
@@ -382,7 +371,8 @@ export default {
     ...mapMutations([
       'setSidebarOpen',
       'setChannelSticky',
-      'setCallRemoteRef',
+      'setCallRemoteRef',,
+      'setCallLocalRef',
       'setCallLocalTrack',
       'clearPin'
     ]),
@@ -413,6 +403,7 @@ export default {
   },
   mounted() {
     this.setCallRemoteRef(this.$refs.remote);
+    this.setCallLocalRef(this.$refs.local);
   }
 }
 </script>
