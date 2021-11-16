@@ -371,7 +371,7 @@ export default {
     ...mapMutations([
       'setSidebarOpen',
       'setChannelSticky',
-      'setCallRemoteRef',,
+      'setCallRemoteRef',
       'setCallLocalRef',
       'setCallLocalTrack',
       'clearPin'
