@@ -384,8 +384,6 @@ export default {
     callLocalTrack(newVal) {
       if (newVal) {
         this.$refs.local.appendChild(this.localVideoTrack.attach());
-      } else {
-        this.hangUp({ otherHungUp: true });
       }
     },
     activeChannel() {
