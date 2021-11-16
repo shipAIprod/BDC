@@ -79,6 +79,9 @@ export default {
       series.slices.template.stroke = am4core.color(this.backgroundColor);
       series.slices.template.strokeWidth = 4;
       series.slices.template.tooltipText = '{category}: {value.value}%';
+      series.tooltip.maxWidth = 200;
+      series.tooltip.label.wrap = true;
+      series.tooltip.label.textAlign = "middle";
 
       if (this.isDonut) {
         chart.innerRadius = am4core.percent(20);
