@@ -273,6 +273,7 @@ export default {
       'hangUp'
     ]),
     call({ audio, video }) {
+      console.log(await navigator.mediaDevices.enumerateDevices());
       if (this.hasVideoOrAudioInput) {
         this.initCall({ audio, video });
       } else {
