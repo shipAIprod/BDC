@@ -85,7 +85,7 @@
       <div class="inner">
         <div class="remote" ref="remote"></div>
         <div class="local" ref="local"></div>
-        <div class="notification-block">
+        <div class="notification-block" v-if="hasCallParticipants">
           <div class="v-align">
             <div class="inner">
               <Notification
@@ -248,7 +248,8 @@ export default {
     ...mapGetters([
       'visualSettings',
       'videoConnectOptions',
-      'hasVideoOrAudioInput'
+      'hasVideoOrAudioInput',
+      'hasCallParticipants'
     ]),
     ...mapState([
       'activeChannel',

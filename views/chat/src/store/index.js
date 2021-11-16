@@ -55,6 +55,7 @@ export default new Vuex.Store({
     mediaDevices: null,
     callRoom: null,
     localVideoTrack:  null,
+    callParticipants: [],
     callLocalTrack: null,
     callRemoteRef: null,
     demoUser: new User({
@@ -69,6 +70,9 @@ export default new Vuex.Store({
   getters: {
     visualSettings(state) {
       return { ...state.visualSettings, ...state.hashVisualSettings };
+    },
+    hasCallParticipants(state) {
+      return state.callParticipants.length > 0;
     },
     hasVideoOrAudioInput(state) {
       const videoInput = state.mediaDevices.find((device) => device.kind === 'videoinput');
@@ -168,6 +172,9 @@ export default new Vuex.Store({
     countApiFailure(state) {
       state.apiFailures++;
       return state.apiFailures < MAX_API_FAILURES;
+    },
+    setCallParticipants(state, participants) {
+      state.callParticipants = participants;
     },
     setVideoToken(state, token) {
       state.videoToken = token;
@@ -747,13 +754,15 @@ export default new Vuex.Store({
 
         dispatch('attachParticipantTracks', window.room.localParticipant);
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
-      
+        
+        commit('setCallParticipants', state.callRoom.participants);
         state.callRoom.participants.forEach((participant) => {
           dispatch('attachParticipantTracks', participant);
         });
 
         // When a Participant joins the Room, log the event.
         window.room.on('participantConnected', (participant) => {
+          commit('setCallParticipants', [...state.callParticipants, participant]);
           dispatch('attachParticipantTracks', participant);    
         });
 
