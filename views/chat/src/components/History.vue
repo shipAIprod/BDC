@@ -857,6 +857,7 @@ p.empty {
     top: 12px;
     right: 12px;
     width: 120px;
+    height: 67.5px;
     font-size: 0;
     background: rgba(0,0,0,0.1);
     border: 2px solid rgba(0,0,0,0.25);
