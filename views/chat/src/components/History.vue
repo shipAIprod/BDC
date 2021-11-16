@@ -887,3 +887,16 @@ p.empty {
   }
 }
 </style>
+
+<style lang="scss">
+.remote,
+.local {
+
+  video {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;  
+  }
+}
+</style>
