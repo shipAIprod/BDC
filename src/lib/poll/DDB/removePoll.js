@@ -49,22 +49,11 @@ const removePollId = async (pollId) => {
   }
 };
 
-const notifyClients = (userId, cb) => {
-  if (!userId) return cb(false);
+const notifyClients = async (userId, pollId) => {
+  if (!userId || !pollId) return;
 
-  get
-    .getActiveInfoByUserId(userId)
-    .then((activeInfo) => {
-      clients.broadcast('/poll', activeInfo.accountName, 'newActive', activeInfo.polls.length && activeInfo.polls[0]);
-      cb(false);
-    })
-    .catch(cb);
-};
-
-const notifyClientsAsync = (userId) => {
-  return new Promise((resolve, reject) => {
-    notifyClients(userId, (err) => err ? reject(err) : resolve());
-  });
+  const activePoll = await get.getActiveInfoByUserId(userId);
+  await clients.broadcast('/poll', activePoll.accountName, 'newActive', { removedPollId: +pollId });
 };
 
 const removePoll = ({ pollId, isDeletion, userId }) => {
@@ -73,7 +62,7 @@ const removePoll = ({ pollId, isDeletion, userId }) => {
     removePollFromPollTable(pollId),
     removePollFromWebPollTable(pollId, isDeletion),
     TwitterHashtags.remove(pollId),
-    notifyClientsAsync(userId)
+    notifyClients(userId, pollId)
   ]);
 };
 
