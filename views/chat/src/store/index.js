@@ -688,7 +688,9 @@ export default new Vuex.Store({
           text: (state.users.find((user) => user.channelId === state.activeChannel.id) || {}).uuid
         },
         meta: {
-          senderUuid: state.activeUser.uuid
+          senderUuid: state.activeUser.uuid,
+          isNotification,
+          isCall
         }
       });
       commit('setChannelSticky', { 
