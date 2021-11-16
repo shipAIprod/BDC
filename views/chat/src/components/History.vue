@@ -264,17 +264,17 @@ export default {
   },
   methods: {
     ...mapMutations([
-      'setLocalVideoTrack',
-      'setMediaDevices'
+      'setLocalVideoTrack'
     ]),
     ...mapActions([
+      'loadMediaDevices',
       'sendMessage',
       'getTracks',
       'initCall',
       'hangUp'
     ]),
     async call({ audio, video }) {
-      this.setMediaDevices(await navigator.mediaDevices.enumerateDevices());
+      await this.loadMediaDevices();
       if (this.hasVideoOrAudioInput) {
         this.initCall({ audio, video });
       } else {

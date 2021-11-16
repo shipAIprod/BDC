@@ -764,6 +764,10 @@ export default new Vuex.Store({
         });
       }
     },
+    async loadMediaDevices({ commit }) {
+      await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
+      commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
+    },
     async initCall({ commit, state, dispatch, getters }, { isAnswer, audio, video }) {
       try {
         console.log(isAnswer, audio, video);
