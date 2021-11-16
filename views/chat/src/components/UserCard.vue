@@ -100,11 +100,13 @@ export default {
   methods: {
     ...mapActions([
       'setActiveChannelById',
+      'loadMediaDevices',
       'initCall'
     ]),
-    call({ audio, video }) {
+    async call({ audio, video }) {
+      this.setActiveChannelById(this.user.channelId);
+      await this.loadMediaDevices();
       if (this.hasVideoOrAudioInput) {
-        this.setActiveChannelById(this.user.channelId);
         this.initCall({ audio, video });
       } else {
         this.$notify({

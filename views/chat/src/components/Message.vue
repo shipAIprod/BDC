@@ -238,6 +238,7 @@ export default {
     ]),
     ...mapActions([
       'initCall',
+      'loadMediaDevices',
       'createAction',
       'removeAction',
       'createAdminAction',
@@ -266,6 +267,7 @@ export default {
       });
     },
     async answerCall() {
+      await this.loadMediaDevices();
       if (this.hasVideoOrAudioInput) {
         this.initCall({ isAnswer: true, audio: true, video: true });
       } else {
