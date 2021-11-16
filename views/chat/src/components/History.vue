@@ -264,7 +264,8 @@ export default {
   },
   methods: {
     ...mapMutations([
-      'setLocalVideoTrack'
+      'setLocalVideoTrack',
+      'setMediaDevices'
     ]),
     ...mapActions([
       'sendMessage',
@@ -273,7 +274,7 @@ export default {
       'hangUp'
     ]),
     async call({ audio, video }) {
-      console.log(await navigator.mediaDevices.enumerateDevices());
+      this.setMediaDevices(await navigator.mediaDevices.enumerateDevices());
       if (this.hasVideoOrAudioInput) {
         this.initCall({ audio, video });
       } else {

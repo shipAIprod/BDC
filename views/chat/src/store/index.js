@@ -707,7 +707,6 @@ export default new Vuex.Store({
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
       console.log(token);
       commit('setVideoToken', token);
-      commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
     getTracks(obj, participant) {
       return Array.from(participant.tracks.values()).filter((publication) => {
