@@ -1175,8 +1175,8 @@ export default new Vuex.Store({
                 })
               });
             }
-            
-            console.log('isCall', e.userMetadata.isCall, e.publisher, state.uuid);
+
+            console.log('isCall', e, e.userMetadata.isCall, e.publisher, state.uuid);
             if (e.userMetadata.isCall && e.publisher !== state.uuid) {
               Vue.prototype.$notify({
                 group: 'app',
