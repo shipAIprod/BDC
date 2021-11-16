@@ -160,7 +160,7 @@ export default {
     width: 100%;
     border-radius: 10px;
     background-color: #fff;
-    height: 60px;
+    min-height: 60px;
     margin-top: 8px;
     text-align: center;
     border-left: 16px solid;
@@ -193,6 +193,7 @@ export default {
       font-weight: 600;
       margin-left: 2px;
       height: 28px;
+      width: 100px;
     }
 
     span:after {
