@@ -163,7 +163,6 @@ export default {
     width: 100%;
     border-radius: 10px;
     background-color: #fff;
-    min-height: 60px;
     margin-top: 8px;
     text-align: center;
     border-left: 16px solid;
@@ -172,6 +171,7 @@ export default {
   .answer-block {
     margin-left: 15px;
     display: flex;
+    min-height: 60px;
   }
 
   .text-block {
@@ -183,6 +183,7 @@ export default {
   .sms-message-text-block {
     display: flex;
     align-items: center;
+    min-height: 60px;
 
     span {
       position: relative;
