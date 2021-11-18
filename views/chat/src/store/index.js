@@ -580,6 +580,7 @@ export default new Vuex.Store({
           break;
         case 'create':
         case 'update':
+          console.log('payload.uuid', payload.uuid, getters.userById(payload.uuid));
           if (getters.userById(payload.uuid)) {
             commit('updateUser', {
               uuid: payload.uuid,
