@@ -740,6 +740,7 @@ export default new Vuex.Store({
       });
     },  
     attachParticipantTracks({ dispatch }, participant) {
+      console.log('participant', participant);
       participant.tracks.forEach(publication => {
         dispatch('attachTracks', publication);
       });
