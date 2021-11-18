@@ -784,7 +784,7 @@ export default new Vuex.Store({
             }
           });
         } else {
-          commit('setLocalVideoTrack', await createLocalVideoTrack(state.videoConnectOptions.video));
+          commit('setLocalVideoTrack', await createLocalVideoTrack(getters.videoConnectOptions().video));
           await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
           state.callLocalRef.appendChild(state.localVideoTrack.attach());
         }

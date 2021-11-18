@@ -209,7 +209,7 @@ export default {
       return this.muted || !this.callLocalTrack;
     },
     isVideoHidden() {
-      return this.showingVideo || !this.callLocalTrack;
+      return !this.showingVideo || !this.callLocalTrack;
     },
     emptyText() {
       switch(this.activeChannel.type) {
