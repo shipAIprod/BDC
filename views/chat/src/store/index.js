@@ -772,7 +772,7 @@ export default new Vuex.Store({
       await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
-    async showVideo({ state, commit, dispatch }, { show }) {
+    async showVideo({ state, commit, dispatch, getters }, { show }) {
       try {
         commit('setShowingVideo', show);
         if (show) {
