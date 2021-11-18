@@ -804,9 +804,9 @@ export default new Vuex.Store({
         dispatch('attachParticipantTracks', window.room.localParticipant);
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
         
-        commit('setCallParticipants', state.callRoom.participants);
         state.callRoom.participants.forEach((participant) => {
           console.log('participantPreconnected', participant);
+          commit('setCallParticipants', [...state.callParticipants, participant]);
           dispatch('attachParticipantTracks', participant);
         });
 

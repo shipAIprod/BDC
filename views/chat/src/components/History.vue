@@ -85,7 +85,7 @@
       <div class="inner">
         <div class="remote" ref="remote"></div>
         <div class="local" ref="local"></div>
-        <div class="notification-block" v-if="!hasCallParticipants">{{callParticipants}}
+        <div class="notification-block" v-if="!hasCallParticipants">
           <div class="v-align">
             <div class="inner">
               <Notification
