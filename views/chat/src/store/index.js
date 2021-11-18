@@ -776,6 +776,10 @@ export default new Vuex.Store({
       try {
         commit('setShowingVideo', show);
         if (show) {
+          commit('setLocalVideoTrack', await createLocalVideoTrack(getters.videoConnectOptions().video));
+          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+          state.callLocalRef.appendChild(state.localVideoTrack.attach());
+        } else {
           (await dispatch('getTracks', state.callRoom.localParticipant)).forEach((track) => {
             if (track.kind === 'video') {
               state.localVideoTrack.stop();
@@ -783,10 +787,6 @@ export default new Vuex.Store({
               state.callLocalRef.innerHTML = '';
             }
           });
-        } else {
-          commit('setLocalVideoTrack', await createLocalVideoTrack(getters.videoConnectOptions().video));
-          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
-          state.callLocalRef.appendChild(state.localVideoTrack.attach());
         }
       } catch(e) {
         console.error(e);
