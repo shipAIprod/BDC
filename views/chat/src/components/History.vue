@@ -739,9 +739,12 @@ p.empty {
   // max-height: 300px;
 
   @media only screen and (max-width: 1024px) {
-    left: 16px;
     right: 16px;
     bottom: 50%;
+  }
+
+  @media only screen and (max-width: 768px) {
+    left: 16px;
   }
 
   > .inner {
