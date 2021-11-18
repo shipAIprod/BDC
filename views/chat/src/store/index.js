@@ -811,6 +811,7 @@ export default new Vuex.Store({
 
         // When a Participant joins the Room, log the event.
         window.room.on('participantConnected', (participant) => {
+          console.log('participantConnected', participant);
           commit('setCallParticipants', [...state.callParticipants, participant]);
           dispatch('attachParticipantTracks', participant);    
         });
