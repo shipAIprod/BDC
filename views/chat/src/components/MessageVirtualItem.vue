@@ -14,7 +14,7 @@
       :sender="source.sender"
       :channelId="source.channelId"
       :isNotification="source.isNotification"
-      :isCall="source.isCall"
+      :isCall="source.lastDay && source.isCall"
     />
     <div class="gap" v-if="source.lastDay"></div>
   </div>
