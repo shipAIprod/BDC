@@ -802,7 +802,6 @@ export default new Vuex.Store({
         window.room = state.callRoom;
 
         dispatch('attachParticipantTracks', window.room.localParticipant);
-        commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
         
         state.callRoom.participants.forEach((participant) => {
           console.log('participantPreconnected', participant);
@@ -827,7 +826,9 @@ export default new Vuex.Store({
 
         // if local preview is not active, create it
         if(!state.callLocalTrack) {
+          commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
           await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+          state.callLocalRef.appendChild(state.localVideoTrack.attach());
           commit('setCallLocalTrack', true);
         }
 
