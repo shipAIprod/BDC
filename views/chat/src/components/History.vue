@@ -738,7 +738,7 @@ p.empty {
   box-shadow: 0 20px 20px rgba(255,255,255,1);
   // max-height: 300px;
 
-  @media only screen and (max-width: 768px) {
+  @media only screen and (max-width: 1024px) {
     left: 16px;
     right: 16px;
     bottom: 50%;
@@ -855,7 +855,7 @@ p.empty {
     width: 300px;
     left: auto;
 
-    @media only screen and (max-width: 768px) {
+    @media only screen and (max-width: 1024px) {
       left: 0;
       width: auto;
     }
