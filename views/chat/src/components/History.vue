@@ -85,10 +85,16 @@
       <div class="inner">
         <div class="remote" ref="remote"></div>
         <div class="local" ref="local"></div>
-        <div class="notification-block" v-if="!hasCallParticipants">
+        <div class="notification-block" :class="{ hasCallParticipants }">
           <div class="v-align">
             <div class="inner">
+              <fa-icon 
+                v-if="hasCallParticipants"
+                :icon="['fas', 'phone']" 
+                size="2x"
+              />
               <Notification
+                v-if="!hasCallParticipants"
                 :message="`Waiting for ${activeChannel.name} to join...`"
                 :icon="['fas', 'spinner']" 
                 type="light"
