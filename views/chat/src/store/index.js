@@ -834,8 +834,8 @@ export default new Vuex.Store({
           commit('setCallLocalTrack', true);
         }
 
-        video && dispatch('showVideo', { show: video });
-        !video && commit('setShowingVideo', false);
+        dispatch('showVideo', { show: video });
+        // !video && commit('setShowingVideo', false);
 
         dispatch('sendMessage', {
           message: isAnswer ? 'has answered the call' : `has initiated a call`,
