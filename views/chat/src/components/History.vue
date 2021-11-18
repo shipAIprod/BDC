@@ -740,6 +740,8 @@ p.empty {
 
   @media only screen and (max-width: 768px) {
     left: 16px;
+    right: 16px;
+    bottom: 50%;
   }
 
   > .inner {
@@ -852,6 +854,11 @@ p.empty {
   .messages {
     width: 300px;
     left: auto;
+
+    @media only screen and (max-width: 768px) {
+      left: 0;
+      width: auto;
+    }
   }
 
   .camera {
