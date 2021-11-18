@@ -14,7 +14,7 @@
       :sender="source.sender"
       :channelId="source.channelId"
       :isNotification="source.isNotification"
-      :isCall="source.lastDay && source.isCall"
+      :isCall="showCall"
     />
     <div class="gap" v-if="source.lastDay"></div>
   </div>
@@ -38,6 +38,9 @@ export default {
     ...mapGetters([
       'visualSettings'
     ]),
+    showCall() {
+      return this.source.lastDay && this.source.isCall;
+    },
     formattedDate() {
       const date = this.$moment(this.$moment(this.source.id/10000).format('YYYY-MM-DD'));
       switch(this.diffDays(date)) {
