@@ -806,6 +806,7 @@ export default new Vuex.Store({
         
         commit('setCallParticipants', state.callRoom.participants);
         state.callRoom.participants.forEach((participant) => {
+          console.log('participantPreconnected', participant);
           dispatch('attachParticipantTracks', participant);
         });
 
