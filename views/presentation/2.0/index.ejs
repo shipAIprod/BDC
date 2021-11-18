@@ -144,13 +144,14 @@
         urls = <%- templateLinks %>,
         viewType = 'dynamic',
         demoMode = false,
-        demoData = null;
+        demoData = null,
+        webSocketURL = '<%- webSocketURL %>';
   </script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="static/js/lib/jquery.quickfit.js"></script>
   <script src="static/js/lib/noty.min.js"></script>
   <script src="//code.highcharts.com/highcharts.js"></script>
-  <script src="socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reconnecting-websocket/1.0.0/reconnecting-websocket.js"></script>
   <script src="https://d3js.org/d3.v5.min.js"></script>
   <script src="static/js/lib/d3.cloud.min.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>

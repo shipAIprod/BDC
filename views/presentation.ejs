@@ -7,7 +7,11 @@
     <link rel="icon" href="../static/img/favicon.ico">
     <title>Presentation</title>
     <script src="https://unpkg.com/core-js-bundle@3.0.0/minified.js"></script>
-    <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script> <!-- @todo: Are these the latest files? -->
+    <% if (embed) { %>
+    <script src="../static/js/fakeOffice.js<%- versionSuffix %>"></script>
+    <% } else { %>
+    <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+    <% } %>
   <link href="/static/presentation/js/canvg.js" rel="prefetch"><link href="/static/presentation/js/pdfmake.js" rel="prefetch"><link href="/static/presentation/js/xlsx.js" rel="prefetch"><link href="/static/presentation/js/app.js" rel="preload" as="script"><link href="/static/presentation/js/chunk-vendors.js" rel="preload" as="script"></head>
   <body>
     <noscript>

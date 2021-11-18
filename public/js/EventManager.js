@@ -1,9 +1,13 @@
-var wsConnector = io;
+const actions = {
+  newActive: 'setNewActivePoll',
+  change: 'updatePollSettings',
+  results: 'setResults',
+  feedback: 'setFeedback'
+};
 
 function EventManager(resourceType) {
-  if (!wsConnector || !resourceType) return false;
-  this.client = wsConnector(wsOrigin + resourceType, {
-    path: wsPath
+  this.socket = new ReconnectingWebSocket(webSocketURL, null, {
+    maxReconnectInterval: 5000
   });
   this.ready = false;
   this.registered = false;
@@ -12,14 +16,15 @@ function EventManager(resourceType) {
   this.pendingOperations = [];
   this.errorCallback = null;
   this.reconnectCallback = null;
+  this.eventActions = {};
 
   this._watchConnection();
 }
 
 EventManager.prototype._watchConnection = function() {
   var self = this;
-  this.client.on('connect', function() {
-    console.log('Client connected');
+  this.socket.addEventListener('open', function (event)  {
+    console.log('Client connected', event);
     self.ready = true;
     self._runPendingOperations();
     if(!self.registered) {
@@ -31,23 +36,28 @@ EventManager.prototype._watchConnection = function() {
     }
   });
 
-  this.client.on('disconnect', function() {
-    console.log('Client disconnected');
+  this.socket.addEventListener('close', function (event) {
+    console.log('Client disconnected', event);
     self.ready = false;
     self.registered = false;
   });
 
-  this.client.on('error', function(error) {
-    if(error.type && error.type === 'TransportError' && self.errorCallback) {
-      self.errorCallback(error);
-    }
+  this.socket.addEventListener('error', function (event) {
+    console.log('WSS error', event);
+  });
+
+  this.socket.addEventListener('message', function (event) {
+    console.log('on Message', event);
+    const data = JSON.parse(event.data);
+    (data || {}).action &&
+    self.eventActions[data.action](data.payload);
   });
 };
 
 EventManager.prototype.on = function(type, cb) {
-  if(type === 'error' && typeof cb === 'function') {
+  if (type === 'error' && typeof cb === 'function') {
     this.errorCallback = cb;
-  } else if(type === 'reconnect' && typeof cb === 'function') {
+  } else if (type === 'reconnect' && typeof cb === 'function') {
     this.reconnectCallback = cb;
   }
 };
@@ -85,7 +95,7 @@ EventManager.prototype.listen = function(events) {
       console.log('Event info incomplete');
       continue;
     }
-    this._onEvent(events[i].name, events[i].callback);
+    this.eventActions[actions[events[i].name]] = events[i].callback;
   }
 };
 
@@ -103,19 +113,15 @@ EventManager.prototype._register = function(instances, remove) {
       }
     }
   } else {
-    this.client.emit('register', instances);
+    for (const instance of instances) {
+      this.socket.send(JSON.stringify({
+        action: 'join',
+        groupName: '/poll:' + instance
+      }));
+    }
     this.activeInstances = this.activeInstances.concat(instances);
   }
   this.registered = true;
-};
-
-EventManager.prototype._onEvent = function(name, callback) {
-  this.client.on(name, function(data) {
-    callback({
-      name: name,
-      response: data
-    });
-  });
 };
 
 EventManager.prototype._pendingOperation = function(operation, parameters) {

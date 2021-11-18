@@ -83,8 +83,8 @@ var Poll = (function() {
 
   function onNewActivePoll(data) {
     console.log('onNewActivePoll', data);
-    if(!isDynamicLink() || typeof data.response === 'undefined') return;
-    lastActivePollId = data.response.id && Number(data.response.id);
+    if(!isDynamicLink() || typeof data === 'undefined') return;
+    lastActivePollId = data.id && Number(data.id);
     hasActivePollChanged = true;
 
     if(eventListeners['newActive'].length) {
@@ -105,7 +105,6 @@ var Poll = (function() {
 
   function onPollChange(data) {
     console.log('onPollChange', data);
-    data = data.response;
     if(data.delta) {
       parsePartialPollInfo(data.set);
     } else {
@@ -121,7 +120,6 @@ var Poll = (function() {
 
   function onPollResultsUpdate(data) {
     console.log('onPollResultsUpdate', data);
-    data = data.response;
     if(data.delta) {
       parsePartialPollResultsInfo(data.set);
     } else {

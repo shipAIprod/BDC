@@ -79,7 +79,8 @@ export const getGeneralTemplateModel = () => ({
   pollSettingsLink: '',
   previewData: null,
   lastWebPollId: null,
-  isFreeAccount: false
+  isFreeAccount: false,
+  webSocketURL: `${process.env.WSS_URL}`
 });
 
 export const getGamificationLinks = (accountName) => ({

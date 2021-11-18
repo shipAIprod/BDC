@@ -175,50 +175,49 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
 
   // Need to re-initialize store
   function onPollNew(data) {
-    if (data.response && switchOnNewPoll) {
-      pollInfo = data.response;
-      listenForNewPollId(+data.response.id, true);
-      active = pollInfo.isActive || false;
-      pollType = pollInfo.type || 'poll';
+    if (data && switchOnNewPoll) {
+      listenForNewPollId(+data.id, true);
+      active = data.isActive || false;
+      pollType = data.type || 'poll';
     }
-    if (!data.response) {
+    if (!data.id) {
       active = false;
     }
-    notifyListeners(data.name);
+    notifyListeners('newActive');
     // Feedback is already available, let clients know
     pollType !== 'poll' && notifyListeners('feedback');
   }
 
   function onPollUpdate(data) {
     console.log('onPollUpdate', data);
-    if (data.response.delta) {
-      parsePartialPollInfo(data.response.set);
+    if (data.delta) {
+      parsePartialPollInfo(data.set);
     } else {
-      parseFullPollInfo(data.response.set);
+      parseFullPollInfo(data.set);
     }
     // Need to let pollUI, various charts and instructions controllers know whats up
-    notifyListeners(data.name);
+    notifyListeners('change');
     QRCode.showQR(isWebEnabled());
   }
 
   function onPollResults(data) {
     console.log('onPollResults', data);
-    if (data.response.delta) {
-      parsePartialPollResultsInfo(data.response.set);
+    if (data.delta) {
+      parsePartialPollResultsInfo(data.set);
     } else {
-      parseFullPollResultsInfo(data.response.set);
+      parseFullPollResultsInfo(data.set);
     }
-    notifyListeners(data.name);
+    notifyListeners('results');
   }
 
   function onPollFeedback(data) {
     console.log('onPollFeedback', JSON.stringify(data));
-    if (data.response.delta) {
-      parsePartialPollFeedbackInfo(data.response.set);
+    if (data.delta) {
+      parsePartialPollFeedbackInfo(data.set);
     } else {
-      parseFullPollFeedbackInfo(data.response.set);
+      parseFullPollFeedbackInfo(data.set);
     }
-    notifyListeners(data.name);
+    notifyListeners('feedback');
   }
 
   function parsePartialPollFeedbackInfo(feedbackDelta) {
@@ -378,7 +377,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   function getPollInfo() {
     return pollInfo;
   }
-  
+
   function getActivePollByAccountName(accountName, cb) {
     request.get({
       url: links.getActivePoll + accountName
