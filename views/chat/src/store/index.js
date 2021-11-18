@@ -607,14 +607,14 @@ export default new Vuex.Store({
               phone: payload.phone,
               facebookUrl: payload.facebookUrl
             });
-            const channel = new Channel({
-              id: getters.directChannelId(payload.uuid),
-              name: payload.name,
-              type: 'direct'
-            });
-            commit('addChannel', channel);
-            commit('setUserChannelById', { uuid: payload.uuid, channel });
           }
+          const channel = new Channel({
+            id: getters.directChannelId(payload.uuid),
+            name: payload.name,
+            type: 'direct'
+          });
+          commit('addChannel', channel);
+          commit('setUserChannelById', { uuid: payload.uuid, channel });
           break;
       }
     },
