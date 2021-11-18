@@ -831,7 +831,7 @@ export default new Vuex.Store({
           commit('setCallLocalTrack', true);
         }
 
-        dispatch('showVideo', { show: video });
+        !video && dispatch('showVideo', { show: video });
         // !video && commit('setShowingVideo', false);
 
         dispatch('sendMessage', {
