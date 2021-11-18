@@ -739,8 +739,12 @@ export default new Vuex.Store({
         });
       });
     },  
-    attachParticipantTracks({ dispatch }, participant) {
-      console.log('participant', participant);
+    attachParticipantTracks({ state, dispatch }, participant) {
+      console.log('participant', participant.identity, state.uuid);
+      if (participant.identity === state.uuid) {
+        return;
+      }
+
       participant.tracks.forEach(publication => {
         dispatch('attachTracks', publication);
       });
