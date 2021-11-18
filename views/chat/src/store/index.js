@@ -740,11 +740,6 @@ export default new Vuex.Store({
       });
     },  
     attachParticipantTracks({ state, dispatch }, participant) {
-      console.log('participant', participant.identity, state.uuid);
-      if (participant.identity === state.uuid) {
-        return;
-      }
-
       participant.tracks.forEach(publication => {
         dispatch('attachTracks', publication);
       });
@@ -806,7 +801,7 @@ export default new Vuex.Store({
 
         window.room = state.callRoom;
 
-        // dispatch('attachParticipantTracks', window.room.localParticipant);
+        dispatch('attachParticipantTracks', window.room.localParticipant);
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
         
         commit('setCallParticipants', state.callRoom.participants);
