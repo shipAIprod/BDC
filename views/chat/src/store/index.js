@@ -807,7 +807,7 @@ export default new Vuex.Store({
         window.room = state.callRoom;
 
         // dispatch('attachParticipantTracks', window.room.localParticipant);
-        // commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
+        commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
         
         commit('setCallParticipants', state.callRoom.participants);
         state.callRoom.participants.forEach((participant) => {
@@ -830,7 +830,7 @@ export default new Vuex.Store({
 
         // if local preview is not active, create it
         if(!state.callLocalTrack) {
-          // video && await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
           commit('setCallLocalTrack', true);
         }
 
