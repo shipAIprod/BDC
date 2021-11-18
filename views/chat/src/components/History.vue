@@ -166,7 +166,6 @@
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import VirtualList from 'vue-virtual-scroll-list';
-import { createLocalVideoTrack } from 'twilio-video';
 
 import Notification from '@/components/Notification';
 import MessageVirtualItem from '@/components/MessageVirtualItem';
@@ -184,8 +183,7 @@ export default {
       processing: false,
       fetching: false,
       sticky: true,
-      muted: false,
-      video: false
+      muted: false
     }
   },
   computed: {
@@ -211,7 +209,7 @@ export default {
       return this.muted || !this.callLocalTrack;
     },
     isVideoHidden() {
-      return this.video || !this.callLocalTrack;
+      return this.showingVideo || !this.callLocalTrack;
     },
     emptyText() {
       switch(this.activeChannel.type) {
@@ -259,7 +257,8 @@ export default {
       'mediaDevices',
       'callRoom',
       'localVideoTrack',
-      'callLocalTrack'
+      'callLocalTrack',
+      'showingVideo'
     ])
   },
   methods: {
@@ -271,11 +270,13 @@ export default {
       'sendMessage',
       'getTracks',
       'initCall',
-      'hangUp'
+      'hangUp',
+      'showVideo'
     ]),
     async call({ audio, video }) {
       await this.loadMediaDevices();
       if (this.hasVideoOrAudioInput) {
+        this.muted = false;
         this.initCall({ audio, video });
       } else {
         this.$notify({
@@ -300,24 +301,7 @@ export default {
       });
     },
     async toggleVideo() {
-      try {
-        this.video = !this.video;
-        if (this.video) {
-          (await this.getTracks(this.callRoom.localParticipant)).forEach((track) => {
-            if (track.kind === 'video') {
-              this.localVideoTrack.stop();
-              this.callRoom.localParticipant.unpublishTrack(this.localVideoTrack);
-              this.$refs.local.innerHTML = '';
-            }
-          });
-        } else {
-          this.setLocalVideoTrack(await createLocalVideoTrack(this.videoConnectOptions.video));
-          await this.callRoom.localParticipant.publishTrack(this.localVideoTrack);
-          this.$refs.local.appendChild(this.localVideoTrack.attach());
-        }
-      } catch(e) {
-        console.error(e);
-      }
+      this.showVideo({ show: !this.showingVideo });
     },
     clear(actionId) {
       this.clearPin(actionId);
@@ -383,11 +367,6 @@ export default {
     ])
   },
   watch: {
-    callLocalTrack(newVal) {
-      if (newVal) {
-        this.$refs.local.appendChild(this.localVideoTrack.attach());
-      }
-    },
     activeChannel() {
       this.fetching = true;
       if (this.$refs.vsl) {

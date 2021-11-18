@@ -3,7 +3,7 @@ import Vuex from 'vuex';
 import PubNub from 'pubnub';
 import axios from 'axios';
 import * as Sentry from '@sentry/vue';
-import { connect } from 'twilio-video';
+import { connect, createLocalVideoTrack } from 'twilio-video';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
@@ -59,6 +59,7 @@ export default new Vuex.Store({
     callLocalTrack: null,
     callLocalRef: null,
     callRemoteRef: null,
+    showingVideo: true,
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -173,6 +174,9 @@ export default new Vuex.Store({
     countApiFailure(state) {
       state.apiFailures++;
       return state.apiFailures < MAX_API_FAILURES;
+    },
+    setShowingVideo(state, showing) {
+      state.showingVideo = showing;
     },
     setCallParticipants(state, participants) {
       state.callParticipants = participants;
@@ -753,8 +757,8 @@ export default new Vuex.Store({
     hangUp({ commit, state, dispatch }, { otherHungUp }) {
       if (state.callRoom) {
         state.callRoom.disconnect();
-        state.localVideoTrack.stop();
         commit('setCallLocalTrack', false);
+        state.localVideoTrack.stop();
         state.callRoom.localParticipant.unpublishTrack(state.localVideoTrack);
         state.callLocalRef.innerHTML = '';
 
@@ -768,6 +772,26 @@ export default new Vuex.Store({
       await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
       commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
+    async showVideo({ state, commit, dispatch }, { show }) {
+      try {
+        commit('setShowingVideo', show);
+        if (show) {
+          (await dispatch('getTracks', state.callRoom.localParticipant)).forEach((track) => {
+            if (track.kind === 'video') {
+              state.localVideoTrack.stop();
+              state.callRoom.localParticipant.unpublishTrack(state.localVideoTrack);
+              state.callLocalRef.innerHTML = '';
+            }
+          });
+        } else {
+          commit('setLocalVideoTrack', await createLocalVideoTrack(state.videoConnectOptions.video));
+          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+          state.callLocalRef.appendChild(state.localVideoTrack.attach());
+        }
+      } catch(e) {
+        console.error(e);
+      }
+    },
     async initCall({ commit, state, dispatch, getters }, { isAnswer, audio, video }) {
       try {
         console.log(isAnswer, audio, video);
@@ -776,7 +800,7 @@ export default new Vuex.Store({
         window.room = state.callRoom;
 
         dispatch('attachParticipantTracks', window.room.localParticipant);
-        commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
+        // commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
         
         commit('setCallParticipants', state.callRoom.participants);
         state.callRoom.participants.forEach((participant) => {
@@ -799,9 +823,12 @@ export default new Vuex.Store({
 
         // if local preview is not active, create it
         if(!state.callLocalTrack) {
-          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+          // video && await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
           commit('setCallLocalTrack', true);
         }
+
+        video && dispatch('showVideo', { show: video });
+        !video && commit('setShowingVideo', false);
 
         dispatch('sendMessage', {
           message: isAnswer ? 'has answered the call' : `has initiated a call`,
