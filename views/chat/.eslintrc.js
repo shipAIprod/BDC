@@ -18,6 +18,7 @@ module.exports = {
       "exports": "never",
       "functions": "never"
     }],
+    'no-case-declarations': 'off',
     'no-console': process.env.NODE_ENV === 'production' ? 'warn' : 'off',
     'no-debugger': process.env.NODE_ENV === 'production' ? 'warn' : 'off'
   }

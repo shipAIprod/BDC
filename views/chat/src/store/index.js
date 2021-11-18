@@ -608,6 +608,7 @@ export default new Vuex.Store({
               facebookUrl: payload.facebookUrl
             });
           }
+          
           const channel = new Channel({
             id: getters.directChannelId(payload.uuid),
             name: payload.name,
