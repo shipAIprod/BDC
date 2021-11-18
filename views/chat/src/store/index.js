@@ -806,7 +806,7 @@ export default new Vuex.Store({
 
         window.room = state.callRoom;
 
-        dispatch('attachParticipantTracks', window.room.localParticipant);
+        // dispatch('attachParticipantTracks', window.room.localParticipant);
         // commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
         
         commit('setCallParticipants', state.callRoom.participants);

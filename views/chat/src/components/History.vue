@@ -276,7 +276,7 @@ export default {
     async call({ audio, video }) {
       await this.loadMediaDevices();
       if (this.hasVideoOrAudioInput) {
-        this.muted = false;
+        this.muted = !audio;
         this.initCall({ audio, video });
       } else {
         this.$notify({
