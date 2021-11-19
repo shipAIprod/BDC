@@ -1763,11 +1763,13 @@ button:focus {
   display: none;
 }
 
-.thankyou-end {
+.thankyou-end,
+.option-text-message {
   display: none;
 }
 
-.thankyou-inner {
+.thankyou-inner,
+.option-text-message-inner{
   margin: 0 auto;
 }
 

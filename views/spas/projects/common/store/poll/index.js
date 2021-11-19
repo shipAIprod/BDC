@@ -90,7 +90,9 @@ const state = {
   colorCache: {},
   qaListURL: '',
   wordCloudListURL: '',
-  features: {}
+  features: {},
+  showOptionModal: false,
+  optionActionText: ''
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -279,6 +281,7 @@ export default {
           percent,
           image: image || optionImage,
           formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
+          nextLinkType,
           nextLink: nextLink && nextLinkType ? `${nextLinkType === 'poll' ? playLink : ''}${nextLink}${nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}` : '',
           selected: false,
           correct: WEBCorrectOptionId === id && WEBShowCorrectOption
@@ -485,6 +488,10 @@ export default {
     },
     setGroup(state, name) {
       state.group = name;
+    },
+    setOptionActionText(state, text) {
+      state.showOptionModal = !!text;
+      state.optionActionText = text;
     }
   },
   actions: {
