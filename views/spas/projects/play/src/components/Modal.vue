@@ -13,7 +13,7 @@
 
         <div class="modal-footer">
           <slot name="footer">
-            <button class="modal-default-button" @click="$emit('close')">
+            <button :style="{ fontFamily: fontFamilyCSS }" class="modal-default-button" @click="$emit('close')">
               OK
             </button>
           </slot>
@@ -24,8 +24,15 @@
 </template>
 
 <script>
+import {mapGetters, mapState} from "vuex";
+
 export default {
- name: 'Modal'
+ name: 'Modal',
+  computed: {
+    ...mapGetters('poll', [
+      'fontFamilyCSS'
+    ])
+  }
 }
 </script>
 
@@ -56,7 +63,6 @@ export default {
   padding: 20px 30px;
   background-color: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.33);
-  font-family: Helvetica, Arial, sans-serif;
   border-radius: 8px;
   color: black;
 }

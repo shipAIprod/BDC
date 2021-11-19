@@ -1,5 +1,5 @@
 <template>
-  <Modal v-if="showOptionModal" @close="close()">
+  <Modal v-if="showOptionModal" @close="close()" :class="{ fontLoaded }">
     <template v-slot:body>
       {{optionActionText}}
     </template>
@@ -21,7 +21,8 @@ export default {
   computed: {
     ...mapState('poll', [
       'showOptionModal',
-      'optionActionText'
+      'optionActionText',
+      'fontLoaded'
     ])
   },
   methods: {
