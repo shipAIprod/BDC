@@ -374,7 +374,7 @@ function onVotesSubmissionComplete(data, optionId) {
   if (!hasMultiOption) {
     if (View.next(optionId) === 'nextLink') {
       window.location.href = Poll.getNextLink(optionId);
-    } else if (View.next(optionId) === 'textBlob') {
+    } else if (Poll.getTextBlob(optionId)) {
       showOptionTextBlob(Poll.getTextBlob(optionId));
     }
   }
