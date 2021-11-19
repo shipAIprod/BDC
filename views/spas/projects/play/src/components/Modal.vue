@@ -81,6 +81,7 @@ export default {
   display: block;
   margin-top: 1rem;
   margin: 0 auto;
+  cursor: pointer;
 }
 
 
