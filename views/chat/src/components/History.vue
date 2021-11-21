@@ -751,7 +751,7 @@ p.empty {
     bottom: 50%;
   }
 
-  @media only screen and (max-width: 768px) {
+  @media only screen and (max-width: 768px) and (min-height: 400px) {
     left: 16px;
     right: 16px;
   }
