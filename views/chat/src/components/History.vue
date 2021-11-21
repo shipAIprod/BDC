@@ -759,7 +759,6 @@ p.empty {
     right: 16px;
   }
 
-
   > .inner {
     position: relative;
     // padding-bottom: 56.25%;
@@ -871,7 +870,7 @@ p.empty {
     width: 300px;
     left: auto;
 
-    @media only screen and (max-width: 1024px) {
+    @media only screen and (max-width: 1024px) and (min-height: 400px) {
       left: 0;
       width: auto;
     }
