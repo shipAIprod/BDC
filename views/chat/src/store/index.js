@@ -794,7 +794,7 @@ export default new Vuex.Store({
         console.error(e);
       }
     },
-    async initCall({ commit, state, dispatch, getters }, { isAnswer, audio, video }) {
+    async initCall({ commit, state, dispatch, getters }, { isAnswer, video }) {
       try {
         if (state.callLocalTrack) {
           return;
