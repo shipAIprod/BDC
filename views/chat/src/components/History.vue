@@ -867,7 +867,7 @@ p.empty {
     width: 300px;
     left: auto;
 
-    @media (max-aspect-ratio: 1/1) {
+    @media (max-aspect-ratio: 1/1) and (max-width: 768px) {
       left: 0;
       width: auto;
     }
