@@ -650,9 +650,10 @@ p.empty {
 }
 
 .notifications {
-  bottom: 41px;
+  bottom: 51px;
   top: auto;
   height: 0;
+  padding: 0;
 }
 
 .load-error {
