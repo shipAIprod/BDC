@@ -871,6 +871,11 @@ p.empty {
       left: 0;
       width: auto;
     }
+
+    @media only screen and (max-width: 768px) {
+      left: 0;
+      width: auto;
+    }
   }
 
   .camera {
