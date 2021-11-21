@@ -746,7 +746,7 @@ p.empty {
   box-shadow: 0 20px 20px rgba(255,255,255,1);
   // max-height: 300px;
 
-  @media (max-aspect-ratio: 1/1) {
+  @media (max-aspect-ratio: 2/3) {
     right: 20px;
     bottom: 50%;
   }
@@ -867,7 +867,7 @@ p.empty {
     width: 300px;
     left: auto;
 
-    @media (max-aspect-ratio: 1/1) {
+    @media (max-aspect-ratio: 2/3) {
       left: 0;
       width: auto;
     }
