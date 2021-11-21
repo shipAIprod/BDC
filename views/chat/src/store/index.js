@@ -796,7 +796,10 @@ export default new Vuex.Store({
     },
     async initCall({ commit, state, dispatch, getters }, { isAnswer, audio, video }) {
       try {
-        console.log(isAnswer, audio, video);
+        if (state.callLocalTrack) {
+          return;
+        }
+        commit('setCallLocalTrack', true);
         commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
 
         window.room = state.callRoom;
@@ -824,13 +827,9 @@ export default new Vuex.Store({
           dispatch('hangUp', { otherHungUp: true });
         });
 
-        // if local preview is not active, create it
-        if(!state.callLocalTrack) {
-          commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
-          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
-          state.callLocalRef.appendChild(state.localVideoTrack.attach());
-          commit('setCallLocalTrack', true);
-        }
+        commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
+        await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+        state.callLocalRef.appendChild(state.localVideoTrack.attach());
 
         !video && dispatch('showVideo', { show: video });
         // !video && commit('setShowingVideo', false);
