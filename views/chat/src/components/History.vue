@@ -746,7 +746,7 @@ p.empty {
   box-shadow: 0 20px 20px rgba(255,255,255,1);
   // max-height: 300px;
 
-  @media only screen and (max-width: 768px) {
+  @media only screen and (max-width: 768px) and (min-height: 400px) {
     left: 16px;
     right: 16px;
   }
