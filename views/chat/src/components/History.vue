@@ -754,6 +754,7 @@ p.empty {
   @media only screen and (max-width: 768px) {
     left: 16px;
     right: 16px;
+    bottom: 50%;
   }
 
   > .inner {
