@@ -757,9 +757,9 @@ export default new Vuex.Store({
       dispatch('detachTracks', tracks);
     },
     hangUp({ commit, state, dispatch }, { otherHungUp }) {
-      commit('setCallLocalTrack', false);
       if (state.callRoom) {
         state.callRoom.disconnect();
+        commit('setCallLocalTrack', false);
         state.localVideoTrack.stop();
         state.callRoom.localParticipant.unpublishTrack(state.localVideoTrack);
         state.callLocalRef.innerHTML = '';
@@ -831,9 +831,8 @@ export default new Vuex.Store({
         await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
         state.callLocalRef.appendChild(state.localVideoTrack.attach());
 
-        console.log(video);
         !video && dispatch('showVideo', { show: video });
-        // !video && commit('setShowingVideo', false);
+        video && commit('setShowingVideo', true);
 
         dispatch('sendMessage', {
           message: isAnswer ? 'has answered the call' : `has initiated a call`,
