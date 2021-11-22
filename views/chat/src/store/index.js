@@ -60,6 +60,7 @@ export default new Vuex.Store({
     callLocalRef: null,
     callRemoteRef: null,
     showingVideo: true,
+    loadingVideo: false,
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -177,6 +178,9 @@ export default new Vuex.Store({
     },
     setShowingVideo(state, showing) {
       state.showingVideo = showing;
+    },
+    setLoadingVideo(state, loading) {
+      state.loadingVideo = loading;
     },
     setCallParticipants(state, participants) {
       state.callParticipants = participants;
@@ -776,7 +780,11 @@ export default new Vuex.Store({
     },
     async showVideo({ state, commit, dispatch, getters }, { show }) {
       try {
+        if (state.loadingVideo) {
+          return;
+        }
         commit('setShowingVideo', show);
+        commit('setLoadingVideo', true);
         if (show) {
           commit('setLocalVideoTrack', await createLocalVideoTrack(getters.videoConnectOptions().video));
           await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
@@ -790,6 +798,7 @@ export default new Vuex.Store({
             }
           });
         }
+        commit('setLoadingVideo', false);
       } catch(e) {
         console.error(e);
       }
