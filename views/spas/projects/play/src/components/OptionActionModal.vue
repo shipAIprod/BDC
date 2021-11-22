@@ -1,5 +1,10 @@
 <template>
   <Modal v-if="showOptionModal" @close="close()">
+    <template v-slot:header>
+      <div class="checkmark-block">
+        <img src="../assets/checkmark.svg" class="checkmark"/>
+      </div>
+    </template>
     <template v-slot:body >
       <div class="text-block" v-linkified>
         <span>
@@ -50,5 +55,14 @@ export default {
 .text-block {
   display: flex;
   justify-content: center;
+}
+.checkmark-block {
+  display: flex;
+  justify-content: center;
+
+  .checkmark {
+    width: 72px;
+    height: 72px;
+  }
 }
 </style>

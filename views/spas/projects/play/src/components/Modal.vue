@@ -1,7 +1,7 @@
 <template>
-  <div class="modal-mask">
+  <div class="modal-mask" @click="$emit('close')">
     <div class="modal-wrapper">
-      <div class="modal-container">
+      <div class="modal-container" @click.stop="">
 
         <div class="modal-header">
           <slot name="header"></slot>
@@ -14,7 +14,7 @@
         <div class="modal-footer">
           <slot name="footer">
             <button class="modal-default-button" @click="$emit('close')">
-              OK
+              NEXT
             </button>
           </slot>
         </div>
@@ -51,13 +51,13 @@ export default {
 }
 
 .modal-container {
-  width: 300px;
+  width: 420px;
   margin: 0 auto;
   padding: 20px 30px;
   background-color: #fff;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.33);
   font-family: Helvetica, Arial, sans-serif;
-  border-radius: 8px;
+  border-radius: 16px;
   color: black;
 }
 
@@ -75,8 +75,13 @@ export default {
   display: block;
   margin-top: 1rem;
   margin: 0 auto;
+  background-color: #4caf50;
+  color: #fff;
+  padding: 8px 20px;
+  border: 1px solid #4caf50;
+  border-radius: 4px;
+  font-weight: 600;
 }
-
 
 .modal-enter-active,
 .modal-leave-active {
