@@ -800,6 +800,7 @@ export default new Vuex.Store({
           return;
         }
         commit('setCallLocalTrack', true);
+        video && commit('setShowingVideo', true);
         commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
 
         window.room = state.callRoom;
@@ -832,7 +833,6 @@ export default new Vuex.Store({
         state.callLocalRef.appendChild(state.localVideoTrack.attach());
 
         !video && dispatch('showVideo', { show: video });
-        video && commit('setShowingVideo', true);
 
         dispatch('sendMessage', {
           message: isAnswer ? 'has answered the call' : `has initiated a call`,
