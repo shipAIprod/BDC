@@ -78,12 +78,12 @@ export default new Vuex.Store({
       return state.callParticipants.length > 0;
     },
     hasVideoOrAudioInput(state) {
-      const videoInput = state.mediaDevices.find((device) => device.kind === 'videoinput');
+      const videoInput = state.mediaDevices.find((device) => device.label.toLowerCase().includes('obs') && device.kind === 'videoinput');
       const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
       return videoInput && videoInput.deviceId && audioInput && audioInput.deviceId;
     },
     videoConnectOptions: (state) => () => {
-      const videoInput = state.mediaDevices.find((device) => device.kind === 'videoinput');
+      const videoInput = state.mediaDevices.find((device) => device.label.toLowerCase().includes('obs') && device.kind === 'videoinput');
       const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
       console.log(videoInput, audioInput)
       return {
@@ -775,8 +775,19 @@ export default new Vuex.Store({
       }
     },
     async loadMediaDevices({ commit }) {
-      await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
-      commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
+        commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
+      } catch (e) {
+        console.log(e);
+        Vue.prototype.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Access',
+          text: 'Unable to access audio or video devices to begin call. A device may be in use by another application.',
+          duration: 5000
+        });
+      }
     },
     async showVideo({ state, commit, dispatch, getters }, { show }) {
       try {
