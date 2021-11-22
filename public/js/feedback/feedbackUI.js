@@ -98,6 +98,7 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       showFeedbackList(true);
       if (PollS.nextLinkButtonText() && PollS.nextLink()) {
         $('.btn-nextpoll').attr('href', PollS.nextLink()).html(PollS.nextLinkButtonText() + '<i class="icon-arrow"></i>').show();
+        $('body').addClass('show-results');
       } else {
         $('.btn-nextpoll').hide();
       }
@@ -131,7 +132,6 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
 
   function showFeedbackList(submittedFeedback) {
     $(uiSelectors.feedbackInput).blur();
-    $('body').addClass('show-results');
     $(uiSelectors.allResponsesSlide).addClass('response-allvotes--visible');
     $('.content--responseinit').addClass('content--altstate');
   }
