@@ -775,19 +775,8 @@ export default new Vuex.Store({
       }
     },
     async loadMediaDevices({ commit }) {
-      // try {
-        await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
-        commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
-      // } catch (e) {
-      //   console.log(e);
-      //   Vue.prototype.$notify({
-      //     group: 'app',
-      //     type: 'error',
-      //     title: 'Audio/Video Access',
-      //     text: 'Unable to access audio or video devices to begin call. A device may be in use by another application.',
-      //     duration: 5000
-      //   });
-      // }
+      await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
+      commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
     },
     async showVideo({ state, commit, dispatch, getters }, { show }) {
       try {
