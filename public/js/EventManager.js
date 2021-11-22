@@ -23,7 +23,7 @@ function EventManager(resourceType) {
 
 EventManager.prototype._watchConnection = function() {
   var self = this;
-  this.socket.addEventListener('open', function (event)  {
+  this.socket.addEventListener('open', function(event)  {
     console.log('Client connected', event);
     self.ready = true;
     self._runPendingOperations();
@@ -36,17 +36,17 @@ EventManager.prototype._watchConnection = function() {
     }
   });
 
-  this.socket.addEventListener('close', function (event) {
+  this.socket.addEventListener('close', function(event) {
     console.log('Client disconnected', event);
     self.ready = false;
     self.registered = false;
   });
 
-  this.socket.addEventListener('error', function (event) {
+  this.socket.addEventListener('error', function(event) {
     console.log('WSS error', event);
   });
 
-  this.socket.addEventListener('message', function (event) {
+  this.socket.addEventListener('message', function(event) {
     console.log('on Message', event);
     const data = JSON.parse(event.data);
     (data || {}).action &&
