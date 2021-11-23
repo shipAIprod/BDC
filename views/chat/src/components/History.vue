@@ -834,8 +834,6 @@ p.empty {
     bottom: 0;
     width: 100%;
     font-size: 0;
-    border: 2px solid rgba(0,0,0,0.25);
-    border-radius: 4px;
     z-index: 1;
   }
 
@@ -847,9 +845,6 @@ p.empty {
     width: 120px;
     height: 67.5px;
     font-size: 0;
-    background: rgba(0,0,0,0.1);
-    border: 2px solid rgba(0,0,0,0.25);
-    border-radius: 4px;
     z-index: 2;
   }
 
@@ -887,10 +882,13 @@ p.empty {
 .local {
 
   video {
-    position: relative;
+    position: absolute;
     width: 100%;
     height: 100%;
-    object-fit: contain;  
+    border: 2px solid rgba(0,0,0,0.25);
+    border-radius: 4px;
+    object-fit: contain;
+    background: rgba(0,0,0,0.1);
   }
 }
 </style>
