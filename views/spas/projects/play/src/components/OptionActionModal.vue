@@ -1,7 +1,11 @@
 <template>
   <Modal v-if="showOptionModal" @close="close()" :class="{ fontLoaded }">
     <template v-slot:body>
-      {{optionActionText}}
+      <div class="text-block" v-linkified>
+        <span>
+          {{optionActionText}}
+        </span>
+      </div>
     </template>
   </Modal>
 </template>
@@ -41,5 +45,20 @@ export default {
   background-color: white;
   border-radius: 8px;
   color: black;
+  width: 350px;
+  height: 220px;
+}
+.text-block {
+  display: flex;
+  justify-content: center;
+}
+.checkmark-block {
+  display: flex;
+  justify-content: center;
+
+  .checkmark {
+    width: 72px;
+    height: 72px;
+  }
 }
 </style>

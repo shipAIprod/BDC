@@ -6,6 +6,7 @@ import Storage from '../../../libs/vue-web-storage';
 import VueNativeSock from 'vue-native-websocket';
 import * as Sentry from '@sentry/vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
+import linkify from 'vue-linkify';
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 import cssVars from 'css-vars-ponyfill';
@@ -28,6 +29,7 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   reconnectionDelay: 2000
 });
 Vue.use(Notifications);
+Vue.directive('linkified', linkify);
 window.captchaEnabled && Vue.use(VueReCaptcha, {
   siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
 });
