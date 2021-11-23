@@ -14,7 +14,7 @@
         <div class="modal-footer">
           <slot name="footer">
             <button class="modal-default-button" @click="$emit('close')">
-              NEXT
+              OK
             </button>
           </slot>
         </div>
