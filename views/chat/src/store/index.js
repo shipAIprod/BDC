@@ -808,10 +808,10 @@ export default new Vuex.Store({
             }
           });
         }
-        commit('setLoadingVideo', false);
       } catch(e) {
         console.error(e);
       }
+      commit('setLoadingVideo', false);
     },
     async initCall({ commit, state, dispatch, getters }, { isAnswer, video }) {
       try {
