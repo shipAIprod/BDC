@@ -234,7 +234,7 @@ export const getListByPollId = async (req, res, next) => {
       query: {
         state,
         checkModeration,
-        refDateTime: _refDateTime
+        refDateTime = 0
       }
     } = req;
     if (
@@ -251,7 +251,6 @@ export const getListByPollId = async (req, res, next) => {
     const moderationEnabled = checkModeration === 'true' && poll.poll_setting.feedbackModerationEnabled;
   
     const selector = {};
-    const refDateTime = _refDateTime || 0;
 
     if (moderationEnabled) {
       selector.selected = 'starred';
