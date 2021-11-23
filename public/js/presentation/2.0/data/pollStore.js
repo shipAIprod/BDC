@@ -434,13 +434,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   }
 
   function loadInitialFeedback(cb) {
-    var numRequests = 2;
-    var onFeedback = function() {
-      if (--numRequests > 0) return;
-      cb();
-    };
-    getFeedbackFromDB('starred', onFeedback);
-    getFeedbackFromDB('all', onFeedback);
+    getFeedbackFromDB('all', cb);
   }
 
   function getFeedbackFromDB(type, cb) {
@@ -448,8 +442,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     request.get({
       url: links.feedback,
       data: {
-        state: type,
         refDateTime: model.feedback[type].latestTimestamp,
+        checkModeration: true,
         id: pollId
       }
     }, function(err, data) {
@@ -605,11 +599,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   }
 
   function updateFeedbackCache(model) {
-    var id;
+    var feedbackId;
     model.messageCache = {};
-    for (id in model.raw) {
-      if (!model.raw.hasOwnProperty(id)) continue;
-      model.messageCache[id] = model.raw[id].message;
+    for (feedbackId in model.raw) {
+      if (!model.raw.hasOwnProperty(feedbackId)) continue;
+      model.messageCache[feedbackId] = model.raw[feedbackId].message;
     }
   }
 
