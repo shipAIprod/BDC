@@ -269,7 +269,7 @@ export default {
     async answerCall() {
       await this.loadMediaDevices();
       if (this.hasVideoOrAudioInput) {
-        this.initCall({ isAnswer: true });
+        this.initCall({});
       } else {
         this.$notify({
           group: 'app',

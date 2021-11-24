@@ -818,7 +818,7 @@ export default new Vuex.Store({
       }
       commit('setLoadingVideo', false);
     },
-    async initCall({ commit, state, dispatch, getters }, { isAnswer, video }) {
+    async initCall({ commit, state, dispatch, getters }, { video }) {
       try {
         if (state.callLocalTrack) {
           return;
