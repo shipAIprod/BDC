@@ -696,6 +696,8 @@ export default new Vuex.Store({
           }
         });
       }
+
+      //traffic message
       state.activeChannel.type !== 'group' && state.chatApi.publish({
         channel: getters.chatterId,
         message: {
@@ -707,10 +709,12 @@ export default new Vuex.Store({
           isCall
         }
       });
+
       commit('setChannelSticky', { 
         channelId: state.activeChannel.id,
         isSticky: true
       });
+
       Vue.prototype.$gtag.event('sent_message', {});
       // dispatch('stopTyping');
     },
@@ -855,8 +859,8 @@ export default new Vuex.Store({
         !video && dispatch('showVideo', { show: video });
 
         dispatch('sendMessage', {
-          message: isAnswer ? 'has answered the call' : `has initiated a call`,
-          isCall: !isAnswer,
+          message: state.callRoom.participants.length ? 'has answered the call' : `has initiated a call`,
+          isCall: !state.callRoom.participants.length,
           isNotification: true
         });
 
