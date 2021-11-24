@@ -7,6 +7,7 @@ import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import * as Sentry from '@sentry/vue';
 import VueWorker from 'vue-worker';
+import VueGtag from 'vue-gtag';
 
 process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
   Vue,
@@ -95,6 +96,10 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   format: 'json',
   reconnection: true,
   reconnectionDelay: 2000
+});
+
+process.env.VUE_APP_ENVIRONMENT !== 'local' && Vue.use(VueGtag, {
+  config: { id: 'UA-56776616-7' }
 });
 
 new Vue({

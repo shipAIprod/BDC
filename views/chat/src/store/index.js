@@ -711,6 +711,7 @@ export default new Vuex.Store({
         channelId: state.activeChannel.id,
         isSticky: true
       });
+      Vue.prototype.$gtag.event('sent_message', {});
       // dispatch('stopTyping');
     },
     async initVideo({ commit, state }) {
@@ -858,6 +859,8 @@ export default new Vuex.Store({
           isCall: !isAnswer,
           isNotification: true
         });
+
+        Vue.prototype.$gtag.event('entered_call', {});
       } catch (e) {
         console.log(e);
       }
@@ -1387,6 +1390,8 @@ export default new Vuex.Store({
       dispatch('initGroupChannels');
       dispatch('initVideo');
       dispatch('verifyAdmin');
+
+      Vue.prototype.$gtag.event('joined_chat', {});
     }
   }
 });
