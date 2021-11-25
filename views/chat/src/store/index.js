@@ -3,6 +3,7 @@ import Vuex from 'vuex';
 import PubNub from 'pubnub';
 import axios from 'axios';
 import * as Sentry from '@sentry/vue';
+import { connect, createLocalVideoTrack } from 'twilio-video';
 
 import User from '@/classes/User';
 import Channel from '@/classes/Channel';
@@ -49,6 +50,17 @@ export default new Vuex.Store({
     ballotWSConnected: false,
     subscribers: [],
     clearedPins: [],
+    audioDevice: null,
+    videoDevice: null,
+    mediaDevices: null,
+    callRoom: null,
+    localVideoTrack:  null,
+    callParticipants: [],
+    callLocalTrack: null,
+    callLocalRef: null,
+    callRemoteRef: null,
+    showingVideo: true,
+    loadingVideo: false,
     demoUser: new User({
       uuid: 'demo',
       name: 'Sample User',
@@ -61,6 +73,50 @@ export default new Vuex.Store({
   getters: {
     visualSettings(state) {
       return { ...state.visualSettings, ...state.hashVisualSettings };
+    },
+    hasCallParticipants(state) {
+      return state.callParticipants.length > 0;
+    },
+    hasVideoOrAudioInput(state) {
+      const videoInput = state.mediaDevices.find((device) => !device.label.toLowerCase().includes('obs') && device.kind === 'videoinput');
+      const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
+      return videoInput && videoInput.deviceId && audioInput && audioInput.deviceId;
+    },
+    videoConnectOptions: (state) => () => {
+      const videoInput = state.mediaDevices.find((device) => !device.label.toLowerCase().includes('obs') && device.kind === 'videoinput');
+      const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
+      console.log(videoInput, audioInput)
+      return {
+        // logLevel: 'debug',
+        bandwidthProfile: {
+          video: {
+            dominantSpeakerPriority: 'high',
+            mode: 'collaboration',
+            clientTrackSwitchOffControl: 'auto',
+            contentPreferencesMode: 'auto'
+          }
+        },
+        dominantSpeaker: true,
+        maxAudioBitrate: 16000,
+        preferredVideoCodecs: [{
+          codec: 'VP8',
+          simulcast: true
+        }],
+        video: (videoInput && videoInput.deviceId) ? { 
+          height: 720,
+          frameRate: 24,
+          width: 1280,
+          deviceId: { 
+            exact: videoInput.deviceId
+          }
+        } : false,
+        audio: (audioInput && audioInput.deviceId) ? {
+          deviceId: { 
+            exact: audioInput.deviceId
+          }
+        } : false,
+        name: (state.activeChannel || {}).id
+      }
     },
     groupChannels(state) {
       return state.channels
@@ -120,6 +176,36 @@ export default new Vuex.Store({
       state.apiFailures++;
       return state.apiFailures < MAX_API_FAILURES;
     },
+    setShowingVideo(state, showing) {
+      state.showingVideo = showing;
+    },
+    setLoadingVideo(state, loading) {
+      state.loadingVideo = loading;
+    },
+    setCallParticipants(state, participants) {
+      state.callParticipants = participants;
+    },
+    setVideoToken(state, token) {
+      state.videoToken = token;
+    },
+    setMediaDevices(state, devices) {
+      state.mediaDevices = devices;
+    },
+    setCallRoom(state, callRoom) {
+      state.callRoom = callRoom;
+    },
+    setLocalVideoTrack(state, localVideoTrack) {
+      state.localVideoTrack = localVideoTrack;
+    },
+    setCallLocalTrack(state, callLocalTrack) {
+      state.callLocalTrack = callLocalTrack;
+    },
+    setCallLocalRef(state, callLocalRef) {
+      state.callLocalRef = callLocalRef;
+    },
+    setCallRemoteRef(state, callRemoteRef) {
+      state.callRemoteRef = callRemoteRef;
+    },
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
     },
@@ -130,6 +216,8 @@ export default new Vuex.Store({
       try {
         state.uuid = localStorage.getItem('uuid');
         state.token = localStorage.getItem('token');
+        state.audioDevice = localStorage.getItem('audioDeviceId');
+        state.videoDevice = localStorage.getItem('videoDeviceId');
         state.clearedPins = JSON.parse(localStorage.getItem('clearedPins') || "[]");
       } catch (e) {
         console.log('Unable to load local storage', e);
@@ -496,6 +584,7 @@ export default new Vuex.Store({
           break;
         case 'create':
         case 'update':
+          console.log('payload.uuid', payload.uuid, getters.userById(payload.uuid));
           if (getters.userById(payload.uuid)) {
             commit('updateUser', {
               uuid: payload.uuid,
@@ -522,14 +611,15 @@ export default new Vuex.Store({
               phone: payload.phone,
               facebookUrl: payload.facebookUrl
             });
-            const channel = new Channel({
-              id: getters.directChannelId(payload.uuid),
-              name: payload.name,
-              type: 'direct'
-            });
-            commit('addChannel', channel);
-            commit('setUserChannelById', { uuid: payload.uuid, channel });
           }
+          
+          const channel = new Channel({
+            id: getters.directChannelId(payload.uuid),
+            name: payload.name,
+            type: 'direct'
+          });
+          commit('addChannel', channel);
+          commit('setUserChannelById', { uuid: payload.uuid, channel });
           break;
       }
     },
@@ -570,7 +660,7 @@ export default new Vuex.Store({
     setChannelGroup({ commit }, channelGroup) {
       commit('setChannelGroup', channelGroup);
     },
-    sendMessage({ commit, state, getters, dispatch }, { message, attachment }) {
+    sendMessage({ commit, state, getters, dispatch }, { message, attachment, isCall = false, isNotification = false }) {
       if (state.demoMode) {
         return dispatch('addMessageToChannel', {
           channelId: state.activeChannel.id,
@@ -600,24 +690,184 @@ export default new Vuex.Store({
             text: message
           },
           meta: {
+            isNotification,
+            isCall,
             senderUuid: state.activeUser.uuid
           }
         });
       }
+
+      //traffic message
       state.activeChannel.type !== 'group' && state.chatApi.publish({
         channel: getters.chatterId,
         message: {
           text: (state.users.find((user) => user.channelId === state.activeChannel.id) || {}).uuid
         },
         meta: {
-          senderUuid: state.activeUser.uuid
+          senderUuid: state.activeUser.uuid,
+          isNotification,
+          isCall
         }
       });
+
       commit('setChannelSticky', { 
         channelId: state.activeChannel.id,
         isSticky: true
       });
+
+      Vue.prototype.$gtag.event('sent_message', {});
       // dispatch('stopTyping');
+    },
+    async initVideo({ commit, state }) {
+      const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
+      console.log(token);
+      commit('setVideoToken', token);
+    },
+    getTracks(obj, participant) {
+      return Array.from(participant.tracks.values()).filter((publication) => {
+        return publication.track;
+      }).map((publication) => {
+        return publication.track;
+      });
+    },
+    attachTracks({ state }, publication) {
+      publication.on('subscribed', track => {
+        state.callRemoteRef.appendChild(track.attach());
+      });
+
+      publication.on('unsubscribed', track => {
+        track.detach().forEach(function(element) {
+          element.remove();
+        });
+      });
+    },
+    async detachTracks({ dispatch }, participant) {
+      (await dispatch('getTracks', participant)).forEach((track) => {
+        track.detach().forEach((detachedElement) => {
+          detachedElement.remove();
+        });
+      });
+    },  
+    attachParticipantTracks({ dispatch }, participant) {
+      participant.tracks.forEach(publication => {
+        dispatch('attachTracks', publication);
+      });
+
+      participant.on('trackPublished', publication => {
+        dispatch('attachTracks', publication);
+      });
+
+      participant.on('trackUnpublished', (publication) => {
+        console.log('trackUnpublished', publication);
+      });
+    },
+    detachParticipantTracks({ dispatch }, participant) {
+      let tracks = Array.from(participant.tracks.values());
+      dispatch('detachTracks', tracks);
+    },
+    hangUp({ commit, state, dispatch }, { otherHungUp }) {
+      if (state.callRoom) {
+        state.callRoom.disconnect();
+        commit('setCallLocalTrack', false);
+        state.localVideoTrack.stop();
+        state.callRoom.localParticipant.unpublishTrack(state.localVideoTrack);
+        state.callLocalRef.innerHTML = '';
+
+        !otherHungUp && dispatch('sendMessage', {
+          message: `has ended the call`,
+          isNotification: true
+        });
+      }
+    },
+    async loadMediaDevices({ commit }) {
+      try {
+        await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
+        commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
+      } catch (e) {
+        Vue.prototype.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Access',
+          text: 'Unable to access audio or video devices to begin call. Please ensure a device is not in use.',
+          duration: 5000
+        });
+      }
+    },
+    async showVideo({ state, commit, dispatch, getters }, { show }) {
+      try {
+        if (state.loadingVideo) {
+          return;
+        }
+        commit('setShowingVideo', show);
+        commit('setLoadingVideo', true);
+        if (show) {
+          commit('setLocalVideoTrack', await createLocalVideoTrack(getters.videoConnectOptions().video));
+          await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+          state.callLocalRef.appendChild(state.localVideoTrack.attach());
+        } else {
+          (await dispatch('getTracks', state.callRoom.localParticipant)).forEach((track) => {
+            if (track.kind === 'video') {
+              state.localVideoTrack.stop();
+              state.callRoom.localParticipant.unpublishTrack(state.localVideoTrack);
+              state.callLocalRef.innerHTML = '';
+            }
+          });
+        }
+      } catch(e) {
+        console.error(e);
+      }
+      commit('setLoadingVideo', false);
+    },
+    async initCall({ commit, state, dispatch, getters }, { video }) {
+      try {
+        if (state.callLocalTrack) {
+          return;
+        }
+        commit('setCallLocalTrack', true);
+        video && commit('setShowingVideo', true);
+        commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
+
+        window.room = state.callRoom;
+
+        dispatch('attachParticipantTracks', window.room.localParticipant);
+        
+        state.callRoom.participants.forEach((participant) => {
+          console.log('participantPreconnected', participant);
+          commit('setCallParticipants', [...state.callParticipants, participant]);
+          dispatch('attachParticipantTracks', participant);
+        });
+
+        // When a Participant joins the Room, log the event.
+        window.room.on('participantConnected', (participant) => {
+          console.log('participantConnected', participant);
+          commit('setCallParticipants', [...state.callParticipants, participant]);
+          dispatch('attachParticipantTracks', participant);    
+        });
+
+        // When a Participant leaves the Room, detach its Tracks.
+        window.room.on('participantDisconnected', (participant) => {
+          console.log('participantDisconnected', participant);
+          commit('setCallParticipants', []);
+          dispatch('detachParticipantTracks', participant);    
+          dispatch('hangUp', { otherHungUp: true });
+        });
+
+        commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
+        await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
+        state.callLocalRef.appendChild(state.localVideoTrack.attach());
+
+        !video && dispatch('showVideo', { show: video });
+
+        dispatch('sendMessage', {
+          message: state.callRoom.participants.length ? 'has answered the call' : `has initiated a call`,
+          isCall: !state.callRoom.participants.length,
+          isNotification: true
+        });
+
+        Vue.prototype.$gtag.event('entered_call', {});
+      } catch (e) {
+        console.log(e);
+      }
     },
     async createAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action`, {
@@ -716,6 +966,8 @@ export default new Vuex.Store({
                   id: timetoken,
                   text: entry.text,
                   channelId: channelId,
+                  isNotification: meta.isNotification,
+                  isCall: meta.isCall,
                   sender: getters.userById(meta.senderUuid) || {
                     uuid: meta.senderUuid,
                     name: 'Unknown'
@@ -988,6 +1240,16 @@ export default new Vuex.Store({
                   channelId: senderDirectChannelId,
                   senderUuid: e.publisher
                 });
+
+                if (e.userMetadata.isCall && e.publisher !== state.uuid) {
+                  Vue.prototype.$notify({
+                    group: 'app',
+                    type: 'success',
+                    title: 'Incoming Call',
+                    text: `You are recieving a call from ${(getters.userById(e.publisher) || {}).name}`,
+                    duration: 5000
+                  });
+                }
               }
             } else {
               dispatch('addMessageToChannel', {
@@ -996,6 +1258,8 @@ export default new Vuex.Store({
                   id: e.timetoken,
                   text: e.message.text,
                   channelId: e.channel,
+                  isNotification: e.userMetadata.isNotification,
+                  isCall: e.userMetadata.isCall,
                   sender: getters.userById(e.publisher) || {
                     uuid: e.publisher
                   }
@@ -1128,7 +1392,10 @@ export default new Vuex.Store({
       dispatch('initChannels', [getters.chatterId]);
       await dispatch('initUsers');
       dispatch('initGroupChannels');
+      dispatch('initVideo');
       dispatch('verifyAdmin');
+
+      Vue.prototype.$gtag.event('joined_chat', {});
     }
   }
 });

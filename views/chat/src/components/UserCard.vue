@@ -36,7 +36,28 @@
 
       <hr v-if="showDirectMessageButton" />
 
-      <a v-if="showDirectMessageButton" class="button" @click="setActiveChannelById(user.channelId); return false;">Message</a>
+      <div v-if="showDirectMessageButton" class="actions">
+        <a class="button" @click="setActiveChannelById(user.channelId); return false;">
+          <fa-icon 
+            :icon="['fas', 'comments']" 
+            size="2x"
+          />
+        </a>
+        <div class="spacer" v-if="callEnabled"></div>
+        <a class="button" v-if="callEnabled" @click="call({ audio: true }); return false;">
+          <fa-icon 
+            :icon="['fas', 'phone']" 
+            size="2x"
+          />
+        </a>
+        <div class="spacer" v-if="callEnabled"></div>
+        <a class="button" v-if="callEnabled" @click="call({ video: true, audio: true }); return false;">
+          <fa-icon 
+            :icon="['fas', 'video']" 
+            size="2x"
+          />
+        </a>
+      </div>
     </div>
   </div>
 </template>
@@ -58,13 +79,19 @@ export default {
   },
   computed: {
     ...mapGetters([
-      'visualSettings'
+      'visualSettings',
+      'hasVideoOrAudioInput'
     ]),
     ...mapState([
+      'uuid',
       'activeChannel'
     ]),
     showDirectMessageButton() {
       return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
+    },
+    callEnabled() {
+      console.log(this.user.uuid, this.uuid, this.user.uuid !== this.uuid)
+      return this.user.uuid !== this.uuid;
     }
     // formattedPhone() {
     //   return this.user.phone && this.user.phone.replace(/[^0-9]/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
@@ -72,8 +99,25 @@ export default {
   },
   methods: {
     ...mapActions([
-      'setActiveChannelById'
-    ])
+      'setActiveChannelById',
+      'loadMediaDevices',
+      'initCall'
+    ]),
+    async call({ audio, video }) {
+      this.setActiveChannelById(this.user.channelId);
+      await this.loadMediaDevices();
+      if (this.hasVideoOrAudioInput) {
+        this.initCall({ audio, video });
+      } else {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Not Found',
+          text: 'Unable to find audio or video devices to begin call. Please check your browser settings.',
+          duration: 5000
+        })
+      }
+    }
   }
 }
 </script>
@@ -134,21 +178,40 @@ hr {
   background: rgba(47,49,56,0.1);
 }
 
-a.button {
-  margin: 0 0 0 0;
-  display: inline-block;
+.actions {
+  display: table;
   width: 100%;
-  font-size: 16px;
-  font-family: "Poppins";
-  text-align: center;
-  height: 40px;
-  line-height: 40px;
-  padding: 0 15px;
-  color: #fff;
-  box-sizing: border-box;
-  border-radius: 4px;
+  border-collapse: collapse;
   border: 0;
-  background: #2bbd7e;
-  cursor: pointer;
+
+  .spacer {
+    display: table-cell;
+    width: 8px;
+    min-width: 8px;
+  }
+
+  a.button {
+    display: table-cell;
+    margin: 0 0 0 0;
+    min-width: 33%;
+    width: 100%;
+    font-size: 8px;
+    font-family: "Poppins";
+    text-align: center;
+    height: 30px;
+    line-height: 40px;
+    padding: 0 15px;
+    color: #fff;
+    box-sizing: border-box;
+    border-radius: 4px;
+    border: 0;
+    background: #2bbd7e;
+    cursor: pointer;
+
+    > * {
+      position: relative;
+      top: 3px;
+    }
+  }
 }
 </style>

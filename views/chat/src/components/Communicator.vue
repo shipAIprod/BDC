@@ -288,6 +288,7 @@ section {
   padding: 0 0 0 20px;
   box-sizing: border-box;
   background: inherit;
+  z-index: 1;
 
   @media only screen and (max-width: 768px) {
     padding-left: 16px;
