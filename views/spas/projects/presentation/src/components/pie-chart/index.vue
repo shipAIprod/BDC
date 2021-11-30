@@ -1,9 +1,14 @@
 <template>
   <div class="chart-container">
-    <div v-if="hasVotes" class="ex-pie-chart" ref="chart"></div>
-    <div v-if="!hasVotes" class="no-votes-block">
+    <div v-if="hasVotes && !hideResults" class="ex-pie-chart" ref="chart"></div>
+    <div v-if="!hasVotes && !hideResults" class="info-block">
       <h3 :style="{ color: fontColor }">
         There are no votes yet
+      </h3>
+    </div>
+    <div v-show="hideResults" class="info-block">
+      <h3 :style="{ color: fontColor }">
+        The results are hidden
       </h3>
     </div>
     <div class="legend">
@@ -22,7 +27,10 @@
           <img :src="item.image" :alt="item.text" />
         </div>
         <div class="text-block">
-          <span>
+          <span v-if="hideResults">
+            {{ item.text }}
+          </span>
+          <span v-if="!hideResults">
             {{ item.text }} - {{ item.displayPercent }}%
           </span>
         </div>
@@ -49,7 +57,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['fontColor', 'fontFamily', 'backgroundColor']),
+    ...mapGetters(['fontColor', 'fontFamily', 'backgroundColor', 'hideResults']),
     ...mapGetters('poll', ['options', 'vizualizationType']),
     isDonut() {
       return this.vizualizationType === 'donut';
@@ -142,7 +150,7 @@ export default {
   display: flex;
   align-items: center;
 
-  .no-votes-block {
+  .info-block {
     width: 100%;
 
     h3 {
