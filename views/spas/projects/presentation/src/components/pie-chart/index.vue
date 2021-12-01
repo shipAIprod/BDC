@@ -27,11 +27,8 @@
           <img :src="item.image" :alt="item.text" />
         </div>
         <div class="text-block">
-          <span v-if="hideResults">
-            {{ item.text }}
-          </span>
-          <span v-if="!hideResults">
-            {{ item.text }} - {{ item.displayPercent }}%
+          <span>
+            {{ getLegendItemDescription(item) }}
           </span>
         </div>
       </div>
@@ -44,7 +41,7 @@ import * as am4core from '@amcharts/amcharts4/core';
 import * as charts from '@amcharts/amcharts4/charts';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
 import am4themes_kelly from '@amcharts/amcharts4/themes/kelly';
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
 am4core.useTheme(am4themes_animated);
 am4core.useTheme(am4themes_kelly);
@@ -57,8 +54,17 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['fontColor', 'fontFamily', 'backgroundColor', 'hideResults']),
+    ...mapGetters([
+      'fontColor',
+      'fontFamily',
+      'backgroundColor',
+      'hideResults',
+      'showPercentages'
+    ]),
     ...mapGetters('poll', ['options', 'vizualizationType']),
+    ...mapState({
+      totalVotes: (state) => state.poll.totalVotes,
+    }),
     isDonut() {
       return this.vizualizationType === 'donut';
     },
@@ -79,12 +85,25 @@ export default {
 
       series.ticks.template.disabled = true;
       series.alignLabels = false;
-      series.labels.template.text = '{value.percent}%';
+      series.labels.template.adapter.add('text', (_, target) => {
+        const { percent } = target.dataItem.values.value;
+        return this.showPercentages
+          ? `${Math.round(percent)}%`
+          : Math.round(percent / 100 * this.totalVotes);
+      });
       series.labels.template.radius = am4core.percent(-40);
       series.labels.template.fill = am4core.color(this.fontColor);
       series.slices.template.stroke = am4core.color(this.backgroundColor);
       series.slices.template.strokeWidth = 4;
-      series.slices.template.tooltipText = '{category}: {value.value}%';
+      series.slices.template.adapter.add('tooltipText', (_, target) => {
+        const { percent } = target.dataItem.values.value;
+        const { category } = target.dataItem.properties;
+        const value = this.showPercentages
+          ? `${Math.round(percent)}%`
+          : `${Math.round(percent / 100 * this.totalVotes)}`;
+
+        return `${category}: ${value}`;
+      });
 
       if (this.isDonut) {
         chart.innerRadius = am4core.percent(20);
@@ -96,11 +115,18 @@ export default {
         text: option.text,
         displayPercent: option.displayPercent,
         image: option.formattedImage,
-        color: chart.colors.getIndex(index)
+        color: chart.colors.getIndex(index),
+        percent: option.percent
       }));
 
       this.chart = chart;
       this.series = series;
+    },
+    getLegendItemDescription(optionItem) {
+      if (this.hideResults) return optionItem.text;
+      return this.showPercentages
+        ? `${optionItem.text} - ${optionItem.displayPercent}%`
+        : `${optionItem.text} - ${Math.round(optionItem.percent / 100 * this.totalVotes)}`;
     },
     onChooseLegendItem(index) {
       const slice = this.series.slices.getIndex(index);
@@ -129,6 +155,9 @@ export default {
       deep: true
     },
     vizualizationType() {
+      this.buildPie();
+    },
+    showPercentages() {
       this.buildPie();
     }
   },
