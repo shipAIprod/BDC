@@ -1,7 +1,7 @@
 <template>
   <div class="chart-container">
-    <div v-if="hasVotes && !hideResults" class="ex-pie-chart" ref="chart"></div>
-    <div v-if="!hasVotes && !hideResults" class="info-block">
+    <div v-show="hasVotes && !hideResults" class="ex-pie-chart" ref="chart"></div>
+    <div v-show="!hasVotes && !hideResults" class="info-block">
       <h3 :style="{ color: fontColor }">
         There are no votes yet
       </h3>
@@ -136,26 +136,31 @@ export default {
       this.series.slices.each(slice => {
         slice.isHover = false;
       });
-    }
+    },
+    updateOptions() {
+      this.chart.data = this.options;
+    },
   },
   watch: {
     fontColor() {
-      this.buildPie();
+      this.series.labels.template.fill = am4core.color(this.fontColor);
     },
     fontFamily() {
-      this.buildPie();
+      this.chart.fontFamily = this.fontFamily;
     },
     backgroundColor() {
-      this.buildPie();
+      this.series.slices.template.stroke = am4core.color(this.backgroundColor);
     },
     options: {
       handler: function() {
-        this.buildPie();
+        this.updateOptions();
       },
       deep: true
     },
     vizualizationType() {
-      this.buildPie();
+      this.chart.innerRadius = this.isDonut
+        ? am4core.percent(20)
+        : am4core.percent(0);
     },
     showPercentages() {
       this.buildPie();
