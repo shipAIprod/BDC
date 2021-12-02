@@ -164,7 +164,8 @@ function requestCreateUser($form, recaptchaToken) {
         recaptchaToken: recaptchaToken
       },
       inviteCode: inviteCode,
-      appsumoCode: appsumoCode
+      appsumoCode: appsumoCode,
+      group: window.location.host.split('.')[0]
     }),
     dataType: "json",
     contentType: "application/json; charset=utf-8",
