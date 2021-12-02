@@ -22,7 +22,9 @@ const getTierName = (tier) => {
     ConferencePlus: 'Conference Plus',
     Web: 'Web Only',
     noPlan: 'noPlan',
-    enterprise: 'enterprise'
+    enterprise: 'enterprise',
+    chatFree: 'ChatFree',
+    chatPro: 'chatPro'
   };
   return planTiers[tier] || null;
 };
