@@ -154,6 +154,7 @@ function isCorrectLength(password) {
 }
 
 function requestCreateUser($form, recaptchaToken) {
+  console.log('group', window.location.host.split('.')[0]);
   $.ajax({
     url: basePath + 'api/v1/registration/createUser',
     data: JSON.stringify({
