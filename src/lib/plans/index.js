@@ -521,7 +521,8 @@ export const getPlansByCharacteristics = async ({
             where: {
               web: mediums.includes('web'),
               sms: mediums.includes('sms'),
-              twitter: mediums.includes('twitter')
+              twitter: mediums.includes('twitter'),
+              chat: mediums.includes('chat')
             }
           }
         ],

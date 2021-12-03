@@ -355,7 +355,7 @@ const giveInitialPlan = async (req, res, next) => {
       location: 'us',
       userStatus: 's',
       length: 'month',
-      isRecurring: group === 'chat',
+      isRecurring: 0,
       mediums: group === 'chat' ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
