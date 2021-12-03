@@ -346,6 +346,9 @@ const giveInitialPlan = async (req, res, next) => {
     const {
       data: {
         userId
+      },
+      body: {
+        group
       }
     } = req;
     const plans = await planLib.getPlansByCharacteristics({
@@ -353,7 +356,7 @@ const giveInitialPlan = async (req, res, next) => {
       userStatus: 's',
       length: 'month',
       isRecurring: 0,
-      mediums: ['web', 'sms', 'twitter']
+      mediums: group === 'chat' ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
       throw new BallotError({
@@ -362,7 +365,7 @@ const giveInitialPlan = async (req, res, next) => {
         statusCode: 400
       });
     }
-    const freePlan = plans.find((plan) => plan.name === 'Free');
+    const freePlan = plans.find((plan) => plan.name.includes('Free'));
     if (!freePlan) {
       throw new BallotError({
         id: 'GET_INITIAL_PLAN',
