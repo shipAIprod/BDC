@@ -6,7 +6,6 @@ import * as Sentry from '@sentry/node';
 const processInActiveStripePlan = async (externalId) => {
   let plan = await planLib.getPlanByExternalId(externalId);
   if (plan) {
-    console.log('Unlinking plan');
     await planLib.unlinkPlan(externalId);
   }
 };
@@ -24,8 +23,8 @@ const getTierName = (tier) => {
     Web: 'Web Only',
     noPlan: 'noPlan',
     enterprise: 'enterprise',
-    chatFree: 'ChatFree',
-    chatPro: 'chatPro'
+    ChatFree: 'ChatFree',
+    ChatPro: 'chatPro'
   };
   return planTiers[tier] || null;
 };
@@ -64,7 +63,6 @@ const processActiveStripePlan = async ({
   const tierName = getTierName(tier);
   Sentry.configureScope((scope) => {
     scope.setTag('tierName', tierName);
-    scope.setTag('mediumObj', mediumObj);
   });
   if (!tierName) {
     Sentry.captureMessage('no tier name');
