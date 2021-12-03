@@ -353,7 +353,7 @@ const giveInitialPlan = async (req, res, next) => {
     } = req;
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
-      userStatus: 's',
+      userStatus: group === 'chat' ? 'chat' : 's',
       length: 'month',
       isRecurring: 0,
       mediums: group === 'chat' ? ['chat'] : ['web', 'sms', 'twitter']
