@@ -1,6 +1,6 @@
 import * as planLib from '../../lib/plans';
 import PlanCharacteristics from './characteristics';
-import * as Sentry from '@sentry/vue';
+import * as Sentry from '@sentry/node';
 
 // If we have this Stripe plan linked to one of our plans, break the link
 const processInActiveStripePlan = async (externalId) => {
