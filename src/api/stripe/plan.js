@@ -74,11 +74,11 @@ const processActiveStripePlan = async ({
   const Length = await PlanCharacteristics.length(planLength);
   const Medium = await PlanCharacteristics.medium(mediumObj);
   Sentry.configureScope((scope) => {
-    scope.setTag('Tier', Tier);
-    scope.setTag('Location', Location);
-    scope.setTag('UserStatus', UserStatus);
-    scope.setTag('Length', Length);
-    scope.setTag('Medium', Medium);
+    scope.setTag('Tier', (Tier || {}).id);
+    scope.setTag('Location', (Location || {}).id);
+    scope.setTag('UserStatus', (UserStatus || {}).id);
+    scope.setTag('Length', (Length || {}).id);
+    scope.setTag('Medium', (Medium || {}).id);
   });
   if (!Tier ||
      !Location ||
