@@ -50,7 +50,7 @@ module.exports = {
 
     for (const planLimit of planLimits) {
       await queryInterface.bulkInsert('plan_limits', [{
-        planId: chatPlans[1].id,
+        planId: chatPlans[0].id,
         limitId: planLimit.limitId,
         value: planLimit.value,
         createdAt: new Date(),
