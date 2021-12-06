@@ -158,9 +158,9 @@ export default {
       'fontFamily',
       'darkMode',
       'showAudience',
-      'isEmbedded'
+      'isEmbedded',
+      'vizualizationType'
     ]),
-    ...mapGetters('poll', ['vizualizationType']),
     ...mapState('poll', [
       'pollType',
       'permissions'

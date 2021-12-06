@@ -5,7 +5,7 @@
         :key="index"
         class="switch-btn"
         v-bind:class="{ active: switchBtn.type === vizualizationType }"
-        @click="setVizualizationType(switchBtn.type)"
+        @click="onChangeVizualizationType(switchBtn.type)"
       >
         <svg-icon :icon="switchBtn.icon"></svg-icon>
         <p>{{ switchBtn.label }}</p>
@@ -15,7 +15,7 @@
 </template>
 
 <script>
-import { mapGetters, mapMutations } from 'vuex';
+import { mapGetters, mapMutations, mapActions } from 'vuex';
 import SvgIcon from '../svg-icon';
 
 export default {
@@ -29,10 +29,18 @@ export default {
     }
   },
   computed: {
-    ...mapGetters('poll', ['vizualizationType'])
+    ...mapGetters(['vizualizationType']),
   },
   methods: {
-    ...mapMutations('poll', ['setVizualizationType'])
+    ...mapMutations(['setVizualizationType']),
+    ...mapActions(['setPageSetting']),
+    onChangeVizualizationType(type) {
+      this.setVizualizationType(type);
+      this.setPageSetting({
+        key: 'chartType',
+        value: type
+      });
+    }
   }
 };
 </script>

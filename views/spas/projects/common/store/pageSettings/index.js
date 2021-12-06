@@ -73,6 +73,9 @@ export default {
     },
     isLoaded(state) {
       return state.loaded;
+    },
+    vizualizationType(state) {
+      return state.properties.chartType || 'bar';
     }
   },
   mutations: {
@@ -102,6 +105,9 @@ export default {
     },
     setLoaded(state, value) {
       state.loaded = value;
+    },
+    setVizualizationType(state, value) {
+      state.properties.chartType = value;
     }
   },
   actions: {

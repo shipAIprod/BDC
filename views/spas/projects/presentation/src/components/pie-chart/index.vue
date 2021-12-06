@@ -59,9 +59,10 @@ export default {
       'fontFamily',
       'backgroundColor',
       'hideResults',
-      'showPercentages'
+      'showPercentages',
+      'vizualizationType'
     ]),
-    ...mapGetters('poll', ['options', 'vizualizationType']),
+    ...mapGetters('poll', ['options']),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes,
     }),

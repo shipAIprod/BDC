@@ -100,12 +100,10 @@ export default {
       'wcThemeColorCode',
       'qaThemeColorCode',
       'hideResults',
-      'showAudience'
-    ]),
-    ...mapGetters('poll', [
-      'pollId',
+      'showAudience',
       'vizualizationType'
     ]),
+    ...mapGetters('poll', ['pollId']),
     ...mapState({
       logo: (state) => state.user.logo,
       options: (state) => state.poll.options,
