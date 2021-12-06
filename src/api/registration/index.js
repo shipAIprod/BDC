@@ -251,9 +251,15 @@ const insertDefaultFeatures = async (req, res, next) => {
     const {
       data: {
         userId
+      },
+      body: {
+        group
       }
     } = req;
-    await Feature.addFeaturesForUser(userId); // @todo: Feature -> featureLib
+    await Feature.addFeaturesForUser({ 
+      group,
+      userId
+    }); // @todo: Feature -> featureLib
     next();
   } catch (err) {
     next(err);
