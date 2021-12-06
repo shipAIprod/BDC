@@ -34,11 +34,13 @@ const getMediums = (mediums) => {
   return mediumList.length ? {
     sms: mediumList.includes('sms'),
     web: mediumList.includes('web'),
-    twitter: mediumList.includes('twitter')
+    twitter: mediumList.includes('twitter'),
+    chat: mediumList.includes('chat')
   } : {
     sms: true,
     web: true,
-    twitter: true
+    twitter: true,
+    chat: false
   };
 };
 
