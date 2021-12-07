@@ -88,9 +88,11 @@ export default {
       series.alignLabels = false;
       series.labels.template.adapter.add('text', (_, target) => {
         const { percent } = target.dataItem.values.value;
-        return this.showPercentages
-          ? `${Math.round(percent)}%`
-          : Math.round(percent / 100 * this.totalVotes);
+        return !percent
+          ? ''
+          : this.showPercentages
+            ? `${Math.round(percent)}%`
+            : Math.round(percent / 100 * this.totalVotes);
       });
       series.labels.template.radius = am4core.percent(-40);
       series.labels.template.fill = am4core.color(this.fontColor);
