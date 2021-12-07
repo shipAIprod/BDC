@@ -27,15 +27,24 @@ const addFeaturesForUser = async ({ group, userId }) => {
     scope.setTag('userId', userId);
   });
   const defaultFeatures = await getDefault();
-  const userFeatures = await UserFeature.bulkCreate(defaultFeatures.map(({ id: featureId }) => ({ userId, featureId })));
+  const userFeatures = await UserFeature.bulkCreate(
+    defaultFeatures.map(({ id: featureId }) => ({ userId, featureId }))
+  );
   const getFeatureById = (id) => defaultFeatures.find(({ id: featureId }) => id === featureId);
-  await UserFeatureProperties.bulkCreate(userFeatures.map(({ dataValues: { id: userFeatureId, featureId } }) => ({ userFeatureId, key: 'enabled', value: `${featureEnabledSetting[(getFeatureById(featureId) || {}).name]}` || `false` })));
+  await UserFeatureProperties.bulkCreate(
+    userFeatures.map(({ dataValues: { id: userFeatureId, featureId } }) => 
+      ({ 
+        userFeatureId,
+        key: 'enabled',
+        value: (featureEnabledSetting[(getFeatureById(featureId) || {}).name] === 'chat' && group === 'chat') ? true : `${featureEnabledSetting[(getFeatureById(featureId) || {}).name]}` || 'false'
+      })
+    )
+  );
   for (const feature in featureEnabledSetting) {
-    feature === 'chat' && Sentry.captureMessage('chat feature');
     await FeaturesController.setUserFeature(
       userId,
       feature,
-      feature === 'chat' && group === 'chat' ? true : featureEnabledSetting[feature]
+      (feature === 'chat' && group === 'chat') ? true : featureEnabledSetting[feature]
     );
   }
 };
