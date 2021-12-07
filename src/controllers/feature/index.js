@@ -36,8 +36,7 @@ const addFeaturesForUser = async ({ group, userId }) => {
       ({ 
         userFeatureId,
         key: 'enabled',
-        value: (featureEnabledSetting[(getFeatureById(featureId) || {}).name] === 'chat' && group === 'chat')
-          ? 'true' : `${featureEnabledSetting[(getFeatureById(featureId) || {}).name]}` || 'false'
+        value: 'true'
       })
     )
   );
