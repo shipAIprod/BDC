@@ -85,4 +85,29 @@ h2 {
     }
   }
 }
+.style-covenant {
+  .show-results h2 {
+    display: none;
+  }
+  &.isHorizontal section {
+    margin-bottom: 0;
+  }
+}
+@media screen and (max-width: 768px) {
+  .style-covenant {
+    h2 {
+      font-size: 1.6em;
+      line-height: 1em;
+    }
+  }
+}
+@media only screen and (max-width: 567px) {
+  .style-covenant {
+    h2 {
+      font-size: 1.2rem;
+      line-height: 1em;
+    }
+  }
+}
+
 </style>

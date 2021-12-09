@@ -679,7 +679,7 @@ body {
 
 @media only screen and (max-width: 767px) {
   .form-ask-inner {
-    min-height: 45px;
+    min-height: 52px;
   }
 }
 

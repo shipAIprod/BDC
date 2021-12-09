@@ -6,6 +6,7 @@
       'warning': type === 'warning',
       'error': type === 'error',
       'info': type === 'info',
+      'light': type === 'light'
     }"
   >
     <div v-if="icon" class="icon">
@@ -56,6 +57,10 @@ export default {
 
   &.info {
     background: rgba(0,0,0,0.03);
+  }
+
+  &.light {
+    background: rgba(255,255,255,0.75);
   }
 
   &.success {

@@ -87,7 +87,7 @@ section {
   right: 0;
   padding: 0 0 0 0;
   height: 60px;
-  z-index: 1;
+  z-index: 2;
 
   > .inner {
     flex: 1;

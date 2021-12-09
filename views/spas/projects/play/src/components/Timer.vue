@@ -342,4 +342,7 @@ export default {
     }
   }
 }
+.style-covenant .base-timer {
+  display: none !important;
+}
 </style>

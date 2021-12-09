@@ -451,6 +451,37 @@ export default {
     --result-bar-color: #2B57A5;
   }
 
+  .style-covenant {
+    --font-body: Open Sans, Helvetica Neue, Helvetica, Arial, sans-serif;
+    --font-head: Open Sans, Helvetica Neue, Helvetica, Arial, sans-serif;
+    --question-fontsize: 1.75em;
+    --question-hor-fontsize: 1.75em;
+    --answer-hor-fontsize: 0.9em;
+    background-image: url("~@/assets/img/covenant-bg.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    --background-color: #FEB813;
+    --text-color: #222;
+    --preloader-bg: var(--background-color);
+    --question-color: #1B233A;
+    --answer-color: #0082C9;
+    --answer-gradient: none;
+    --answer-bg: #0082C9;
+    --answer-bordercolor: #0082C9;
+    --answer-borderactivecolor: #aee5f3;
+    --answer-bg-active: #2B57A5;
+    --answer-bg-activeRGB: 43,87,165;
+    --answer-active: #fff;
+    --answer-radius: 3px;
+    --answer-show-bg: rgba(0,0,0,.15);
+    --result-bar-bg: #a1b9e4;
+    --result-bar-color: #2B57A5;
+    --question-fontweight: 700;
+    --answer-fontweight: 700;
+    --answer-hor-padding-ver: 14px;
+    --answer-hor-padding-hor: 25px;
+  }
+
   .style-cryms {
     --font-body: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
     --font-head: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
