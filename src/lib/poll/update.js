@@ -142,6 +142,7 @@ export const pollSettings = async (pollId, data) => {
       WEBStoryLinkText,
       WEBStoryLinkImage: WEB.storyLinkImage,
       WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
+      WEBHeaderImageURI: WEB.selectedHeaderImage,
       WEBNextPollId: WEB.nextPollId,
       WEBNextType: WEB.nextType,
       WEBResultsEnabled: WEB.resultsEnabled,
@@ -431,7 +432,7 @@ export const activatePoll = async (user, pollToActivate) => {
  * Update stay tuned templates for list of poll_settings ids in mysql
  * @param params
  * @param {number[]} params.ids poll_settings ids
- * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {StayTunedTemplate} params.stayTunedTemplate
  * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */
@@ -462,8 +463,8 @@ const updateStayTunedTemplatesInRDS = async ({
 
 /**
  * @param params
- * @param {Poll[]} params.polls 
- * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {Poll[]} params.polls
+ * @param {StayTunedTemplate} params.stayTunedTemplate
  * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */
