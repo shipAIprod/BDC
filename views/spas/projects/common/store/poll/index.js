@@ -580,6 +580,7 @@ export default {
             poll_setting: {
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
+              WEBHeaderImageURI: state.previewData.poll_setting.selectedHeaderImage,
               fontId: state.previewData.poll_setting.fontId,
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
               WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect,
