@@ -154,7 +154,7 @@ function isCorrectLength(password) {
 }
 
 function requestCreateUser($form, recaptchaToken) {
-  console.log('group', window.location.host.split('.')[0].substring(0,4));
+  var group = window.location.host.split('.')[0].substring(0,4);
   $.ajax({
     url: basePath + 'api/v1/registration/createUser',
     data: JSON.stringify({
@@ -166,7 +166,7 @@ function requestCreateUser($form, recaptchaToken) {
       },
       inviteCode: inviteCode,
       appsumoCode: appsumoCode,
-      group: window.location.host.split('.')[0].substring(0,4)
+      group: group
     }),
     dataType: "json",
     contentType: "application/json; charset=utf-8",
@@ -207,6 +207,7 @@ function onSignIn(userInfo) {
     Authentication.emailSignIn(userInfo);
     AddIn.next(urls.mainPage);
   } else {
+    console.log('xx', userInfo, urls);
     window.location.href = urls.pollList;
   }
 }
