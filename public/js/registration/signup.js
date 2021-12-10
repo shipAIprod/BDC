@@ -178,7 +178,7 @@ function requestCreateUser($form, recaptchaToken) {
         event: 'signup',
         authProvider: 'email'
       });
-      onSignIn(data);
+      onSignIn(data, group);
     },
     error: function(err) {
       console.log('some error here', err);
@@ -199,16 +199,16 @@ function requestCreateUser($form, recaptchaToken) {
   });
 }
 
-function onSignIn(userInfo) {
+function onSignIn(userInfo, group) {
   if (reRouting) return;
   reRouting = true;
 
   if (env === 'ppt') {
     Authentication.emailSignIn(userInfo);
     AddIn.next(urls.mainPage);
+  } else if (group === 'chat') {
+    window.location.href = '/chat';
   } else {
-    console.log('x1', userInfo.user);
-    console.log('x2', urls);
     window.location.href = urls.pollList;
   }
 }
