@@ -207,7 +207,8 @@ function onSignIn(userInfo) {
     Authentication.emailSignIn(userInfo);
     AddIn.next(urls.mainPage);
   } else {
-    console.log('xx', userInfo, urls);
+    console.log('x1', userInfo.user);
+    console.log('x2', urls);
     window.location.href = urls.pollList;
   }
 }
