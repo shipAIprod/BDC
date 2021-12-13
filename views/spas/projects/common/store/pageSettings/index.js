@@ -75,7 +75,7 @@ export default {
       return state.loaded;
     },
     vizualizationType(state) {
-      return state.properties.chartType || 'bar';
+      return state.properties.chartType;
     }
   },
   mutations: {
@@ -138,6 +138,9 @@ export default {
         typeof state.properties.showInstructions === 'undefined' &&
         commit('setProperty', { key: 'showInstructions', value: true }); // show instruction by default
         commit('setThemeColor');
+        if (!state.properties.chartType) {
+          commit('setProperty', { key: 'chartType', value: 'bar' });
+        }
       } catch (e) {
         throw new BallotError({
           message: e,
