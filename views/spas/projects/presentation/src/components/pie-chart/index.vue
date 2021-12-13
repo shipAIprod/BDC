@@ -140,9 +140,6 @@ export default {
         slice.isHover = false;
       });
     },
-    updateOptions() {
-      this.chart.data = this.options;
-    },
   },
   watch: {
     fontColor() {
@@ -156,7 +153,7 @@ export default {
     },
     options: {
       handler: function() {
-        this.updateOptions();
+        this.series.data = this.options;
       },
       deep: true
     },
