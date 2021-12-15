@@ -371,9 +371,11 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
     return Promise.all(optionsToUpdate);
   };
 
-  const addOptions = (questionId, options, existingOptions) => {
-    const optionsToAdd = options.slice(existingOptions.length);
-    return create.bulkInsertOptions({
+  const addOptions = async (questionId, options, existingOptions) => {
+    const optionsToAdd = [...options];
+    const optionsToUpdate = optionsToAdd.splice(0, existingOptions.length);
+    await replaceOptions(optionsToUpdate);
+    await create.bulkInsertOptions({
       options: optionsToAdd,
       questionId
     });
