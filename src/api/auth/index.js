@@ -215,14 +215,19 @@ const facebookAuth = passport.authenticate('facebook', {
   authType: 'reauthenticate'
 });
 
-const googleAuth = passport.authenticate('google', {
-  scope: [
-    'https://www.googleapis.com/auth/userinfo.email',
-    'https://www.googleapis.com/auth/userinfo.profile'
-  ],
-  session: false,
-  prompt: 'select_account'
-});
+const googleAuth = (req, res, next) => {
+  return passport.authenticate('google', {
+    scope: [
+      'https://www.googleapis.com/auth/userinfo.email',
+      'https://www.googleapis.com/auth/userinfo.profile'
+    ],
+    session: false,
+    prompt: 'select_account',
+    callbackUrl: req.get('host').includes('chat')
+      ? process.env.GOOGLE_CHAT_CALLBACK_URL
+      : process.env.GOOGLE_CALLBACK_URL
+  })(req, res, next);
+};
 
 const authProvider = [
   paramValidator('provider').isIn(SUPPORTED_PROVIDERS),
@@ -230,7 +235,6 @@ const authProvider = [
     const { provider } = req.params;
     passport.authenticate(provider, { session: false }, (err, user) => {
       if (err || !user) {
-        console.log('Social auth failed:', provider, err);
         return res.redirect(
           `${process.env.API_ROOT}api/v1/registration/signup`
         );
