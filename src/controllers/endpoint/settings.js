@@ -23,11 +23,13 @@ export const getByAccountName = async (req, res, next) => {
       const user = await userLib.getUserByAccountNameAsync(req.accountName);
       req.gamify = getGamificationSetting(user && user.dataValues);
       req.user = user.dataValues;
-    } else {
+    } else if (req.playState === 'static') {
       const poll = await pollLib.get.byId(req.pollId);
       const user = await userLib.getOne(poll.userId);
       req.gamify = false;
       req.user = user.dataValues;
+    } else {
+      req.gamify = false;
     }
     next();
   } catch (err) {
