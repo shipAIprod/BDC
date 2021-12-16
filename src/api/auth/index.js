@@ -1,6 +1,7 @@
 import passport from 'passport';
 import randomString from 'crypto-random-string';
 import { param as paramValidator } from 'express-validator';
+import * as Sentry from '@sentry/node';
 
 import * as securityLib from '../../lib/security';
 import * as tokenLib from '../../lib/token';
@@ -216,6 +217,10 @@ const facebookAuth = passport.authenticate('facebook', {
 });
 
 const googleAuth = (req, res, next) => {
+  Sentry.configureScope((scope) => {
+    scope.setTag('host', req.get('host'));
+  });
+  Sentry.captureMessage('google auth');
   return passport.authenticate('google', {
     scope: [
       'https://www.googleapis.com/auth/userinfo.email',
