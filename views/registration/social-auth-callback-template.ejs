@@ -41,11 +41,13 @@
       url += appsumoCode ? '&appsumoCode=' + appsumoCode : '';
       url += '&origin=' + origin;
 
+      console.log('url', url);
       $.ajax({
         url: url,
         type: 'GET',
         data: JSON.parse(user),
         success: function(data) {
+          console.log('data', data);
           if(data) {
             BrowserStorage.remove('signOut');
             if(data.token) {
