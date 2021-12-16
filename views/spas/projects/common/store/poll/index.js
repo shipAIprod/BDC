@@ -613,6 +613,8 @@ export default {
           // @todo find a better way for all the group styles
           if (state.group === 'veev') {
             pollInfo.poll_setting.answerBackgroundColor = '#a28452';
+          } else if (state.group === 'bbl') {
+            pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
