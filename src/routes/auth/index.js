@@ -16,13 +16,7 @@ const router = Router();
 router.post('/', authApi.login);
 router.delete('/', authApi.logout);
 router.get('/facebook', authApi.facebookAuth);
-router.get('/google', (req, res, next) => {
-  Sentry.configureScope((scope) => {
-    scope.setTag('host', req.get('host'));
-  });
-  Sentry.captureMessage('google auth');
-  next();
-}, authApi.googleAuth);
+router.get('/google', authApi.googleAuth);
 router.get(
   '/social',
   authApi.attachSocialProfile,

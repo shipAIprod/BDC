@@ -99,7 +99,7 @@ module.exports = {
       FACEBOOK_CHAT_CALLBACK_URL: 'https://chatqa.excitem.com/s/api/v1/auth/facebook/callback',
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
-      GOOGLE_CALLBACK_URL: 'https://pollqa.excitem.com/s/api/v1/auth/google/callback',
+      GOOGLE_CALLBACK_URL: '/s/api/v1/auth/google/callback',
       GOOGLE_CHAT_CALLBACK_URL: 'https://chatqa.excitem.com/s/api/v1/auth/google/callback',
       PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',

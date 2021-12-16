@@ -216,23 +216,14 @@ const facebookAuth = passport.authenticate('facebook', {
   authType: 'reauthenticate'
 });
 
-const googleAuth = (req, res, next) => {
-  Sentry.configureScope((scope) => {
-    scope.setTag('host', req.get('host'));
-  });
-  Sentry.captureMessage('google auth');
-  return passport.authenticate('google', {
-    scope: [
-      'https://www.googleapis.com/auth/userinfo.email',
-      'https://www.googleapis.com/auth/userinfo.profile'
-    ],
-    session: false,
-    prompt: 'select_account',
-    callbackUrl: req.get('host').includes('chat')
-      ? process.env.GOOGLE_CHAT_CALLBACK_URL
-      : process.env.GOOGLE_CALLBACK_URL
-  })(req, res, next);
-};
+const googleAuth = passport.authenticate('google', {
+  scope: [
+    'https://www.googleapis.com/auth/userinfo.email',
+    'https://www.googleapis.com/auth/userinfo.profile'
+  ],
+  session: false,
+  prompt: 'select_account'
+});
 
 const authProvider = [
   paramValidator('provider').isIn(SUPPORTED_PROVIDERS),
