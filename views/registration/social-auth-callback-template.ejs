@@ -41,7 +41,7 @@
       url += appsumoCode ? '&appsumoCode=' + appsumoCode : '';
       url += '&origin=' + origin;
 
-      console.log('url', url, window.location);
+      console.log('url', url, window.location.href);
       $.ajax({
         url: url,
         type: 'GET',
