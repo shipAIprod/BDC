@@ -190,6 +190,8 @@ const socialCallback = async (req, res, next) => {
       response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
     } else if (!origin || origin === 'web') {
       response.url += '/poll/list';
+    } else if (req.get('host').includes('chat')) {
+      response.url = '/chat';
     } else {
       response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
     }
