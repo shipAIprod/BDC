@@ -188,10 +188,10 @@ const socialCallback = async (req, res, next) => {
       }api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
     } else if (planId) {
       response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
-    } else if (!origin || origin === 'web') {
-      response.url += '/poll/list';
     } else if (req.get('host').includes('chat')) {
       response.url = '/chat';
+    } else if (!origin || origin === 'web') {
+      response.url += '/poll/list';
     } else {
       response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
     }
