@@ -3,6 +3,12 @@ const moment = require('moment-timezone');
 const { get } = require('lodash');
 
 const { redis: { host, port } } = require('../config');
+const cache = Redis.createClient({
+  socket: {
+    host,
+    port
+  }
+});
 
 /**
  * @typedef {Object} PollInfo
@@ -52,22 +58,14 @@ const canVoteOnPoll = async (voteInfo) => {
 
   const cacheKey = `${voterId}|${pollId}|votes`;
 
-  const cache = Redis.createClient({ host, port });
-  try {
-    await cache.connect();
-  } catch (err) {
-    console.log('Connection to redis was failed', err);
-  }
-
   const votes = await cache.get(cacheKey);
   if (votes >= generalLimit) return;
 
   await cache.incr(cacheKey);
   await cache.expire(cacheKey, remainingVotingPeriod);
-  await cache.sadd(`${pollId}|voters`, cacheKey);
+  await cache.sAdd(`${pollId}|voters`, cacheKey);
   await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
 
-  await cache.disconnect();
   console.log('Redis client disconnected');
 };
 
