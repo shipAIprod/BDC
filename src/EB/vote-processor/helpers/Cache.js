@@ -44,7 +44,7 @@ const canVoteOnPoll = async (voteInfo) => {
     ['FB', 'TW'].includes(source)
     || !voteInfo.pollInfo
     || voteInfo.pollInfo.generalLimit === -1
-  ) return;
+  ) return true;
 
   const {
     pollInfo: {
@@ -63,14 +63,14 @@ const canVoteOnPoll = async (voteInfo) => {
   const cacheKey = `${voterId}|${pollId}|votes`;
 
   const votes = await cache.get(cacheKey);
-  if (votes >= generalLimit) return;
+  if (votes >= generalLimit) return false;
 
   await cache.incr(cacheKey);
   await cache.expire(cacheKey, remainingVotingPeriod);
   await cache.sAdd(`${pollId}|voters`, cacheKey);
   await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
 
-  console.log('Redis client disconnected');
+  return true;
 };
 
 module.exports = {
