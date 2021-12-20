@@ -17,7 +17,7 @@ const getUpdateParams = (pollId, analytics) => {
   for (let category in analytics) {
     for (let optionId in analytics[category]) {
       if (analytics[category][optionId]) {
-        updateExpression += `${category}.${optionId}=${category}.${optionId}:inc${index},`;
+        updateExpression += `${category}.${optionId}=${category}.${optionId} + :inc${index},`;
         attributeValues[`:inc${index}`] = +analytics[category][optionId];
         ++index;
       }

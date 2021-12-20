@@ -4,13 +4,12 @@ const { get } = require('lodash');
 
 const { redis: { host, port } } = require('../config');
 const cache = Redis.createClient({
-  socket: {
-    host,
-    port
-  }
+  url: `redis://:@${host}:${port}`
 });
 
-cache.connect();
+(async () => {
+  await cache.connect();
+})();
 
 cache.on('error', (err) => console.log('Redis error:', err));
 
