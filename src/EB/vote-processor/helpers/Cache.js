@@ -34,7 +34,7 @@ cache.on('error', (err) => console.log('Redis error:', err));
  * @param {String} voteInfo.voterId
  * @param {PollInfo} voteInfo.pollInfo
  * @param {UserInfo} voteInfo.userInfo
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>}
  */
 const canVoteOnPoll = async (voteInfo) => {
   const {
