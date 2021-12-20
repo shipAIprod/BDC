@@ -126,6 +126,12 @@ const attachSocialProfile = async (req, res, next) => {
       if (type === 'signin' && user) {
         if (user.socialId === id && user.provider === provider) {
           response.token = securityLib.createJwtToken(user.token());
+
+          Sentry.configureScope((scope) => {
+            scope.setTag('host', req.get('host'));
+          });
+          Sentry.captureMessage('social callback');
+
           response.url +=
             !origin || origin === 'web'
               ? '/poll/list'
@@ -209,7 +215,7 @@ const socialCallback = async (req, res, next) => {
         type: 'social'
       }
     });
-    Sentry.captureMessage('social callback');
+    
     socialAuthResponse(
       { id: windowId, token: response.token },
       (err, sendResponse) => res.json(sendResponse ? response : {})
