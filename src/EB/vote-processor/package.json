@@ -7,12 +7,10 @@
   "dependencies": {
     "@sentry/node": "^6.0.0",
     "amazon-dax-client": "^1.1.4",
-    "async": "^3.2.0",
     "aws-sdk": "^2.229.1",
     "bad-words": "^3.0.3",
-    "body-parser": "^1.18.2",
     "express": "^4.16.2",
-    "http": "^0.0.0",
+    "lodash": "^4.17.21",
     "moment-timezone": "^0.5.21",
     "redis": "^4.0.0",
     "socket.io-emitter": "^3.1.1"

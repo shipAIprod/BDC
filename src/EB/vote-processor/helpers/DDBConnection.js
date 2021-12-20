@@ -1,26 +1,31 @@
 const AWS = require('aws-sdk');
 
+const {
+  aws: {
+    accessKeyId,
+    secretAccessKey,
+    region,
+    daxUrl
+  }
+} = require('../config');
+
 AWS.config.update({
-  accessKeyId: process.env.AWS_ACCESS_KEY,
-  secretAccessKey: process.env.AWS_SECRET,
-  region: process.env.AWS_REGION_ID,
+  accessKeyId,
+  secretAccessKey,
+  region,
   maxRetries: 100
 });
 
-let DAX;
-if(process.env.DAX_URL) {
-  const AmazonDaxClient = require('amazon-dax-client');
-  DAX = new AmazonDaxClient({
-    endpoints: [process.env.DAX_URL],
-    region: process.env.AWS_REGION_ID
-  });
-}
-
+/** @type {import('aws-sdk').DynamoDB.DocumentClient} */
 let connection;
-if(DAX) {
-  connection = new AWS.DynamoDB.DocumentClient({service: DAX});
+
+if (daxUrl) {
+  // eslint-disable-next-line
+  const AmazonDaxClient = require('amazon-dax-client');
+  const DAX = new AmazonDaxClient({ endpoints: [daxUrl], region });
+  connection = new AWS.DynamoDB.DocumentClient({ service: DAX });
 } else {
-  connection = new AWS.DynamoDB.DocumentClient({region: process.env.AWS_REGION_ID});
+  connection = new AWS.DynamoDB.DocumentClient({ region });
 }
 
 module.exports = connection;

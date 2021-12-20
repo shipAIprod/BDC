@@ -1,3 +1,5 @@
+const { isUndefined, isNaN } = require('lodash');
+
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
 const Cache = require('../helpers/Cache');
@@ -7,19 +9,18 @@ const common = require('../helpers/common');
 const votes = {};
 const analytics = {};
 
-function getUpdateParams(pollId, analytics) {
+const getUpdateParams = (pollId, analytics) => {
   let updateExpression = 'set ';
-  let attributeValues = {};
+  const attributeValues = {};
   let index = 1;
 
   for (let category in analytics) {
-    if (!analytics.hasOwnProperty(category)) continue;
     for (let optionId in analytics[category]) {
-      if (!analytics[category].hasOwnProperty(optionId)) continue;
-      if (!analytics[category][optionId]) continue;
-      updateExpression += category + '.' + optionId + '=' + category + '.' + optionId + ' + :inc' + index + ',';
-      attributeValues[':inc' + index] = +analytics[category][optionId];
-      ++index;
+      if (analytics[category][optionId]) {
+        updateExpression += `${category}.${optionId}=${category}.${optionId}:inc${index},`;
+        attributeValues[`:inc${index}`] = +analytics[category][optionId];
+        ++index;
+      }
     }
   }
 
@@ -28,23 +29,22 @@ function getUpdateParams(pollId, analytics) {
   }
 
   return {
-    TableName: "analytics-option-source",
+    TableName: 'analytics-option-source',
     Key: {
-      "pollId": +pollId
+      pollId: +pollId
     },
     UpdateExpression: updateExpression,
     ExpressionAttributeValues: attributeValues,
-    ReturnValues: "ALL_NEW"
+    ReturnValues: 'ALL_NEW'
   };
-}
+};
 
-function updateAnalyticsByPollId(pollId, analytics, count) {
-  docClient.update(getUpdateParams(pollId, analytics), function(err, data) {
-    if (err) {
-      console.log('Query to DDB failed @ updateAnalyticsByPollId', err);
-    }
-    console.log('Analytics updated', pollId, '-', new Date);
-    /*
+const updateAnalyticsByPollId = async (pollId, analytics, count) => {
+  await docClient
+    .update(getUpdateParams(pollId, analytics))
+    .promise();
+  console.log('Analytics updated', pollId, '-', new Date);
+  /*
     TODO: Future feature, timeline
     insertToPollVoteAnalytics(count, pollId, function(error) {
       if (error) {
@@ -52,39 +52,50 @@ function updateAnalyticsByPollId(pollId, analytics, count) {
       }
     });
     */
-  });
-}
+};
 
-function broadcast(pollId) {
-  Clients.broadcast('poll', pollId, 'results', {
+const broadcast = async (pollId) => {
+  await Clients.broadcast('poll', pollId, 'results', {
     delta: true,
     set: votes[pollId]
   });
-}
+};
 
-function processVote(voteInfo, callback) {
+/**
+ * @param {Object} voteInfo
+ * @param {Number} voteInfo.optionId
+ * @param {Number} voteInfo.pollId
+ * @param {String} voteInfo.source
+ * @param {Number} voteInfo.count
+ */
+const processVote = (voteInfo) => {
+  const {
+    optionId,
+    pollId,
+    source,
+    count: _count,
+  } = voteInfo;
+
+  const count = +_count;
+
   // TODO: SLS should be checking all of this, remove from here
-  if (typeof voteInfo.optionId === 'undefined' ||
-      typeof voteInfo.pollId === 'undefined' ||
-      typeof voteInfo.source === 'undefined' ||
-    (voteInfo.count && isNaN(Number(voteInfo.count)))) {
+  if (
+    isUndefined(optionId) || isUndefined(pollId)
+    || isUndefined(source) || isNaN(count)
+  ) {
     console.log('Missing optionId/pollId or improper count');
-    return callback(true);
+    return;
   }
 
-  voteInfo.count = +voteInfo.count || 1;
+  // voteInfo.count = +voteInfo.count || 1;
 
   // Setup aggregate votes container
-  if (typeof votes[voteInfo.pollId] === 'undefined') {
-    votes[voteInfo.pollId] = {};
-  }
-  if (typeof votes[voteInfo.pollId][voteInfo.optionId] === 'undefined') {
-    votes[voteInfo.pollId][voteInfo.optionId] = 0;
-  }
+  if (isUndefined(votes[pollId])) votes[pollId] = {};
+  if (isUndefined(votes[pollId][optionId])) votes[pollId][optionId] = 0;
 
   // Setup votes per option container
-  if (typeof analytics[voteInfo.pollId] === 'undefined') {
-    analytics[voteInfo.pollId] = {
+  if (isUndefined(analytics[pollId])) {
+    analytics[pollId] = {
       Overall: {},
       FB: {},
       TW: {},
@@ -94,39 +105,39 @@ function processVote(voteInfo, callback) {
     };
   }
 
-  if (typeof analytics[voteInfo.pollId].Overall['id' + voteInfo.optionId] === 'undefined') {
-    analytics[voteInfo.pollId].Overall['id' + voteInfo.optionId] = 0;
-    analytics[voteInfo.pollId].FB['id' + voteInfo.optionId] = 0;
-    analytics[voteInfo.pollId].TW['id' + voteInfo.optionId] = 0;
-    analytics[voteInfo.pollId].SMS['id' + voteInfo.optionId] = 0;
-    analytics[voteInfo.pollId].CMS['id' + voteInfo.optionId] = 0;
-    analytics[voteInfo.pollId].WEB['id' + voteInfo.optionId] = 0;
+  const optionKey = `id${optionId}`;
+
+  if (isUndefined(analytics[pollId].Overall[optionKey])) {
+    analytics[pollId].Overall[optionKey] = 0;
+    analytics[pollId].FB[optionKey] = 0;
+    analytics[pollId].TW[optionKey] = 0;
+    analytics[pollId].SMS[optionKey] = 0;
+    analytics[pollId].CMS[optionKey] = 0;
+    analytics[pollId].WEB[optionKey] = 0;
   }
 
-  console.log('Incrementing', voteInfo.pollId, voteInfo.optionId, voteInfo.count);
-  votes[voteInfo.pollId][voteInfo.optionId] += voteInfo.count;
-  analytics[voteInfo.pollId].Overall['id' + voteInfo.optionId] += voteInfo.count;
-  analytics[voteInfo.pollId][voteInfo.source]['id' + voteInfo.optionId] += voteInfo.count;
-  callback(false);
-}
+  console.log('Incrementing', pollId, optionId, count);
+  votes[pollId][optionId] += count;
+  analytics[pollId].Overall[optionKey] += count;
+  analytics[pollId][source][optionKey] += count;
+};
 
-function processVotes() {
-  let polls = 0;
+const processVotes = async () => {
+  // let polls = 0;
   for (let pollId in votes) {
-    if (!votes.hasOwnProperty(pollId)) continue;
-    polls++;
+    // polls++;
 
     // Notify clients
-    broadcast(pollId);
+    await broadcast(pollId);
 
     // Save analytics to DDB
-    updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
+    await updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
 
     delete analytics[pollId];
     delete votes[pollId];
   }
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
-}
+};
 
 const insertToPollVoters = async ({ voterId, source, pollId, optionId, feedback: optionText, dateTime }) =>
   docClient.put({
@@ -143,22 +154,14 @@ const insertToPollVoters = async ({ voterId, source, pollId, optionId, feedback:
     }
   }).promise();
 
-function injest(inputData, callback) {
-  console.log('injest', inputData, '-', new Date());
-  Cache.canVoteOnPoll(inputData, (canVote) => {
-    if (!canVote) return callback(true);
-    processVote(inputData, async (err) => {
-      if (err) return callback(err);
-      try {
-        await insertToPollVoters(inputData);
-        callback(false);
-      } catch (error) {
-        console.log('insertToPollVoters err', error);
-        callback(error);
-      }
-    });
-  });
-}
+const injest = async (inputData) => {
+  console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
+  const canVote = await Cache.canVoteOnPoll(inputData);
+  if (!canVote) return;
+
+  processVote(inputData);
+  await insertToPollVoters(inputData);
+};
 
 module.exports = {
   onTick: processVotes,
