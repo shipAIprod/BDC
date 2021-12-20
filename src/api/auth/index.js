@@ -182,6 +182,12 @@ const socialCallback = async (req, res, next) => {
       url: basePath
     };
 
+    Sentry.configureScope((scope) => {
+      scope.setTag('host', req.get('host'));
+      scope.setTag('planId', req.get('planId'));
+      scope.setTag('origin', req.get('origin'));
+    });
+
     if (req.data.email.includes('_blank@swift.com')) {
       response.url += `${
         process.env.API_ROOT
@@ -203,6 +209,7 @@ const socialCallback = async (req, res, next) => {
         type: 'social'
       }
     });
+    Sentry.captureMessage('google auth');
     socialAuthResponse(
       { id: windowId, token: response.token },
       (err, sendResponse) => res.json(sendResponse ? response : {})
