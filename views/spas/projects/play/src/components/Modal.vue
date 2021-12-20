@@ -58,7 +58,7 @@ export default {
 }
 
 .modal-container {
-  width: 420px;
+  width: 320px;
   margin: 0 auto;
   padding: 20px 30px;
   background-color: #fff;
