@@ -357,10 +357,10 @@ const giveInitialPlan = async (req, res, next) => {
     const isChat = req.get('host').includes('chat');
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
-      userStatus: isChat === 'chat' ? 'chat' : 's',
+      userStatus: isChat ? 'chat' : 's',
       length: 'month',
       isRecurring: 0,
-      mediums: isChat === 'chat' ? ['chat'] : ['web', 'sms', 'twitter']
+      mediums: isChat ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
       throw new BallotError({
