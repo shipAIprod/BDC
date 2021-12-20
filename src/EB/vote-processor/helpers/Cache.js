@@ -4,7 +4,10 @@ const { get } = require('lodash');
 
 const { redis: { host, port } } = require('../config');
 const cache = Redis.createClient({
-  url: `redis://:@${host}:${port}`
+  socket: {
+    host,
+    port
+  }
 });
 
 (async () => {
