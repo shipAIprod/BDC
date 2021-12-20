@@ -352,17 +352,15 @@ const giveInitialPlan = async (req, res, next) => {
     const {
       data: {
         userId
-      },
-      body: {
-        group
       }
     } = req;
+    const isChat = req.get('host').includes('chat');
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
-      userStatus: group === 'chat' ? 'chat' : 's',
+      userStatus: isChat === 'chat' ? 'chat' : 's',
       length: 'month',
       isRecurring: 0,
-      mediums: group === 'chat' ? ['chat'] : ['web', 'sms', 'twitter']
+      mediums: isChat === 'chat' ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
       throw new BallotError({
