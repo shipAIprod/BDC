@@ -251,13 +251,10 @@ const insertDefaultFeatures = async (req, res, next) => {
     const {
       data: {
         userId
-      },
-      body: {
-        group
       }
     } = req;
     await Feature.addFeaturesForUser({ 
-      group,
+      group: req.get('host').includes('chat') ? 'chat' : undefined,
       userId
     }); // @todo: Feature -> featureLib
     next();
