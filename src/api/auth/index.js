@@ -209,7 +209,7 @@ const socialCallback = async (req, res, next) => {
         type: 'social'
       }
     });
-    Sentry.captureMessage('google auth');
+    Sentry.captureMessage('social callback');
     socialAuthResponse(
       { id: windowId, token: response.token },
       (err, sendResponse) => res.json(sendResponse ? response : {})
