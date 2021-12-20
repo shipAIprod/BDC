@@ -126,16 +126,15 @@ const attachSocialProfile = async (req, res, next) => {
       if (type === 'signin' && user) {
         if (user.socialId === id && user.provider === provider) {
           response.token = securityLib.createJwtToken(user.token());
-
-          Sentry.configureScope((scope) => {
-            scope.setTag('host', req.get('host'));
-          });
-          Sentry.captureMessage('social callback');
-
-          response.url +=
-            !origin || origin === 'web'
-              ? '/poll/list'
-              : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
+          
+          if (req.get('host').includes('chat')) {
+            response.url = '/chat';
+          } else {
+            response.url +=
+              !origin || origin === 'web'
+                ? '/poll/list'
+                : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
+          }
 
           return socialAuthResponse(
             { id: windowId, token: response.token },
