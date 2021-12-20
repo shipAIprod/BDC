@@ -8,15 +8,15 @@ const common = require('../helpers/common');
 
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
-const feedback = [];
+const feedbacks = [];
 const pollFeedback = {};
 const userFeedback = {};
 
 const batchPut = () => {
-  if (!feedback.length) return;
+  if (!feedbacks.length) return;
   const batches = [];
-  while (feedback.length) {
-    batches.push(feedback.splice(0, DDBBatchLimit));
+  while (feedbacks.length) {
+    batches.push(feedbacks.splice(0, DDBBatchLimit));
   }
   executePut(batches);
 };
@@ -158,7 +158,7 @@ const processFeedback = async (feedbackInfo) => {
       voteCount: voteCount || 0
     };
 
-  feedback.push({
+  feedbacks.push({
     PutRequest: {
       Item: item
     }
