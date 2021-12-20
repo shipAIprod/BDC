@@ -10,6 +10,10 @@ const cache = Redis.createClient({
   }
 });
 
+cache.connect();
+
+cache.on('error', (err) => console.log('Redis error:', err));
+
 /**
  * @typedef {Object} PollInfo
  * @property {Number} generalLimit
