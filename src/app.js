@@ -31,7 +31,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
     if (process.env.NODE_ENV === 'local') {
       // eslint-disable-next-line no-console
       console.error(err);
-    } else if (err.status !== 400) {
+    } else if (err.status !== 400 && !err.skipSentry) {
       Sentry.captureException(err);
     }
     !res.headersSent && res.status(err.status || 500).send({
