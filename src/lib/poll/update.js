@@ -77,6 +77,12 @@ export const pollPositions = async (userId) => {
 };
 
 export const correctOptionId = async (data) => {
+  if (!data.WEB.correctOptionId || data.WEB.correctOptionId === 'none') {
+    data.WEB.showCorrectOption = false;
+    data.WEB.correctOptionId = null;
+    return;
+  }
+
   const options = await get.optionsByQuestionId(data.questionId);
 
   let setOptionId = false;

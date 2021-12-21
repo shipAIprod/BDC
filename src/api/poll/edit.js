@@ -22,13 +22,15 @@ const editPollInRDS = async (req, res, next) => {
     await Promise.all([
       pollLib.update.pollType(pollId, userId, type),
       pollLib.update.pollQuestion(questionId, question),
-      pollLib.update.pollSettings(pollId, req.body),
       pollLib.update.updateOptions({
         questionId,
         options,
         deletedOptions,
       })
     ]);
+
+    await pollLib.update.correctOptionId(req.body);
+    await pollLib.update.pollSettings(pollId, req.body);
 
     next();
   } catch (err) {
