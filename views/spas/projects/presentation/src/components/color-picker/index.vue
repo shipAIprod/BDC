@@ -26,7 +26,7 @@
       </button>
       <ColorPicker
         v-if="isColorPickerVisible"
-        :color="customSelectorColor === 'multiColor' ? defaultForMulticolor : customSelectorColor"
+        :color="customSelectorColor === 'multiColor' ? defaultForMultiColor : customSelectorColor"
         :visible-formats="['hex', 'rgb']"
         default-format="hex"
         @color-change="updateColor">
@@ -51,7 +51,7 @@ export default {
       isColorPickerVisible: false,
       defaultCustomSelectorColor: '#9B5AE5',
       customSelectorColor: '#000',
-      defaultForMulticolor: '#e7231b'
+      defaultForMultiColor: '#e7231b'
     }
   },
   computed: {
