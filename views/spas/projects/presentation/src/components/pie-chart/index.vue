@@ -23,13 +23,20 @@
         @mouseover="onChooseLegendItem(index)"
         @mouseleave="resetSliceSelection()"
       >
-        <div v-if="item.image" class="option-image">
-          <img :src="item.image" :alt="item.text" />
-        </div>
-        <div class="text-block">
+        <div v-if="smsEnabled" class="sms-message-text-block">
           <span>
-            {{ getLegendItemDescription(item) }}
+            Text {{index + 1}}
           </span>
+        </div>
+        <div class="answer-block">
+          <div v-if="item.image" class="option-image">
+            <img :src="item.image" :alt="item.text" />
+          </div>
+          <div class="text-block">
+            <span>
+              {{ getLegendItemDescription(item) }}
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -65,6 +72,7 @@ export default {
     ...mapGetters('poll', ['options']),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes,
+      smsEnabled: (state) => state.poll.smsEnabled
     }),
     isDonut() {
       return this.vizualizationType === 'donut';
@@ -95,7 +103,7 @@ export default {
             : Math.round(percent / 100 * this.totalVotes);
       });
       series.labels.template.radius = am4core.percent(-40);
-      series.labels.template.fill = am4core.color(this.fontColor);
+      series.labels.template.fill = am4core.color(this.fontColor || '#000000');
       series.slices.template.stroke = am4core.color(this.backgroundColor);
       series.slices.template.strokeWidth = 4;
       series.slices.template.adapter.add('tooltipText', (_, target) => {
@@ -107,20 +115,16 @@ export default {
 
         return `${category}: ${value}`;
       });
+      series.tooltip.maxWidth = 200;
+      series.tooltip.label.wrap = true;
+      series.tooltip.label.textAlign = 'middle';
 
       if (this.isDonut) {
         chart.innerRadius = am4core.percent(20);
       }
       chart.fontFamily = this.fontFamily;
 
-      // build custom legend data
-      this.legendData = this.options.map((option, index) => ({
-        text: option.text,
-        displayPercent: option.displayPercent,
-        image: option.formattedImage,
-        color: chart.colors.getIndex(index),
-        percent: option.percent
-      }));
+      this.updateLegendData(chart, this.options);
 
       this.chart = chart;
       this.series = series;
@@ -140,6 +144,15 @@ export default {
         slice.isHover = false;
       });
     },
+    updateLegendData(chart, options) {
+      this.legendData = options.map((option, index) => ({
+        text: option.text,
+        displayPercent: option.displayPercent,
+        image: option.formattedImage,
+        color: chart.colors.getIndex(index),
+        percent: option.percent
+      }));
+    }
   },
   watch: {
     fontColor() {
@@ -154,6 +167,7 @@ export default {
     options: {
       handler: function() {
         this.series.data = this.options;
+        this.updateLegendData(this.chart, this.options);
       },
       deep: true
     },
@@ -180,9 +194,9 @@ export default {
 
 <style scoped lang="scss">
 .chart-container {
-  height: calc(100vh - 210px);
   display: flex;
   align-items: center;
+  flex: 1;
 
   .info-block {
     width: 100%;
@@ -194,7 +208,8 @@ export default {
 }
 .ex-pie-chart {
   width: 100%;
-  height: 100%;
+  display: flex;
+  align-self: stretch;
 }
 .legend {
   width: 100%;
@@ -202,17 +217,22 @@ export default {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-self: center;
 
   .legend-item {
     display: flex;
-    justify-content: space-around;
     width: 100%;
     border-radius: 10px;
     background-color: #fff;
-    height: 60px;
     margin-top: 8px;
     text-align: center;
     border-left: 16px solid;
+  }
+
+  .answer-block {
+    margin-left: 15px;
+    display: flex;
+    min-height: 60px;
   }
 
   .text-block {
@@ -221,9 +241,42 @@ export default {
     justify-content: center;
   }
 
+  .sms-message-text-block {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+
+    span {
+      position: relative;
+      z-index: 2;
+      background-color: #000;
+      color: #fff;
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+      padding: 4px 12px 3px 8px;
+      line-height: 1em;
+      font-weight: 600;
+      margin-left: 2px;
+      height: 28px;
+      width: 100px;
+    }
+
+    span:after {
+      content: "";
+      border-left: 10px solid #000;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      width: 0;
+      height: 0;
+      position: absolute;
+      right: -10px;
+      top: 0;
+    }
+  }
+
   span {
     font-size: 20px;
-    font-weight: 600;  
+    font-weight: 600;
   }
 
   .option-image {
