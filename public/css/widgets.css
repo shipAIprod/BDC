@@ -225,6 +225,10 @@ body.has-header {
   max-width: 500px;
 }
 
+.option-text-message-inner .message {
+  word-break: break-all;
+}
+
 .thankyou-inner .picto,
 .option-text-message-inner .picto {
   width: 150px;

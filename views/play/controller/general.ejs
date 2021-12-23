@@ -389,7 +389,7 @@ function switchToResults(optionId) {
 }
 
 function showOptionTextBlob(message) {
-  $('.option-text-message .message p').html(linkifyHtml(message));
+  $('.option-text-message .message p').html(linkifyHtml(message, { target: '_blank' }));
   $('.option-text-message').addClass('roll-in');
 }
 
