@@ -360,7 +360,7 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
     });
 
     const optionsToUpdate = options.map((optionFromDB, key) => {
-      return PollOption.update({
+      return dataOptions[key] && PollOption.update({
         optionText: dataOptions[key].text,
         optionImage: dataOptions[key].optionImage || null,
         optionImageId: dataOptions[key].optionImageId || null,
