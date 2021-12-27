@@ -320,7 +320,8 @@ export const getNextPollId = async (req, res, next) => {
   const notFoundError = new BallotError({
     id: 'GET_NEXT_POLL_ID',
     message: 'Poll not found',
-    statusCode: 404
+    statusCode: 404,
+    skipSentry: true
   });
   try {
     if (!req.pollId) throw notFoundError;
@@ -339,7 +340,8 @@ export const getPreviousPollId = async (req, res, next) => {
   const notFoundError = new BallotError({
     id: 'GET_PREVIOUS_POLL_ID',
     message: 'Poll not found',
-    statusCode: 404
+    statusCode: 404,
+    skipSentry: true
   });
   try {
     if (!req.pollId) throw notFoundError;
