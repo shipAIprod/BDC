@@ -497,6 +497,7 @@ export default {
   actions: {
     savePollSettings({getters, commit}, data) {
       try {
+        if (!(data || {}).type) return;
         const {
           id: pollId,
           type,
