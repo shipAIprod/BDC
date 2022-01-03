@@ -213,11 +213,8 @@ export default {
 }
 .legend {
   width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-self: center;
+  max-height: 85vh;
+  overflow-y: auto;
 
   .legend-item {
     display: flex;
