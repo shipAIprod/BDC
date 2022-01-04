@@ -311,7 +311,7 @@ body.has-header {
   color: #fff;
   text-align: center;
   height: 60px;
-  z-index: 25;
+  z-index: 250;
 }
 
 .grid-head .topnav {
