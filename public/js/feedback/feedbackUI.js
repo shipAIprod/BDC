@@ -19,6 +19,10 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
       {
         name: 'feedback',
         callback: onPollFeedback
+      },
+      {
+        name: 'featureChange',
+        callback: onFeatureChanged
       }
     ]);
   }
@@ -146,6 +150,11 @@ var FeedbackUI = (function($, uiSelectors, PollS, feedbackList) {
     }
     feedbackList.add(newPoll ? PollS.feedback() : PollS.feedbackDiff(), newPoll);
     newPoll = false;
+  }
+
+  function onFeatureChanged() {
+    feedbackList.clear();
+    feedbackList.add(PollS.feedback(), true);
   }
 
   return {

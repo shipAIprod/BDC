@@ -22,7 +22,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     newActive: [],
     change: [],
     results: [],
-    feedback: []
+    feedback: [],
+    featureChange: [],
   };
   var totalVotes = 0;
   var votesByOptionId = {};
@@ -434,13 +435,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   }
 
   function loadInitialFeedback(cb) {
-    var numRequests = 2;
-    var onFeedback = function() {
-      if (--numRequests > 0) return;
-      cb();
-    };
-    getFeedbackFromDB('starred', onFeedback);
-    getFeedbackFromDB('all', onFeedback);
+    getFeedbackFromDB('all', cb);
   }
 
   function getFeedbackFromDB(type, cb) {
@@ -448,8 +443,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     request.get({
       url: links.feedback,
       data: {
-        state: type,
         refDateTime: model.feedback[type].latestTimestamp,
+        checkModeration: true,
         id: pollId
       }
     }, function(err, data) {
@@ -579,6 +574,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   }
 
   function processFeedback(data, type, init) {
+    const isFeatureChanged = data.some((item) => item.action === 'featureChange');
+
+    if (pollType !== 'poll' && isFeatureChanged) {
+      loadInitialFeedback(() => notifyListeners('featureChange'));
+      return;
+    }
+
     type = type || 'all';
     var feedbackModel = model.feedback[type];
     if (init) {
