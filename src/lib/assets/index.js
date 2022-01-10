@@ -125,20 +125,12 @@ export const getByBucketKey = async (bucketKey) => {
  */
 export const remove = async (assetId, userId) => {
   try {
-    const res = await UserAsset.destroy({
+    await UserAsset.destroy({
       where: {
         assetId: +assetId,
         userId: +userId,
       }
     });
-
-    if (res) {
-      return await Asset.destroy({
-        where: {
-          id: assetId
-        }
-      });
-    }
   } catch (err) {
     throw new BallotError({ message: err, id: 'REMOVE_ASSET', statusCode: 500 });
   }
