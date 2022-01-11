@@ -241,9 +241,7 @@ const insertChatSettings = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          accountName
-        }
+        accountName
       }
     } = req;
     const channelId = utils.uuidv4();
