@@ -24,6 +24,7 @@ import * as viewLib from '../../lib/view';
 import * as templateLib from '../../lib/template';
 import * as emailLib from '../../lib/email';
 import * as responseLimitLib from '../../lib/responseLimit';
+import * as chatLib from '../../lib/chat';
 
 const DDBThroughput = {
   local: 1,
@@ -230,6 +231,32 @@ const giveInitialAccountName = async (req, res, next) => {
 const insertUserSettings = async (req, res, next) => {
   try {
     await userSettingLib.create(req.data.userId);
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
+const insertChatSettings = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        user: {
+          accountName
+        }
+      }
+    } = req;
+    const channelId = utils.uuidv4();
+
+    await chatLib.createChannel({
+      channelId,
+      channelGroup: accountName
+    });
+    await chatLib.setChannelMeta({
+      name: 'Sample Channel',
+      channelId,
+      channelGroup: accountName
+    });
     next();
   } catch (err) {
     next(err);
@@ -477,6 +504,7 @@ export default {
   checkForSpecialCodes,
   changePhoneNumber,
   insertUserSettings,
+  insertChatSettings,
   insertEndpointSettings,
   insertDefaultFeatures,
   addDefaultView,
