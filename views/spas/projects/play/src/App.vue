@@ -168,7 +168,7 @@ export default {
       });
     },
     templateName(name) {
-      if (name !== 'nextGen' && !this.stayTunedVisible) {
+      if (name !== 'nextGen' && (!this.stayTunedVisible || this.isActive)) {
         // Force reload the page and cloudfront cache
         const searchParams = window.location.search.split('&');
         window.location.search.length ?
