@@ -128,7 +128,7 @@ const attachSocialProfile = async (req, res, next) => {
           response.token = securityLib.createJwtToken(user.token());
           
           if (req.get('host').includes('chat')) {
-            response.url = '/chat';
+            response.url = '/home';
           } else {
             response.url +=
               !origin || origin === 'web'
@@ -200,7 +200,7 @@ const socialCallback = async (req, res, next) => {
     } else if (planId) {
       response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
     } else if (req.get('host').includes('chat')) {
-      response.url = '/chat';
+      response.url = '/home';
     } else if (!origin || origin === 'web') {
       response.url += '/poll/list';
     } else {

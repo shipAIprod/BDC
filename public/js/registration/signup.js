@@ -208,7 +208,7 @@ function onSignIn(userInfo, group) {
     Authentication.emailSignIn(userInfo);
     AddIn.next(urls.mainPage);
   } else if (group === 'chat') {
-    window.location.href = '/chat';
+    window.location.href = '/home';
   } else {
     window.location.href = urls.pollList;
   }
