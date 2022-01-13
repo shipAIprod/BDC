@@ -2,6 +2,9 @@
 import axios from 'axios';
 import UserToken from '../../classes/UserToken';
 import * as Sentry from '@sentry/vue';
+import { getLocalStorage } from '../../utils/storage';
+
+const localStorage = getLocalStorage();
 
 export default {
   namespaced: true,
@@ -36,13 +39,13 @@ export default {
   },
   getters: {
     getToken: () => {
-      return (localStorage || {}).authorization_token;
+      return localStorage.getItem('authorization_token');
     },
     userId: () => {
-      return (localStorage || {}).userId;
+      return localStorage.getItem('userId');
     },
     authType: () => {
-      return (localStorage || {}).authType;
+      return localStorage.getItem('authType');
     },
     isGamificationEnabled: (state) => {
       return (state.gamify || {}).enabled;
@@ -58,15 +61,15 @@ export default {
     },
     setAuthorizationToken(state, token) {
       state.authorizationToken = token;
-      localStorage.authorization_token = token;
+      localStorage.setItem('authorization_token', token);
     },
     setVoterId(state, voterId) {
       state.voterId = voterId;
-      localStorage.userId = voterId;
+      localStorage.setItem('userId', voterId);
     },
     setName(state, name) {
       state.name = name;
-      localStorage.voterName = name;
+      localStorage.setItem('voterName', name);
     },
     setEmail(state, email) {
       state.email = email;
@@ -79,7 +82,7 @@ export default {
     },
     setAuthType(state, authType) {
       state.authType = authType;
-      localStorage.authType = authType;
+      localStorage.setItem('authType', authType);
     },
     setRank(state, rank) {
       state.rank = rank;
@@ -275,7 +278,7 @@ export default {
          rank,
          name,
          voterId
-        }} = await axios.get(`${state.gamificationLinks.voterInfo}${path}${localStorage.userId}`,
+        }} = await axios.get(`${state.gamificationLinks.voterInfo}${path}${localStorage.getItem('userId')}`,
           {
             params: {
               accountName: accountName

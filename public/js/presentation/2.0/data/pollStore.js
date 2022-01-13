@@ -378,7 +378,7 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   function getPollInfo() {
     return pollInfo;
   }
-  
+
   function getActivePollByAccountName(accountName, cb) {
     request.get({
       url: links.getActivePoll + accountName

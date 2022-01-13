@@ -39,7 +39,11 @@ var PollUI = (function($, PollS, uiSelectors) {
   function initHeader() {
     var header = getParameterByName('h');
     $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + activeLinkParams);
-    Number(header) === 1 && showHeader();
+    if (Number(header) === 1) {
+      showHeader();
+    } else {
+      hideHeader();
+    }
   }
 
   return {

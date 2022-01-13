@@ -570,6 +570,14 @@ var Poll = (function() {
     return pollId;
   }
 
+  function getTextBlob(selectedOptionId) {
+    const optionProps = getOptionProps(+selectedOptionId);
+    if(optionProps.nextLink && optionProps.nextLinkType === 'textBlob') {
+      return optionProps.nextLink;
+    }
+    return '';
+  }
+
   function getNextLink(selectedOptionId) {
     var nextLink = '';
     var pollId = 0;
@@ -672,6 +680,7 @@ var Poll = (function() {
     getCTAMessage: getCTAMessage,
     resultsEnabled: resultsEnabled,
     getNextLink: getNextLink,
+    getTextBlob: getTextBlob,
     getNextPollIdByOptionId: getNextPollIdByOptionId,
     correctAnswer: getCorrectAnswer,
     getActiveLink: getDynamicLink,
