@@ -99,7 +99,7 @@
   <footer class="footer" data-iframe-height="1"></footer>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
-  <script src="socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reconnecting-websocket/1.0.0/reconnecting-websocket.js"></script>
   <script src="static/js/lib/bootstrap.min.js"></script>
   <script src="static/js/lib/prefixfree.min.js"></script>
   <script src="static/js/lib/jquery.DEPreLoad.js"></script>
@@ -157,7 +157,8 @@
     },
     templateLinks = <%- templateLinks %>,
     captchaEnabled = JSON.parse('<%- captchaEnabled %>'),
-    recaptchaKey = '<%- recaptchaClientKey %>';
+    recaptchaKey = '<%- recaptchaClientKey %>',
+    webSocketURL = '<%- webSocketURL %>';
 
   </script>
   <script src="static/js/presentation/2.0/data/userStore.js<%- versionSuffix %>"></script>

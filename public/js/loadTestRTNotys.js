@@ -39,14 +39,14 @@ var loadTest = (function() {
 
   function onResults(data) {
     var votes = 0;
-    for (var optionId in data.response.set) {
-      votes += data.response.set[optionId];
+    for (var optionId in data.set) {
+      votes += data.set[optionId];
     }
     updateRequestsReceived(votes);
   }
 
   function onFeedback(data) {
-    updateRequestsReceived(data.response.set.length);
+    updateRequestsReceived(data.set.length);
   }
 
   function uuidv4() {
