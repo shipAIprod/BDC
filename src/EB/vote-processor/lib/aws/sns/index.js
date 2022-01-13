@@ -1,20 +1,28 @@
 const AWS = require('aws-sdk');
+
 const BallotError = require('../../BallotError');
-AWS.config.update({
-  region: process.env.AWS_REGION_ID
-});
+const {
+  aws: {
+    accountId,
+    region
+  }
+} = require('../../../config');
+
+AWS.config.update({ region });
 
 const sns = new AWS.SNS();
 
 const publish = async ({ topic, message }) => {
   try {
-    return await sns.publish({
-      Message: JSON.stringify(message),
-      TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${topic}`,
-    }).promise();
-  } catch (e) {
+    return await sns
+      .publish({
+        Message: JSON.stringify(message),
+        TopicArn: `arn:aws:sns:${region}:${accountId}:${topic}`,
+      })
+      .promise();
+  } catch (err) {
     throw new BallotError({
-      message: e,
+      message: err,
       id: 'SNS_PUBLISH',
       statusCode: 500
     });

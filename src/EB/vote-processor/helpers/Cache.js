@@ -1,36 +1,79 @@
 const Redis = require('redis');
 const moment = require('moment-timezone');
+const { get } = require('lodash');
 
+const { redis: { host, port } } = require('../config');
 const cache = Redis.createClient({
-  host: process.env.CACHE_URL || '127.0.0.1',
-  port: process.env.CACHE_PORT || 6379,
+  socket: {
+    host,
+    port
+  }
 });
 
-function canVoteOnPoll(voteInfo, callback) {
-  if (['FB', 'TW'].indexOf(voteInfo.source) !== -1 ||
-      !voteInfo.pollInfo ||
-      voteInfo.pollInfo.generalLimit === -1) return callback(true);
+(async () => {
+  await cache.connect();
+})();
 
-  const generalLimitPeriod = voteInfo.pollInfo.generalLimitPeriod || 'year';
-  const timeZone = voteInfo.userInfo && voteInfo.userInfo.timeZone || 'UTC';
-  const remainingVotingPeriod = moment().tz(timeZone).endOf(generalLimitPeriod).diff(moment().tz(timeZone), 'seconds');
+cache.on('error', (err) => console.log('Redis error:', err));
 
-  cache.get(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', function(err, votes) {
-    if (err) {
-      console.log('Cache get failed', err);
-      return callback(false);
+/**
+ * @typedef {Object} PollInfo
+ * @property {Number} generalLimit
+ * @property {String} generalLimitPeriod
+ * @property {Number} pollId
+ */
+
+/**
+ * @typedef {Object} UserInfo
+ * @property {String} timeZone
+ */
+
+/**
+ * @param {Object} voteInfo
+ * @param {String} voteInfo.source
+ * @param {String} voteInfo.voterId
+ * @param {PollInfo} voteInfo.pollInfo
+ * @param {UserInfo} voteInfo.userInfo
+ * @returns {Promise<boolean>}
+ */
+const canVoteOnPoll = async (voteInfo) => {
+  const {
+    source,
+    voterId,
+  } = voteInfo;
+
+  if (
+    ['FB', 'TW'].includes(source)
+    || !voteInfo.pollInfo
+    || voteInfo.pollInfo.generalLimit === -1
+  ) return true;
+
+  const {
+    pollInfo: {
+      pollId,
+      generalLimit
     }
-    votes = +votes;
-    if (votes >= voteInfo.pollInfo.generalLimit) {
-      return callback(false);
-    }
-    cache.incr(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
-    cache.expire(voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes', remainingVotingPeriod);
-    cache.sadd(voteInfo.pollInfo.pollId + '|voters', voteInfo.voterId + '|' + voteInfo.pollInfo.pollId + '|votes');
-    cache.expire(voteInfo.pollInfo.pollId + '|voters', remainingVotingPeriod);
-    callback(true);
-  });
-}
+  } = voteInfo;
+
+  const generalLimitPeriod = get(voteInfo, 'pollInfo.generalLimitPeriod', 'year');
+  const timeZone = get(voteInfo, 'userInfo.timeZone', 'UTC');
+  const remainingVotingPeriod = moment()
+    .tz(timeZone)
+    .endOf(generalLimitPeriod)
+    .diff(moment().tz(timeZone), 'seconds');
+
+  const cacheKey = `${voterId}|${pollId}|votes`;
+
+  const votes = await cache.get(cacheKey);
+  if (votes >= generalLimit) return false;
+
+  await cache.incr(cacheKey);
+  await cache.expire(cacheKey, remainingVotingPeriod);
+  await cache.sAdd(`${pollId}|voters`, cacheKey);
+  await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
+
+  return true;
+};
 
 module.exports = {
   canVoteOnPoll
