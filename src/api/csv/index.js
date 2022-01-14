@@ -10,17 +10,22 @@ import * as pollLib from '../../lib/poll';
 export const requestCSV = async (req, res, next) => {
   try {
     const {
-      poll_questions: [{
-        question: text,
-        poll_options: pollOptions
+      type
+    } = req.body;
+    if (['OE', 'POLL'].includes(type)) {
+      const {
+        poll_questions: [{
+          question: text,
+          poll_options: pollOptions
 
-      }],
-      poll_setting: {
-        WEBVotingEnabled
+        }],
+        poll_setting: {
+          WEBVotingEnabled
+        }
+      } = await pollLib.get.byId(req.body.payload.pollId);
+      if (!WEBVotingEnabled) {
+        req.body.payload = {...req.body.payload, ...{question: text, options: pollOptions}};
       }
-    } = await pollLib.get.byId(req.body.payload.pollId);
-    if (!WEBVotingEnabled) {
-      req.body.payload = {...req.body.payload, ...{ question: text, options: pollOptions }};
     }
     const task = await scheduledTasksLib.createTask(req.body);
     res.status(201).send(task);
