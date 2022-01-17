@@ -1,4 +1,5 @@
 const { isNaN } = require('lodash');
+const Sentry = require('@sentry/node');
 
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
@@ -12,13 +13,13 @@ const feedbacks = [];
 const pollFeedback = {};
 const userFeedback = {};
 
-const batchPut = () => {
+const batchPut = async () => {
   if (!feedbacks.length) return;
   const batches = [];
   while (feedbacks.length) {
     batches.push(feedbacks.splice(0, DDBBatchLimit));
   }
-  executePut(batches);
+  await executePut(batches);
 };
 
 /**
@@ -26,17 +27,20 @@ const batchPut = () => {
  * @returns {Promise<*>}
  */
 const executePut = async (batches) => {
-  await Promise.all(
-    batches.map((items) =>
-      docClient
+  for (const batch of batches) {
+    try {
+      await docClient
         .batchWrite({
           RequestItems: {
-            [tableName]: items
+            [tableName]: batch
           }
         })
-        .promise()
-    )
-  );
+        .promise();
+    } catch (err) {
+      console.log('Execute put error:', err);
+      Sentry.captureException(err);
+    }
+  }
 };
 
 const onTick = async () => {
