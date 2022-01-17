@@ -1,6 +1,5 @@
 import express from 'express';
 import modify from './modify';
-import * as pollsApi from '../polls';
 
 const router = express.Router();
 
