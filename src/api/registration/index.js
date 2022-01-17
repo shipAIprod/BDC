@@ -381,7 +381,7 @@ const giveInitialPlan = async (req, res, next) => {
       location: 'us',
       userStatus: isChat ? 'chat' : 's',
       length: 'month',
-      isRecurring: 0,
+      isRecurring: isChat ? 1 : 0,
       mediums: isChat ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
