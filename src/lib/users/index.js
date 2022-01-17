@@ -236,7 +236,9 @@ export const getUserByAccountNameAsync = async (accountName) => {
         accountName
       },
       include: [
-        Stream
+        Stream,
+        { model: EndpointSetting },
+        { model: UserSettings }
       ]
     });
   } catch (e) {

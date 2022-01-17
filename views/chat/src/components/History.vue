@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section :class="{ 'in-call': callLocalTrack }" >
     <div class="header" :style="{
       borderTopColor: visualSettings.channelHeaderBackgroundColor,
       borderTopWidth: visualSettings.channelHeaderBorderWidth,
@@ -19,6 +19,20 @@
         <div class="label" :style="{ color: visualSettings.channelHeaderLabelColor }">{{activeChannel.name}}</div>
         <div class="banner" v-if="activeChannel.banner">
           <img ref="banner" :src="activeChannel.banner" />
+        </div>
+        <div class="actions">
+          <button class="error" v-if="callEnabled" @click="call({ audio: true });" :disabled="callLocalTrack">
+            <fa-icon 
+              :icon="['fas', 'phone']" 
+              size="2x"
+            />
+          </button>
+          <button class="error" v-if="callEnabled" @click="call({ audio: true, video: true });" :disabled="callLocalTrack">
+            <fa-icon 
+              :icon="['fas', 'video']" 
+              size="2x"
+            />
+          </button>
         </div>
       </div>
     </div>
@@ -63,6 +77,52 @@
             </span>
             Retry
           </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="camera">
+      <div class="inner">
+        <div class="remote" ref="remote"></div>
+        <div class="local" ref="local"></div>
+        <div class="notification-block" :class="{ hasCallParticipants }">
+          <div class="v-align">
+            <div class="inner">
+              <fa-icon 
+                v-if="hasCallParticipants"
+                :icon="['fas', 'phone']" 
+                size="2x"
+              />
+              <Notification
+                v-if="!hasCallParticipants"
+                :message="`Waiting for ${activeChannel.name} to join...`"
+                :icon="['fas', 'spinner']" 
+                type="light"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="inner">
+            <button @click="toggleMute()" :class="{ 'error': isMuted }">
+              <fa-icon 
+                :icon="['fas', isMuted ? 'microphone-slash' : 'microphone']" 
+                size="2x"
+              />
+            </button>
+            <button @click="toggleVideo()" :class="{ 'error': isVideoHidden }">
+              <fa-icon 
+                :icon="['fas', isVideoHidden ? 'video-slash' : 'video']" 
+                size="2x"
+              />
+            </button>
+            <button @click="hangUp({})" class="error">
+              <fa-icon 
+                :icon="['fas', 'phone-slash']" 
+                size="2x"
+              />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -128,7 +188,8 @@ export default {
       scrollLoaded: false,
       processing: false,
       fetching: false,
-      sticky: true
+      sticky: true,
+      muted: false
     }
   },
   computed: {
@@ -146,6 +207,15 @@ export default {
         .reverse()
         .filter((action) => action.type === 'pin')
         .filter((action) => !this.clearedPins.includes(action.actionId));
+    },
+    callEnabled() {
+      return this.activeChannel.type === 'direct' && this.activeChannel.id !== this.activeUser.channelId;
+    },
+    isMuted() {
+      return this.muted || !this.callLocalTrack;
+    },
+    isVideoHidden() {
+      return !this.showingVideo || !this.callLocalTrack;
     },
     emptyText() {
       switch(this.activeChannel.type) {
@@ -180,15 +250,66 @@ export default {
       return messages;
     },
     ...mapGetters([
-      'visualSettings'
+      'visualSettings',
+      'videoConnectOptions',
+      'hasVideoOrAudioInput',
+      'hasCallParticipants'
     ]),
     ...mapState([
       'activeChannel',
       'activeUser',
-      'clearedPins'
+      'clearedPins',
+      'videoToken',
+      'mediaDevices',
+      'callRoom',
+      'localVideoTrack',
+      'callLocalTrack',
+      'showingVideo',
+      'callParticipants'
     ])
   },
   methods: {
+    ...mapMutations([
+      'setLocalVideoTrack'
+    ]),
+    ...mapActions([
+      'loadMediaDevices',
+      'sendMessage',
+      'getTracks',
+      'initCall',
+      'hangUp',
+      'showVideo'
+    ]),
+    async call({ audio, video }) {
+      await this.loadMediaDevices();
+      if (this.hasVideoOrAudioInput) {
+        this.muted = !audio;
+        this.initCall({ audio, video });
+      } else {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Not Found',
+          text: 'Unable to find audio or video devices to begin call. Please check your browser settings.',
+          duration: 5000
+        });
+      }
+    },
+    async toggleMute() {
+      this.muted = !this.muted;
+      (await this.getTracks(this.callRoom.localParticipant)).forEach((track) => {
+        if (track.kind === 'audio') {
+          if (this.muted) {
+            track.disable();
+          } else {
+            track.enable();
+          }
+        }
+      });
+    },
+    async toggleVideo() {
+      this.showVideo({ show: !this.showingVideo });
+    },
     clear(actionId) {
       this.clearPin(actionId);
     },
@@ -243,6 +364,9 @@ export default {
     ...mapMutations([
       'setSidebarOpen',
       'setChannelSticky',
+      'setCallRemoteRef',
+      'setCallLocalRef',
+      'setCallLocalTrack',
       'clearPin'
     ]),
     ...mapActions([
@@ -262,6 +386,10 @@ export default {
     if (this.$refs.vsl && this.activeChannel.sticky) {
       this.$refs.vsl.scrollToBottom();
     }
+  },
+  mounted() {
+    this.setCallRemoteRef(this.$refs.remote);
+    this.setCallLocalRef(this.$refs.local);
   }
 }
 </script>
@@ -346,6 +474,33 @@ section {
 
     img {
       height: 32px;
+    }
+  }
+
+  .actions {
+    display: table-cell;
+    vertical-align: middle;
+    font-size: 0;
+    white-space: nowrap;
+
+    button {
+      border: 0;
+      width: 33px;
+      height: 33px;
+      border-radius: 8px;
+      font-size: 8px;
+      cursor: pointer;
+      background: rgba(234, 235, 239, 0.5);
+      margin-left: 6px;
+      display: inline-block;
+
+      &:hover {
+        background: #eaebef;
+      }
+      
+      &:first-child {
+        margin-left: 0;
+      }
     }
   }
 }
@@ -495,9 +650,10 @@ p.empty {
 }
 
 .notifications {
-  bottom: 41px;
+  bottom: 51px;
   top: auto;
   height: 0;
+  padding: 0;
 }
 
 .load-error {
@@ -544,7 +700,7 @@ p.empty {
     box-sizing: border-box;
     border-radius: 4px;
     border: 0;
-    background: rgb(47, 49, 56);
+    background: rgb(2, 2, 2);
     opacity: 0.5;
     cursor: pointer;
     transition: opacity 250ms ease-out;
@@ -574,6 +730,165 @@ p.empty {
     &:disabled {
       cursor: default;
     }
+  }
+}
+
+.camera {
+  position: fixed;
+  top: 73px;
+  right: 300px;
+  left: 270px;
+  bottom: 80px;
+  z-index: 2;
+  display: none;
+  background: rgba(0,0,0,1);
+  border-radius: 4px;
+  box-shadow: 0 20px 20px rgba(255,255,255,1);
+  // max-height: 300px;
+
+  @media only screen and (max-width: 1024px) and (min-height: 400px) {
+    right: 20px;
+    bottom: 50%;
+  }
+
+  @media only screen and (max-width: 768px) {
+    left: 16px;
+  }
+
+  @media only screen and (max-width: 768px) and (min-height: 400px) {
+    right: 16px;
+  }
+
+  > .inner {
+    position: relative;
+    // padding-bottom: 56.25%;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .notification-block {
+    position: absolute;
+    top: 0;
+    right: 20px;
+    left: 20px;
+    bottom: 0;
+
+    .v-align {
+      display: table;
+      margin: 0 auto;
+      height: 100%;
+      
+      > .inner {
+        display: table-cell;
+        vertical-align: middle;
+      }
+    }
+  }
+
+  .controls {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    z-index: 2;
+
+    > .inner {
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.25);
+    }
+
+    button {
+      border: 0;
+      width: 33px;
+      height: 33px;
+      border-radius: 8px;
+      font-size: 8px;
+      cursor: pointer;
+      margin: 0 6px 0 0;
+      background: rgba(234, 235, 239, 0.5);
+      transition: background 250ms ease-out;
+
+      &:hover {
+        background: #eaebef;
+      }
+
+      &:last-child {
+        margin-right: 0;
+      }
+
+      &.error {
+        background: #E54D42;
+
+        &:hover {
+          background-color: rgba(229,77,66,0.8);
+        } 
+      }
+    }
+  }
+
+  .remote {
+    position: absolute;
+    box-sizing: border-box;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    font-size: 0;
+    z-index: 1;
+  }
+
+  .local {
+    position: absolute;
+    box-sizing: border-box;
+    top: 12px;
+    right: 12px;
+    width: 120px;
+    height: 67.5px;
+    font-size: 0;
+    z-index: 2;
+  }
+
+  ::v-deep {
+
+    video {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;  
+    }
+  }
+}
+
+.in-call {
+
+  .messages {
+    width: 300px;
+    left: auto;
+
+    @media only screen and (max-width: 1024px) and (min-height: 400px) {
+      left: 0;
+      width: auto;
+    }
+  }
+
+  .camera {
+    display: block;
+  }
+}
+</style>
+
+<style lang="scss">
+.remote,
+.local {
+
+  video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(0,0,0,0.25);
+    border-radius: 4px;
+    object-fit: contain;
+    background: rgba(0,0,0,0.1);
   }
 }
 </style>

@@ -235,18 +235,16 @@ export const byIdAndUserId = async (pollId, userId) => {
       ]
     });
 
-    const poll = pollData.toJSON();
-
-    if (!poll) throw new BallotError({
+    if (!pollData) throw new BallotError({
       id: 'POLL_BY_ID_AND_USER_ID',
       message: 'Poll not found',
       statusCode: 404
     });
 
-    if (poll.poll_setting.WEBVotingEnabled) {
-      const type = await getWebTemplateClass(poll);
+    const poll = pollData.toJSON();
 
-      poll.poll_setting.WEBTemplateType = type;
+    if (poll.poll_setting.WEBVotingEnabled) {
+      poll.poll_setting.WEBTemplateType = await getWebTemplateClass(poll);
     }
 
     return poll;

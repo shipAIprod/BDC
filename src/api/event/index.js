@@ -3,7 +3,8 @@ import clients from './clients';
 import interServerCom from 'socket.io-redis';
 
 const rt = new SocketServer({
-  transports: ['polling', 'websocket']
+  transports: ['websocket', 'polling'],
+  origin: '*:*'
 });
 rt.adapter(interServerCom({
   host: process.env.CACHE_URL,

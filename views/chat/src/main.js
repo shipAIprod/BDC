@@ -7,6 +7,7 @@ import VueNativeSock from 'vue-native-websocket';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import * as Sentry from '@sentry/vue';
 import VueWorker from 'vue-worker';
+import VueGtag from 'vue-gtag';
 
 process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
   Vue,
@@ -34,6 +35,10 @@ import {
   faThumbtack,
   faEyeSlash,
   faSearch,
+  faPhoneSlash,
+  faMicrophone,
+  faMicrophoneSlash,
+  faVideoSlash,
   faReply,
   faIcons,
   faVideo,
@@ -68,6 +73,10 @@ library.add(faEnvelope);
 library.add(faThumbtack);
 library.add(faEyeSlash);
 library.add(faSearch);
+library.add(faPhoneSlash);
+library.add(faMicrophone);
+library.add(faMicrophoneSlash);
+library.add(faVideoSlash);
 library.add(faReply);
 library.add(faIcons);
 library.add(faVideo);
@@ -87,6 +96,10 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
   format: 'json',
   reconnection: true,
   reconnectionDelay: 2000
+});
+
+process.env.VUE_APP_ENVIRONMENT !== 'local' && Vue.use(VueGtag, {
+  config: { id: 'UA-56776616-7' }
 });
 
 new Vue({

@@ -105,7 +105,8 @@ export default {
   },
   methods: {
     ...mapMutations('poll', [
-      'toggleSelection'
+      'toggleSelection',
+      'setOptionActionText'
     ]),
     ...mapActions('poll', [
       'vote'
@@ -144,14 +145,19 @@ export default {
         await this.$recaptchaLoaded();
         recaptchaToken = await this.$recaptcha('vote');
       }
-      
+
       this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
         recaptchaToken,
         registerVote: this.registerVote
       });
+
       if (!this.showMultiVote && option.nextLink) {
-        window.location.href = option.nextLink;
+        if (option.nextLinkType === 'textBlob') {
+          this.setOptionActionText(option.nextLink);
+        } else {
+          window.location.href = option.nextLink;
+        }
       }
       if (this.WEBNextType === 'storyLink' && !this.WEBResultsEnabled && this.WEBStoryLinkURL) {
         window.location.href = this.WEBStoryLinkURL;
@@ -160,7 +166,6 @@ export default {
   },
   created() {
     this.submitVote = this.throttle(this._submitVote, 750);
-    this.captchaEnabled && this.$recaptchaInstance.hideBadge();
   }
 }
 </script>
@@ -702,5 +707,103 @@ ul {
 
 .style-veev section ul .swpoll-vote .text {
   white-space: normal;
+}
+
+.style-covenant {
+  .swpoll-vote {
+    border: none;
+    .text {
+      padding-right: 0;
+    }
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-align: center;
+  }
+  .swpoll-vote:hover,
+  .swpoll-vote:active {
+    transform: scale(1.05);
+    box-shadow: none;
+  }
+  .show-results {
+    .text p {
+      top: -25px;
+      position: relative;
+      color: var(--text-color) !important;
+    }
+    .swpoll-vote {
+      height: 16px;
+      padding: 0;
+      margin: 0 22px;
+    }
+    .swperc {
+      display: none;
+    }
+  }
+  section {
+    max-width: 720px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 35px;
+    ul {
+      width: 100%;
+    }
+  }
+  &.isHorizontal section {
+    margin-top: 0;
+  }
+  &.isHorizontal .show-results {
+    margin-top: 30px;
+  }
+  .has-voted .correct {
+    .swbar {
+      background-color: transparent;
+      .swbar-bar {
+        background-color: var(--result-bar-correct-bg) !important;
+      }
+    }
+  }
+}
+@media screen and (max-width: 768px) {
+  .style-covenant {
+    section {
+      max-width: 550px;
+      padding: 10px 15px;
+    }
+    .swpoll-vote {
+      padding: 10px 10px;
+    }
+    .show-results {
+      .swpoll-vote {
+        height: 16px;
+        padding: 0;
+        margin: 0 20px;
+      }
+    }
+    &.isHorizontal .show-results {
+      margin-top: 25px;
+    }
+  }
+}
+@media only screen and (max-width: 567px) {
+  .style-covenant {
+    .swpoll-vote {
+      padding: 5px 9px;
+      .text p {
+        font-size: 12px;
+      }
+    }
+    section {
+      padding: 10px 0;
+    }
+    .show-results .swpoll-vote {
+      margin: 0 3px;
+      .text p {
+        top: -20px;
+      }
+    }
+  }
 }
 </style>

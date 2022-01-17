@@ -90,7 +90,9 @@ const state = {
   colorCache: {},
   qaListURL: '',
   wordCloudListURL: '',
-  features: {}
+  features: {},
+  showOptionModal: false,
+  optionActionText: ''
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -279,6 +281,7 @@ export default {
           percent,
           image: image || optionImage,
           formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
+          nextLinkType,
           nextLink: nextLink && nextLinkType ? `${nextLinkType === 'poll' ? playLink : ''}${nextLink}${nextLinkType === 'poll' ? `?${state.activeLinkParams}` : ''}` : '',
           selected: false,
           correct: WEBCorrectOptionId === id && WEBShowCorrectOption
@@ -485,11 +488,16 @@ export default {
     },
     setGroup(state, name) {
       state.group = name;
+    },
+    setOptionActionText(state, text) {
+      state.showOptionModal = !!text;
+      state.optionActionText = text;
     }
   },
   actions: {
     savePollSettings({getters, commit}, data) {
       try {
+        if (!(data || {}).type) return;
         const {
           id: pollId,
           type,
@@ -573,6 +581,7 @@ export default {
             poll_setting: {
               WEBTemplateName: 'nextGen',
               WEBBackgroundURI: state.previewData.poll_setting.WEBBackgroundURI,
+              WEBHeaderImageURI: state.previewData.poll_setting.selectedHeaderImage,
               fontId: state.previewData.poll_setting.fontId,
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
               WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect,
@@ -613,6 +622,8 @@ export default {
           // @todo find a better way for all the group styles
           if (state.group === 'veev') {
             pollInfo.poll_setting.answerBackgroundColor = '#a28452';
+          } else if (state.group === 'bbl') {
+            pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);

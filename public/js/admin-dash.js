@@ -646,7 +646,7 @@ const showMessagingService = function(userId) {
 
 const getUserByEmail = function(email) {
   $.ajax({
-    url: basePath + 'admin/user?email=' + email,
+    url: basePath + 'admin/user/' + email,
     type: 'GET',
     headers: {
       'Authorization': 'Bearer ' + token

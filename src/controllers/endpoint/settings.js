@@ -1,6 +1,7 @@
 import EndpointSetting from '../../models/endpoint_setting';
 import User from '../../models/user';
-import UserSettings from '../../models/user_settings';
+import * as pollLib from '../../lib/poll';
+import * as userLib from '../../lib/users';
 
 function getGamificationSetting(settings) {
   let response = {
@@ -15,30 +16,26 @@ function getGamificationSetting(settings) {
   return response;
 }
 
-export function getByAccountName(req, res, next) {
-  if (!req.accountName) {
-    req.gamify = false;
+/** @type {import('express').RequestHandler} */
+export const getByAccountName = async (req, res, next) => {
+  try {
+    if (req.accountName) {
+      const user = await userLib.getUserByAccountNameAsync(req.accountName);
+      req.gamify = getGamificationSetting(user && user.dataValues);
+      req.user = user.dataValues;
+    } else if (req.playState === 'static') {
+      const poll = await pollLib.get.byId(req.pollId);
+      const user = await userLib.getOne(poll.userId);
+      req.gamify = false;
+      req.user = user.dataValues;
+    } else {
+      req.gamify = false;
+    }
     next();
-  } else {
-    User.findOne({
-      where: {
-        accountName: req.accountName
-      },
-      include: [
-        { model: EndpointSetting },
-        { model: UserSettings }
-      ]
-    })
-    .then((data) => {
-      req.gamify = getGamificationSetting(data && data.dataValues);
-      req.user = data.dataValues;
-      next();
-    })
-    .catch((err) => {
-      return res.status(400).end();
-    });
+  } catch (err) {
+    next(err);
   }
-}
+};
 
 export function getByUserId(req, res) {
   User.findOne({

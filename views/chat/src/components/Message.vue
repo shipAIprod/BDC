@@ -1,5 +1,5 @@
 <template>
-  <div class="message" :class="{ tooltipActive, isPinned, isAdmin, isReply: reply }">
+  <div class="message" :class="{ tooltipActive, isPinned, isAdmin, isNotification, isReply: reply }">
     <div class="sidebar">
       <div @click="openContactCard">
         <Avatar :name="sender.name" :image="sender.avatar" />
@@ -68,6 +68,14 @@
         </div>
       </div>
       <p v-if="text" v-html="text" v-linkified:options="linkOptions"></p>
+      <button 
+        v-if="isCall && sender.uuid !== activeUser.uuid"
+        class="call"
+        type="button"
+        @click="answerCall"
+      >
+        Answer Call
+      </button>
       <div
         v-if="attachment"
         class="attachment" :style="{ backgroundImage: `url('${attachment}')` }"
@@ -125,6 +133,8 @@ export default {
     'attachment',
     'time',
     'channelId',
+    'isNotification',
+    'isCall',
     'reply',
     'disabled',
     'showTime'
@@ -212,7 +222,8 @@ export default {
     },
     ...mapGetters([
       'visualSettings',
-      'messageActionsById'
+      'messageActionsById',
+      'hasVideoOrAudioInput'
     ]),
     ...mapState([
       'demoMode',
@@ -226,6 +237,8 @@ export default {
       'setActiveMessageId'
     ]),
     ...mapActions([
+      'initCall',
+      'loadMediaDevices',
       'createAction',
       'removeAction',
       'createAdminAction',
@@ -252,6 +265,20 @@ export default {
         channelId: this.channelId,
         actionId: id
       });
+    },
+    async answerCall() {
+      await this.loadMediaDevices();
+      if (this.hasVideoOrAudioInput) {
+        this.initCall({});
+      } else {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Not Found',
+          text: 'Unable to find audio or video devices to begin call. Please check your browser settings.',
+          duration: 5000
+        });
+      }
     },
     async pin() {
       try {
@@ -440,6 +467,15 @@ export default {
     }
   }
 
+  &.isNotification {
+    color: rgba(0,0,0,0.5);
+    font-size: 14px;
+
+    .actions {
+      display: none;
+    }
+  }
+  
   &.isReply {
     background: none;
     
@@ -522,6 +558,22 @@ export default {
       display: inline-block;
     }
   }
+}
+
+button.call {
+  height: 30px;
+  border-radius: 4px;
+  font-size: 14.7px;
+  border: 0;
+  padding: 0;
+  background: #2bbd7e;
+  color: #fff;
+  cursor: pointer;
+  margin: 4px 0 0 0;
+  padding: 0 8px;
+  transition: background 250ms ease-out,
+    color 250ms ease-out,
+    opacity 250ms ease-out;
 }
 
 button.icon {

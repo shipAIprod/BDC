@@ -77,6 +77,12 @@ export const pollPositions = async (userId) => {
 };
 
 export const correctOptionId = async (data) => {
+  if (!data.WEB.correctOptionId || data.WEB.correctOptionId === 'none') {
+    data.WEB.showCorrectOption = false;
+    data.WEB.correctOptionId = null;
+    return;
+  }
+
   const options = await get.optionsByQuestionId(data.questionId);
 
   let setOptionId = false;
@@ -142,6 +148,7 @@ export const pollSettings = async (pollId, data) => {
       WEBStoryLinkText,
       WEBStoryLinkImage: WEB.storyLinkImage,
       WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
+      WEBHeaderImageURI: WEB.selectedHeaderImage,
       WEBNextPollId: WEB.nextPollId,
       WEBNextType: WEB.nextType,
       WEBResultsEnabled: WEB.resultsEnabled,
@@ -353,7 +360,7 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
     });
 
     const optionsToUpdate = options.map((optionFromDB, key) => {
-      return PollOption.update({
+      return dataOptions[key] && PollOption.update({
         optionText: dataOptions[key].text,
         optionImage: dataOptions[key].optionImage || null,
         optionImageId: dataOptions[key].optionImageId || null,
@@ -370,9 +377,11 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
     return Promise.all(optionsToUpdate);
   };
 
-  const addOptions = (questionId, options, existingOptions) => {
-    const optionsToAdd = options.slice(existingOptions.length);
-    return create.bulkInsertOptions({
+  const addOptions = async (questionId, options, existingOptions) => {
+    const optionsToAdd = [...options];
+    const optionsToUpdate = optionsToAdd.splice(0, existingOptions.length);
+    await replaceOptions(optionsToUpdate);
+    await create.bulkInsertOptions({
       options: optionsToAdd,
       questionId
     });
@@ -431,7 +440,7 @@ export const activatePoll = async (user, pollToActivate) => {
  * Update stay tuned templates for list of poll_settings ids in mysql
  * @param params
  * @param {number[]} params.ids poll_settings ids
- * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {StayTunedTemplate} params.stayTunedTemplate
  * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */
@@ -462,8 +471,8 @@ const updateStayTunedTemplatesInRDS = async ({
 
 /**
  * @param params
- * @param {Poll[]} params.polls 
- * @param {StayTunedTemplate} params.stayTunedTemplate 
+ * @param {Poll[]} params.polls
+ * @param {StayTunedTemplate} params.stayTunedTemplate
  * @param {string} params.stayTunedBackground
  * @returns {Promise}
  */

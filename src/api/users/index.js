@@ -195,7 +195,7 @@ export const saveUserTour = [
         throw new BallotError({ message: e, id: 'USER_SAVE_TOUR_CORRUPT', statusCode: 400 });
       }
 
-      await userTourLib.saveUserTour(userId, tourData);
+      await userTourLib.saveUserTour(userId, JSON.stringify(tourData));
       res.sendStatus(200);
     } catch (e) {
       next(e);
@@ -567,6 +567,19 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
     res.json(await assetLib.getUserStayTunedBackgrounds(userId));
   } catch (err) {
     err.status = 500;
+    next(err);
+  }
+};
+
+export const getUserHeaderImages = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    res.json(await assetLib.getUserHeaderImages(userId));
+  } catch (err) {
     next(err);
   }
 };
