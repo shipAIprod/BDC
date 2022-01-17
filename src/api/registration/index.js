@@ -380,8 +380,7 @@ const giveInitialPlan = async (req, res, next) => {
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
       userStatus: isChat ? 'chat' : 's',
-      length: 'month',
-      isRecurring: isChat ? 1 : 0,
+      length: isChat ? 'year' : 'month',
       mediums: isChat ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
@@ -394,7 +393,7 @@ const giveInitialPlan = async (req, res, next) => {
     const freePlan = plans.find((plan) => plan.name.includes('Free'));
     if (!freePlan) {
       throw new BallotError({
-        id: 'GET_INITIAL_PLAN',
+        id: 'GET_INITIAL_PLAN_FREE',
         message: 'Failed to find a free initial plan',
         statusCode: 400
       });

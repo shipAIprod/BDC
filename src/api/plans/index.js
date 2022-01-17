@@ -22,7 +22,6 @@ export const getAll = async (req, res) => {
     length: length || null,
     location,
     userStatus,
-    isRecurring: +isRecurring || null,
     responses: responses || null,
     mediums: (mediums || 'web,sms,twitter').split(',')
   }));
