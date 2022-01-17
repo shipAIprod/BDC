@@ -858,6 +858,11 @@ export default {
     },
     setNewActivePoll({ state, dispatch, commit }, data) {
       console.log('setNewActivePoll', data);
+      if (
+        (data.payload || {}).removedPollId
+        && (data.payload || {}).removedPollId !== state.pollId
+      ) return;
+
       if (state.pollId === (data.payload || {}).removedPollId) {
         commit('setPollId', null);
         commit('setNextPoll', false);
