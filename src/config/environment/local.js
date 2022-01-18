@@ -16,4 +16,5 @@ module.exports = {
   },
   registrationLink: 'http://localhost:9000/api/v1/registration/signup',
   passwordResetLink: 'http://localhost:8080/password/reset/',
+  passwordResetLinkChat: 'http://localhost:8080/password/reset/',
 };
