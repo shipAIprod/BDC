@@ -444,9 +444,8 @@ export const isExternalIdUnique = async (req, res, next) => {
         externalId
       }
     } = req;
-    if (!externalId) {
-      next();
-    }
+    if (!externalId) return next();
+
     const existingGuest = await chatLib.getUserByExternalId({ chatId, externalId });
     if (existingGuest && existingGuest.userId !== (guest || {}).userId) {
       throw new BallotError({
