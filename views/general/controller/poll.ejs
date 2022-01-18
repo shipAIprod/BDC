@@ -84,7 +84,7 @@ var Poll = (function() {
   function onNewActivePoll(data) {
     console.log('onNewActivePoll', data);
     if(!isDynamicLink() || typeof data === 'undefined') return;
-    if (data.response.removedPollId && data.response.removedPollId !== initPollId) return;
+    if (data.removedPollId && data.removedPollId !== initPollId) return;
     lastActivePollId = data.id && Number(data.id);
     hasActivePollChanged = true;
 
