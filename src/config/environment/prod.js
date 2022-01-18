@@ -18,4 +18,5 @@ module.exports = {
   stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
   registrationLink: 'https://poll.excitem.com/s/api/v1/registration/signup',
   passwordResetLink: 'http://poll.excitem.com/password/reset/',
+  passwordResetLinkChat: 'http://chat.excitem.com/password/reset/',
 };

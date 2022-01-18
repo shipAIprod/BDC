@@ -16,4 +16,5 @@ module.exports = {
   },
   registrationLink: 'https://pollqa.excitem.com/s/api/v1/registration/signup',
   passwordResetLink: 'http://pollqa.excitem.com/password/reset/',
+  passwordResetLinkChat: 'http://chatqa.excitem.com/password/reset/',
 };

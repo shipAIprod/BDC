@@ -16,5 +16,6 @@ module.exports = {
     },
     registrationLink: 'https://pollpre.excitem.com/s/api/v1/registration/signup',
     passwordResetLink: 'http://pollpre.excitem.com/password/reset/',
+    passwordResetLinkChat: 'http://chatpre.excitem.com/password/reset/',
   };
   
