@@ -77,13 +77,12 @@ const processVote = (voteInfo) => {
     count: _count,
   } = voteInfo;
 
-  const count = +_count;
+  const count = +_count || 1;
 
   // TODO: SLS should be checking all of this, remove from here
   if (
     isUndefined(optionId) || isUndefined(pollId)
-    || isUndefined(source) || isNaN(count)
-  ) {
+    || isUndefined(source)) {
     console.log('Missing optionId/pollId or improper count');
     return;
   }
@@ -134,7 +133,7 @@ const processVotes = async () => {
 
       // Save analytics to DDB
       await updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
-  
+
       delete analytics[pollId];
       delete votes[pollId];
     } catch (err) {
