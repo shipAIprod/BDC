@@ -1,4 +1,6 @@
 const { isNaN } = require('lodash');
+const Sentry = require('@sentry/node');
+
 const docClient = require('../helpers/DDBConnection');
 
 const responses = {};
@@ -16,8 +18,13 @@ const track = (inputData) => {
 
 const saveResponses = async () => {
   for (let userId in responses) {
-    await updateResponseCount(userId, responses[userId]);
-    delete responses[userId];
+    try {
+      await updateResponseCount(userId, responses[userId]);
+      delete responses[userId];
+    } catch (err) {
+      console.log('Response tick error:', err);
+      Sentry.captureException(err);
+    }
   }
 };
 

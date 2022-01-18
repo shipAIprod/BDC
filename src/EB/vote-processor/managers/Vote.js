@@ -1,4 +1,5 @@
 const { isUndefined, isNaN } = require('lodash');
+const Sentry = require('@sentry/node');
 
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
@@ -128,13 +129,18 @@ const processVotes = async () => {
     // polls++;
 
     // Notify clients
-    await broadcast(pollId);
+    try {
+      await broadcast(pollId);
 
-    // Save analytics to DDB
-    await updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
-
-    delete analytics[pollId];
-    delete votes[pollId];
+      // Save analytics to DDB
+      await updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
+  
+      delete analytics[pollId];
+      delete votes[pollId];
+    } catch (err) {
+      console.log('Vote tick error:', err);
+      Sentry.captureException(err);
+    }
   }
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 };
