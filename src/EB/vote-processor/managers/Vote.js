@@ -138,7 +138,7 @@ const processVotes = async () => {
       delete votes[pollId];
     } catch (err) {
       console.log('Vote tick error:', err);
-      Sentry.captureException(err);
+     // Sentry.captureException(err);
     }
   }
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);

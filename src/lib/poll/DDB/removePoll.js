@@ -27,7 +27,7 @@ const removePollFromWebPollTable = async (pollId, isDeletion) => {
         pollId: +pollId
       }
     };
-    
+
     return await connection.delete(params).promise();
   } catch (err) {
     throw new BallotError({ id: 'REMOVE_POLL_FROM_WEB_TABLE', message: err });
@@ -42,18 +42,23 @@ const removePollId = async (pollId) => {
         pollId: +pollId
       }
     };
-  
+
     return await connection.delete(params).promise();
   } catch (err) {
     throw new BallotError({ id: 'REMOVE_POLL_ID', message: err });
   }
 };
 
-const notifyClients = async (userId, pollId) => {
+const notifyClients = async (userId, pollId, isDeletion) => {
   if (!userId || !pollId) return;
 
-  const activePoll = await get.getActiveInfoByUserId(userId);
-  await clients.broadcast('/poll', activePoll.accountName, 'newActive', { removedPollId: +pollId });
+  const {
+    accountName,
+    polls
+  } = await get.getActiveInfoByUserId(userId);
+  const removedPollId = isDeletion ? pollId : undefined;
+  const payload = (polls.length && { ...polls[0], removedPollId }) || { removedPollId };
+  await clients.broadcast('/poll', accountName, 'newActive', payload);
 };
 
 const removePoll = ({ pollId, isDeletion, userId }) => {
@@ -62,7 +67,7 @@ const removePoll = ({ pollId, isDeletion, userId }) => {
     removePollFromPollTable(pollId),
     removePollFromWebPollTable(pollId, isDeletion),
     TwitterHashtags.remove(pollId),
-    notifyClients(userId, pollId)
+    notifyClients(userId, pollId, isDeletion)
   ]);
 };
 
