@@ -1,9 +1,14 @@
 <template>
   <div class="chart-container">
-    <div v-show="hasVotes" class="ex-pie-chart" ref="chart"></div>
-    <div v-show="!hasVotes" class="no-votes-block">
+    <div v-show="hasVotes && !hideResults" class="ex-pie-chart" ref="chart"></div>
+    <div v-show="!hasVotes && !hideResults" class="info-block">
       <h3 :style="{ color: fontColor }">
         There are no votes yet
+      </h3>
+    </div>
+    <div v-show="hideResults" class="info-block">
+      <h3 :style="{ color: fontColor }">
+        The results are hidden
       </h3>
     </div>
     <div class="legend">
@@ -56,10 +61,18 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['fontColor', 'fontFamily', 'backgroundColor']),
-    ...mapGetters('poll', ['options', 'vizualizationType']),
+    ...mapGetters([
+      'fontColor',
+      'fontFamily',
+      'backgroundColor',
+      'hideResults',
+      'showPercentages',
+      'vizualizationType'
+    ]),
+    ...mapGetters('poll', ['options']),
     ...mapState({
-      smsEnabled: (state) => state.poll.smsEnabled,
+      totalVotes: (state) => state.poll.totalVotes,
+      smsEnabled: (state) => state.poll.smsEnabled
     }),
     isDonut() {
       return this.vizualizationType === 'donut';
@@ -81,15 +94,28 @@ export default {
 
       series.ticks.template.disabled = true;
       series.alignLabels = false;
-      series.labels.template.text = '{value.percent}%';
+      series.labels.template.adapter.add('text', (_, target) => {
+        const { percent } = target.dataItem.values.value;
+        return !percent
+          ? ''
+          : this.showPercentages
+            ? `${Math.round(percent)}%`
+            : Math.round(percent / 100 * this.totalVotes);
+      });
       series.labels.template.radius = am4core.percent(-40);
       series.labels.template.fill = am4core.color(this.fontColor);
       series.slices.template.stroke = am4core.color(this.backgroundColor);
       series.slices.template.strokeWidth = 4;
-      series.slices.template.tooltipText = '{category}: {value.value}%';
-      series.tooltip.maxWidth = 200;
-      series.tooltip.label.wrap = true;
-      series.tooltip.label.textAlign = "middle";
+
+      series.slices.template.adapter.add('tooltipText', (_, target) => {
+        const { percent } = target.dataItem.values.value;
+        const { category } = target.dataItem.properties;
+        const value = this.showPercentages
+          ? `${Math.round(percent)}%`
+          : `${Math.round(percent / 100 * this.totalVotes)}`;
+
+        return `${category}: ${value}`;
+      });
 
       if (this.isDonut) {
         chart.innerRadius = am4core.percent(20);
@@ -101,11 +127,18 @@ export default {
         text: option.text,
         displayPercent: option.displayPercent,
         image: option.formattedImage,
-        color: chart.colors.getIndex(index)
+        color: chart.colors.getIndex(index),
+        percent: option.percent
       }));
 
       this.chart = chart;
       this.series = series;
+    },
+    getLegendItemDescription(optionItem) {
+      if (this.hideResults) return optionItem.text;
+      return this.showPercentages
+        ? `${optionItem.text} - ${optionItem.displayPercent}%`
+        : `${optionItem.text} - ${Math.round(optionItem.percent / 100 * this.totalVotes)}`;
     },
     onChooseLegendItem(index) {
       const slice = this.series.slices.getIndex(index);
@@ -115,25 +148,30 @@ export default {
       this.series.slices.each(slice => {
         slice.isHover = false;
       });
-    }
+    },
   },
   watch: {
     fontColor() {
-      this.buildPie();
+      this.series.labels.template.fill = am4core.color(this.fontColor);
     },
     fontFamily() {
-      this.buildPie();
+      this.chart.fontFamily = this.fontFamily;
     },
     backgroundColor() {
-      this.buildPie();
+      this.series.slices.template.stroke = am4core.color(this.backgroundColor);
     },
     options: {
       handler: function() {
-        this.buildPie();
+        this.series.data = this.options;
       },
       deep: true
     },
     vizualizationType() {
+      this.chart.innerRadius = this.isDonut
+        ? am4core.percent(20)
+        : am4core.percent(0);
+    },
+    showPercentages() {
       this.buildPie();
     }
   },
@@ -153,7 +191,7 @@ export default {
 .chart-container {
   display: flex;
   align-items: center;
-  .no-votes-block {
+  .info-block {
     width: 100%;
 
     h3 {
