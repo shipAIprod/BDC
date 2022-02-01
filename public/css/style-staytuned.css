@@ -99,6 +99,11 @@ body.style-obexp {
   animation: none;
 }
 
+.staytuned-party {
+  font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background-color: #FFC072;
+}
+
 .staytuned-2 .staytuned-msg {
   position: absolute;
   left: 50%;
@@ -321,6 +326,7 @@ body.style-obexp {
   -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   width: 100%;
+  position: fixed;
 }
 
 .bubbles .bubble {
