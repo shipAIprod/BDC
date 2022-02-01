@@ -22,7 +22,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     newActive: [],
     change: [],
     results: [],
-    feedback: []
+    feedback: [],
+    featureChange: [],
   };
   var totalVotes = 0;
   var votesByOptionId = {};
@@ -572,6 +573,13 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   }
 
   function processFeedback(data, type, init) {
+    const isFeatureChanged = data.some((item) => item.action === 'featureChange');
+
+    if (pollType !== 'poll' && isFeatureChanged) {
+      loadInitialFeedback(() => notifyListeners('featureChange'));
+      return;
+    }
+
     type = type || 'all';
     var feedbackModel = model.feedback[type];
     if (init) {

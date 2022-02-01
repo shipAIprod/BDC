@@ -8,7 +8,6 @@ import { isModerationEnabled } from '../../controllers/qa';
 import * as featureLib from '../../lib/features';
 import * as pollLib from '../../lib/poll';
 import BallotError from '../../lib/errors/BallotError';
-import track from '../../lib/providers/tracking';
 
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
@@ -249,7 +248,7 @@ export const getListByPollId = async (req, res, next) => {
 
     const poll = await pollLib.get.byId(pollId);
     const moderationEnabled = checkModeration === 'true' && poll.poll_setting.feedbackModerationEnabled;
-  
+
     const selector = {};
 
     if (moderationEnabled) {
@@ -257,7 +256,7 @@ export const getListByPollId = async (req, res, next) => {
     } else if (state !== 'all') {
       selector.selected = state;
     }
-  
+
     // @todo: Migrate to SLS
     const list = await getFeedback.list({
       pollId: pollId,
@@ -265,7 +264,7 @@ export const getListByPollId = async (req, res, next) => {
       refDateTime,
       order: 'latest'
     });
-  
+
     res.json(list.reverse());
   } catch (err) {
     next(err);
