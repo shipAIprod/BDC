@@ -1,0 +1,184 @@
+<template>
+  <div class="chart-container">
+    <div class="ex-pie-chart" ref="chart"></div>
+    <div class="legend">
+      <div
+        v-for="(item, index) in legendData"
+        :key="index"
+        class="legend-item"
+        :style="{
+          'border-left-color': item.color,
+          'font-family': fontFamily
+        }"
+        @mouseover="onChooseLegendItem(index)"
+        @mouseleave="resetSliceSelection()"
+      >
+        <div v-if="item.image" class="option-image">
+          <img :src="item.image" :alt="item.text" />
+        </div>
+        <div class="text-block">
+          <span>
+            {{ item.text }} - {{ item.displayPercent }}%
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import * as am4core from '@amcharts/amcharts4/core';
+import * as charts from '@amcharts/amcharts4/charts';
+import am4themes_animated from '@amcharts/amcharts4/themes/animated';
+import am4themes_kelly from '@amcharts/amcharts4/themes/kelly';
+import { mapGetters } from 'vuex';
+
+am4core.useTheme(am4themes_animated);
+am4core.useTheme(am4themes_kelly);
+
+export default {
+  name: 'pie-chart',
+  data() {
+    return {
+      legendData: []
+    };
+  },
+  computed: {
+    ...mapGetters(['fontColor', 'fontFamily', 'backgroundColor']),
+    ...mapGetters('poll', ['options', 'vizualizationType']),
+    isDonut() {
+      return this.vizualizationType === 'donut';
+    }
+  },
+  methods: {
+    buildPie() {
+      this.chart && this.chart.dispose();
+      const chart = am4core.create(this.$refs.chart, charts.PieChart);
+      chart.radius = am4core.percent(90);
+
+      const series = chart.series.push(new charts.PieSeries());
+      series.data = this.options;
+      series.dataFields.category = 'text';
+      series.dataFields.value = 'displayPercent';
+
+      series.ticks.template.disabled = true;
+      series.alignLabels = false;
+      series.labels.template.text = '{value.percent}%';
+      series.labels.template.radius = am4core.percent(-40);
+      series.labels.template.fill = am4core.color(this.fontColor);
+      series.slices.template.stroke = am4core.color(this.backgroundColor);
+      series.slices.template.strokeWidth = 4;
+      series.slices.template.tooltipText = '{category}: {value.value}%';
+
+      if (this.isDonut) {
+        chart.innerRadius = am4core.percent(20);
+      }
+      chart.fontFamily = this.fontFamily;
+
+      // build custom legend data
+      this.legendData = this.options.map((option, index) => ({
+        text: option.text,
+        displayPercent: option.displayPercent,
+        image: option.formattedImage,
+        color: chart.colors.getIndex(index)
+      }));
+
+      this.chart = chart;
+      this.series = series;
+    },
+    onChooseLegendItem(index) {
+      const slice = this.series.slices.getIndex(index);
+      slice.isHover = true;
+    },
+    resetSliceSelection() {
+      this.series.slices.each(slice => {
+        slice.isHover = false;
+      });
+    }
+  },
+  watch: {
+    fontColor() {
+      this.buildPie();
+    },
+    fontFamily() {
+      this.buildPie();
+    },
+    backgroundColor() {
+      this.buildPie();
+    },
+    options: {
+      handler: function() {
+        this.buildPie();
+      },
+      deep: true
+    },
+    vizualizationType() {
+      this.buildPie();
+    }
+  },
+  mounted() {
+    am4core.addLicense('CH272562478');
+    this.buildPie();
+  },
+  beforeDestroy() {
+    if (this.chart) {
+      this.chart.dispose();
+    }
+  }
+};
+</script>
+
+<style scoped lang="scss">
+.chart-container {
+  height: calc(100vh - 210px);
+  display: flex;
+  align-items: center;
+}
+.ex-pie-chart {
+  width: 100%;
+  height: 100%;
+}
+.legend {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  .legend-item {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    border-radius: 10px;
+    background-color: #fff;
+    height: 60px;
+    margin-top: 8px;
+    text-align: center;
+    border-left: 16px solid;
+  }
+
+  .text-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  span {
+    font-size: 20px;
+    font-weight: 600;  
+  }
+
+  .option-image {
+    display: flex;
+    margin: 4px;
+    width: 120px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+  }
+}
+</style>
