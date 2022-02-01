@@ -879,6 +879,10 @@ export default {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
         } else {
+          if ((((data.payload || {}).set || {}).poll_setting || {}).WEBTemplateName !== 'nextGen') {
+            window.location.reload();
+            return;
+          }
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
         }
