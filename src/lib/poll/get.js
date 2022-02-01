@@ -189,6 +189,11 @@ const getUserLogo = (userId) =>
   })
   .then((user) => user.logo);
 
+/**
+ * @param {Number} pollId
+ * @param {Boolean} getLogo
+ * @returns {Promise<Poll>}
+ */
 export const byId = async (pollId, getLogo = true) => {
   try {
     const pollModel = await Poll.findOne({
