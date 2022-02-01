@@ -1,6 +1,11 @@
 <template>
   <div class="chart-container">
-    <div class="ex-pie-chart" ref="chart"></div>
+    <div v-show="hasVotes" class="ex-pie-chart" ref="chart"></div>
+    <div v-show="!hasVotes" class="no-votes-block">
+      <h3 :style="{ color: fontColor }">
+        There are no votes yet
+      </h3>
+    </div>
     <div class="legend">
       <div
         v-for="(item, index) in legendData"
@@ -58,6 +63,9 @@ export default {
     }),
     isDonut() {
       return this.vizualizationType === 'donut';
+    },
+    hasVotes() {
+      return this.options.some(option => option.displayPercent > 0);
     }
   },
   methods: {
@@ -143,6 +151,14 @@ export default {
   height: calc(100vh - 210px);
   display: flex;
   align-items: center;
+
+  .no-votes-block {
+    width: 100%;
+
+    h3 {
+      text-align: center;
+    }
+  }
 }
 .ex-pie-chart {
   width: 100%;

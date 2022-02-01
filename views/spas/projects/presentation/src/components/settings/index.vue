@@ -162,6 +162,7 @@ export default {
       'showAudience',
       'isEmbedded'
     ]),
+    ...mapGetters('poll', ['vizualizationType']),
     ...mapState('poll', [
       'pollType',
       'permissions'
