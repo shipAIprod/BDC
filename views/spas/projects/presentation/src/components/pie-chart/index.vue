@@ -166,8 +166,23 @@ export default {
       this.series.slices.template.stroke = am4core.color(this.backgroundColor);
     },
     options: {
-      handler: function() {
-        this.series.data = this.options;
+      handler(options) {
+        const isTheSameOptions =
+          options.length === this.series.data.length
+          && options.every((opt, i) => this.series.data[i].text === opt.text);
+
+        if (isTheSameOptions) {
+          // animate new votes
+          for (let i = 0; i < options.length; i++) {
+            this.series.data[i] = options[i];
+          }
+
+          this.chart.invalidateRawData();
+        } else {
+          // reload chart with new options
+          this.series.data = options;
+        }
+
         this.updateLegendData(this.chart, this.options);
       },
       deep: true
