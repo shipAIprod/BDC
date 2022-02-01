@@ -196,10 +196,7 @@ const remove = async (req, res, next) => {
       user
     } = req;
 
-    await Promise.all([
-      assetLib.remove(asset.id, user.id),
-      assetLib.removeAssetFromBucket(asset.bucketKey, asset.type)
-    ]);
+    await assetLib.remove(asset.id, user.id);
 
     if (asset.type !== 'stay-tuned') return res.sendStatus(204);
 
