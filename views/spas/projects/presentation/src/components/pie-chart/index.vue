@@ -13,13 +13,20 @@
         @mouseover="onChooseLegendItem(index)"
         @mouseleave="resetSliceSelection()"
       >
-        <div v-if="item.image" class="option-image">
-          <img :src="item.image" :alt="item.text" />
-        </div>
-        <div class="text-block">
+        <div v-if="smsEnabled" class="sms-message-text-block">
           <span>
-            {{ item.text }} - {{ item.displayPercent }}%
+            Text {{index + 1}}
           </span>
+        </div>
+        <div class="answer-block">
+          <div v-if="item.image" class="option-image">
+            <img :src="item.image" :alt="item.text" />
+          </div>
+          <div class="text-block">
+            <span>
+              {{ item.text }} - {{ item.displayPercent }}%
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -31,7 +38,7 @@ import * as am4core from '@amcharts/amcharts4/core';
 import * as charts from '@amcharts/amcharts4/charts';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
 import am4themes_kelly from '@amcharts/amcharts4/themes/kelly';
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
 am4core.useTheme(am4themes_animated);
 am4core.useTheme(am4themes_kelly);
@@ -46,6 +53,9 @@ export default {
   computed: {
     ...mapGetters(['fontColor', 'fontFamily', 'backgroundColor']),
     ...mapGetters('poll', ['options', 'vizualizationType']),
+    ...mapState({
+      smsEnabled: (state) => state.poll.smsEnabled,
+    }),
     isDonut() {
       return this.vizualizationType === 'donut';
     }
@@ -147,7 +157,6 @@ export default {
 
   .legend-item {
     display: flex;
-    justify-content: space-around;
     width: 100%;
     border-radius: 10px;
     background-color: #fff;
@@ -157,10 +166,46 @@ export default {
     border-left: 16px solid;
   }
 
+  .answer-block {
+    margin-left: 15px;
+    display: flex;
+  }
+
   .text-block {
     display: flex;
     flex-direction: column;
     justify-content: center;
+  }
+
+  .sms-message-text-block {
+    display: flex;
+    align-items: center;
+
+    span {
+      position: relative;
+      z-index: 2;
+      background-color: #000;
+      color: #fff;
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+      padding: 4px 12px 3px 8px;
+      line-height: 1em;
+      font-weight: 600;
+      margin-left: 2px;
+      height: 28px;
+    }
+
+    span:after {
+      content: "";
+      border-left: 10px solid #000;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      width: 0;
+      height: 0;
+      position: absolute;
+      right: -10px;
+      top: 0;
+    }
   }
 
   span {

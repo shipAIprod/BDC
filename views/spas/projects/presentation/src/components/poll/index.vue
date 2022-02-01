@@ -26,8 +26,10 @@
         </div>
         <div class="ex-poll-headcopy">
           <div v-if="pollId && type === 'poll' && !hideResults && showAudience" class="total-votes">
-            <svg-icon icon="audience"></svg-icon>
-            <span>{{ totalVotes }}</span>
+            <svg-icon icon="audience" :color="fontColor"></svg-icon>
+            <span :style="{ color: fontColor }">
+              {{ totalVotes }}
+            </span>
           </div>
           <h2 v-if="pollId" :style="{
             color: fontColor !== 'multiColor' && fontColor || type === 'wordCloud' && wcThemeColorCode || type === 'qa' && qaThemeColorCode || '#000000',
