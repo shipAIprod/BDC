@@ -87,6 +87,9 @@ export default {
       series.slices.template.stroke = am4core.color(this.backgroundColor);
       series.slices.template.strokeWidth = 4;
       series.slices.template.tooltipText = '{category}: {value.value}%';
+      series.tooltip.maxWidth = 200;
+      series.tooltip.label.wrap = true;
+      series.tooltip.label.textAlign = "middle";
 
       if (this.isDonut) {
         chart.innerRadius = am4core.percent(20);
@@ -177,7 +180,6 @@ export default {
     width: 100%;
     border-radius: 10px;
     background-color: #fff;
-    height: 60px;
     margin-top: 8px;
     text-align: center;
     border-left: 16px solid;
@@ -186,6 +188,7 @@ export default {
   .answer-block {
     margin-left: 15px;
     display: flex;
+    min-height: 60px;
   }
 
   .text-block {
@@ -197,6 +200,7 @@ export default {
   .sms-message-text-block {
     display: flex;
     align-items: center;
+    min-height: 60px;
 
     span {
       position: relative;
@@ -210,6 +214,7 @@ export default {
       font-weight: 600;
       margin-left: 2px;
       height: 28px;
+      width: 100px;
     }
 
     span:after {
