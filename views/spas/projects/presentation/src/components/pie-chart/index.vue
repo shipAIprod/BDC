@@ -148,10 +148,8 @@ export default {
 
 <style scoped lang="scss">
 .chart-container {
-  height: calc(100vh - 210px);
   display: flex;
   align-items: center;
-
   .no-votes-block {
     width: 100%;
 
@@ -159,10 +157,12 @@ export default {
       text-align: center;
     }
   }
+  flex: 1;
 }
 .ex-pie-chart {
   width: 100%;
-  height: 100%;
+  display: flex;
+  align-self: stretch;
 }
 .legend {
   width: 100%;
@@ -170,6 +170,7 @@ export default {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-self: center;
 
   .legend-item {
     display: flex;
@@ -226,7 +227,7 @@ export default {
 
   span {
     font-size: 20px;
-    font-weight: 600;  
+    font-weight: 600;
   }
 
   .option-image {
