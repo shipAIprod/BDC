@@ -1769,6 +1769,7 @@ body.loaded .preloader {
 
 .show-results .overlay-chart {
   left: 0;
+  overflow-y: auto;
 }
 
 .show-results .bg {
