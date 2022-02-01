@@ -34,7 +34,7 @@
           </div>
           <div class="text-block">
             <span>
-              {{ item.text }} - {{ item.displayPercent }}%
+              {{ getLegendItemDescription(item) }}
             </span>
           </div>
         </div>
@@ -103,7 +103,7 @@ export default {
             : Math.round(percent / 100 * this.totalVotes);
       });
       series.labels.template.radius = am4core.percent(-40);
-      series.labels.template.fill = am4core.color(this.fontColor);
+      series.labels.template.fill = am4core.color(this.fontColor || '#000000');
       series.slices.template.stroke = am4core.color(this.backgroundColor);
       series.slices.template.strokeWidth = 4;
 
@@ -116,20 +116,16 @@ export default {
 
         return `${category}: ${value}`;
       });
+      series.tooltip.maxWidth = 200;
+      series.tooltip.label.wrap = true;
+      series.tooltip.label.textAlign = 'middle';
 
       if (this.isDonut) {
         chart.innerRadius = am4core.percent(20);
       }
       chart.fontFamily = this.fontFamily;
 
-      // build custom legend data
-      this.legendData = this.options.map((option, index) => ({
-        text: option.text,
-        displayPercent: option.displayPercent,
-        image: option.formattedImage,
-        color: chart.colors.getIndex(index),
-        percent: option.percent
-      }));
+      this.updateLegendData(chart, this.options);
 
       this.chart = chart;
       this.series = series;
@@ -149,6 +145,15 @@ export default {
         slice.isHover = false;
       });
     },
+    updateLegendData(chart, options) {
+      this.legendData = options.map((option, index) => ({
+        text: option.text,
+        displayPercent: option.displayPercent,
+        image: option.formattedImage,
+        color: chart.colors.getIndex(index),
+        percent: option.percent
+      }));
+    }
   },
   watch: {
     fontColor() {
@@ -163,6 +168,7 @@ export default {
     options: {
       handler: function() {
         this.series.data = this.options;
+        this.updateLegendData(this.chart, this.options);
       },
       deep: true
     },
@@ -191,6 +197,7 @@ export default {
 .chart-container {
   display: flex;
   align-items: center;
+  flex: 1;
   .info-block {
     width: 100%;
 
@@ -207,11 +214,8 @@ export default {
 }
 .legend {
   width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-self: center;
+  max-height: 85vh;
+  overflow-y: auto;
 
   .legend-item {
     display: flex;

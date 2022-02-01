@@ -181,7 +181,7 @@ export default {
 }
 .ex-content {
   flex: 1 1 auto;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 .darktheme {
   background-color: #2F323B;
