@@ -380,7 +380,7 @@ const giveInitialPlan = async (req, res, next) => {
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
       userStatus: isChat ? 'chat' : 's',
-      length: isChat ? 'year' : 'month',
+      length: 'month',
       mediums: isChat ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
