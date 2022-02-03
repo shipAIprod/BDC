@@ -116,7 +116,7 @@ export const changePlan = async (req, res, next) => {
       planLib.getByPlanId(currentPlanId)
     ]);
 
-    plan.recurring = +(plan.length === 'year');
+    plan.recurring = +(plan.length === 'year' || plan.length === 'month');
     plan.previousPlan = previousPlan;
 
     if (plan.price === 0) {
