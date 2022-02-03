@@ -34,7 +34,7 @@ module.exports = {
       UPDATE
         plans
       SET
-        lengthId = 2
+        lengthId = 1
       WHERE
         id = ${chatPlans[0].id} OR id = ${chatPlans[1].id}
     `);
