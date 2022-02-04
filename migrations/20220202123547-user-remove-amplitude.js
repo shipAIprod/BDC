@@ -25,7 +25,6 @@ module.exports = {
         });
       }
     }));
-    throw Error('dont Save!');
   },
 
   down: (queryInterface, Sequelize) => {
