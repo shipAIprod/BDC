@@ -2,7 +2,7 @@
   "development": {
     "username": "root",
     "password": "",
-    "database": "ballot_t",
+    "database": "express_app",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
