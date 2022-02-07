@@ -299,12 +299,14 @@ export default {
 
   .option-image {
     display: flex;
+    justify-content: center;
+    align-items: center;
     margin: 4px;
     width: 120px;
 
     img {
-      width: 100%;
-      height: 100%;
+      width: 120px;
+      height: auto;
       object-fit: cover;
       border-radius: 4px;
     }
