@@ -229,7 +229,7 @@ export default {
 }
 .legend {
   width: 100%;
-  max-height: 85vh;
+  max-height: 75vh;
   overflow-y: auto;
 
   .legend-item {
@@ -240,6 +240,7 @@ export default {
     margin-top: 8px;
     text-align: center;
     border-left: 16px solid;
+    word-break: break-all;
   }
 
   .answer-block {
@@ -252,6 +253,10 @@ export default {
     display: flex;
     flex-direction: column;
     justify-content: center;
+
+    span {
+      margin-right: 20px;
+    }
   }
 
   .sms-message-text-block {
