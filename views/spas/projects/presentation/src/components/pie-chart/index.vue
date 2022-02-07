@@ -133,8 +133,8 @@ export default {
     getLegendItemDescription(optionItem) {
       if (this.hideResults) return optionItem.text;
       return this.showPercentages
-        ? `${optionItem.text} - ${optionItem.displayPercent}%`
-        : `${optionItem.text} - ${Math.round(optionItem.percent / 100 * this.totalVotes)}`;
+        ? `${optionItem.text} - ${optionItem.displayPercent || 0}%`
+        : `${optionItem.text} - ${(Math.round(optionItem.percent / 100 * this.totalVotes) || 0)}`;
     },
     onChooseLegendItem(index) {
       const slice = this.series.slices.getIndex(index);
