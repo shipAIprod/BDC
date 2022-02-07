@@ -1,7 +1,7 @@
 <template>
   <div class="chart-container">
-    <div v-show="hasVotes && !hideResults" class="ex-pie-chart" ref="chart"></div>
-    <div v-show="!hasVotes && !hideResults" class="info-block">
+    <div v-show="(hasVotes || hideText) && !hideResults" class="ex-pie-chart" ref="chart"></div>
+    <div v-show="!hasVotes && !hideResults && !hideText" class="info-block">
       <h3 :style="{ color: fontColor }">
         There are no votes yet
       </h3>
@@ -79,6 +79,9 @@ export default {
     },
     hasVotes() {
       return this.options.some(option => option.displayPercent > 0);
+    },
+    hideText() {
+      return this.options.every(option => typeof option.displayPercent === 'undefined');
     }
   },
   methods: {
