@@ -229,7 +229,7 @@ export default {
 }
 .legend {
   width: 100%;
-  max-height: 75vh;
+  max-height: 55vh;
   overflow-y: auto;
 
   .legend-item {
