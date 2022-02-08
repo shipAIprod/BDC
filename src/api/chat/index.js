@@ -208,7 +208,7 @@ export const updateChannel = [
         channelGroup: accountName
       });
       clients.broadcast('/user', accountName, 'chatChannel', {
-        action: 'added',
+        action: 'updated',
         channelGroup: accountName,
         channelId,
         name,
