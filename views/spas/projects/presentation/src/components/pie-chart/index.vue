@@ -1,7 +1,7 @@
 <template>
   <div class="chart-container">
-    <div v-show="hasVotes && !hideResults" class="ex-pie-chart" ref="chart"></div>
-    <div v-show="!hasVotes && !hideResults" class="info-block">
+    <div v-show="(hasVotes || hideText) && !hideResults" class="ex-pie-chart" ref="chart"></div>
+    <div v-show="!hasVotes && !hideResults && !hideText" class="info-block">
       <h3 :style="{ color: fontColor }">
         There are no votes yet
       </h3>
@@ -79,6 +79,9 @@ export default {
     },
     hasVotes() {
       return this.options.some(option => option.displayPercent > 0);
+    },
+    hideText() {
+      return this.options.every(option => typeof option.displayPercent === 'undefined');
     }
   },
   methods: {
@@ -229,7 +232,7 @@ export default {
 }
 .legend {
   width: 100%;
-  max-height: 55vh;
+  max-height: 65vh;
   overflow-y: auto;
 
   .legend-item {
@@ -299,12 +302,14 @@ export default {
 
   .option-image {
     display: flex;
+    justify-content: center;
+    align-items: center;
     margin: 4px;
     width: 120px;
 
     img {
-      width: 100%;
-      height: 100%;
+      width: 120px;
+      height: auto;
       object-fit: cover;
       border-radius: 4px;
     }
