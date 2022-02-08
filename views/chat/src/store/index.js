@@ -342,12 +342,9 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
-    updateChannel(state, { id: channelId, name, avatar }) {
-      const channel = state.channels.find((channel) => channel.id === channelId);
-      if (channel) {
-        channel.name = name;
-        channel.avatar = avatar;
-      }
+    updateChannel(state, channel) {
+      const index = state.channels.findIndex(ch => ch.id === channel.id);
+      state.channels[index] = channel;
     },
     removeChannel(state, channelId) {
       const index = state.channels.findIndex(({ id }) => id === channelId);
@@ -551,7 +548,7 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatChannel({ state, dispatch }, { action, payload }) {
+    chatChannel({ state, dispatch, commit }, { action, payload }) {
       switch(action) {
         case 'chatChannel':
           switch(payload.action) {
@@ -567,6 +564,17 @@ export default new Vuex.Store({
                 description: payload.description,
                 type: 'group'
               }));
+              break;
+            case 'updated':
+              commit('updateChannel', new Channel({
+                id: payload.channelId,
+                name: payload.name,
+                avatar: payload.avatar,
+                banner: payload.banner,
+                description: payload.description,
+                type: 'group'
+              }));
+              break;
           }
           break;
       }
