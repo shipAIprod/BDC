@@ -1,5 +1,5 @@
 <template>
-  <div class="chart-container">
+  <div class="chart-container" :class="{ 'no-data': !hasVotes && !hideResults }">
     <div v-show="hasVotes && !hideResults" class="ex-pie-chart" ref="chart"></div>
     <div v-show="!hasVotes && !hideResults" class="info-block">
       <h3 :style="{ color: fontColor }">
@@ -200,10 +200,14 @@ export default {
 
   .info-block {
     width: 100%;
+    margin-top: 30vh;
 
     h3 {
       text-align: center;
     }
+  }
+  &.no-data {
+    align-items: start;
   }
 }
 .ex-pie-chart {
@@ -211,10 +215,23 @@ export default {
   display: flex;
   align-self: stretch;
 }
+@media screen and (max-width: 1600px) {
+  .ex-pie-chart {
+    height: 78vh;
+  }
+}
+@media screen and (max-width: 1200px) {
+  .ex-pie-chart {
+    height: 65vh;
+  }
+}
 .legend {
   width: 100%;
-  max-height: 85vh;
-  overflow-y: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: center;
 
   .legend-item {
     display: flex;
