@@ -20,7 +20,7 @@ const supportedSettings = {
   },
   chartType: {
     type: 'string',
-    support: ['bar', 'column', 'pie', 'donut']
+    support: ['bar', 'column', 'donut']
   },
   showSettings: {
     type: 'boolean',

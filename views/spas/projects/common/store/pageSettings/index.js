@@ -75,7 +75,7 @@ export default {
       return state.loaded;
     },
     vizualizationType(state) {
-      return state.properties.chartType;
+      return state.properties.chartType || 'bar';
     }
   },
   mutations: {

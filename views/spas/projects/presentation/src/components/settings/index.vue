@@ -202,11 +202,6 @@ export default {
           type: 'bar'
         },
         {
-          label: 'Pie',
-          icon: 'chart-pie',
-          type: 'pie'
-        },
-        {
           label: 'Donut',
           icon: 'chart-donut',
           type: 'donut'

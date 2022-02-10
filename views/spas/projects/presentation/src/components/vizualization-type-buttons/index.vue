@@ -50,11 +50,11 @@ export default {
 @import '../../assets/scss/mixins';
 
 .switch {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-  grid-gap: 8px;
+  display: flex;
 }
 .switch-btn {
+  flex: 1;
+  margin-right: 10px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;

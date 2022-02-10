@@ -70,16 +70,12 @@ export default {
       'backgroundColor',
       'hideResults',
       'showPercentages',
-      'vizualizationType'
     ]),
     ...mapGetters('poll', ['options']),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes,
       smsEnabled: (state) => state.poll.smsEnabled
     }),
-    isDonut() {
-      return this.vizualizationType === 'donut';
-    },
     hasVotes() {
       return this.options.some(option => option.displayPercent > 0);
     },
@@ -126,9 +122,7 @@ export default {
       series.tooltip.label.wrap = true;
       series.tooltip.label.textAlign = 'middle';
 
-      if (this.isDonut) {
-        chart.innerRadius = am4core.percent(20);
-      }
+      chart.innerRadius = am4core.percent(20);
       chart.fontFamily = this.fontFamily;
 
       this.updateLegendData(chart, this.options);
@@ -198,11 +192,6 @@ export default {
         this.updateLegendData(this.chart, this.options);
       },
       deep: true
-    },
-    vizualizationType() {
-      this.chart.innerRadius = this.isDonut
-        ? am4core.percent(20)
-        : am4core.percent(0);
     },
     showPercentages() {
       this.buildPie();

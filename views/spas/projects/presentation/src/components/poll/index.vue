@@ -57,9 +57,6 @@
         </template>
       </div>
       <pie-chart
-        v-if="pollId && type === 'poll' && vizualizationType === 'pie'"
-      />
-      <pie-chart
         v-if="pollId && type === 'poll' && vizualizationType === 'donut'"
       />
       <word-cloud
