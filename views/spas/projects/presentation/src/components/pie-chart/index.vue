@@ -160,7 +160,7 @@ export default {
         percent: option.percent
       }));
     },
-    _handleScroll(event) {
+    _handleScroll() {
       const chartElement = document.querySelector('.ex-pie-chart div');
       const scrollTop = this.containerElement.scrollTop;
       const topMargin = 80;
