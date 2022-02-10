@@ -366,14 +366,14 @@ export default {
   }
   .ex-expandable .btn {
     padding: 10px 12px 10px 10px;
-    opacity: 30%;
+    opacity: 0.3;
     .svg-container {
       height: 22px;
       align-items: center;
     }
   }
   &.collapsed-bar .ex-expandable .btn {
-    opacity: 70%;
+    opacity: 0.7;
   }
 }
 .ex-ctrl-drag {
