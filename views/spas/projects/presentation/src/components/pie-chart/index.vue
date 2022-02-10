@@ -138,7 +138,7 @@ export default {
     },
     onChooseLegendItem(index) {
       const slice = this.series.slices.getIndex(index);
-      slice.isHover = true;
+      if (slice) slice.isHover = true;
     },
     resetSliceSelection() {
       this.series.slices.each(slice => {
