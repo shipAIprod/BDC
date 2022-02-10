@@ -10,7 +10,7 @@ module.exports = {
     });
 
     //get limit by name 'participants'
-    const [limit] = await queryInterface.select('', 'plan_tiers', {
+    const [limit] = await queryInterface.select('', 'limits', {
       where: {
         name: 'participants'
       }
