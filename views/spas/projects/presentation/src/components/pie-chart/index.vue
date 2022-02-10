@@ -49,6 +49,7 @@ import * as charts from '@amcharts/amcharts4/charts';
 import am4themes_animated from '@amcharts/amcharts4/themes/animated';
 import am4themes_kelly from '@amcharts/amcharts4/themes/kelly';
 import { mapGetters, mapState } from 'vuex';
+import debounce from 'lodash/debounce';
 
 am4core.useTheme(am4themes_animated);
 am4core.useTheme(am4themes_kelly);
@@ -57,7 +58,9 @@ export default {
   name: 'pie-chart',
   data() {
     return {
-      legendData: []
+      legendData: [],
+      containerElement: null,
+      handleScroll: () => {}
     };
   },
   computed: {
@@ -156,6 +159,12 @@ export default {
         color: chart.colors.getIndex(index),
         percent: option.percent
       }));
+    },
+    _handleScroll(event) {
+      const chartElement = document.querySelector('.ex-pie-chart div');
+      const scrollTop = this.containerElement.scrollTop;
+      const topMargin = 80;
+      chartElement.style.top = `${scrollTop > topMargin ? scrollTop - topMargin : 0}px`;
     }
   },
   watch: {
@@ -207,7 +216,16 @@ export default {
     if (this.chart) {
       this.chart.dispose();
     }
-  }
+  },
+  created () {
+    this.handleScroll = debounce(this._handleScroll, 50);
+
+    this.containerElement = document.querySelector('.ex-content');
+    this.containerElement.addEventListener('scroll', this.handleScroll);
+  },
+  destroyed () {
+    this.containerElement.removeEventListener('scroll', this.handleScroll);
+  },
 };
 </script>
 
