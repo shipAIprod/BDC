@@ -229,7 +229,7 @@ export default {
           color: "#9B5AE5"
         },
         {
-          color: "#FFFFFF"
+          color: "#9F9F9F"
         }
       ]
     };
