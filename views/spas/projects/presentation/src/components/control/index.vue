@@ -75,7 +75,9 @@ export default {
       windowWidth: 0,
       windowHeight: 0,
       minimized: false,
-      expandableWidth: 0
+      expandableWidth: 0,
+      goToListInProgress: false,
+      activationInProgress: false
     };
   },
   computed: {
@@ -141,6 +143,8 @@ export default {
       this.$refs.exExpandable && (this.expandableWidth = this.$refs.exExpandable.offsetWidth + 'px' || '100%');
     },
     goToPPTAddinPollsPage() {
+      if (this.goToListInProgress) return;
+      this.goToListInProgress = true;
       window.location.href = this.pptAddinMainPage;
       // @todo: Google slides integration
     },
@@ -291,6 +295,8 @@ export default {
     },
     async changeActiveState() {
       try {
+        if (this.activationInProgress) return;
+        this.activationInProgress = true;
         await this.toggleActive();
       } catch (e) {
         this.$notify({
@@ -300,6 +306,8 @@ export default {
           type: 'error',
           duration: 5000
         });
+      } finally {
+        this.activationInProgress = false;
       }
     },
     dragMouseDown(event) {
