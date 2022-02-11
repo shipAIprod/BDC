@@ -157,8 +157,9 @@ export default {
     _handleScroll() {
       const chartElement = document.querySelector('.ex-pie-chart div');
       const scrollTop = this.containerElement.scrollTop;
-      const topMargin = 80;
-      chartElement.style.top = `${scrollTop > topMargin ? scrollTop - topMargin : 0}px`;
+      const containerMargin = 55;
+      const titleHeight = document.querySelector('.ex-poll-head').offsetHeight;
+      chartElement.style.top = `${scrollTop > containerMargin + titleHeight ? scrollTop - containerMargin - titleHeight : 0}px`;
     }
   },
   watch: {
