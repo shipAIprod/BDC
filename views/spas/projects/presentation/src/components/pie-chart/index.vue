@@ -126,7 +126,6 @@ export default {
       chart.fontFamily = this.fontFamily;
 
       this.updateLegendData(chart, this.options);
-      this.$refs.chart.querySelector('div').style.transition = 'all 1s ease 0s';
 
       this.chart = chart;
       this.series = series;
@@ -339,5 +338,10 @@ export default {
       border-radius: 4px;
     }
   }
+}
+</style>
+<style>
+.ex-pie-chart > div:first-of-type {
+  transition: all 1s ease 0s;
 }
 </style>
