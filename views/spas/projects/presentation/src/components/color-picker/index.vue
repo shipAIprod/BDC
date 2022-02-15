@@ -29,7 +29,8 @@
         :color="customSelectorColor"
         :visible-formats="['hex', 'rgb']"
         default-format="hex"
-        @color-change="updateColor">
+        @color-change="updateColor"
+        v-on-clickaway="away">
       </ColorPicker>
     </div>
   </div>
@@ -39,8 +40,10 @@
 import { mapActions, mapGetters } from 'vuex';
 import { ColorPicker } from 'vue-accessible-color-picker';
 import SvgIcon from '../svg-icon/';
+import { mixin as clickaway } from 'vue-clickaway';
 
 export default {
+  mixins: [ clickaway ],
   name: 'color-picker',
   components: {
     ColorPicker,
@@ -94,6 +97,9 @@ export default {
         key: this.colorId,
         value: this.customSelectorColor
       });
+    },
+    away() {
+      this.isColorPickerVisible = false;
     }
   },
   mounted() {

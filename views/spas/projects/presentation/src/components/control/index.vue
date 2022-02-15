@@ -294,7 +294,7 @@ export default {
   display: flex;
   padding: 6px 12px;
   padding-left: 0;
-  z-index: 10;
+  z-index: 11;
   transition: box-shadow .3s ease-out;
   &:hover {
     box-shadow: 0 4px 12px rgba(0,0,0,.12);
