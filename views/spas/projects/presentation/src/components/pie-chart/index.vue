@@ -340,3 +340,8 @@ export default {
   }
 }
 </style>
+<style>
+.ex-pie-chart > div:first-of-type {
+  transition: all 1s ease 0s;
+}
+</style>
