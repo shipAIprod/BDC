@@ -1,6 +1,13 @@
 <template>
   <div :class="['file-upload', assetUploadStatus, {[`p${parseInt(assetUploadProgress / 10) * 10}`]: assetUploadProgress > 0}]">
-    <input type="file" ref="image" class="custom-file-input" id="customFile" @change="onFileChange">
+    <input
+      type="file"
+      ref="image"
+      class="custom-file-input"
+      id="customFile"
+      @change="onFileChange"
+      :title="hasImage ? 'Upload new image' : 'Upload image'"
+    >
     <a href="#" v-if="hasImage" class="btn btn-outline remove-image" @click="resetImage">
       <fa-icon icon="trash" />
     </a>
