@@ -344,7 +344,7 @@ export default new Vuex.Store({
     },
     updateChannel(state, channel) {
       const index = state.channels.findIndex(ch => ch.id === channel.id);
-      state.channels[index] = channel;
+      if (index !== -1) state.channels.splice(index, 1, channel);
     },
     removeChannel(state, channelId) {
       const index = state.channels.findIndex(({ id }) => id === channelId);
