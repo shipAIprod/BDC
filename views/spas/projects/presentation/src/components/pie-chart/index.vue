@@ -240,6 +240,7 @@ export default {
   width: 100%;
   display: flex;
   align-self: stretch;
+  height: 80vh;
 }
 @media screen and (max-width: 1600px) {
   .ex-pie-chart {
