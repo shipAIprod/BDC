@@ -354,7 +354,7 @@ export default {
   border-radius: $wrapper-padding;
   display: flex;
   padding: 6px 0;
-  z-index: 10;
+  z-index: 11;
   transition: box-shadow .3s ease-out;
   &:hover {
     box-shadow: 0 4px 12px rgba(0,0,0,.12);
