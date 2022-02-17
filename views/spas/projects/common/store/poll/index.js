@@ -225,6 +225,9 @@ export default {
     },
     options(state) {
       return state.options;
+    },
+    presentationBackground(state) {
+      return state.presentationBackground;
     }
   },
   mutations: {

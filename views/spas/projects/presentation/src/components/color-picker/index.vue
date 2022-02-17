@@ -1,4 +1,3 @@
-
 <template>
   <div class="colors">
     <div class="colors-all">
@@ -20,7 +19,7 @@
     </div>
     <div class="colors-custom"
          :class="position === 'top' ? 'placement-top' : 'placement-bottom'">
-      <button class="colors-btn-custom" @click="showPicker">
+      <button class="colors-btn-custom" @click="showPicker" :disabled="colorId === 'backgroundColor' && hasImageBackground">
         <span :style="{backgroundColor: customSelectorColor}"></span>
         <p>Custom</p>
       </button>
@@ -63,8 +62,14 @@ export default {
       'backgroundColor',
       'fontColor'
     ]),
+    ...mapGetters('poll', [
+      'presentationBackground',
+    ]),
     savedColor() {
       return this[this.colorId];
+    },
+    hasImageBackground() {
+      return !!this.presentationBackground;
     }
   },
   props: {
