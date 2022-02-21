@@ -13,7 +13,9 @@
           :style="{ backgroundColor: colorItem.color }"
           :class="{ active: colorItem.color === savedColor, outlined: colorItem.color === '#FFFFFF' }"
           class="colors-btn"
-          @click="updateColor({ cssColor: colorItem.color })">
+          @click="updateColor({ cssColor: colorItem.color })"
+          :disabled="colorId === 'backgroundColor' && hasImageBackground"
+        >
         </button>
       </template>
     </div>
