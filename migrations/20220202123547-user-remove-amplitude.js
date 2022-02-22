@@ -4,9 +4,15 @@ const csv = require('csvtojson');
 const filePath = 'migrations/assets/amplitude-users.csv';
 const amplitudeLogger = require('../src/api/migrate/AmplitudeLogger');
 
+const args = process.argv;
+const environment = args.indexOf('--env') !== -1 ? args[args.indexOf('--env') + 1] : 'development';
+
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
+    if (environment !== 'prod') {
+      return Promise.resolve();
+    }
     const jsonArray = await csv().fromFile(filePath);
     await Promise.all(jsonArray.map(async ({user_id: email}) => {
       const account = await queryInterface.select('', 'auth_user', {
