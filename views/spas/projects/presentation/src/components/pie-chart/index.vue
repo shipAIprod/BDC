@@ -156,10 +156,16 @@ export default {
     },
     _handleScroll() {
       const chartElement = document.querySelector('.ex-pie-chart div');
+      const infoElements = document.querySelectorAll('.info-block');
       const scrollTop = this.containerElement.scrollTop;
       const containerMargin = 55;
+      const bodySize = document.querySelector('body').offsetHeight;
+
       const titleHeight = document.querySelector('.ex-poll-head').offsetHeight;
       chartElement.style.top = `${scrollTop > containerMargin + titleHeight ? scrollTop - containerMargin - titleHeight : 0}px`;
+      infoElements.forEach((item) => {
+        item.style.marginTop = `${bodySize / 2 + scrollTop - containerMargin - titleHeight}px`;
+      });
     }
   },
   watch: {
@@ -222,7 +228,6 @@ export default {
 <style scoped lang="scss">
 .chart-container {
   display: flex;
-  align-items: center;
   flex: 1;
   .info-block {
     width: 100%;
@@ -340,9 +345,8 @@ export default {
     }
   }
 }
-</style>
-<style>
-.ex-pie-chart > div:first-of-type {
+.ex-pie-chart > div:first-of-type,
+.info-block {
   transition: all 1s ease 0s;
 }
 </style>
