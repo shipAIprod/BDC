@@ -53,7 +53,7 @@
 
           <!-- <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
 
-          <h5 v-if="pollType === 'poll' && vizualizationType === 'bar'">Bar color</h5>
+          <p v-if="pollType === 'poll' && vizualizationType === 'bar'" class="form-label color-box-label">Bar color</p>
           <color-picker
             v-if="pollType === 'poll' && vizualizationType === 'bar'"
             :colorsData="colorsData"
@@ -62,9 +62,7 @@
           ></color-picker>
 
           <div v-if="!isEmbedded">
-            <h5>Background</h5>
-
-            <p class="form-label">Color:</p>
+            <p class="form-label color-box-label">Background Color</p>
             <color-picker :colorsData="colorsData" :colorId="'backgroundColor'" :position="'bottom'"></color-picker>
 
             <p class="form-label">Background Image</p>
@@ -73,8 +71,6 @@
             <p class="form-label">Logo Image</p>
             <file-upload :type="'logo'" :imgSize="'300x140px JPG or PNG'"></file-upload>
           </div>
-
-          <h5>Text</h5>
 
           <p class="form-label">Font Family</p>
           <select class="form-control" v-model="fontFamilySelection">
@@ -86,7 +82,7 @@
             <option value="Oswald">Oswald</option>
           </select>
 
-          <p class="form-label">Color</p>
+          <p class="form-label color-box-label">Text Color</p>
           <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="isEmbedded ? 'bottom' : 'top'" :multiColor="pollType === 'wordCloud'"></color-picker>
 
           <div class="form-group-form switch-block">
@@ -256,6 +252,9 @@ export default {
     transform: translateX(0);
     box-shadow: -5px 0 30px 0 rgba(71, 71, 71, 0.25);
   }
+}
+.color-box-label {
+  margin-bottom: 3px;
 }
 .ex-settings-head {
   display: flex;
