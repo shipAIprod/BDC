@@ -11,17 +11,28 @@
         <button
           :key="index"
           :style="{ backgroundColor: colorItem.color }"
-          :class="{ active: colorItem.color === savedColor, outlined: colorItem.color === '#FFFFFF' }"
+          :class="{
+            active: colorItem.color === savedColor,
+            outlined: colorItem.color === '#FFFFFF',
+            disabled: isColorPickerDisabled
+          }"
+          :title="isColorPickerDisabled ? 'Background image in use' : ''"
           class="colors-btn"
           @click="updateColor({ cssColor: colorItem.color })"
-          :disabled="colorId === 'backgroundColor' && hasImageBackground"
+          :disabled="isColorPickerDisabled"
         >
         </button>
       </template>
     </div>
     <div class="colors-custom"
          :class="position === 'top' ? 'placement-top' : 'placement-bottom'">
-      <button class="colors-btn-custom" @click="showPicker" :disabled="colorId === 'backgroundColor' && hasImageBackground">
+      <button
+        class="colors-btn-custom"
+        :class="{ disabled: isColorPickerDisabled }"
+        :title="isColorPickerDisabled ? 'Background image in use' : ''"
+        @click="showPicker"
+        :disabled="isColorPickerDisabled"
+      >
         <span :style="{backgroundColor: customSelectorColor}"></span>
         <p>Custom</p>
       </button>
@@ -72,6 +83,9 @@ export default {
     },
     hasImageBackground() {
       return !!this.presentationBackground;
+    },
+    isColorPickerDisabled() {
+      return this.colorId === 'backgroundColor' && this.hasImageBackground;
     }
   },
   props: {
@@ -227,6 +241,9 @@ export default {
   .vacp-color-picker {
     color: #000000;
   }
+}
+.disabled {
+  cursor: not-allowed;
 }
 ::v-deep .vacp-color-inputs {
   display: none;
