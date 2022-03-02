@@ -109,7 +109,7 @@ export default {
       if (this.presentationBackground) {
         const color = new am4core.Color();
         color.alpha = 0;
-        this.series.slices.template.stroke = color;
+        series.slices.template.stroke = color;
       } else {
         series.slices.template.stroke = am4core.color(this.backgroundColor);
         series.slices.template.strokeWidth = 4;
