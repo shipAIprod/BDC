@@ -1,43 +1,53 @@
 <template>
   <!-- Presentation Controls -->
-  <section class="ex-ctrl" draggable="true" ref="exCtrl" @mousedown="dragMouseDown">
+  <section class="ex-ctrl" :class="{'collapsed-bar': minimized}" draggable="true" ref="exCtrl" @mousedown="dragMouseDown"
+  :style="{'--initialWidth': expandableWidth}">
     <div class="ex-ctrl-drag" @mousedown="dragMouseDown">
       <svg-icon icon="drag"></svg-icon>
     </div>
-    <div class="ex-ctrl-main">
-        <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="inPPT">
-        <fa-icon icon="list-ul" />
-      </a>
-      <a href="#" class="btn btn-outline" @click="changeActiveState" v-if="canStartStopPolls">
-        <svg-icon :icon="isActive ? 'pause' : 'play'"></svg-icon>
-      </a>
-      <a href="#" class="btn btn-outline" :class="{'btn-disabled': position === 1 || !pollId}" @click="loadPreviousPoll">
-        <svg-icon icon="angle-left" :colorClass="position === 1 || !pollId ? 'disabled' : 'white' "></svg-icon>
-      </a>
-      <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasNextPoll || !pollId}" @click="loadNextPoll">
-        <svg-icon icon="angle-right" :colorClass="hasNextPoll ? 'white' : 'disabled'"></svg-icon>
-      </a>
-      <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
-        <svg-icon :icon="showPercentages ? 'number' : 'percent'"></svg-icon>
-      </a>
-    </div>
-    <div class="ex-ctrl-sec">
-      <a href="#" v-if="pollType === 'poll'" class="btn btn-simple" @click="togglePageSetting('hideResults');">
-        {{ hideResults ? 'Show' : 'Hide' }} <br/>results
-      </a>
-      <a href="#" class="btn btn-simple" @click="togglePageSetting('showInstructions');">
-        {{ showInstructions ? 'Hide' : 'Show' }} <br/>instructions
-      </a>
-      <a href="#" class="btn btn-simple" v-if="false">
-        Remote <br/>control
-      </a>
-    </div>
-    <div class="ex-ctrl-third">
-      <a href="#" class="btn btn-simple" @click="toggleFullScreen" v-if="!inPPT">
-        <svg-icon icon="fullscreen"></svg-icon>
-      </a>
-      <a href="#" class="btn btn-simple" @click="togglePageSetting('showSettings');">
-        <svg-icon icon="settings"></svg-icon>
+    <transition name="minimize" v-on:before-leave="beforeLeave">
+      <div v-if="!minimized" ref="exExpandable" class="ex-container" :class="{'minimized': minimized}">
+        <div class="ex-ctrl-main">
+          <a href="#" class="btn btn-outline" @click="goToPPTAddinPollsPage" v-if="inPPT">
+            <fa-icon icon="list-ul" />
+          </a>
+          <a href="#" class="btn btn-outline" @click="changeActiveState" v-if="canStartStopPolls">
+            <svg-icon :icon="isActive ? 'pause' : 'play'"></svg-icon>
+          </a>
+          <a href="#" class="btn btn-outline" :class="{'btn-disabled': position === 1 || !pollId}" @click="loadPreviousPoll">
+            <svg-icon icon="angle-left" :colorClass="position === 1 || !pollId ? 'disabled' : 'white' "></svg-icon>
+          </a>
+          <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasNextPoll || !pollId}" @click="loadNextPoll">
+            <svg-icon icon="angle-right" :colorClass="hasNextPoll ? 'white' : 'disabled'"></svg-icon>
+          </a>
+          <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
+            <svg-icon :icon="showPercentages ? 'number' : 'percent'"></svg-icon>
+          </a>
+        </div>
+        <div class="ex-ctrl-sec">
+          <a href="#" v-if="pollType === 'poll'" class="btn btn-simple" @click="togglePageSetting('hideResults');">
+            {{ hideResults ? 'Show' : 'Hide' }} <br/>results
+          </a>
+          <a href="#" class="btn btn-simple" @click="togglePageSetting('showInstructions');">
+            {{ showInstructions ? 'Hide' : 'Show' }} <br/>instructions
+          </a>
+          <a href="#" class="btn btn-simple" v-if="false">
+            Remote <br/>control
+          </a>
+        </div>
+        <div class="ex-ctrl-third">
+          <a href="#" class="btn btn-simple" @click="toggleFullScreen" v-if="!inPPT">
+            <svg-icon icon="fullscreen"></svg-icon>
+          </a>
+          <a href="#" class="btn btn-simple" @click="togglePageSetting('showSettings');">
+            <svg-icon icon="settings"></svg-icon>
+          </a>
+        </div>
+      </div>
+    </transition>
+    <div class="ex-expandable">
+      <a href="#" class="btn" @click="toggleSize">
+        <svg-icon :icon="minimized ? 'maximize' : 'minimize'"></svg-icon>
       </a>
     </div>
   </section>
@@ -61,7 +71,13 @@ export default {
         clientY: undefined,
         movementX: 0,
         movementY: 0
-      }
+      },
+      windowWidth: 0,
+      windowHeight: 0,
+      minimized: false,
+      expandableWidth: 0,
+      goToListInProgress: false,
+      activationInProgress: false
     };
   },
   computed: {
@@ -117,7 +133,18 @@ export default {
       'resetPollStore': 'poll/resetStateData',
       'resetPageSettingsStore': 'resetStateData'
     }),
+    getWidth() {
+      return this.$refs.exCtrl.offsetWidth;
+    },
+    getHeight() {
+      return this.$refs.exCtrl.offsetHeight;
+    },
+    setExpandableWidth() {
+      this.$refs.exExpandable && (this.expandableWidth = this.$refs.exExpandable.offsetWidth + 'px' || '100%');
+    },
     goToPPTAddinPollsPage() {
+      if (this.goToListInProgress) return;
+      this.goToListInProgress = true;
       window.location.href = this.pptAddinMainPage;
       // @todo: Google slides integration
     },
@@ -167,7 +194,12 @@ export default {
         });
       }
     },
+    toggleSize() {
+      this.minimized = !this.minimized;
+    },
     async toggleFullScreen() {
+      const initialHeight = document.body.clientHeight;
+      const top = parseInt(this.$refs.exCtrl.style.top) || this.$refs.exCtrl.offsetTop;
       if (!document.fullscreenElement &&
         !document.mozFullScreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
         if (document.documentElement.requestFullscreen) {
@@ -178,6 +210,10 @@ export default {
           document.documentElement.mozRequestFullScreen();
         } else if (document.documentElement.webkitRequestFullscreen) {
           document.documentElement.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT);
+        }
+        await utils.wait(500);
+        if (top) {
+          this.$refs.exCtrl.style.top = `${document.body.clientHeight * top  / initialHeight}px`;
         }
       } else {
         if (document.exitFullscreen) {
@@ -197,12 +233,27 @@ export default {
         }
       }
     },
-    fixPosition() {
-      if (document.body.clientHeight < this.positions.clientY) {
-        this.$refs.exCtrl.style.top = `${document.body.clientHeight - 65}px`;
+    fixPosition(event) {
+      this.setExpandableWidth();
+      const top = parseInt(this.$refs.exCtrl.style.top);
+      if (this.getHeight() && document.body.clientHeight - top <= this.getHeight()) {
+        this.$refs.exCtrl.style.top = `${document.body.clientHeight - this.getHeight()}px`;
       }
-      if (document.body.clientWidth < this.positions.clientX) {
-        this.$refs.exCtrl.style.left = '50px';
+      if (this.getWidth() && document.body.clientWidth - parseInt(this.$refs.exCtrl.style.left) <= this.getWidth()) {
+        this.$refs.exCtrl.style.left = `${document.body.clientWidth - this.getWidth()}px`;
+      }
+      if (top < 0) {
+        this.$refs.exCtrl.style.top = '0px';
+      }
+      if (parseInt(this.$refs.exCtrl.style.left) < 0) {
+        this.$refs.exCtrl.style.left = '0px';
+      }
+      if (event && event.type === 'resize') {
+        if (top) {
+          this.$refs.exCtrl.style.top = `${document.body.clientHeight * top  / this.windowHeight}px`;
+        }
+        this.windowWidth = document.body.clientWidth;
+        this.windowHeight = document.body.clientHeight;
       }
     },
     loadPage(event) {
@@ -244,6 +295,8 @@ export default {
     },
     async changeActiveState() {
       try {
+        if (this.activationInProgress) return;
+        this.activationInProgress = true;
         await this.toggleActive();
       } catch (e) {
         this.$notify({
@@ -253,6 +306,8 @@ export default {
           type: 'error',
           duration: 5000
         });
+      } finally {
+        this.activationInProgress = false;
       }
     },
     dragMouseDown(event) {
@@ -275,10 +330,16 @@ export default {
     closeDragElement() {
       document.onmouseup = null;
       document.onmousemove = null;
+    },
+    beforeLeave() {
+      this.setExpandableWidth();
     }
   },
   async mounted() {
     this.inPPT = await this.isPptAddIn();
+    this.windowWidth = document.body.clientWidth;
+    this.windowHeight = document.body.clientHeight;
+    this.setExpandableWidth();
   }
 }
 </script>
@@ -292,9 +353,8 @@ export default {
   backdrop-filter: blur(3px);
   border-radius: $wrapper-padding;
   display: flex;
-  padding: 6px 12px;
-  padding-left: 0;
-  z-index: 10;
+  padding: 6px 0;
+  z-index: 11;
   transition: box-shadow .3s ease-out;
   &:hover {
     box-shadow: 0 4px 12px rgba(0,0,0,.12);
@@ -304,6 +364,24 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+  }
+  .ex-container,
+  .ex-expandable {
+    display: flex;
+  }
+  .ex-expandable {
+    border-left: 1px solid rgb(255 255 255 / 30%);
+  }
+  .ex-expandable .btn {
+    padding: 10px 12px 10px 10px;
+    opacity: 0.3;
+    .svg-container {
+      height: 22px;
+      align-items: center;
+    }
+  }
+  &.collapsed-bar .ex-expandable .btn {
+    opacity: 0.7;
   }
 }
 .ex-ctrl-drag {
@@ -319,6 +397,10 @@ export default {
     pointer-events: none;
   }
 }
+.collapsed-bar .ex-ctrl-drag {
+  padding-right: 12px;
+}
+
 .ex-ctrl-main {
   display: flex;
   .btn {
@@ -392,6 +474,26 @@ export default {
   .ex-settings {
     width: 350px;
   }
+  .ex-ctrl .ex-expandable .btn {
+    .svg-container {
+      height: 9px;
+    }
+  }
+}
+
+.minimize-enter-active, .minimize-leave-active {
+  transition: width 750ms;
+  overflow: hidden;
+}
+
+.minimize-enter,
+.minimize-leave-to {
+  width: 0;
+}
+
+.minimize-enter-to,
+.minimize-leave {
+  width: var(--initialWidth);
 }
 
 @media only screen and (max-width: 750px) {

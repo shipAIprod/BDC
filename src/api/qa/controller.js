@@ -1,6 +1,7 @@
 import * as UserHelper from '../../helpers/user';
 import * as userLib from '../../lib/users';
 import * as pollLib from '../../lib/poll';
+import { isModerationEnabled } from '../../controllers/qa';
 
 const getPageByAccountName = async (accountName, res) => {
   const poll = await pollLib.get.activePollIdByAccountName(accountName);

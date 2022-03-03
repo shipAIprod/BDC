@@ -222,6 +222,12 @@ export default {
     },
     captchaEnabled(state) {
       return state.captchaEnabled;
+    },
+    options(state) {
+      return state.options;
+    },
+    presentationBackground(state) {
+      return state.presentationBackground;
     }
   },
   mutations: {
@@ -492,6 +498,9 @@ export default {
     setOptionActionText(state, text) {
       state.showOptionModal = !!text;
       state.optionActionText = text;
+    },
+    setVizualizationType(state, vizualizationType) {
+      state.vizualizationType = vizualizationType;
     }
   },
   actions: {
@@ -849,8 +858,12 @@ export default {
         if (delta) {
           commit('setWebVotingEnabled', set);
         } else {
-          dispatch('savePollSettings', set);
-          dispatch('loadPollResults');
+          if (state.viewType === 'presentation') {
+            commit('setActive', set.id === state.pollId);
+          } else {
+            dispatch('savePollSettings', set);
+            dispatch('loadPollResults');
+          }
         }
       } catch (e) {
         Sentry.captureException(e);
@@ -873,6 +886,10 @@ export default {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
         } else {
+          if ((((data.payload || {}).set || {}).poll_setting || {}).WEBTemplateName !== 'nextGen') {
+            window.location.reload();
+            return;
+          }
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
         }

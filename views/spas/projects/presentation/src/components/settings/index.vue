@@ -42,22 +42,27 @@
           id="home"
           role="tabpanel"
           aria-labelledby="home-tab">
-          <!--<h5>Visualization type</h5>
+          <div v-if="pollType === 'poll'">
+            <h5>Visualization type</h5>
 
-          <select-buttons
-            :buttonsData="buttonsData"
-            class="mb-3"
-          ></select-buttons>
+            <vizualization-type-buttons
+              :buttonsData="buttonsData"
+              class="mb-3"
+            ></vizualization-type-buttons>
+          </div>
 
-          <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
+          <!-- <ex-checkbox :id="'check-sort-votes'" :isChecked="true"></ex-checkbox>-->
 
-          <h5 v-if="pollType === 'poll'">Bar color</h5>
-          <color-picker :colorsData="colorsData" :colorId="'barColor'" :position="'bottom'" v-if="pollType === 'poll'"></color-picker>
+          <p v-if="pollType === 'poll' && vizualizationType === 'bar'" class="form-label color-box-label">Bar color</p>
+          <color-picker
+            v-if="pollType === 'poll' && vizualizationType === 'bar'"
+            :colorsData="colorsData"
+            :colorId="'barColor'"
+            :position="'bottom'"
+          ></color-picker>
 
           <div v-if="!isEmbedded">
-            <h5>Background</h5>
-
-            <p class="form-label">Color:</p>
+            <p class="form-label color-box-label">Background Color</p>
             <color-picker :colorsData="colorsData" :colorId="'backgroundColor'" :position="'bottom'"></color-picker>
 
             <p class="form-label">Background Image</p>
@@ -66,8 +71,6 @@
             <p class="form-label">Logo Image</p>
             <file-upload :type="'logo'" :imgSize="'300x140px JPG or PNG'"></file-upload>
           </div>
-
-          <h5>Text</h5>
 
           <p class="form-label">Font Family</p>
           <select class="form-control" v-model="fontFamilySelection">
@@ -79,7 +82,7 @@
             <option value="Oswald">Oswald</option>
           </select>
 
-          <p class="form-label">Color</p>
+          <p class="form-label color-box-label">Text Color</p>
           <color-picker :colorsData="colorsData" :colorId="'fontColor'" :position="isEmbedded ? 'bottom' : 'top'" :multiColor="pollType === 'wordCloud'"></color-picker>
 
           <div class="form-group-form switch-block">
@@ -127,22 +130,25 @@
 </template>
 
 <script>
-import ColorPicker from '../color-picker';
-import FileUpload from '../file-upload';
-import WebFont from 'webfontloader';
-import SvgIcon from '../svg-icon';
 import {
   mapActions,
   mapGetters,
   mapState
 } from 'vuex';
+import WebFont from 'webfontloader';
+
+import ColorPicker from '../color-picker';
+import FileUpload from '../file-upload';
+import SvgIcon from '../svg-icon';
+import VizualizationTypeButtons from '../vizualization-type-buttons/';
 
 export default {
   name: 'settings',
   components: {
     SvgIcon,
     FileUpload,
-    ColorPicker
+    ColorPicker,
+    VizualizationTypeButtons
   },
   computed: {
     ...mapGetters([
@@ -150,7 +156,8 @@ export default {
       'fontFamily',
       'darkMode',
       'showAudience',
-      'isEmbedded'
+      'isEmbedded',
+      'vizualizationType'
     ]),
     ...mapState('poll', [
       'pollType',
@@ -188,13 +195,13 @@ export default {
         {
           label: 'Bar',
           icon: 'chart-bar',
-          isActive: true
+          type: 'bar'
+        },
+        {
+          label: 'Donut',
+          icon: 'chart-donut',
+          type: 'donut'
         }
-        /*{
-          label: "Pie chart",
-          icon: "chart-pie",
-          isActive: false
-        }*/
       ],
       colorsData: [
         {
@@ -213,7 +220,7 @@ export default {
           color: "#9B5AE5"
         },
         {
-          color: "#FFFFFF"
+          color: "#9F9F9F"
         }
       ]
     };
@@ -245,6 +252,9 @@ export default {
     transform: translateX(0);
     box-shadow: -5px 0 30px 0 rgba(71, 71, 71, 0.25);
   }
+}
+.color-box-label {
+  margin-bottom: 3px;
 }
 .ex-settings-head {
   display: flex;

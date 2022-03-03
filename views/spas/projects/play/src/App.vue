@@ -31,7 +31,7 @@
       </transition>
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
-      <StayTuned v-if="(isVoteable && !loaded) || (!isVoteable && WEBOnPollClosing === 'tuned')" />
+      <StayTuned v-if="stayTunedVisible" />
     </div>
     <notifications group="general" position="top right" />
   </section>
@@ -84,6 +84,9 @@ export default {
   computed: {
     shouldHide() {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
+    },
+    stayTunedVisible() {
+      return (this.isVoteable && !this.loaded) || (!this.isVoteable && this.WEBOnPollClosing === 'tuned');
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -168,7 +171,7 @@ export default {
       });
     },
     templateName(name) {
-      if (name !== 'nextGen' && this.isActive) {
+      if (name !== 'nextGen' && !this.stayTunedVisible) {
         // Force reload the page and cloudfront cache
         const searchParams = window.location.search.split('&');
         window.location.search.length ?
