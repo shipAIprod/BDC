@@ -359,6 +359,8 @@ export default {
     }
   }
 }
+</style>
+<style>
 .ex-pie-chart > div:first-of-type,
 .info-block {
   transition: all 1s ease 0s;
