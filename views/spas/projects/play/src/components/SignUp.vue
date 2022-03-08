@@ -3,7 +3,7 @@
     <div class="bg"></div>
     <div class="form">
       <div class="img"></div>
-      <form ref="signUpForm" @submit="submit">
+      <form ref="signUpForm">
         <div>
           <h2 v-if="group === 'bbl'">Welcome to Ford <span>Gameday Trivia</span>!</h2>
           <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
@@ -49,9 +49,9 @@
             required
           />
 
-          <label for="signUpPassword" v-if="formFields.includes('password')">Password</label>
+          <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">Password</label>
           <input
-            v-if="formFields.includes('password')"
+            v-if="!gameAuthMethods.passwordFree"
             type="password"
             autocomplete="password"
             id="signUpPassword"
@@ -61,17 +61,49 @@
             required
           />
         </div>
-
-        <button type="submit" :disabled="processing">
-          <span class="spinner" v-if="processing">
+        <button class="email" v-if="gameAuthMethods.email" :disabled="processing.length" @click.prevent="submit">
+          <span class="icon">
             <fa-icon
-              icon="spinner"
+              :icon="processing === 'email' ? 'spinner' : 'envelope'"
               size="1x"
-              :spin="true"
+              :spin="processing === 'email' ? true : false"
             />
           </span>
-          Submit
+          Join with Email
         </button>
+        <hr />
+        <div>
+          <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length" @click.prevent="facebookSignIn">
+            <span class="icon">
+              <fa-icon
+                :icon="processing === 'facebook' ? 'spinner' : ['fab', 'facebook']"
+                size="1x"
+                :spin="processing === 'facebook' ? true : false"
+              />
+            </span>
+            Join with Facebook
+          </button>
+          <button class="google" v-if="gameAuthMethods.google" :disabled="processing.length" @click.prevent="googleSignIn">
+            <span class="icon">
+              <fa-icon
+                :icon="processing === 'google' ? 'spinner' : ['fab', 'google']"
+                size="1x"
+                :spin="processing === 'google' ? true : false"
+              />
+            </span>
+            Join with Google
+          </button>
+          <button class="microsoft" v-if="gameAuthMethods.microsoft" :disabled="processing.length" @click.prevent="microsoftSignIn">
+            <span class="icon">
+              <fa-icon
+                :icon="processing === 'microsoft' ? 'spinner' : ['fab', 'microsoft']"
+                size="1x"
+                :spin="processing === 'microsoft' ? true : false"
+              />
+            </span>
+            Join with Microsoft
+          </button>
+        </div>
       </form>
     </div>
   </section>
@@ -79,7 +111,7 @@
 
 <script>
 
-import { mapActions, mapMutations, mapState } from 'vuex';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import Vue from 'vue';
 
 export default {
@@ -94,6 +126,7 @@ export default {
   computed: {
     ...mapState('voter', [
       'formFields',
+      'gameAuthMethods',
       'name',
       'email',
       'password',
@@ -102,6 +135,11 @@ export default {
     ]),
     ...mapState('poll', [
       'group'
+    ]),
+    ...mapGetters('voter', [
+      'facebookSignInLink',
+      'googleSignInLink',
+      'microsoftSignInLink'
     ]),
     signUpName: {
       get() {
@@ -152,10 +190,10 @@ export default {
     ]),
     async submit(e) {
       e.preventDefault();
-      if (!this.$refs.signUpForm.checkValidity() || this.processing) {
+      if (!this.$refs.signUpForm.checkValidity() || this.processing.length) {
         return;
       }
-      this.processing = true;
+      this.processing = 'email';
       try {
         await this.signup({
           name: this.signUpName,
@@ -179,17 +217,20 @@ export default {
         });
       }
     },
-    async loadIcons() {
-      const { library } = await import(/* webpackPrefetch: true */ '@fortawesome/fontawesome-svg-core');
-      const { faSpinner } = await import(/* webpackPrefetch: true */ '@fortawesome/free-solid-svg-icons');
-      const { FontAwesomeIcon } = await import(/* webpackPrefetch: true */'@fortawesome/vue-fontawesome');
-      library.add(faSpinner);
-      Vue.component('fa-icon', FontAwesomeIcon);
+    facebookSignIn() {
+      this.processing = 'facebook';
+      window.location.href = `${this.facebookSignInLink}?accountName=${this.accountName}`;
+    },
+    googleSignIn() {
+      this.processing = 'google';
+      window.location.href = this.googleSignInLink;
+    },
+    microsoftSignIn() {
+      this.processing = 'microsoft';
+      window.location.href = this.microsoftSignInLink;
     }
   },
   async mounted() {
-    await this.loadIcons();
-    this.setRegistrationType('nameOnly');
     this.$refs.signUpName && this.$refs.signUpName.focus();
   }
 }
@@ -252,7 +293,6 @@ input {
   font-size: 16px;
   font-family: inherit;
   box-shadow: 0px 6px 12px 0px rgba(95, 103, 109, 0.09);
-  border-radius: 4px;
   display: block;
   width: 100%;
   padding: 12px 15px;
@@ -279,6 +319,7 @@ input {
 }
 
 button {
+  position: relative;
   margin: 14px 0 0 0;
   width: 100%;
   font-size: 16px;
@@ -288,16 +329,37 @@ button {
   padding: 0 15px;
   color: #fff;
   box-sizing: border-box;
-  border-radius: 4px;
   border: 0;
   background: #2bbd7e;
   cursor: pointer;
+
+  &.email {
+    background: #E8E9EB;
+    color: #000;
+  }
+
+  &.google {
+    background: #EA4335;
+  }
+
+  &.facebook {
+    background: #3b5998;
+  }
+
+  &.microsoft {
+    background: #00a1f1;
+  }
 
   .spinner {
     position: relative;
     left: -24px;
     width: 20px;
     margin: 0 -20px 0 0;
+  }
+
+  .icon {
+    position: absolute;
+    left: 15px;
   }
 
   &:disabled {
@@ -360,7 +422,6 @@ button {
   button {
     background: #1887D6;
     font-weight: 700;
-    border-radius: 5px;
     padding: 14px;
     height: auto;
 
@@ -420,7 +481,6 @@ button {
   input {
     background: rgba(4,30,50,0.35);
     border: 1px solid #68BCF5;
-    border-radius: 5px;
     padding: 14px;
     margin-top: 12px;
     height: auto;

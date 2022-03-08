@@ -1,17 +1,35 @@
 import controls from '../../controllers/gamification';
+import BallotError from '../../lib/errors/BallotError';
 
-const enable = (req, res) => {
-  if(typeof req.body.state !== 'boolean') {
-    return res.status(400).end();
+const enable = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        state
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    if (typeof state !== 'boolean') {
+      throw new BallotError({
+        id: 'ENABLE_GAME',
+        message: 'Missing parameters',
+        statusCode: 400
+      });
+    }
+    await controls.enable({
+      gamify: state,
+      userId
+    });
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
   }
-  controls.enable(req.body.state, req.user.id, (err) => {
-    err && console.log('Failed to enable gamification:', err);
-    res.status(err ? 400 : 200).end();
-  });
 };
 
 const leaderboardEnable = (req, res) => {
-  if(typeof req.body.state !== 'boolean') {
+  if (typeof req.body.state !== 'boolean') {
     return res.status(400).end();
   }
   controls.leaderboardEnable(req.body.state, req.user.id, (err) => {
@@ -22,8 +40,34 @@ const leaderboardEnable = (req, res) => {
 
 const getSettings = async (req, res, next) => {
   try {
-    const gameSettings = await controls.getSettings(req.user.id);
-    res.send(gameSettings);
+    res.send(await controls.getSettings(req.user.id));
+  } catch (err) {
+    next(err);
+  }
+};
+
+const updateAuthSettings = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        email,
+        passwordFree,
+        facebook,
+        google,
+        microsoft
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    res.send(await controls.updateAuthenticationMethods({
+      userId,
+      email,
+      passwordFree,
+      facebook,
+      google,
+      microsoft
+    }));
   } catch (err) {
     next(err);
   }
@@ -32,5 +76,6 @@ const getSettings = async (req, res, next) => {
 export default {
   enable,
   leaderboardEnable,
-  getSettings
+  getSettings,
+  updateAuthSettings
 };

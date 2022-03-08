@@ -208,15 +208,17 @@ export default {
       'loadHashSettings',
       'loadHashSettingsView',
       'getExternalToken',
+      'getQueryToken',
       'loginByToken',
-      'loginVeevUser'
+      'loginVeevUser',
+      'getGameSettings'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
       'setStartTime',
       'setAuthorizationToken',
       'setVoterId',
-      'setAuthType'
+      'setAuthType',
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -230,7 +232,7 @@ export default {
     },
     async checkAuth() {
       const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
-        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+        (this.isGamificationEnabled && !this.skipAuthentication && (await this.checkForValidSession(this.accountName)));
       window.parent.postMessage({
         auth
       }, '*');
@@ -301,11 +303,15 @@ export default {
     window.addEventListener('hashchange', async () => {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
+    await this.getGameSettings();
     if (!await this.checkAuth()) {
       this.getGroup();
       if (this.group === 'veev') {
         await this.loginVeevUser();
       } else {
+        if (await this.getQueryToken()) {
+          location.href = `${location.protocol}//${location.host}${location.pathname}`;
+        }
         this.getExternalToken();
         this.externalToken ?
         this.loginByToken() :

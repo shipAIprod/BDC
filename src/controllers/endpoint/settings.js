@@ -7,7 +7,7 @@ function getGamificationSetting(settings) {
   let response = {
     gamify: false
   };
-  if(settings && settings.endpoint_settings &&
+  if (settings && settings.endpoint_settings &&
      settings.endpoint_settings.length) {
     response = settings.endpoint_settings[0].dataValues;
   }
@@ -19,17 +19,14 @@ function getGamificationSetting(settings) {
 /** @type {import('express').RequestHandler} */
 export const getByAccountName = async (req, res, next) => {
   try {
+    req.gamify = false;
     if (req.accountName) {
       const user = await userLib.getUserByAccountNameAsync(req.accountName);
-      req.gamify = getGamificationSetting(user && user.dataValues);
       req.user = user.dataValues;
     } else if (req.playState === 'static') {
       const poll = await pollLib.get.byId(req.pollId);
       const user = await userLib.getOne(poll.userId);
-      req.gamify = false;
       req.user = user.dataValues;
-    } else {
-      req.gamify = false;
     }
     next();
   } catch (err) {
@@ -37,7 +34,7 @@ export const getByAccountName = async (req, res, next) => {
   }
 };
 
-export function getByUserId(req, res) {
+export function getByUserId(req, res, next) {
   User.findOne({
     where: {
       userId: req.user.id
@@ -50,7 +47,7 @@ export function getByUserId(req, res) {
     req.gamify = getGamificationSetting(data);
     next();
   })
-  .catch((err) => {
-    return res.status(400).end();
-  });
+  .catch((err) =>
+    res.status(400).end()
+  );
 }

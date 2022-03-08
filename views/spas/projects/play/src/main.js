@@ -12,6 +12,26 @@ import 'regenerator-runtime/runtime';
 import cssVars from 'css-vars-ponyfill';
 cssVars();
 
+import { library } from  '@fortawesome/fontawesome-svg-core';
+import {
+  faSpinner,
+  faEnvelope
+} from  '@fortawesome/free-solid-svg-icons';
+import {
+  faFacebook,
+  faGoogle,
+  faMicrosoft
+} from  '@fortawesome/free-brands-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
+library.add(
+  faSpinner,
+  faFacebook,
+  faGoogle,
+  faMicrosoft,
+  faEnvelope
+);
+Vue.component('fa-icon', FontAwesomeIcon);
+
 process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
   Vue,
   dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',

@@ -2,25 +2,33 @@ import connection from '../../modules/DDBConnection';
 import endpointSetting from '../../models/endpoint_setting';
 import * as EmailController from '../../api/email/email.controller';
 import * as userLib from '../../lib/users';
+import * as userInfoLib from '../../lib/userInfo';
 import BallotError from '../../lib/errors/BallotError';
+import * as userInfoDDBLib from '../../lib/userInfo';
 import * as UserHelper from '../../helpers/user';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
 
-const enable = (gamify, userId, cb) => {
-  endpointSetting.update({
-    gamify,
-  }, {
-    where: {
+const enable = async ({ gamify, userId }) => {
+  try {
+    await endpointSetting.update({
+      gamify
+    }, {
+      where: {
+        userId
+      }
+    });
+    await userInfoLib.update({
       userId,
-    }
-  })
-  .then(() => {
-    cb(null);
-  })
-  .catch((err) => {
-    cb(err);
-  });
+      gamify
+    });
+  } catch (e) {
+    throw new BallotError({
+      id: 'ENABLE_GAME',
+      message: e,
+      statusCode: 500
+    });
+  }
 };
 
 const activate = (canGamify, userId, cb) => {
@@ -55,20 +63,26 @@ const leaderboardEnable = (leaderboardEnabled, userId, cb) => {
   });
 };
 
-const getSettings = (userId) =>
-  endpointSetting
-    .findOne({
+const getSettings = async (userId) => {
+  try {
+    const settings = await endpointSetting.findOne({
       where: {
         userId
       }
-    })
-    .catch((err) => {
-      throw new BallotError({
-        message: err.message,
-        id: 'GET_SETTINGS',
-        statusCode: 500
-      });
     });
+    const {
+      gamingAuthMethods
+    } = await userInfoDDBLib.get(userId);
+    settings.dataValues.auth = gamingAuthMethods;
+    return settings;
+  } catch (e) {
+    throw new BallotError({
+      message: e && e.message || e,
+      id: 'GET_SETTINGS',
+      statusCode: 500
+    });
+  }
+};
 
 const gatherVoterData = (accountName, cb) => {
   const voters = [];
@@ -195,10 +209,32 @@ const getVotersInfo = async (userId) => {
   });
 };
 
+const updateAuthenticationMethods = async ({ userId, email, passwordFree, facebook, google, microsoft }) => {
+  try {
+    await userInfoDDBLib.update({
+      userId,
+      gamingAuthMethods: {
+        email,
+        passwordFree,
+        facebook,
+        google,
+        microsoft
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'UPDATE_AUTH_METHODS',
+      statusCode: 500
+    });
+  }
+};
+
 export default {
   activate,
   enable,
   leaderboardEnable,
   getVotersInfo,
-  getSettings
+  getSettings,
+  updateAuthenticationMethods
 };

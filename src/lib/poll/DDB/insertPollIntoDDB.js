@@ -6,7 +6,6 @@ import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import * as userInfoDDBLib from '../../../lib/userInfo';
-import cloudfrontLib from '../../../lib/aws/cloudfront';
 import BallotError from '../../../lib/errors/BallotError';
 
 /**

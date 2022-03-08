@@ -85,7 +85,9 @@ export const getGeneralTemplateModel = () => ({
 
 export const getGamificationLinks = (accountName) => ({
   rankings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${accountName}`,
-  voterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/`,
+  socialVoterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/social/voter`,
+  emailVoterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/email/voter`,
+  gameSettings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${accountName}/game/settings`,
   userVote: '',
   play: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`,
   userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`,
@@ -93,7 +95,7 @@ export const getGamificationLinks = (accountName) => ({
   resetPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`,
   forgotPasswordTemplate: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/forgot-password`,
   forgotPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`,
-  facebookSignIn: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/facebook`,
+  SocialSignIn: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/`,
   refreshToken: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
   voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
   voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`
