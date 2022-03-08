@@ -225,6 +225,9 @@ export default {
     },
     options(state) {
       return state.options;
+    },
+    presentationBackground(state) {
+      return state.presentationBackground;
     }
   },
   mutations: {
@@ -855,8 +858,12 @@ export default {
         if (delta) {
           commit('setWebVotingEnabled', set);
         } else {
-          dispatch('savePollSettings', set);
-          dispatch('loadPollResults');
+          if (state.viewType === 'presentation') {
+            commit('setActive', set.id === state.pollId);
+          } else {
+            dispatch('savePollSettings', set);
+            dispatch('loadPollResults');
+          }
         }
       } catch (e) {
         Sentry.captureException(e);

@@ -71,7 +71,7 @@ export default {
       'hideResults',
       'showPercentages',
     ]),
-    ...mapGetters('poll', ['options']),
+    ...mapGetters('poll', ['options', 'presentationBackground']),
     ...mapState({
       totalVotes: (state) => state.poll.totalVotes,
       smsEnabled: (state) => state.poll.smsEnabled
@@ -106,8 +106,14 @@ export default {
       });
       series.labels.template.radius = am4core.percent(-40);
       series.labels.template.fill = am4core.color(this.fontColor || '#000000');
-      series.slices.template.stroke = am4core.color(this.backgroundColor);
-      series.slices.template.strokeWidth = 4;
+      if (this.presentationBackground) {
+        const color = new am4core.Color();
+        color.alpha = 0;
+        series.slices.template.stroke = color;
+      } else {
+        series.slices.template.stroke = am4core.color(this.backgroundColor);
+        series.slices.template.strokeWidth = 4;
+      }
 
       series.slices.template.adapter.add('tooltipText', (_, target) => {
         const { percent } = target.dataItem.values.value;
@@ -156,10 +162,16 @@ export default {
     },
     _handleScroll() {
       const chartElement = document.querySelector('.ex-pie-chart div');
+      const infoElements = document.querySelectorAll('.info-block');
       const scrollTop = this.containerElement.scrollTop;
       const containerMargin = 55;
+      const bodySize = document.querySelector('body').offsetHeight;
+
       const titleHeight = document.querySelector('.ex-poll-head').offsetHeight;
       chartElement.style.top = `${scrollTop > containerMargin + titleHeight ? scrollTop - containerMargin - titleHeight : 0}px`;
+      infoElements.forEach((item) => {
+        item.style.marginTop = `${bodySize / 2 + scrollTop - containerMargin - titleHeight}px`;
+      });
     }
   },
   watch: {
@@ -171,6 +183,14 @@ export default {
     },
     backgroundColor() {
       this.series.slices.template.stroke = am4core.color(this.backgroundColor);
+    },
+    presentationBackground() {
+      if (this.presentationBackground) {
+        this.series.slices.template.strokeOpacity = 0;
+      } else {
+        this.series.slices.template.strokeOpacity = 1;
+        this.series.slices.template.stroke = am4core.color(this.backgroundColor);
+      }
     },
     options: {
       handler(options) {
@@ -222,7 +242,6 @@ export default {
 <style scoped lang="scss">
 .chart-container {
   display: flex;
-  align-items: center;
   flex: 1;
   .info-block {
     width: 100%;
@@ -240,6 +259,7 @@ export default {
   width: 100%;
   display: flex;
   align-self: stretch;
+  height: 80vh;
 }
 @media screen and (max-width: 1600px) {
   .ex-pie-chart {
@@ -341,7 +361,8 @@ export default {
 }
 </style>
 <style>
-.ex-pie-chart > div:first-of-type {
+.ex-pie-chart > div:first-of-type,
+.info-block {
   transition: all 1s ease 0s;
 }
 </style>

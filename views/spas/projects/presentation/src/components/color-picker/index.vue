@@ -1,4 +1,3 @@
-
 <template>
   <div class="colors">
     <div class="colors-all">
@@ -12,15 +11,28 @@
         <button
           :key="index"
           :style="{ backgroundColor: colorItem.color }"
-          :class="{ active: colorItem.color === savedColor, outlined: colorItem.color === '#FFFFFF' }"
+          :class="{
+            active: colorItem.color === savedColor,
+            outlined: colorItem.color === '#FFFFFF',
+            disabled: isColorPickerDisabled
+          }"
+          :title="isColorPickerDisabled ? 'Background image in use' : ''"
           class="colors-btn"
-          @click="updateColor({ cssColor: colorItem.color })">
+          @click="updateColor({ cssColor: colorItem.color })"
+          :disabled="isColorPickerDisabled"
+        >
         </button>
       </template>
     </div>
     <div class="colors-custom"
          :class="position === 'top' ? 'placement-top' : 'placement-bottom'">
-      <button class="colors-btn-custom" @click="showPicker">
+      <button
+        class="colors-btn-custom"
+        :class="{ disabled: isColorPickerDisabled }"
+        :title="isColorPickerDisabled ? 'Background image in use' : ''"
+        @click="showPicker"
+        :disabled="isColorPickerDisabled"
+      >
         <span :style="{backgroundColor: customSelectorColor}"></span>
         <p>Custom</p>
       </button>
@@ -29,7 +41,8 @@
         :color="customSelectorColor === 'multiColor' ? defaultForMultiColor : customSelectorColor"
         :visible-formats="['hex', 'rgb']"
         default-format="hex"
-        @color-change="updateColor">
+        @color-change="updateColor"
+        v-on-clickaway="away">
       </ColorPicker>
     </div>
   </div>
@@ -39,8 +52,10 @@
 import { mapActions, mapGetters } from 'vuex';
 import { ColorPicker } from 'vue-accessible-color-picker';
 import SvgIcon from '../svg-icon/';
+import { mixin as clickaway } from 'vue-clickaway';
 
 export default {
+  mixins: [ clickaway ],
   name: 'color-picker',
   components: {
     ColorPicker,
@@ -60,8 +75,17 @@ export default {
       'backgroundColor',
       'fontColor'
     ]),
+    ...mapGetters('poll', [
+      'presentationBackground',
+    ]),
     savedColor() {
       return this[this.colorId];
+    },
+    hasImageBackground() {
+      return !!this.presentationBackground;
+    },
+    isColorPickerDisabled() {
+      return this.colorId === 'backgroundColor' && this.hasImageBackground;
     }
   },
   props: {
@@ -95,6 +119,9 @@ export default {
         key: this.colorId,
         value: this.customSelectorColor
       });
+    },
+    away() {
+      this.isColorPickerVisible = false;
     }
   },
   mounted() {
@@ -214,6 +241,9 @@ export default {
   .vacp-color-picker {
     color: #000000;
   }
+}
+.disabled {
+  cursor: not-allowed;
 }
 ::v-deep .vacp-color-inputs {
   display: none;

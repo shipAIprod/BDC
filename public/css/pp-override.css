@@ -113,7 +113,7 @@ body {
   display: flex;
   align-items: center;
   padding-right: 20px;
-  flex: 1 1 auto;
+  flex: 4;
 }
 .poll__title {
   flex: 1 1 auto;
@@ -123,9 +123,10 @@ body {
   padding-bottom: .5em;
 }
 .poll__actions {
-  position: static;
-  transform: none;
+  display: flex;
+  justify-content: end;
   align-items: center;
+  flex: 1;
 }
 .poll__actions .btn-icon {
   border-radius: var(--elements-roundness);
