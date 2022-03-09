@@ -33,10 +33,12 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
   if (limit) {
     options.limit = limit;
   }
-  if (['US', 'CA'].includes(countryCode)) {
-    options.areaCode = areaCode;
-  } else {
-    options.contains = areaCode;
+  if (areaCode) {
+    if (['US', 'CA'].includes(countryCode)) {
+      options.areaCode = areaCode;
+    } else {
+      options.contains = areaCode;
+    }
   }
   client.availablePhoneNumbers(countryCode)[supportedCountries[countryCode].type].list(options, (err, data) => {
     if (!data || !data.length) return clb(list);
@@ -51,12 +53,12 @@ const getPhoneNumbersByAreaCode = (areaCode, countryCode, limit, clb) => {
   });
 };
 
-const buyPhoneNumber = async ({ phoneNumber, email, isTest }) => 
+const buyPhoneNumber = async ({ phoneNumber, email, isTest }) =>
   new Promise((y, n) => {
     if (isTest) {
       return y(null);
     }
-    
+
     client.incomingPhoneNumbers.create({
       friendlyName: `Ballot - ${email}`,
       smsUrl: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveSMS`,
