@@ -195,6 +195,7 @@ export default {
       }
       this.processing = 'email';
       try {
+        // @todo: Here, if signup returns that the user exists, then attempt sign in
         await this.signup({
           name: this.signUpName,
           email: this.signUpEmail.length ? this.signUpEmail : undefined,

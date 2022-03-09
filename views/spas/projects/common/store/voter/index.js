@@ -48,7 +48,7 @@ export default {
       return `${state.gamificationLinks.SocialSignIn}facebook`;
     },
     googleSignInLink(state) {
-      return `${state.gamificationLinks.SocialSignIn}google`;
+      return `${state.gamificationLinks.SocialSignIn}custom-google`;
     },
     microsoftSignInLink(state) {
       return `${state.gamificationLinks.SocialSignIn}microsoft`;
