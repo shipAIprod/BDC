@@ -223,11 +223,11 @@ export default {
     },
     googleSignIn() {
       this.processing = 'google';
-      window.location.href = this.googleSignInLink;
+      window.location.href = `${this.googleSignInLink}?accountName=${this.accountName}`;
     },
     microsoftSignIn() {
       this.processing = 'microsoft';
-      window.location.href = this.microsoftSignInLink;
+      window.location.href = `${this.microsoftSignInLink}?accountName=${this.accountName}`;
     }
   },
   async mounted() {
