@@ -24,6 +24,7 @@ export default new Vuex.Store({
     showingSignUp: false,
     showingSignUpCode: false,
     showingSignUpIncorrectCode: false,
+    showingLogin: false,
     signUpName: '',
     signUpEmail: '',
     sidebarOpen: false,
@@ -475,6 +476,9 @@ export default new Vuex.Store({
     },
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
+    },
+    showLogin(state, isShowing) {
+      state.showingLogin = isShowing;
     },
     setAdmin(state, value) {
       state.isAdmin = value;
@@ -1054,6 +1058,8 @@ export default new Vuex.Store({
       
       if (name) {
         return dispatch('signUpUser', { name, email, avatar, bio, phone, facebookUrl, title });
+      } else if (!state.visualSettings.publicMode) {
+        return commit('showLogin', true);
       } else {
         return commit('showSignUp', true);
       }
