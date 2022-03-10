@@ -1052,6 +1052,7 @@ export default new Vuex.Store({
               console.log('unable to update user');
             }
           }
+          commit('showLogin', false);
           return dispatch('initChat');
         }
       }
