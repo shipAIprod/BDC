@@ -5,7 +5,7 @@
         <form ref="loginForm" @submit="submit">
           <h4>Login</h4>
           
-          <transition name="fade" mode="out-in">
+          <div>
             <label for="loginExternalId">Login ID</label>
             <input
               ref="loginExternalId"
@@ -16,7 +16,7 @@
               v-model="externalId"
               required
             />
-          </transition>
+          </div>
 
           <button type="submit" :disabled="processing" aria-label="Login">
             <span class="spinner" v-if="processing">
