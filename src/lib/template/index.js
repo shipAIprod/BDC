@@ -95,7 +95,7 @@ export const getGamificationLinks = (accountName) => ({
   resetPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/reset`,
   forgotPasswordTemplate: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/forgot-password`,
   forgotPassword: `${process.env.AWS_API_GW_CTRL_API_URL}/password/forgot`,
-  SocialSignIn: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/`,
+  socialSignIn: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/signin/`,
   refreshToken: `${process.env.AUTH_API_URL}/${process.env.AWS_SERVERLESS_STAGE}/authentication/refresh/`,
   voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
   voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`

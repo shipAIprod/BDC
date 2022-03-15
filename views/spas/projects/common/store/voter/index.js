@@ -45,13 +45,13 @@ export default {
       return !(state.gamify && !state.skipAuthentication && !state.isAuthenticated);
     },
     facebookSignInLink(state) {
-      return `${state.gamificationLinks.SocialSignIn}facebook`;
+      return `${state.gamificationLinks.socialSignIn}facebook`;
     },
     googleSignInLink(state) {
-      return `${state.gamificationLinks.SocialSignIn}custom-google`;
+      return `${state.gamificationLinks.socialSignIn}google`;
     },
     microsoftSignInLink(state) {
-      return `${state.gamificationLinks.SocialSignIn}microsoft`;
+      return `${state.gamificationLinks.socialSignIn}microsoft`;
     }
   },
   mutations: {
@@ -275,7 +275,7 @@ export default {
       commit('setName', '');
       commit('setView', 'signup');
     },
-    async getGameSettings ({ commit, state }) {
+    async getGameSettings({ commit, state }) {
       try {
         const {
           data: {
@@ -284,7 +284,7 @@ export default {
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
-            accountName: accountName
+            accountName
           }
         });
         commit('setGamify', gamify);

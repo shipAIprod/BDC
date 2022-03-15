@@ -34,20 +34,23 @@ export const getByAccountName = async (req, res, next) => {
   }
 };
 
-export function getByUserId(req, res, next) {
-  User.findOne({
-    where: {
-      userId: req.user.id
-    },
-    include: [{
-      model: EndpointSetting
-    }]
-  })
-  .then((data) => {
-    req.gamify = getGamificationSetting(data);
+export const getByUserId = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    req.gamify = getGamificationSetting(await User.findOne({
+      where: {
+        userId
+      },
+      include: [{
+        model: EndpointSetting
+      }]
+    }));
     next();
-  })
-  .catch((err) =>
-    res.status(400).end()
-  );
-}
+  } catch (e) {
+    next(e);
+  }
+};

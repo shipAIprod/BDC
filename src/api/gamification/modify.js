@@ -1,32 +1,31 @@
+import { body as checkBody } from 'express-validator';
 import controls from '../../controllers/gamification';
 import BallotError from '../../lib/errors/BallotError';
+import handleValidationErrors from '../../lib/handleValidationErrors';
 
-const enable = async (req, res, next) => {
-  try {
-    const {
-      body: {
-        state
-      },
-      user: {
-        id: userId
-      }
-    } = req;
-    if (typeof state !== 'boolean') {
-      throw new BallotError({
-        id: 'ENABLE_GAME',
-        message: 'Missing parameters',
-        statusCode: 400
+const enable = [
+  checkBody('state').isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          state
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      await controls.enable({
+        gamify: state,
+        userId
       });
+      res.sendStatus(200);
+    } catch (e) {
+      next(e);
     }
-    await controls.enable({
-      gamify: state,
-      userId
-    });
-    res.sendStatus(200);
-  } catch (e) {
-    next(e);
   }
-};
+];
 
 const leaderboardEnable = (req, res) => {
   if (typeof req.body.state !== 'boolean') {
