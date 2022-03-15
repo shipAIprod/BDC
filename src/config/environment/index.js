@@ -23,7 +23,7 @@ const base = {
 
   jwt: {
     secret: process.env.JWT_SECRET,
-    issuer: 'excitem.com',
+    issuer: 'digitaljoy.media',
     expires: '2h',
   },
 };

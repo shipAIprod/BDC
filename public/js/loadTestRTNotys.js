@@ -69,7 +69,7 @@ var loadTest = (function() {
 
   function sendRequest() {
     var optionId = envParams[env].optionIds[Math.floor(Math.random() * envParams[env].optionIds.length)];
-    $.post('https://' + envParams[env].domain + '.excitem.com/api/' + testParams.requestEndpoint, {
+    $.post('https://' + envParams[env].domain + '.digitaljoy.media/api/' + testParams.requestEndpoint, {
       pollId: envParams[env].pollId,
       id: optionId,
       userCookie: uuidv4(),
