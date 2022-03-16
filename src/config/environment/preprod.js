@@ -14,6 +14,6 @@ module.exports = {
       secret: process.env.JWT_SECRET,
       expires: '1d',
     },
-    registrationLink: 'https://pollpre.digitaljoy.media/s/api/v1/registration/signup',
+    registrationLink: 'https://engagepre.digitaljoy.media/s/api/v1/registration/signup',
     passwordResetLink: 'http://pollpre.digitaljoy.media/password/reset/',
   };

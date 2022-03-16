@@ -9,19 +9,19 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Swift Polling" />
   <Description DefaultValue="Insert your poll results directly into your slide" />
-  <IconUrl DefaultValue="https://pollqa.digitaljoy.media/s/static/img/swift-ppt-32.png" />
-  <HighResolutionIconUrl DefaultValue="https://pollqa.digitaljoy.media/s/static/img/swift-ppt-64.png"/>
+  <IconUrl DefaultValue="https://engageqa.digitaljoy.media/s/static/img/swift-ppt-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://engageqa.digitaljoy.media/s/static/img/swift-ppt-64.png"/>
   <SupportUrl DefaultValue="https://support.excitem.com/" />
   <AppDomains>
-    <AppDomain>https://poll.digitaljoy.media</AppDomain>
-    <AppDomain>https://pollqa.digitaljoy.media</AppDomain>
+    <AppDomain>https://engage.digitaljoy.media</AppDomain>
+    <AppDomain>https://engageqa.digitaljoy.media</AppDomain>
     <AppDomain>https://digitaljoy.media</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Presentation" />
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://pollqa.digitaljoy.media/s/api/v1/ppt/authorization" />
+    <SourceLocation DefaultValue="https://engageqa.digitaljoy.media/s/api/v1/ppt/authorization" />
     <RequestedWidth>900</RequestedWidth>
     <RequestedHeight>500</RequestedHeight>
   </DefaultSettings>
