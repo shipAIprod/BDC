@@ -11,9 +11,9 @@ const bucketsByType = {
   optionImage: 'ballot-upload',
   tweetImage: 'ballot-upload',
   logo: 'ballot-upload',
-  'stay-tuned': 'static.excitem.com',
-  background: 'static.excitem.com',
-  headerImage: 'static.excitem.com'
+  'stay-tuned': 'static.digitaljoy.media',
+  background: 'static.digitaljoy.media',
+  headerImage: 'static.digitaljoy.media'
 };
 
 const s3 = new AWS.S3();
