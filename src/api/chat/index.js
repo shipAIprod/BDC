@@ -465,6 +465,7 @@ export const createUser = [
   checkBody('email').isEmail().normalizeEmail(),
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
   checkBody('sponsor').optional().isBoolean().toBoolean(),
+  checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -478,12 +479,13 @@ export const createUser = [
           email,
           name,
           sponsor,
+          avatarUrl,
           externalId
         },
         file
       } = req;
       let avatar = (file || {}).key;
-      avatar = (avatar) ? getAvatarURL(avatar) : undefined;
+      avatar = (avatarUrl) ? avatarUrl : (avatar) ? getAvatarURL(avatar) : undefined;
       const userId = utils.uuidv4();
       await chatLib.setUserMeta({
         userId,
@@ -516,6 +518,7 @@ export const updateUser = [
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
   checkBody('sponsor').optional().isBoolean().toBoolean(),
   checkBody('avatarUpdated').optional().isBoolean().toBoolean(),
+  checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -534,12 +537,13 @@ export const updateUser = [
           name,
           sponsor,
           externalId,
-          avatarUpdated
+          avatarUpdated,
+          avatarUrl
         },
         file
       } = req;
       let avatar = (file || {}).key;
-      avatar = avatarUpdated ? avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
+      avatar = avatarUpdated ? (avatarUrl) ? avatarUrl : avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
       await chatLib.setUserMeta({
         chatId,
         userId,
