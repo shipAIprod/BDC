@@ -4,12 +4,12 @@
     <div class="form">
       <div class="img"></div>
       <form ref="signUpForm">
-        <div>
+        <div v-if="emailFormType === 'signUp'">
           <h2 v-if="group === 'bbl'">Welcome to Ford <span>Gameday Trivia</span>!</h2>
           <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
           </label>
           <input
-            v-if="formFields.includes('name')"
+            v-if="!gameAuthMethods.passwordFree && formFields.includes('name')"
             ref="signUpName"
             type="text"
             pattern="\S(?:\s*\S){0}.*\S"
@@ -61,19 +61,86 @@
             required
           />
         </div>
-        <button class="email" v-if="gameAuthMethods.email" :disabled="processing.length" @click.prevent="submit">
+        <div v-if="emailFormType === 'signIn'">
+          <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
+          <input
+            v-if="formFields.includes('email')"
+            type="text"
+            autocomplete="email"
+            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+            title="Email address must be valid"
+            id="signUpEmail"
+            name="email"
+            placeholder="Email Address"
+            v-model="signUpEmail"
+            required
+          />
+
+          <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">Password</label>
+          <input
+            v-if="!gameAuthMethods.passwordFree"
+            type="password"
+            autocomplete="password"
+            id="signUpPassword"
+            name="password"
+            placeholder="Password"
+            v-model="signUpPassword"
+            required
+          />
+        </div>
+        <div v-if="emailFormType === 'passwordForgot'">
+          <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
+          <input
+            v-if="formFields.includes('email')"
+            type="text"
+            autocomplete="email"
+            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+            title="Email address must be valid"
+            id="signUpEmail"
+            name="email"
+            placeholder="Email Address"
+            v-model="signUpEmail"
+            required
+          />
+        </div>
+        <div v-if="emailFormType === 'passwordReset'">
+          <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">New Password</label>
+          <input
+            v-if="!gameAuthMethods.passwordFree"
+            type="password"
+            autocomplete="password"
+            id="signUpPassword"
+            name="password"
+            placeholder="Password"
+            v-model="signUpPassword"
+            required
+          />
+          <label for="signUpConfirmPassword" v-if="!gameAuthMethods.passwordFree">Confirm Password</label>
+          <input
+            v-if="!gameAuthMethods.passwordFree"
+            type="password"
+            autocomplete="password"
+            id="signUpConfirmPassword"
+            name="password"
+            placeholder="Password"
+            v-model="signUpConfirmPassword"
+            required
+          />
+        </div>
+        <button class="email" v-if="gameAuthMethods.email" :disabled="processing.length > 0" @click.prevent="emailFormSubmit">
           <span class="icon">
             <fa-icon
-              :icon="processing === 'email' ? 'spinner' : 'envelope'"
+              :icon="processing.includes('email') || processing.includes('password') ? 'spinner' : 'envelope'"
               size="1x"
-              :spin="processing === 'email' ? true : false"
+              :spin="processing.includes('email') || processing.includes('password') ? true : false"
             />
           </span>
-          Join with Email
+          {{formSubmitButtonText}}
         </button>
+        <span v-if="!gameAuthMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span><span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" >Register</a></span><span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
         <hr />
         <div>
-          <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length" @click.prevent="facebookSignIn">
+          <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length > 0" @click.prevent="facebookSignIn">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'facebook' ? 'spinner' : ['fab', 'facebook']"
@@ -83,7 +150,7 @@
             </span>
             Join with Facebook
           </button>
-          <button class="google" v-if="gameAuthMethods.google" :disabled="processing.length" @click.prevent="googleSignIn">
+          <button class="google" v-if="gameAuthMethods.google" :disabled="processing.length > 0" @click.prevent="googleSignIn">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'google' ? 'spinner' : ['fab', 'google']"
@@ -93,7 +160,7 @@
             </span>
             Join with Google
           </button>
-          <button class="microsoft" v-if="gameAuthMethods.microsoft" :disabled="processing.length" @click.prevent="microsoftSignIn">
+          <button class="microsoft" v-if="gameAuthMethods.microsoft" :disabled="processing.length > 0" @click.prevent="microsoftSignIn">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'microsoft' ? 'spinner' : ['fab', 'microsoft']"
@@ -113,6 +180,7 @@
 
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import Vue from 'vue';
+import { v4 as uuidv4 } from 'uuid';
 
 export default {
   name: 'SignUp',
@@ -120,7 +188,8 @@ export default {
   },
   data() {
     return {
-      processing: false
+      processing: '',
+      emailFormType: 'signIn'
     }
   },
   computed: {
@@ -130,8 +199,10 @@ export default {
       'name',
       'email',
       'password',
+      'confirmPassword',
       'birthday',
-      'accountName'
+      'accountName',
+      'resetToken'
     ]),
     ...mapState('poll', [
       'group'
@@ -141,6 +212,21 @@ export default {
       'googleSignInLink',
       'microsoftSignInLink'
     ]),
+    formSubmitButtonText() {
+      let text = 'Join with Email';
+      switch(this.emailFormType) {
+        case 'signUp':
+          text = 'Sign Up';
+          break;
+        case 'passwordForgot':
+          text = 'Submit';
+          break;
+        case 'passwordReset':
+          text = 'Reset';
+          break;
+      }
+      return text;
+    },
     signUpName: {
       get() {
         return this.name;
@@ -165,6 +251,14 @@ export default {
         this.setPassword(value);
       }
     },
+    signUpConfirmPassword: {
+      get() {
+        return this.confirmPassword;
+      },
+      set(value) {
+        this.setConfirmPassword(value);
+      }
+    },
     signUpBirthday: {
       get() {
         return this.birthday;
@@ -177,41 +271,163 @@ export default {
       return this.group === 'bbl' ? `Enter the username <br> you entered in the prior step.` : 'Name';
     }
   },
+  watch: {
+    resetToken(token) {
+      if (token) {
+        this.emailFormType = 'passwordReset';
+      }
+    }
+  },
   methods: {
     ...mapMutations('voter', [
       'setRegistrationType',
       'setName',
       'setEmail',
       'setPassword',
+      'setConfirmPassword',
       'setBirthday'
     ]),
     ...mapActions('voter', [
-      'signup'
+      'signup',
+      'signin',
+      'forgotPassword',
+      'resetPassword',
+      'getResetToken'
     ]),
-    async submit(e) {
-      e.preventDefault();
+    emailFormSubmit() {
+      switch(this.emailFormType) {
+        case 'signIn':
+          if (this.gameAuthMethods.passwordFree) {
+            return this.emailSignUp();
+          } else {
+            return this.emailSignIn();
+          }
+        case 'signUp':
+          return this.emailSignUp();
+        case 'passwordForgot':
+          return this.passwordForgot();
+        case 'passwordReset':
+          return this.passwordReset();
+      }
+    },
+    async emailSignIn() {
       if (!this.$refs.signUpForm.checkValidity() || this.processing.length) {
         return;
       }
-      this.processing = 'email';
+      this.processing = 'emailSignIn';
       try {
-        // @todo: Here, if signup returns that the user exists, then attempt sign in
-        await this.signup({
-          name: this.signUpName,
+        await this.signin({
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.signUpPassword.length ? this.signUpPassword : undefined,
-          birthday: this.signUpBirthday.length ? this.signUpBirthday : undefined,
-          accountName: this.accountName
         });
-        this.processing = false;
+        this.processing = '';
         window.parent.postMessage({
           auth: true
         }, '*');
       } catch (e) {
-        this.processing = false;
+        this.processing = '';
+        Vue.notify({
+          group: 'general',
+          title: 'Sign In failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
+    },
+    generatePassword(length = 30) {
+      let result = '';
+      const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()+_?><:}{|~,./;`[]-=';
+      const setLength = characters.length;
+      for (let i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * setLength));
+      }
+      return result;
+    },
+    async emailSignUp() {
+      if (this.processing.length || (this.gameAuthMethods.passwordFree && !this.signUpEmail.length) || !this.$refs.signUpForm.checkValidity()) {
+        return;
+      }
+      this.processing = 'emailSignUp';
+      try {
+        await this.signup({
+          name: this.gameAuthMethods.passwordFree ? uuidv4() : this.signUpName,
+          email: this.signUpEmail.length ? this.signUpEmail : undefined,
+          password: this.gameAuthMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
+          birthday: this.gameAuthMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,
+          accountName: this.accountName
+        });
+        this.processing = '';
+        window.parent.postMessage({
+          auth: true
+        }, '*');
+      } catch (e) {
+        this.processing = '';
         Vue.notify({
           group: 'general',
           title: 'Signup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
+    },
+    async passwordForgot() {
+      if (!this.$refs.signUpForm.checkValidity() || this.processing.length) {
+        return;
+      }
+      this.processing = 'passwordForgot';
+      try {
+        await this.forgotPassword({
+          email: this.signUpEmail.length ? this.signUpEmail : undefined,
+          accountName: this.accountName
+        });
+        this.processing = '';
+        Vue.notify({
+          group: 'general',
+          title: 'Forgot Password',
+          type: 'success',
+          text: 'Please check your email for further instructions.',
+          duration: 15000
+        });
+      } catch (e) {
+        this.processing = '';
+        Vue.notify({
+          group: 'general',
+          title: 'Forgot password failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
+    },
+    async passwordReset() {
+      if (!this.$refs.signUpForm.checkValidity() || this.processing.length) {
+        return;
+      }
+      if (this.signUpPassword !== this.signUpConfirmPassword) {
+        return;
+      }
+      this.processing = 'passwordReset';
+      try {
+        await this.resetPassword({
+          password: this.signUpPassword,
+          token: this.resetToken
+        });
+        this.processing = '';
+        this.emailFormType = 'signIn';
+        Vue.notify({
+          group: 'general',
+          title: 'Reset Password',
+          type: 'success',
+          text: 'Your password has been reset, please login',
+          duration: 15000
+        });
+      } catch (e) {
+        this.processing = '';
+        Vue.notify({
+          group: 'general',
+          title: 'Reset password failed',
           type: 'error',
           text: e.message.replace(`${e.name}:`, ''),
           duration: 5000
@@ -233,6 +449,7 @@ export default {
   },
   async mounted() {
     this.$refs.signUpName && this.$refs.signUpName.focus();
+    await this.getResetToken();
   }
 }
 </script>

@@ -93,7 +93,6 @@ export default {
       'WEBStoryLinkURL'
     ]),
     ...mapState('voter', [
-      'authType',
       'view'
     ]),
     ...mapGetters('poll', [

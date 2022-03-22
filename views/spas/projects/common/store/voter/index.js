@@ -12,6 +12,7 @@ export default {
     email: '',
     name: localStorage.getItem('name'),
     password: '',
+    confirmPassword: '',
     birthday: '',
     avatar: '',
     authType: localStorage.getItem('authType'),
@@ -20,6 +21,7 @@ export default {
     voterId: localStorage.getItem('voterId'),
     externalToken: null,
     authorizationToken: localStorage.getItem('authorization_token'),
+    resetToken: '',
     isAuthenticated: false,
     showAuthHeader: false, // @todo make this configurable - will be false for BBL
     view: 'poll',
@@ -63,6 +65,9 @@ export default {
       state.authorizationToken = token;
       localStorage.setItem('authorization_token', token);
     },
+    setResetToken(state, token) {
+      state.resetToken = token;
+    },
     setVoterId(state, voterId) {
       state.voterId = voterId;
       localStorage.setItem('voterId', voterId);
@@ -76,6 +81,9 @@ export default {
     },
     setPassword(state, password) {
       state.password = password;
+    },
+    setConfirmPassword(state, password) {
+      state.confirmPassword = password;
     },
     setBirthday(state, date) {
       state.birthday = date;
@@ -222,6 +230,79 @@ export default {
           name
         });
       } catch (e) {
+        throw new Error(e);
+      }
+    },
+    async signin({ state, commit, rootState, dispatch }, {
+      email,
+      password
+    }) {
+      try {
+        const {
+          data: {
+            authorization_token: authorizationToken,
+            id: voterId,
+            errorMessage
+          }
+        } = await axios.post(state.gamificationLinks.voterSignIn, {
+          email,
+          password
+        });
+        if (errorMessage) {
+          commit('setError', errorMessage);
+          throw new Error(state.errorMessage);
+        }
+        dispatch('initAuthorizedState', {
+          authorizationToken,
+          voterId,
+          name: ''
+        });
+      } catch (e) {
+        Sentry.captureException(e);
+        throw new Error(e);
+      }
+    },
+    async forgotPassword({ state, commit, rootState, dispatch }, {
+      email,
+      accountName
+    }) {
+      try {
+        const {
+          data: {
+            errorMessage
+          }
+        } = await axios.post(state.gamificationLinks.forgotPassword, {
+          email,
+          accountName
+        });
+        if (errorMessage) {
+          commit('setError', errorMessage);
+          throw new Error(state.errorMessage);
+        }
+      } catch (e) {
+        Sentry.captureException(e);
+        throw new Error(e);
+      }
+    },
+    async resetPassword({ state, commit, rootState, dispatch }, {
+      password,
+      token
+    }) {
+      try {
+        const {
+          data: {
+            errorMessage
+          }
+        } = await axios.put(state.gamificationLinks.resetPassword, {
+          password,
+          token
+        });
+        if (errorMessage) {
+          commit('setError', errorMessage);
+          throw new Error(state.errorMessage);
+        }
+      } catch (e) {
+        Sentry.captureException(e);
         throw new Error(e);
       }
     },
@@ -391,6 +472,15 @@ export default {
       if (queryToken) {
         commit('setAuthorizationToken', queryToken);
         commit('setAuthType', 'social');
+        return true;
+      }
+      return false;
+    },
+    getResetToken({ commit }) {
+      const params = new URLSearchParams(window.location.search);
+      const queryToken = params.get('resetToken');
+      if (queryToken) {
+        commit('setResetToken', queryToken);
         return true;
       }
       return false;
