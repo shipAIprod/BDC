@@ -6,6 +6,14 @@
           <h4>Login</h4>
           
           <div>
+            <div class="notification" v-if="showingExternalIdIncorrectCode">
+              <Notification
+                message="Incorrect login ID. Please try again."
+                :icon="['fas', 'exclamation-circle']"
+                type="error"
+              />
+            </div>
+
             <label for="loginExternalId">Login ID</label>
             <input
               ref="loginExternalId"
@@ -35,16 +43,25 @@
 </template>
 
 <script>
-import { mapActions, mapMutations } from 'vuex';
+import { mapActions, mapGetters, mapMutations } from 'vuex';
+
+import Notification from '@/components/Notification';
 
 export default {
   name: 'Login',
+  components: {
+    Notification
+  },
   data() {
     return {
-      processing: false
+      processing: false,
+      showingExternalIdIncorrectCode: false
     }
   },
   computed: {
+    ...mapGetters([
+      'userByExternalId'
+    ]),
     externalId: {
       get() {
         return this.$store.state.externalId;
@@ -67,10 +84,16 @@ export default {
         return;
       }
 
-      this.setExternalId(this.externalId);
-      this.processing = true;
-      await this.loginUser({});
-      this.processing = false;
+      const user = this.userByExternalId(this.externalId);
+      if (user) {
+        this.showingExternalIdIncorrectCode = false;
+        this.setExternalId(this.externalId);
+        this.processing = true;
+        await this.loginUser({});
+        this.processing = false;
+      } else {
+        this.showingExternalIdIncorrectCode = true;
+      }
     }
   },
   mounted() {
