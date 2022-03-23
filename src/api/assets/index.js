@@ -21,7 +21,7 @@ const rawReq = Request.defaults({ encoding: null });
 const s3 = new AWS.S3();
 const buckets = {
   poll: 'ballot-upload',
-  template: 'static.digitaljoy.media'
+  template: 'static.excitem.com'
 };
 
 const bucketAssoc = {
