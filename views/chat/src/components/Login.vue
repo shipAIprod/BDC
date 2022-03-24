@@ -69,7 +69,7 @@ export default {
       set(value) {
         this.setExternalId(value);
       }
-    },
+    }
   },
   methods: {
     ...mapMutations([
