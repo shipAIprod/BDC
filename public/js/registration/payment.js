@@ -293,7 +293,7 @@ function updateUserData (paymentData) {
 function definePaymentHandler () {
   handler = StripeCheckout.configure({
     key: StripeKey,
-    name: 'Swift By ExciteM',
+    name: 'Digital Joy Engage',
     token: function (paymentData) {
       console.log(paymentData);
       updateUserData(paymentData);

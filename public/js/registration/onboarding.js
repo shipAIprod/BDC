@@ -123,7 +123,7 @@ function createDemoPoll() {
       "scheduledStart": null,
       "scheduledStop": null,
       "options": [{ "text": "Getting lots done!" }, { "text": "I'm hanging in there" }, { "text": "...it's going" }],
-      "textReply": "Thank you for your vote. Powered by swiftpolling.com",
+      "textReply": "Thank you for your vote. Powered by Digital Joy",
       "sources": { "SMS": true, "WEB": true },
       "voteLimit": 1,
       "WEB": { "selectedTemplate": "generalActionnews", "selectedBackground": "none", "widgetVoting": true, "includeStoryLink": false, "includeNextPollLink": false, "storyLinkURL": null, "storyLinkText": null, "storyLinkImage": null, "resultsEnabled": true, "showCorrectOption": false, "nextLinkButtonTitle": null, "nextType": "none", "nextPollId": null, "correctOptionId": null, "correctOptionPoints": null, "resultPageText": "Results", "onPollClosing": null, "callToActionText": "", "callToActionSelectedBackground": "none" },

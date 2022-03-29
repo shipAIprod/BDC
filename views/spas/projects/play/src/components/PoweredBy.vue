@@ -2,8 +2,8 @@
   <section class="swpoll-footer">
     <div class="swpoll-powered">
       <p>Powered by</p>
-      <a href="https://swift.excitem.com" target="_blank">
-        <img alt="Swift" src="./../assets/swift-wh.svg" />
+      <a href="https://digitaljoy.media" target="_blank">
+        <img alt="Digital Joy" src="./../assets/digitaljoy-dark-theme.svg" />
       </a>
     </div>
   </section>
@@ -28,22 +28,23 @@ export default {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  opacity: .5;
+  opacity: 0.8;
 
   p {
     font-weight: 400;
     margin: 0;
-    line-height: 1.1em;
+    line-height: 1.3em;
     font-size: 10px;
 
     & + a img {
-      margin-left: 6px;
+      width: 75px;
+      margin-left: 8px;
     }
   }
 
   a {
     display: inline-block;
-    line-height: 0.9em;
+    line-height: 0.5em;
   }
 
   img {
