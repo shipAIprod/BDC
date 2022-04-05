@@ -792,10 +792,19 @@ export const remove = async (req, res, next) => {
     const {
       data: {
         user: {
-          id: userId
+          id: userId,
+          email
         }
       }
     } = req;
+    await track({
+      event_type: 'remove_user',
+      user_id: email,
+      user_properties: {
+        userId,
+        deleted: true
+      }
+    });
     res.sendStatus(200);
     await adminDeleteUserController.process(userId);
   } catch (e) {

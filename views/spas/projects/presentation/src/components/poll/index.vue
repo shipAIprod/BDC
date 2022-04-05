@@ -26,8 +26,10 @@
         </div>
         <div class="ex-poll-headcopy">
           <div v-if="pollId && type === 'poll' && !hideResults && showAudience" class="total-votes">
-            <svg-icon icon="audience"></svg-icon>
-            <span>{{ totalVotes }}</span>
+            <svg-icon icon="audience" :color="fontColor"></svg-icon>
+            <span :style="{ color: fontColor }">
+              {{ totalVotes }}
+            </span>
           </div>
           <h2 v-if="pollId" :style="{
             color: fontColor !== 'multiColor' && fontColor || type === 'wordCloud' && wcThemeColorCode || type === 'qa' && qaThemeColorCode || '#000000',
@@ -41,17 +43,22 @@
           <img :src="logo" alt="User Logo" />
         </div>
       </div>
-      <div v-if="pollId && type === 'poll'" class="ex-poll-answers"
+      <div v-if="pollId && type === 'poll' && vizualizationType === 'bar'" class="ex-poll-answers"
        :class="{
         'ex-poll-answers-dense': multiAnswer === 'dense',
         'ex-poll-answers-denser': multiAnswer === 'denser'
         }">
-        <template v-for="(option, index) in options">
-          <poll-answer :overlayMode="!!presentationBackground"
-                       :multiAnswer="multiAnswer"
-                       :key="option.id" :index="index + 1" :data="option" />
+        <template v-for="(option, index) in options" >
+          <poll-answer
+            :overlayMode="!!presentationBackground"
+            :multiAnswer="multiAnswer"
+            :key="option.id" :index="index + 1" :data="option"
+          />
         </template>
       </div>
+      <pie-chart
+        v-if="pollId && type === 'poll' && vizualizationType === 'donut'"
+      />
       <word-cloud
         v-if="pollId && type === 'wordCloud'"
         :overlayMode="!!presentationBackground"
@@ -73,6 +80,7 @@ import SvgIcon from '../svg-icon';
 import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
 import QuestionsAnswer from '../qa';
+import PieChart from '../pie-chart';
 
 export default {
   name: 'poll',
@@ -80,7 +88,8 @@ export default {
     SvgIcon,
     PollAnswer,
     WordCloud,
-    QuestionsAnswer
+    QuestionsAnswer,
+    PieChart
   },
   computed: {
     ...mapGetters([
@@ -90,11 +99,10 @@ export default {
       'wcThemeColorCode',
       'qaThemeColorCode',
       'hideResults',
-      'showAudience'
+      'showAudience',
+      'vizualizationType'
     ]),
-    ...mapGetters('poll', [
-      'pollId'
-    ]),
+    ...mapGetters('poll', ['pollId']),
     ...mapState({
       logo: (state) => state.user.logo,
       options: (state) => state.poll.options,

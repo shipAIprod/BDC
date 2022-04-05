@@ -8,7 +8,6 @@ import { isModerationEnabled } from '../../controllers/qa';
 import * as featureLib from '../../lib/features';
 import * as pollLib from '../../lib/poll';
 import BallotError from '../../lib/errors/BallotError';
-import track from '../../lib/providers/tracking';
 
 const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
   const params = {
@@ -225,33 +224,51 @@ export const getOpenFeedback = (req, res, next) => {
   next();
 };
 
-export const getListByPollId = (req, res) => {
-  const states = ['all', 'unread', 'starred', 'archived', 'profane'];
-  if (!req.pollId ||
-     !req.query.state ||
-     states.indexOf(req.query.state) === -1) {
-    return res.status(400).end();
-  }
-
-  const selector = {};
-  const refDateTime = req.query.refDateTime || 0;
-  if (req.query.state !== 'all') {
-    selector.selected = req.query.state;
-  }
-
-  // @todo: Migrate to SLS
-  getFeedback.list({
-    pollId: req.pollId,
-    properties: selector,
-    refDateTime,
-    order: 'latest'
-  }, (err, data) => {
-    if (err) {
-      console.error('Failed to get feedback list', err);
-      return res.status(500).end();
+/** @type {import('express').RequestHandler} */
+export const getListByPollId = async (req, res, next) => {
+  try {
+    const states = ['all', 'unread', 'starred', 'archived', 'profane'];
+    const {
+      pollId,
+      query: {
+        state,
+        checkModeration,
+        refDateTime = 0
+      }
+    } = req;
+    if (
+      !(pollId
+      && (
+        checkModeration
+        || (state && states.includes(state))
+      ))
+    ) {
+      return res.sendStatus(400);
     }
-    res.json(data.reverse());
-  });
+
+    const poll = await pollLib.get.byId(pollId);
+    const moderationEnabled = checkModeration === 'true' && poll.poll_setting.feedbackModerationEnabled;
+
+    const selector = {};
+
+    if (moderationEnabled) {
+      selector.selected = 'starred';
+    } else if (state !== 'all') {
+      selector.selected = state;
+    }
+
+    // @todo: Migrate to SLS
+    const list = await getFeedback.list({
+      pollId: pollId,
+      properties: selector,
+      refDateTime,
+      order: 'latest'
+    });
+
+    res.json(list.reverse());
+  } catch (err) {
+    next(err);
+  }
 };
 
 export const getCSV = async (req, res, next) => {

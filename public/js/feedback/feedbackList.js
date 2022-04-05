@@ -2,7 +2,7 @@ var FeedbackList = (function ($, uiSelectors, request) {
   var currentLength = 0;
 
   function clear() {
-    $(uiSelectors.FeedbackList).empty();
+    $(uiSelectors.feedbackList).empty();
     currentLength = 0;
   }
 

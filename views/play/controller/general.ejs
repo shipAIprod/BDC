@@ -583,6 +583,7 @@ function putPollContent() {
   setupQuestion();
   if (Poll.getNextLinkButtonText() && Poll.getNextLink()) {
     $('.btn-nextpoll').attr('href', Poll.getNextLink()).html(Poll.getNextLinkButtonText() + '<i class="icon-arrow"></i>').show();
+    $('body').addClass('show-results');
   } else {
     $('.btn-nextpoll').hide();
   }

@@ -73,6 +73,9 @@ export default {
     },
     isLoaded(state) {
       return state.loaded;
+    },
+    vizualizationType(state) {
+      return state.properties.chartType || 'bar';
     }
   },
   mutations: {
@@ -102,6 +105,9 @@ export default {
     },
     setLoaded(state, value) {
       state.loaded = value;
+    },
+    setVizualizationType(state, value) {
+      state.properties.chartType = value;
     }
   },
   actions: {
@@ -132,6 +138,9 @@ export default {
         typeof state.properties.showInstructions === 'undefined' &&
         commit('setProperty', { key: 'showInstructions', value: true }); // show instruction by default
         commit('setThemeColor');
+        if (!state.properties.chartType) {
+          commit('setProperty', { key: 'chartType', value: 'bar' });
+        }
       } catch (e) {
         throw new BallotError({
           message: e,

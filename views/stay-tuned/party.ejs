@@ -11,15 +11,14 @@
   <link href="static/css/style-staytuned.css" rel="stylesheet">
 </head>
 	
-<body>
+<body class="staytuned-party">
   <section class="staytuned staytuned-2">
     <div class="staytuned-msg">
       <h2>Stay Tuned</h2>
       <p></p>
     </div>
-          
-    <div class="bubbles"></div>
   </section>
+  <div class="bubbles"></div>
   <script>
     const colors = [
       '#FF616D', 
@@ -41,12 +40,11 @@
     };
 
     const [bubblesBlock] = document.getElementsByClassName('bubbles');
-    const bubblesCount = 400;
+    const bubblesCount = 15;
     const randomColors = [];
 
     for (let i = 0; i < bubblesCount; i++) {
       const bubble = getBubbleElement();
-
       bubblesBlock.append(bubble);
     }
   </script>
