@@ -571,6 +571,19 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
   }
 };
 
+export const getUserHeaderImages = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      }
+    } = req;
+    res.json(await assetLib.getUserHeaderImages(userId));
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const getPlan = async (req, res, next) => {
   try {
     const {

@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import { get } from 'lodash';
 
 import User from '../../models/user';
 import Poll from '../../models/poll';
@@ -234,18 +235,16 @@ export const byIdAndUserId = async (pollId, userId) => {
       ]
     });
 
-    const poll = pollData.toJSON();
-
-    if (!poll) throw new BallotError({
+    if (!pollData) throw new BallotError({
       id: 'POLL_BY_ID_AND_USER_ID',
       message: 'Poll not found',
       statusCode: 404
     });
 
-    if (poll.poll_setting.WEBVotingEnabled) {
-      const type = await getWebTemplateClass(poll);
+    const poll = pollData.toJSON();
 
-      poll.poll_setting.WEBTemplateType = type;
+    if (poll.poll_setting.WEBVotingEnabled) {
+      poll.poll_setting.WEBTemplateType = await getWebTemplateClass(poll);
     }
 
     return poll;
@@ -386,18 +385,20 @@ export const paginatedList = async ({ userId, page, limit, filter, question }) =
 
     if (!polls.length) return [];
 
-    for (const poll of polls) {
-      const votePercentages = await getVotePercentages(poll.id);
+    const percentages = await Promise.all(
+      polls.map((poll) =>
+        getVotePercentages (poll.id)
+          .then((res) => get(res, 'Item.Overall', {}))
+      )
+    );
 
-      let sum = 0;
-      if (votePercentages && votePercentages.Item && votePercentages.Item.Overall) {
-        for (const item in votePercentages.Item.Overall) {
-          if (!votePercentages.Item.Overall.hasOwnProperty(item)) continue;
-          sum += votePercentages.Item.Overall[item];
-        }
-      }
+    for (const index in percentages) {
+      const percentage = percentages[index];
 
-      poll.dataValues.voteCount = sum;
+      polls[index].dataValues.voteCount = Object.keys(percentage).reduce((sum, key) =>
+        percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
+        0
+      );
     }
 
     return polls;

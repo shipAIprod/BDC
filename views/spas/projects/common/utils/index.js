@@ -1,4 +1,7 @@
 /* eslint-disable */
+import { getLocalStorage } from './storage';
+
+const localStorage = getLocalStorage();
 
 const getQueryParam = (name, url) => {
   if (!url) url = window.location.href;

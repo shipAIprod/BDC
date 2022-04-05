@@ -69,6 +69,7 @@ export const pollSettings = async (data) => {
         WEBStoryLinkText: WEB.storyLinkText,
         WEBStoryLinkImage: WEB.storyLinkImage,
         WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
+        WEBHeaderImageURI: WEB.selectedHeaderImage,
         WEBNextPollId: WEB.nextPollId,
         WEBNextType: WEB.nextType,
         fontId: WEB.fontId,

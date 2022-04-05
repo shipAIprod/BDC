@@ -9,6 +9,15 @@
   </div>
 </section>
 
+<section class="option-text-message">
+  <div class="option-text-message-inner">
+    <div class="message">
+      <p></p>
+      <a href="#" class="btn btn-primary close-option-text-blob-modal">ok</a>
+    </div>
+  </div>
+</section>
+
 <div class="header-template">
   <div class="grid-head">
     <div class="topnav">
@@ -40,13 +49,17 @@
         captchaEnabled  = JSON.parse('<%- captchaEnabled %>'),
         audienceQaEnabled = '<%- audienceQaEnabled %>',
         audienceQaLink = '<%- audienceQaLink %>',
-        isFreeAccount = '<%- isFreeAccount %>';
+        isFreeAccount = '<%- isFreeAccount %>',
+        webSocketURL = '<%- webSocketURL %>';
+        console.log('webSocketURL', webSocketURL);
 </script>
-<script src="socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reconnecting-websocket/1.0.0/reconnecting-websocket.js"></script>
 <script src="static/js/lib/fastclick.js"></script>
 <script src="static/js/lib/noty.min.js" type="text/javascript"></script>
 <script src="https://polyfill.io/v3/polyfill.min.js?features=Promise%2CObject.assign%2CString.prototype.includes%2CNumber.isNaN"></script>
 <script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/linkifyjs@3.0.3/dist/linkify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/linkify-html@3.0.3/dist/linkify-html.min.js"></script>
 <script src="https://browser.sentry-cdn.com/5.6.3/bundle.min.js" integrity="sha384-/Cqa/8kaWn7emdqIBLk3AkFMAHBk0LObErtMhO+hr52CntkaurEnihPmqYj3uJho" crossorigin="anonymous"></script>
 <script src="//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js"></script>
 <script src="static/js/lib/bootstrap.min.js"></script>

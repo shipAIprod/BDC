@@ -39,23 +39,11 @@ var PollUI = (function($, PollS, uiSelectors) {
   function initHeader() {
     var header = getParameterByName('h');
     $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + activeLinkParams);
-    Number(header) === 1 && showHeader();
-  }
-
-  function showHeader() {
-    $('.header-template').show();
-    $('body').addClass('has-header');
-  }
-
-  function hideHeader() {
-    $('.header-template').hide();
-    $('body').removeClass('has-header');
-  }
-
-  function initHeader() {
-    var header = getParameterByName('h');
-    $('.go-to-audienceQa').attr('href', audienceQaLink + '?' + activeLinkParams);
-    Number(header) === 1 && showHeader();
+    if (Number(header) === 1) {
+      showHeader();
+    } else {
+      hideHeader();
+    }
   }
 
   return {

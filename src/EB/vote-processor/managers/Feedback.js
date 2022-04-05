@@ -1,163 +1,207 @@
+const { isNaN } = require('lodash');
+const Sentry = require('@sentry/node');
+
 const docClient = require('../helpers/DDBConnection');
 const Clients = require('../helpers/Clients');
 const Cache = require('../helpers/Cache');
 const utils = require('../helpers/utils');
-const async = require('async');
 const common = require('../helpers/common');
 
 const DDBBatchLimit = 25;
 const tableName = 'feedback';
-let feedback = [];
+const feedbacks = [];
 const pollFeedback = {};
 const userFeedback = {};
 
-function batchPut() {
-  if(!feedback.length) return;
-  var batches = [];
-  while(feedback.length) {
-    batches.push(feedback.splice(0, DDBBatchLimit));
+const batchPut = async () => {
+  if (!feedbacks.length) return;
+  const batches = [];
+  while (feedbacks.length) {
+    batches.push(feedbacks.splice(0, DDBBatchLimit));
   }
-  executePut(batches, tableName);
-}
+  await executePut(batches);
+};
 
-function executePut(batches, table) {
-  let executions = [];
-  const params = {
-    RequestItems: {}
-  };
-
-  for (let i = 0; i < batches.length; i++) {
-    executions.push((cb) => {
-      params.RequestItems[table] = batches.pop();
-      docClient.batchWrite(params, (err, data) => {
-        if (err) {
-          return cb(err);
-        }
-        cb(false);
-      });
-    });
+/**
+ * @param {Array<Array<*>>} batches
+ * @returns {Promise<*>}
+ */
+const executePut = async (batches) => {
+  for (const batch of batches) {
+    try {
+      await docClient
+        .batchWrite({
+          RequestItems: {
+            [tableName]: batch
+          }
+        })
+        .promise();
+    } catch (err) {
+      console.log('Execute put error:', err);
+      Sentry.captureException(err);
+    }
   }
+};
 
-  async.parallel(executions, (err, results) => {
-    console.log('Saving feedback error status', err);
-  });
-}
-
-function onTick() {
+const onTick = async () => {
   /*ddbMetric.put({
     tableName,
     GSINames: ['userId-receivedTimeStamp-index','pollId-receivedTimeStamp-index']
   }, feedback.length);*/
-  batchPut();
-  notifyClients();
-}
+  await batchPut();
+  await notifyClients();
+};
 
-function notifyClients() {
+const notifyClients = async () => {
   for (const pollId of Object.keys(pollFeedback)) {
-    broadcastPoll(pollId);
+    await broadcastPoll(pollId);
     delete pollFeedback[pollId];
   }
   for (const accountName of Object.keys(userFeedback)) {
-    broadcastUser(accountName);
+    await broadcastUser(accountName);
     delete userFeedback[accountName];
   }
-}
+};
 
-function broadcastPoll(pollId) {
-  pollId !== -1 && Clients.broadcast('poll', pollId, 'feedback', {
-    delta: true,
-    set: pollFeedback[pollId]
-  });
-}
+/**
+ * @param {Number} pollId
+ * @returns {Promise<void>}
+ */
+const broadcastPoll = async (pollId) => {
+  if (pollId !== -1) {
+    await Clients.broadcast('poll', pollId, 'feedback', {
+      delta: true,
+      set: pollFeedback[pollId]
+    });
+  }
+};
 
-function broadcastUser(accountName) {
-  Clients.broadcast('user', accountName, 'feedback', {
+/**
+ * @param {String} accountName 
+ * @returns {Promise<void>}
+ */
+const broadcastUser = async (accountName) => {
+  await Clients.broadcast('user', accountName, 'feedback', {
     delta: true,
     set: userFeedback[accountName]
   });
-}
+};
 
-async function processFeedback(feedbackInfo, callback) {
-  if (!feedbackInfo.accountId || isNaN(+feedbackInfo.accountId) ||
-      !feedbackInfo.userId || isNaN(+feedbackInfo.userId) ||
-      !feedbackInfo.pollId || isNaN(+feedbackInfo.pollId) ||
-      !feedbackInfo.accountIdType || !feedbackInfo.voterId ||
-      !feedbackInfo.source || !feedbackInfo.feedback) {
+/**
+ * @param {Object} feedbackInfo 
+ * @param {Number} feedbackInfo.accountId
+ * @param {Number} feedbackInfo.userId
+ * @param {Number} feedbackInfo.pollId
+ * @param {String} feedbackInfo.accountIdType
+ * @param {String} feedbackInfo.voterId
+ * @param {String} feedbackInfo.source
+ * @param {String} feedbackInfo.feedback
+ * @param {String} feedbackInfo.accountName
+ * @param {*} feedbackInfo.parentFeedbackId
+ * @param {String} feedbackInfo.authorName
+ * @param {String} feedbackInfo.authorEmail
+ * @param {String} feedbackInfo.feedbackType
+ * @param {Number} feedbackInfo.voteCount
+ * @returns 
+ */
+const processFeedback = async (feedbackInfo) => {
+  const {
+    accountId: _accountId,
+    userId: _userId,
+    pollId: _pollId,
+    accountIdType,
+    voterId,
+    source,
+    feedback,
+    accountName,
+    parentFeedbackId,
+    authorName,
+    authorEmail,
+    feedbackType,
+    voteCount
+  } = feedbackInfo;
+
+  const pollId = +_pollId;
+  const userId = +_userId;
+  const accountId = +_accountId;
+
+  if (
+    isNaN(accountId) || isNaN(+userId) || isNaN(+pollId)
+    || !accountIdType || !voterId || !source || !feedback
+  ) {
     console.log('Feedback message missing properties');
-    return callback(true);
+    return;
   }
 
   const feedbackId = utils.uuidv4();
-  const timeReceived = new Date().getTime();
-  const { accountName } = feedbackInfo;
+  const timeReceived = Date.now();
 
-  const item = feedbackInfo.parentFeedbackId ?
+  const item = parentFeedbackId ?
     {
-      feedbackId: feedbackId,
-      parentFeedbackId: feedbackInfo.parentFeedbackId,
-      accountId: +feedbackInfo.accountId,
-      message: feedbackInfo.feedback,
+      feedbackId,
+      parentFeedbackId,
+      accountId,
+      message: feedback,
       receivedTimeStamp: timeReceived
     } :
     {
-      feedbackId: feedbackId,
-      userId: +feedbackInfo.userId,
-      accountId: +feedbackInfo.accountId,
-      accountIdType: feedbackInfo.accountIdType,
-      pollId: +feedbackInfo.pollId,
-      author: feedbackInfo.voterId,
+      feedbackId,
+      userId,
+      accountId,
+      accountIdType: accountIdType,
+      pollId,
+      author: voterId,
       receivedTimeStamp: timeReceived,
       state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
       isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
-      source: feedbackInfo.source,
-      message: feedbackInfo.feedback,
-      authorName: feedbackInfo.authorName || '',
-      authorEmail: feedbackInfo.authorEmail || '',
-      type: feedbackInfo.feedbackType || '',
-      voteCount: feedbackInfo.voteCount || 0
+      source,
+      message: feedback,
+      authorName: authorName || '',
+      authorEmail: authorEmail || '',
+      type: feedbackType || '',
+      voteCount: voteCount || 0
     };
-  feedback.push({
+
+  feedbacks.push({
     PutRequest: {
       Item: item
     }
   });
 
-  !pollFeedback[+feedbackInfo.pollId] && (pollFeedback[+feedbackInfo.pollId] = []);
+  !pollFeedback[pollId] && (pollFeedback[pollId] = []);
   accountName && !userFeedback[accountName] && (userFeedback[accountName] = []);
 
-  feedbackInfo.pollId !== -1 && pollFeedback[+feedbackInfo.pollId].push({
-    feedbackId: feedbackId,
-    pollId: +feedbackInfo.pollId,
+  feedbackInfo.pollId !== -1 && pollFeedback[pollId].push({
+    feedbackId,
+    pollId,
     receivedTimeStamp: timeReceived,
-    author: feedbackInfo.voterId,
-    authorName: feedbackInfo.authorName || '',
+    author: voterId,
+    authorName: authorName || '',
     state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
     isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
-    source: feedbackInfo.source,
-    message: feedbackInfo.feedback
+    source,
+    message: feedback
   });
 
   accountName && userFeedback[accountName].push({
-    action: feedbackInfo.parentFeedbackId ? 'reply' : 'submit',
-    feedbackId: feedbackId,
+    action: parentFeedbackId ? 'reply' : 'submit',
+    feedbackId,
     receivedTimeStamp: timeReceived,
-    author: feedbackInfo.voterId,
-    authorName: feedbackInfo.authorName || '',
-    parentFeedbackId: feedbackInfo.parentFeedbackId,
+    author: voterId,
+    authorName: authorName || '',
+    parentFeedbackId,
     state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
     isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
-    message: feedbackInfo.feedback
+    message: feedback
   });
-  callback(false);
-}
+};
 
-function injest(inputData, callback) {
-  console.log('injest', inputData, '-', new Date());
-  Cache.canVoteOnPoll(inputData, function(canVote) {
-    if (!canVote) return callback(true);
-    processFeedback(inputData, callback);
-  });
-}
+const injest = async (inputData) => {
+  console.log(`${new Date()}: Feedback injest: [${JSON.stringify(inputData)}]`);
+  const canVote = await Cache.canVoteOnPoll(inputData);
+  if (!canVote) return;
+  processFeedback(inputData);
+};
 
 module.exports = {
   onTick,

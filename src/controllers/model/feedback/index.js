@@ -30,7 +30,8 @@ function getGeneralFeedbackTemplateModel() {
     embedClass: '',
     headerClass: '',
     userVoteLinkGenerator: '',
-    isFreeAccount: false
+    isFreeAccount: false,
+    webSocketURL: `${process.env.WSS_URL}`
   };
 }
 

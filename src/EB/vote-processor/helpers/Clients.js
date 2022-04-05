@@ -1,37 +1,36 @@
-const clients = require('socket.io-emitter')({
-  host: process.env.CACHE_URL || 'localhost',
-  port: process.env.CACHE_PORT || 6379
-});
-const websocketLib = require('../lib/websocket');
 const Sentry = require('@sentry/node');
+const SocketClient = require('socket.io-emitter');
 
-clients.redis.on('error', onError);
+const websocketLib = require('../lib/websocket');
+const { redis: { host, port }, app } = require('../config');
 
-function onError(err) {
-  console.log('broadcast error', err);
-}
+const clients = SocketClient({ host, port });
+
+clients.redis.on('error', (err) => {
+  console.log('Clients error:', err);
+});
 
 const broadcast = async (resource, instance, event, data) => {
   try {
     console.log('broadcast', resource, instance, event);
-    clients.of('/' + resource).in(instance).emit(event, data);
+    clients.of(`/${resource}`).in(instance).emit(event, data);
     await websocketLib.broadcast({
       resourceType: `/${resource}`,
       resourceId: instance,
       eventName: event,
       payload: data
     });
-  } catch (e) {
-    if (process.env.NODE_ENV !== 'local') {
+  } catch (err) {
+    if (app.env !== 'local') {
       Sentry.configureScope((scope) => {
         scope.setTag('resourceType', resource);
         scope.setTag('resourceId', instance);
         scope.setTag('event', event);
         scope.setTag('message', data);
       });
-      Sentry.captureException(e);
+      Sentry.captureException(err);
     } else {
-      console.log('broadcast error', e);
+      console.log('broadcast error', err);
     }
   }
 };

@@ -1254,7 +1254,8 @@ a:focus, button:focus {
 
 @media only screen and (max-width: 360px) {
 
-  .thankyou-inner .picto {
+  .thankyou-inner .picto,
+  .option-text-message-inner .picto {
     width: 100px;
   }
 }

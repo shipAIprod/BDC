@@ -166,6 +166,63 @@ export const createChannel = [
   }
 ];
 
+export const updateChannel = [
+  checkBody('name').isString().not().isEmpty(),
+  checkBody('avatarUpdated').optional().isBoolean().toBoolean(),
+  checkBody('bannerUpdated').optional().isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          },
+          channel: {
+            custom: {
+              avatar: existingAvatar,
+              banner: existingBanner
+            }
+          }
+        },
+        body: {
+          name,
+          description,
+          avatarUpdated,
+          bannerUpdated
+        },
+        params: {
+          channelId
+        },
+        files
+      } = req;
+      const avatar = avatarUpdated ? (files['avatar'] || [{}])[0].key: existingAvatar;
+      const banner = bannerUpdated ? (files['banner'] || [{}])[0].key : existingBanner;
+
+      await chatLib.setChannelMeta({
+        name,
+        channelId,
+        description,
+        avatar,
+        banner,
+        channelGroup: accountName
+      });
+      clients.broadcast('/user', accountName, 'chatChannel', {
+        action: 'updated',
+        channelGroup: accountName,
+        channelId,
+        name,
+        avatar: (avatar) ? getAvatarURL(avatar) : undefined,
+        banner: (avatar) ? getAvatarURL(banner) : undefined,
+        description
+      });
+      res.json({ channelId });
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
 export const removeChannel = async (req, res, next) => {
   try {
     const {
@@ -444,9 +501,8 @@ export const isExternalIdUnique = async (req, res, next) => {
         externalId
       }
     } = req;
-    if (!externalId) {
-      next();
-    }
+    if (!externalId) return next();
+
     const existingGuest = await chatLib.getUserByExternalId({ chatId, externalId });
     if (existingGuest && existingGuest.userId !== (guest || {}).userId) {
       throw new BallotError({

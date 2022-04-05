@@ -449,7 +449,7 @@
     </div>
   </div>
   <script src="https://code.jquery.com/jquery-2.2.4.min.js" integrity="sha256-BbhdlvQf/xTY9gja0Dq3HiwQF8LaCRTXxZKRutelT44=" crossorigin="anonymous"></script>
-  <script src="socket.io/socket.io.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/reconnecting-websocket/1.0.0/reconnecting-websocket.js"></script>
   <script src="static/js/lib/noty.min.js"></script>
   <script src="static/pwc/js/bootstrap.bundle.min.js"></script>
   <script src="static/pwc/js/prefixfree.min.js"></script>
@@ -469,7 +469,8 @@
           templateLinks = <%- templateLinks %>,
           viewType = 'dynamic',
           demoMode = false,
-          demoData = null;
+          demoData = null,
+          webSocketURL = '<%- webSocketURL %>';
   </script>
   <script src="static/js/EventManager.js<%- versionSuffix %>"></script>
   <script src="static/js/UserToken.js<%- versionSuffix %>"></script>

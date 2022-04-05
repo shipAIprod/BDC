@@ -117,6 +117,8 @@ var View = (function() {
     if(Poll.resultsEnabled()) {
       // Show results
       return 'results';
+    } else if (Poll.getTextBlob(selectedOptionId)) {
+      return 'textBlob';
     } else if(Poll.getNextLink(selectedOptionId)) {
       // Follow next link
       return 'nextLink';

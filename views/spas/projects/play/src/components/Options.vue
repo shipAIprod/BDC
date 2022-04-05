@@ -105,7 +105,8 @@ export default {
   },
   methods: {
     ...mapMutations('poll', [
-      'toggleSelection'
+      'toggleSelection',
+      'setOptionActionText'
     ]),
     ...mapActions('poll', [
       'vote'
@@ -150,8 +151,13 @@ export default {
         recaptchaToken,
         registerVote: this.registerVote
       });
+
       if (!this.showMultiVote && option.nextLink) {
-        window.location.href = option.nextLink;
+        if (option.nextLinkType === 'textBlob') {
+          this.setOptionActionText(option.nextLink);
+        } else {
+          window.location.href = option.nextLink;
+        }
       }
       if (this.WEBNextType === 'storyLink' && !this.WEBResultsEnabled && this.WEBStoryLinkURL) {
         window.location.href = this.WEBStoryLinkURL;
