@@ -153,15 +153,21 @@ export const createChannel = [
         banner,
         channelGroup: accountName
       });
-      clients.broadcast('/user', accountName, 'chatChannel', {
+
+      const clientData = {
         action: 'added',
         channelGroup: accountName,
         channelId,
         name,
-        avatar,
-        banner: (avatar) ? getAvatarURL(banner) : undefined,
         description
-      });
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      if (banner) {
+        clientData.banner = (banner) ? getAvatarURL(banner) : undefined;
+      }
+      clients.broadcast('/user', accountName, 'chatChannel', clientData);
       res.json({ channelId });
     } catch (e) {
       next(e);
@@ -214,15 +220,21 @@ export const updateChannel = [
         banner,
         channelGroup: accountName
       });
-      clients.broadcast('/user', accountName, 'chatChannel', {
+
+      const clientData = {
         action: 'updated',
         channelGroup: accountName,
         channelId,
         name,
-        avatar,
-        banner: (avatar) ? getAvatarURL(banner) : undefined,
         description
-      });
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      if (banner) {
+        clientData.banner = (banner) ? getAvatarURL(banner) : undefined;
+      }
+      clients.broadcast('/user', accountName, 'chatChannel', clientData);
       res.json({ channelId });
     } catch (e) {
       next(e);
@@ -560,16 +572,19 @@ export const createUser = [
         sponsor
       });
       res.json({ uuid: userId });
-      clients.broadcast('/user', chatId, 'chatUser', {
+      const clientData = {
         action: 'create',
         accountName: chatId,
         uuid: userId,
         name,
         email,
         externalId,
-        avatar,
         sponsor
-      });
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      clients.broadcast('/user', chatId, 'chatUser', clientData);
     } catch (e) {
       next(e);
     }
@@ -617,16 +632,19 @@ export const updateUser = [
         sponsor
       });
       res.json({ uuid: userId });
-      clients.broadcast('/user', chatId, 'chatUser', {
+      const clientData = {
         action: 'update',
         accountName: chatId,
         uuid: userId,
         name,
         email,
         externalId,
-        avatar,
         sponsor
-      });
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      clients.broadcast('/user', chatId, 'chatUser', clientData);
     } catch (e) {
       next(e);
     }
