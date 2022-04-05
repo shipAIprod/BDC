@@ -137,7 +137,8 @@ export const createChannel = [
         files
       } = req;
       const channelId = uuidv4();
-      const avatar = avatarUrl ? avatarUrl : (files['avatar'] || [{}])[0].key;
+      let avatar = (files['avatar'] || [{}])[0].key;
+      avatar = (avatarUrl) ? avatarUrl : (avatar) ? getAvatarURL(avatar) : undefined;
       const banner = (files['banner'] || [{}])[0].key;
 
       await chatLib.createChannel({
@@ -157,7 +158,7 @@ export const createChannel = [
         channelGroup: accountName,
         channelId,
         name,
-        avatar: (avatar) ? getAvatarURL(avatar) : undefined,
+        avatar,
         banner: (avatar) ? getAvatarURL(banner) : undefined,
         description
       });
@@ -200,13 +201,9 @@ export const updateChannel = [
         },
         files
       } = req;
-      const avatar = avatarUpdated 
-        ? (avatarUrl) 
-          ? avatarUrl 
-          : avatar 
-            ? (files['avatar'] || [{}])[0].key 
-            : undefined 
-        : existingAvatar;
+
+      let avatar = (files['avatar'] || [{}])[0].key;
+      avatar = avatarUpdated ? (avatarUrl) ? avatarUrl : avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
       const banner = bannerUpdated ? (files['banner'] || [{}])[0].key : existingBanner;
 
       await chatLib.setChannelMeta({
@@ -222,7 +219,7 @@ export const updateChannel = [
         channelGroup: accountName,
         channelId,
         name,
-        avatar: (avatar) ? getAvatarURL(avatar) : undefined,
+        avatar,
         banner: (avatar) ? getAvatarURL(banner) : undefined,
         description
       });
