@@ -119,6 +119,7 @@ export const getChannelMessagesDownload = async (req, res, next) => {
 
 export const createChannel = [
   checkBody('name').isString().not().isEmpty(),
+  checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -130,12 +131,13 @@ export const createChannel = [
         },
         body: {
           name,
-          description
+          description,
+          avatarUrl
         },
         files
       } = req;
       const channelId = uuidv4();
-      const avatar = (files['avatar'] || [{}])[0].key;
+      const avatar = avatarUrl ? avatarUrl : (files['avatar'] || [{}])[0].key;
       const banner = (files['banner'] || [{}])[0].key;
 
       await chatLib.createChannel({
@@ -170,6 +172,7 @@ export const updateChannel = [
   checkBody('name').isString().not().isEmpty(),
   checkBody('avatarUpdated').optional().isBoolean().toBoolean(),
   checkBody('bannerUpdated').optional().isBoolean().toBoolean(),
+  checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -189,14 +192,21 @@ export const updateChannel = [
           name,
           description,
           avatarUpdated,
-          bannerUpdated
+          bannerUpdated,
+          avatarUrl
         },
         params: {
           channelId
         },
         files
       } = req;
-      const avatar = avatarUpdated ? (files['avatar'] || [{}])[0].key: existingAvatar;
+      const avatar = avatarUpdated 
+        ? (avatarUrl) 
+          ? avatarUrl 
+          : avatar 
+            ? (files['avatar'] || [{}])[0].key 
+            : undefined 
+        : existingAvatar;
       const banner = bannerUpdated ? (files['banner'] || [{}])[0].key : existingBanner;
 
       await chatLib.setChannelMeta({
