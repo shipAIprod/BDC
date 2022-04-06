@@ -385,15 +385,7 @@ export default {
   },
   updated() {
     if (this.$refs.vsl && this.activeChannel.sticky) {
-      this.$refs.vsl.scrollTop = this.$refs.vsl.scrollHeight;
       this.$refs.vsl.scrollToBottom();
-      setTimeout(
-        () => {
-          this.$refs.vsl.scrollTop = this.$refs.vsl.scrollHeight;
-          this.$refs.vsl.scrollToBottom();
-        },
-        500
-      );
     }
   },
   mounted() {
