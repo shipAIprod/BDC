@@ -385,7 +385,9 @@ export default {
   },
   updated() {
     if (this.$refs.vsl && this.activeChannel.sticky) {
-      this.$refs.vsl.scrollToBottom();
+      this.$nextTick(() => {
+        this.$refs.vsl.scrollToBottom();
+      });
     }
   },
   mounted() {
