@@ -340,7 +340,6 @@ export default {
     },
     scrollToBotton() {
       if (this.$refs.vsl) {
-        this.$refs.vsl.scrollTop = this.$refs.vsl.scrollHeight;
         this.$refs.vsl.scrollToBottom();
       }
     },
@@ -379,7 +378,6 @@ export default {
     activeChannel() {
       this.fetching = true;
       if (this.$refs.vsl) {
-        this.$refs.vsl.scrollTop = this.$refs.vsl.scrollHeight;
         this.$refs.vsl.scrollToBottom();
       }
       this.fetching = false;
@@ -389,6 +387,13 @@ export default {
     if (this.$refs.vsl && this.activeChannel.sticky) {
       this.$refs.vsl.scrollTop = this.$refs.vsl.scrollHeight;
       this.$refs.vsl.scrollToBottom();
+      setTimeout(
+        () => {
+          this.$refs.vsl.scrollTop = this.$refs.vsl.scrollHeight;
+          this.$refs.vsl.scrollToBottom();
+        },
+        500
+      );
     }
   },
   mounted() {
