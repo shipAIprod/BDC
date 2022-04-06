@@ -137,6 +137,7 @@
       :estimate-size="78"
       :keeps="25"
       :start="10000"
+      :bottom-threshold="25"
       @totop="loadNextPage"
       @scroll="onScroll"
       @tobottom="stickToBottom"

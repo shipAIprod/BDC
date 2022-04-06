@@ -85,7 +85,6 @@ export default new Vuex.Store({
     videoConnectOptions: (state) => () => {
       const videoInput = state.mediaDevices.find((device) => !device.label.toLowerCase().includes('obs') && device.kind === 'videoinput');
       const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
-      console.log(videoInput, audioInput)
       return {
         // logLevel: 'debug',
         bandwidthProfile: {
@@ -587,7 +586,6 @@ export default new Vuex.Store({
           break;
         case 'create':
         case 'update':
-          console.log('payload.uuid', payload.uuid, getters.userById(payload.uuid));
           if (getters.userById(payload.uuid)) {
             commit('updateUser', {
               uuid: payload.uuid,
@@ -723,7 +721,6 @@ export default new Vuex.Store({
     },
     async initVideo({ commit, state }) {
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
-      console.log(token);
       commit('setVideoToken', token);
     },
     getTracks(obj, participant) {
@@ -934,7 +931,6 @@ export default new Vuex.Store({
             })
           });
           
-          console.log(channelId, actions.length, nextTimeToken);
           if (actions.length > 0 && actions.length < 100) {
             await dispatch('addChannelMessageActionsPage', channelId);
           }
