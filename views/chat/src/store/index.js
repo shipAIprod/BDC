@@ -519,6 +519,9 @@ export default new Vuex.Store({
           channelId,
           senderUuid: message.sender.uuid
         });
+        if (channel.messages.length > 1000) {
+          channel.messages = channel.messages.slice(channel.messages.length - 1000);
+        }
       }
     },
     chatSettings({ commit }, { action, payload }) {
