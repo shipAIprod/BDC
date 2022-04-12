@@ -189,6 +189,7 @@ export default {
       scrollLoaded: false,
       processing: false,
       fetching: false,
+      updating: false,
       sticky: true,
       muted: false
     }
@@ -344,7 +345,7 @@ export default {
       }
     },
     onScroll() {
-      if (this.activeChannel.sticky) {
+      if (this.activeChannel.sticky && !this.updating) {
         this.setChannelSticky({
           channelId: this.activeChannel.id,
           isSticky: false
@@ -384,11 +385,14 @@ export default {
     }
   },
   updated() {
-    // if (this.$refs.vsl && this.activeChannel.sticky) {
-    //   this.$nextTick(() => {
-    //     this.$refs.vsl.scrollToBottom();
-    //   });
-    // }
+    this.updating = true;
+    if (this.$refs.vsl && this.activeChannel.sticky) {
+      this.$nextTick(() => {
+        this.scrollToBotton();
+        this.stickToBottom();
+        this.updating = false;
+      });
+    }
   },
   mounted() {
     this.setCallRemoteRef(this.$refs.remote);
