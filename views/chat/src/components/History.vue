@@ -384,11 +384,11 @@ export default {
     }
   },
   updated() {
-    if (this.$refs.vsl && this.activeChannel.sticky) {
-      this.$nextTick(() => {
-        this.$refs.vsl.scrollToBottom();
-      });
-    }
+    // if (this.$refs.vsl && this.activeChannel.sticky) {
+    //   this.$nextTick(() => {
+    //     this.$refs.vsl.scrollToBottom();
+    //   });
+    // }
   },
   mounted() {
     this.setCallRemoteRef(this.$refs.remote);
