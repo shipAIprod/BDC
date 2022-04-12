@@ -90,12 +90,8 @@ export default {
       return this.activeChannel.id !== this.user.channelId && this.visualSettings.userDirectMessaging;
     },
     callEnabled() {
-      console.log(this.user.uuid, this.uuid, this.user.uuid !== this.uuid)
       return this.user.uuid !== this.uuid;
     }
-    // formattedPhone() {
-    //   return this.user.phone && this.user.phone.replace(/[^0-9]/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
-    // }
   },
   methods: {
     ...mapActions([

@@ -137,6 +137,7 @@
       :estimate-size="78"
       :keeps="25"
       :start="10000"
+      :bottom-threshold="25"
       @totop="loadNextPage"
       @scroll="onScroll"
       @tobottom="stickToBottom"
@@ -383,9 +384,11 @@ export default {
     }
   },
   updated() {
-    if (this.$refs.vsl && this.activeChannel.sticky) {
-      this.$refs.vsl.scrollToBottom();
-    }
+    // if (this.$refs.vsl && this.activeChannel.sticky) {
+    //   this.$nextTick(() => {
+    //     this.$refs.vsl.scrollToBottom();
+    //   });
+    // }
   },
   mounted() {
     this.setCallRemoteRef(this.$refs.remote);
