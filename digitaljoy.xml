@@ -11,7 +11,7 @@
   <Description DefaultValue="Insert your poll results directly into your slide" />
   <IconUrl DefaultValue="https://engageqa.digitaljoy.media/s/static/img/digitaljoy-ppt-32.png" />
   <HighResolutionIconUrl DefaultValue="https://engageqa.digitaljoy.media/s/static/img/digitaljoy-ppt-64.png"/>
-  <SupportUrl DefaultValue="https://support.digitaljoy.com/" />
+  <SupportUrl DefaultValue="https://digitaljoy.media/" />
   <AppDomains>
     <AppDomain>https://engage.digitaljoy.media</AppDomain>
     <AppDomain>https://engageqa.digitaljoy.media</AppDomain>

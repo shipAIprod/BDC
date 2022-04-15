@@ -15,5 +15,5 @@ module.exports = {
       expires: '1d',
     },
     registrationLink: 'https://engagepre.digitaljoy.media/s/api/v1/registration/signup',
-    passwordResetLink: 'http://pollpre.digitaljoy.media/password/reset/',
+    passwordResetLink: 'http://engagepre.digitaljoy.media/password/reset/',
   };
