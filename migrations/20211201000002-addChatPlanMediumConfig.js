@@ -2,7 +2,7 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    queryInterface.sequelize.query(`
+    await queryInterface.sequelize.query(`
       ALTER TABLE plan_medium_configs
       ADD COLUMN chat TINYINT(1) NULL DEFAULT 0 AFTER twitter;`);
 
