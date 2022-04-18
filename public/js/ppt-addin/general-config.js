@@ -65,10 +65,10 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
     $('.site-logo').css('visibility', 'visible');
     if (logo) {
       $('#logo').attr('src', logo);
-      $('.logo-swift-svg').hide();
+      $('.logo-dj-svg').hide();
       $('.user-logo').attr('src', logo).show();
     } else {
-      $('.logo-swift-svg').show();
+      $('.logo-dj-svg').show();
       $('.user-logo').hide();
     }
   }

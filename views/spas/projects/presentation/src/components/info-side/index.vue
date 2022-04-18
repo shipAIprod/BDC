@@ -6,7 +6,7 @@
       <img v-if="qrCode" :src="qrCode" alt="QR">
     </div>
    <h3 v-if="WEBVotingEnabled">
-     {{joinAt}}<br/><strong>swiftpolling.com</strong><span class="badge">#{{eventCode}}</span>
+     {{joinAt}}<br/><strong>digitaljoyengage.com</strong><span class="badge">#{{eventCode}}</span>
    </h3>
   </div>
 </template>

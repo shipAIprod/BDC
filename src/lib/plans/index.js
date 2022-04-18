@@ -405,7 +405,7 @@ const processTextReplyUpdates = async (polls) => {
 export const updatePollTextReplies = async (userId) => {
   let polls = await pollLib.get.minimalPollList(userId);
   polls = pollLib.get.filterPollsByTextReply(polls, {
-    filter: '. Powered by swiftpolling.com',
+    filter: '. Powered by Digital Joy',
     replace: ''
   });
   await processTextReplyUpdates(polls);

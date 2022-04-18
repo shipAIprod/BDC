@@ -11,7 +11,7 @@ export const sendEmail = async ({ subject, body, email, attachment }) => {
   const message = {
     to: email,
     from: {
-      name: 'Swift Support',
+      name: 'Digital Joy Support',
       email: config.SENDGRID_FROM_EMAIL,
     },
     subject,

@@ -16,12 +16,12 @@ var links = {
     pricingEdu: 'http://localhost:3000/pricing-edu.html'
   },
   pollqa: {
-    signup: 'https://pollqa.excitem.com/s/api/v1/registration/signup',
+    signup: 'https://engageqa.digitaljoy.media/s/api/v1/registration/signup',
     pricing: 'https://swiftqa.excitem.com/pricing.html',
     pricingEdu: 'https://swiftqa.excitem.com/pricing-edu.html'
   },
   poll: {
-    signup: 'https://poll.excitem.com/s/api/v1/registration/signup',
+    signup: 'https://engage.digitaljoy.media/s/api/v1/registration/signup',
     pricing: 'https://swift.excitem.com/pricing.html',
     pricingEdu: 'https://swift.excitem.com/pricing-edu.html'
   }
@@ -293,7 +293,7 @@ function updateUserData (paymentData) {
 function definePaymentHandler () {
   handler = StripeCheckout.configure({
     key: StripeKey,
-    name: 'Swift By ExciteM',
+    name: 'Digital Joy Engage',
     token: function (paymentData) {
       console.log(paymentData);
       updateUserData(paymentData);

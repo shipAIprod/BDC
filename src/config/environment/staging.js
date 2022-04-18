@@ -14,7 +14,7 @@ module.exports = {
     secret: process.env.JWT_SECRET,
     expires: '1d',
   },
-  registrationLink: 'https://pollqa.excitem.com/s/api/v1/registration/signup',
-  passwordResetLink: 'http://pollqa.excitem.com/password/reset/',
-  passwordResetLinkChat: 'http://chatqa.excitem.com/password/reset/',
+  registrationLink: 'https://engageqa.digitaljoy.media/s/api/v1/registration/signup',
+  passwordResetLink: 'http://engageqa.digitaljoy.media/password/reset/',
+  passwordResetLinkChat: 'http://chatqa.digitaljoy.media/password/reset/'
 };

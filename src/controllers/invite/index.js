@@ -67,10 +67,10 @@ export const create = [
       } = req;
 
       await EmailController.sendEmail({
-        subject: `${name} invited you to join Swift Polling!`,
+        subject: `${name} invited you to join Digital Joy!`,
         email,
         body: `Hi <br><br>
-        ${name} invited you to join Swift Polling!
+        ${name} invited you to join Digital Joy!
         Click the button below to Sign Up. <br><br>
         <a href="${`${config.registrationLink}?code=${token}&email=${encodeURIComponent(email)}`}" style="display: inline-block;
           padding: 6px 12px;
@@ -89,7 +89,7 @@ export const create = [
         This sign up link was created just for you, so please don't share or forward it. <br><br>
 
         Thanks, <br>
-        Swift Support`
+        Digital Joy Support`
       });
       res.sendStatus(200);
     } catch (e) {

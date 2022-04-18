@@ -9,13 +9,12 @@ module.exports = {
         logging: false
       },
     },
-  
+
     jwt: {
       secret: process.env.JWT_SECRET,
       expires: '1d',
     },
-    registrationLink: 'https://pollpre.excitem.com/s/api/v1/registration/signup',
-    passwordResetLink: 'http://pollpre.excitem.com/password/reset/',
-    passwordResetLinkChat: 'http://chatpre.excitem.com/password/reset/',
+    registrationLink: 'https://engagepre.digitaljoy.media/s/api/v1/registration/signup',
+    passwordResetLink: 'http://engagepre.digitaljoy.media/password/reset/',
+    passwordResetLinkChat: 'http://chatpre.digitaljoy.media/password/reset/'
   };
-  
