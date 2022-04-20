@@ -263,7 +263,7 @@ export default new Vuex.Store({
           return state.users
             .filter(({ active, sponsor }) => state.users.length > 150 ? active || sponsor : true)
             .filter(({ uuid }) => {
-              if (!state.demoMode && uuid === 'demo') {
+              if (uuid === 'demo') {
                 return false;
               }
               return true;
