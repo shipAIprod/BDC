@@ -259,7 +259,7 @@ export default new Vuex.Store({
             })
             .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-        }, [{ users: state.users, channels: state.channels, demoMode }]),
+        }, [{ users: state.users, channels: state.channels, demoMode: state.demoMode }]),
         this._vm.$worker.run((state) => {
           return state.users
             .filter(({ active, sponsor }) => state.users.length > 150 ? active || sponsor : true)
@@ -271,7 +271,7 @@ export default new Vuex.Store({
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
             .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
             .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
-        }, [{ users: state.users, channels: state.channels, demoMode }])
+        }, [{ users: state.users, channels: state.channels, demoMode: state.demoMode }])
       ]);
 
       state.recentUsers = recentUsers;
