@@ -257,13 +257,23 @@ export default new Vuex.Store({
               const channel = state.channels.find(({ id }) => id === channelId);
               return name && channel && ((channel.messages || []).length || channel.notificationCount);
             })
-            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
+            .filter(({ uuid }) => {
+              if (!state.demoMode && uuid === 'demo') {
+                return false;
+              }
+              return true;
+            })
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
         }, [{ users: state.users, channels: state.channels }]),
         this._vm.$worker.run((state) => {
           return state.users
             .filter(({ active, sponsor }) => state.users.length > 150 ? active || sponsor : true)
-            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
+            .filter(({ uuid }) => {
+              if (!state.demoMode && uuid === 'demo') {
+                return false;
+              }
+              return true;
+            })
             .filter(({ channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
               return !(channel && ((channel.messages || []).length || channel.notificationCount));
