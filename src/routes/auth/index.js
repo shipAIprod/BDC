@@ -29,6 +29,7 @@ router.get(
   planApi.setPlanResponseLimit,
   userApi.saveUserInfo,
   registrationApi.insertUserSettings,
+  registrationApi.insertChatSettings,
   registrationApi.insertEndpointSettings,
   registrationApi.insertDefaultFeatures,
   registrationApi.addDefaultView,
