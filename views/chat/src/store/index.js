@@ -257,18 +257,13 @@ export default new Vuex.Store({
               const channel = state.channels.find(({ id }) => id === channelId);
               return name && channel && ((channel.messages || []).length || channel.notificationCount);
             })
+            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
-        }, [{ users: state.users, channels: state.channels }]),
+        }, [{ users: state.users, channels: state.channels, demoMode }]),
         this._vm.$worker.run((state) => {
           return state.users
             .filter(({ active, sponsor }) => state.users.length > 150 ? active || sponsor : true)
-            .filter(({ uuid }) => {
-              if (uuid === 'demo') {
-                console.log('state.demoMode', state.demoMode);
-                return false;
-              }
-              return true;
-            })
+            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
             .filter(({ channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
               return !(channel && ((channel.messages || []).length || channel.notificationCount));
@@ -276,7 +271,7 @@ export default new Vuex.Store({
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
             .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
             .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
-        }, [{ users: state.users, channels: state.channels }])
+        }, [{ users: state.users, channels: state.channels, demoMode }])
       ]);
 
       state.recentUsers = recentUsers;
