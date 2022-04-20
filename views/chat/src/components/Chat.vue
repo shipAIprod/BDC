@@ -49,6 +49,9 @@
       </transition>
       <div class="overlay" @click="closeSidebar()"></div>
     </section>
+    <transition appear name="login">
+      <Login v-if="showingLogin" />
+    </transition>
     <transition appear name="sign-up">
       <SignUp v-if="showingSignUp" />
     </transition>
@@ -62,6 +65,7 @@ import Users from '@/components/Users';
 import Groups from '@/components/Groups';
 import Messenger from '@/components/Messenger';
 import SignUp from '@/components/SignUp';
+import Login from '@/components/Login';
 import Notification from '@/components/Notification';
 
 export default {
@@ -78,7 +82,8 @@ export default {
     Users,
     Messenger,
     Notification,
-    SignUp
+    SignUp,
+    Login
   },
   computed: {
     ...mapGetters([
@@ -90,6 +95,7 @@ export default {
       'demoMode',
       'channelsInit',
       'showingSignUp',
+      'showingLogin',
       'activeChannel',
       'channelGroup',
       'ballotWSConnected',

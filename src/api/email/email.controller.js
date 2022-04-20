@@ -1,5 +1,7 @@
 const sgMail = require('@sendgrid/mail');
+import { get, flow, toLower, includes } from 'lodash';
 import config from '../../config/environment';
+import * as planLib from '../../lib/plans';
 
 sgMail.setApiKey(config.SENDGRID_API_KEY);
 
@@ -55,33 +57,46 @@ export const listRequest = async (req, res) => {
     console.log('Error in the listRequest function', error);
     res.status(400).json({ error: 'Error while sending an email'});
   }
-}
+};
 
-export const forgotPassword = async (req, res) => {
-  const name = ''; // don't give away their name
-  const subject = 'Password Reset Request';
-  const URL = config.passwordResetLink + req.data.resetCode;
-  const body = `Hi ${name} <br><br>
-              Click the button below to reset your password <br><br>
-              <a href="${URL}" style="display: inline-block;
-                padding: 6px 12px;
-                margin-bottom: 0;
-                font-size: 14px;
-                font-weight: 400;
-                user-select: none;
-                background-image: none;
-                border: 1px solid transparent;
-                border-radius: 4px;
-                color: #fff;
-                background-color: #4CAF50;
-                border-color: #4CAF50;
-                text-decoration: none;">
-              Reset Your Password</a> <br><br>
-              If you have not requested to reset your Digital Joy Engage password, please ignore this email. <br><br>
-
-              Thanks, <br>
-              Digital Joy Support`;
-
-  const response = await sendEmail({subject, body, email: req.user.email});
-  res.status(response.statusCode).json(response.body);
+/** @type {import('express').RequestHandler} */
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const name = ''; // don't give away their name
+    const subject = 'Password Reset Request';
+    const plan = await planLib.getByUserId(req.user.id);
+    const userPlan = plan.get({ plain: true });
+    const isChat = flow(
+      (plan) => get(plan, 'plan_tier.name', ''),
+      toLower,
+      (planName) => includes(planName, 'chat'),
+    );
+    const passwordResetLink = isChat(userPlan) ? config.passwordResetLinkChat : config.passwordResetLink;
+    const URL = passwordResetLink + req.data.resetCode;
+    const body = `Hi ${name} <br><br>
+                Click the button below to reset your password <br><br>
+                <a href="${URL}" style="display: inline-block;
+                  padding: 6px 12px;
+                  margin-bottom: 0;
+                  font-size: 14px;
+                  font-weight: 400;
+                  user-select: none;
+                  background-image: none;
+                  border: 1px solid transparent;
+                  border-radius: 4px;
+                  color: #fff;
+                  background-color: #4CAF50;
+                  border-color: #4CAF50;
+                  text-decoration: none;">
+                Reset Your Password</a> <br><br>
+                If you have not requested to reset your Swift Polling password, please ignore this email. <br><br>
+  
+                Thanks, <br>
+                Swift Support`;
+  
+    const response = await sendEmail({subject, body, email: req.user.email});
+    res.status(response.statusCode).json(response.body);
+  } catch (err) {
+    next(err);
+  }
 };

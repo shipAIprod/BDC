@@ -51,7 +51,7 @@ const normalizePlanInfo = (plansInfo) =>
     if (plan) {
       plan = plan.dataValues;
       Object.assign(plan, {
-        name: plan.plan_tier.name,
+        name: plan.plan_tier.name.replace('Chat', ''),
         location: plan.plan_location.name,
         userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
@@ -521,7 +521,8 @@ export const getPlansByCharacteristics = async ({
             where: {
               web: mediums.includes('web'),
               sms: mediums.includes('sms'),
-              twitter: mediums.includes('twitter')
+              twitter: mediums.includes('twitter'),
+              chat: mediums.includes('chat')
             }
           }
         ],

@@ -18,4 +18,5 @@ module.exports = {
   stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
   registrationLink: 'https://engage.digitaljoy.media/s/api/v1/registration/signup',
   passwordResetLink: 'http://engage.digitaljoy.media/password/reset/',
+  passwordResetLinkChat: 'http://chat.digitaljoy.media/password/reset/'
 };

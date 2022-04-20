@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import expressJwt from 'express-jwt';
+import * as Sentry from '@sentry/node';
 
 import config from '../../config/environment';
 import authApi from '../../api/auth';

@@ -137,6 +137,7 @@
       :estimate-size="78"
       :keeps="25"
       :start="10000"
+      :bottom-threshold="25"
       @totop="loadNextPage"
       @scroll="onScroll"
       @tobottom="stickToBottom"
@@ -188,6 +189,7 @@ export default {
       scrollLoaded: false,
       processing: false,
       fetching: false,
+      updating: false,
       sticky: true,
       muted: false
     }
@@ -343,7 +345,7 @@ export default {
       }
     },
     onScroll() {
-      if (this.activeChannel.sticky) {
+      if (this.activeChannel.sticky && !this.updating) {
         this.setChannelSticky({
           channelId: this.activeChannel.id,
           isSticky: false
@@ -383,8 +385,13 @@ export default {
     }
   },
   updated() {
+    this.updating = true;
     if (this.$refs.vsl && this.activeChannel.sticky) {
-      this.$refs.vsl.scrollToBottom();
+      this.$nextTick(() => {
+        this.scrollToBotton();
+        this.stickToBottom();
+        this.updating = false;
+      });
     }
   },
   mounted() {

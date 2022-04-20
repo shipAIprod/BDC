@@ -1,11 +1,11 @@
 import * as planLib from '../../lib/plans';
 import PlanCharacteristics from './characteristics';
+import * as Sentry from '@sentry/node';
 
 // If we have this Stripe plan linked to one of our plans, break the link
 const processInActiveStripePlan = async (externalId) => {
   let plan = await planLib.getPlanByExternalId(externalId);
   if (plan) {
-    console.log('Unlinking plan');
     await planLib.unlinkPlan(externalId);
   }
 };
@@ -22,7 +22,10 @@ const getTierName = (tier) => {
     ConferencePlus: 'Conference Plus',
     Web: 'Web Only',
     noPlan: 'noPlan',
-    enterprise: 'enterprise'
+    enterprise: 'enterprise',
+    ChatFree: 'ChatFree',
+    ChatPro: 'chatPro',
+    ChatLite: 'chatLite'
   };
   return planTiers[tier] || null;
 };
@@ -32,11 +35,13 @@ const getMediums = (mediums) => {
   return mediumList.length ? {
     sms: mediumList.includes('sms'),
     web: mediumList.includes('web'),
-    twitter: mediumList.includes('twitter')
+    twitter: mediumList.includes('twitter'),
+    chat: mediumList.includes('chat')
   } : {
     sms: true,
     web: true,
-    twitter: true
+    twitter: true,
+    chat: false
   };
 };
 
@@ -52,19 +57,38 @@ const processActiveStripePlan = async ({
   mediums
 }) => {
   const [tier, location, userStatus] = planName.split('.');
+  Sentry.configureScope((scope) => {
+    scope.setTag('tier', tier);
+    scope.setTag('location', location);
+    scope.setTag('userStatus', userStatus);
+  });
   const mediumObj = getMediums(mediums);
   const tierName = getTierName(tier);
-  if (!tierName) return;
+  Sentry.configureScope((scope) => {
+    scope.setTag('tierName', tierName);
+  });
+  if (!tierName) {
+    Sentry.captureMessage('no tier name');
+    return;
+  }
   const Tier = await PlanCharacteristics.tier(tierName);
   const Location = await PlanCharacteristics.location(location);
   const UserStatus = await PlanCharacteristics.userStatus(userStatus);
   const Length = await PlanCharacteristics.length(planLength);
   const Medium = await PlanCharacteristics.medium(mediumObj);
+  Sentry.configureScope((scope) => {
+    scope.setTag('Tier', (Tier || {}).id);
+    scope.setTag('Location', (Location || {}).id);
+    scope.setTag('UserStatus', (UserStatus || {}).id);
+    scope.setTag('Length', (Length || {}).id);
+    scope.setTag('Medium', (Medium || {}).id);
+  });
   if (!Tier ||
      !Location ||
      !UserStatus ||
      !Length ||
      !Medium) {
+    Sentry.captureMessage('missing data');
     return;
   }
   const characteristics = {
@@ -75,8 +99,10 @@ const processActiveStripePlan = async ({
     mediumId: Medium.id
   };
   const plan = await planLib.getPlanByCharacteristics(characteristics);
+  Sentry.configureScope((scope) => {
+    scope.setTag('plan', plan);
+  });
   if (plan) {
-    console.log('Updating plan');
     await planLib.updatePlanData({
       planId: plan.id,
       externalId,
@@ -85,8 +111,8 @@ const processActiveStripePlan = async ({
       responses: responses / (Length.name === 'year' ? 12 : 1),
       participants
     });
+    Sentry.captureMessage('plan updated');
   } else {
-    console.log('Creating new plan');
     await planLib.setupNewPlan(Object.assign(
       characteristics, {
       externalId,
@@ -95,6 +121,7 @@ const processActiveStripePlan = async ({
       responses: responses / (Length.name === 'year' ? 12 : 1),
       participants
     }));
+    Sentry.captureMessage('new plan added');
   }
 };
 

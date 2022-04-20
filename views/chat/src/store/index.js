@@ -24,6 +24,7 @@ export default new Vuex.Store({
     showingSignUp: false,
     showingSignUpCode: false,
     showingSignUpIncorrectCode: false,
+    showingLogin: false,
     signUpName: '',
     signUpEmail: '',
     sidebarOpen: false,
@@ -85,7 +86,6 @@ export default new Vuex.Store({
     videoConnectOptions: (state) => () => {
       const videoInput = state.mediaDevices.find((device) => !device.label.toLowerCase().includes('obs') && device.kind === 'videoinput');
       const audioInput = state.mediaDevices.find((device) => device.kind === 'audioinput');
-      console.log(videoInput, audioInput)
       return {
         // logLevel: 'debug',
         bandwidthProfile: {
@@ -257,11 +257,13 @@ export default new Vuex.Store({
               const channel = state.channels.find(({ id }) => id === channelId);
               return name && channel && ((channel.messages || []).length || channel.notificationCount);
             })
+            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
         }, [{ users: state.users, channels: state.channels }]),
         this._vm.$worker.run((state) => {
           return state.users
             .filter(({ active, sponsor }) => state.users.length > 150 ? active || sponsor : true)
+            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
             .filter(({ channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
               return !(channel && ((channel.messages || []).length || channel.notificationCount));
@@ -342,12 +344,9 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
-    updateChannel(state, { id: channelId, name, avatar }) {
-      const channel = state.channels.find((channel) => channel.id === channelId);
-      if (channel) {
-        channel.name = name;
-        channel.avatar = avatar;
-      }
+    updateChannel(state, channel) {
+      const index = state.channels.findIndex(ch => ch.id === channel.id);
+      if (index !== -1) state.channels.splice(index, 1, channel);
     },
     removeChannel(state, channelId) {
       const index = state.channels.findIndex(({ id }) => id === channelId);
@@ -476,6 +475,9 @@ export default new Vuex.Store({
     showSignUp(state, isShowing) {
       state.showingSignUp = isShowing;
     },
+    showLogin(state, isShowing) {
+      state.showingLogin = isShowing;
+    },
     setAdmin(state, value) {
       state.isAdmin = value;
     },
@@ -519,6 +521,9 @@ export default new Vuex.Store({
           channelId,
           senderUuid: message.sender.uuid
         });
+        if (channel.messages.length > 1000) {
+          channel.messages = channel.messages.slice(channel.messages.length - 1000);
+        }
       }
     },
     chatSettings({ commit }, { action, payload }) {
@@ -551,7 +556,7 @@ export default new Vuex.Store({
           break;
       }
     },
-    chatChannel({ state, dispatch }, { action, payload }) {
+    chatChannel({ state, dispatch, commit }, { action, payload }) {
       switch(action) {
         case 'chatChannel':
           switch(payload.action) {
@@ -567,6 +572,17 @@ export default new Vuex.Store({
                 description: payload.description,
                 type: 'group'
               }));
+              break;
+            case 'updated':
+              commit('updateChannel', new Channel({
+                id: payload.channelId,
+                name: payload.name,
+                avatar: payload.avatar,
+                banner: payload.banner,
+                description: payload.description,
+                type: 'group'
+              }));
+              break;
           }
           break;
       }
@@ -584,7 +600,6 @@ export default new Vuex.Store({
           break;
         case 'create':
         case 'update':
-          console.log('payload.uuid', payload.uuid, getters.userById(payload.uuid));
           if (getters.userById(payload.uuid)) {
             commit('updateUser', {
               uuid: payload.uuid,
@@ -720,7 +735,6 @@ export default new Vuex.Store({
     },
     async initVideo({ commit, state }) {
       const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
-      console.log(token);
       commit('setVideoToken', token);
     },
     getTracks(obj, participant) {
@@ -931,7 +945,6 @@ export default new Vuex.Store({
             })
           });
           
-          console.log(channelId, actions.length, nextTimeToken);
           if (actions.length > 0 && actions.length < 100) {
             await dispatch('addChannelMessageActionsPage', channelId);
           }
@@ -1048,12 +1061,15 @@ export default new Vuex.Store({
               console.log('unable to update user');
             }
           }
+          commit('showLogin', false);
           return dispatch('initChat');
         }
       }
       
       if (name) {
         return dispatch('signUpUser', { name, email, avatar, bio, phone, facebookUrl, title });
+      } else if (!state.visualSettings.publicMode) {
+        return commit('showLogin', true);
       } else {
         return commit('showSignUp', true);
       }

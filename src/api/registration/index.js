@@ -24,6 +24,7 @@ import * as viewLib from '../../lib/view';
 import * as templateLib from '../../lib/template';
 import * as emailLib from '../../lib/email';
 import * as responseLimitLib from '../../lib/responseLimit';
+import * as chatLib from '../../lib/chat';
 
 const DDBThroughput = {
   local: 1,
@@ -236,6 +237,30 @@ const insertUserSettings = async (req, res, next) => {
   }
 };
 
+const insertChatSettings = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        accountName
+      }
+    } = req;
+    const channelId = utils.uuidv4();
+
+    await chatLib.createChannel({
+      channelId,
+      channelGroup: accountName
+    });
+    await chatLib.setChannelMeta({
+      name: 'Sample Channel',
+      channelId,
+      channelGroup: accountName
+    });
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
 const insertEndpointSettings = async (req, res, next) => {
   try {
     const { userId } = req.data;
@@ -253,7 +278,10 @@ const insertDefaultFeatures = async (req, res, next) => {
         userId
       }
     } = req;
-    await Feature.addFeaturesForUser(userId); // @todo: Feature -> featureLib
+    await Feature.addFeaturesForUser({ 
+      group: req.get('host').includes('chat') ? 'chat' : undefined,
+      userId
+    }); // @todo: Feature -> featureLib
     next();
   } catch (err) {
     next(err);
@@ -348,12 +376,12 @@ const giveInitialPlan = async (req, res, next) => {
         userId
       }
     } = req;
+    const isChat = req.get('host').includes('chat');
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
-      userStatus: 's',
+      userStatus: isChat ? 'chat' : 's',
       length: 'month',
-      isRecurring: 0,
-      mediums: ['web', 'sms', 'twitter']
+      mediums: isChat ? ['chat'] : ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
       throw new BallotError({
@@ -362,10 +390,10 @@ const giveInitialPlan = async (req, res, next) => {
         statusCode: 400
       });
     }
-    const freePlan = plans.find((plan) => plan.name === 'Free');
+    const freePlan = plans.find((plan) => plan.name.includes('Free'));
     if (!freePlan) {
       throw new BallotError({
-        id: 'GET_INITIAL_PLAN',
+        id: 'GET_INITIAL_PLAN_FREE',
         message: 'Failed to find a free initial plan',
         statusCode: 400
       });
@@ -473,6 +501,7 @@ export default {
   checkForSpecialCodes,
   changePhoneNumber,
   insertUserSettings,
+  insertChatSettings,
   insertEndpointSettings,
   insertDefaultFeatures,
   addDefaultView,
