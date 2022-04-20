@@ -1208,6 +1208,7 @@ export default new Vuex.Store({
             facebookUrl
           });
         }));
+        console.log('state.demoMode', state.demoMode);
         state.demoMode && commit('addUser', state.demoUser);
       } catch (e) {
         Sentry.captureException(e);
