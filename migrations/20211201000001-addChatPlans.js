@@ -18,8 +18,8 @@ module.exports = {
       name: 'ChatFree'
     }], {});
 
-    const chatProPlanTierId = await queryInterface.bulkInsert('plan_tiers', [{
-      name: 'ChatPro'
+    const chatLitePlanTierId = await queryInterface.bulkInsert('plan_tiers', [{
+      name: 'ChatLite'
     }], {});
 
     for (const planFeature of planFeatures) {
@@ -32,7 +32,7 @@ module.exports = {
       }]);
 
       await queryInterface.bulkInsert('plan_features', [{
-        tierId: chatProPlanTierId,
+        tierId: chatLitePlanTierId,
         featureId: planFeature.featureId,
         isEnabled: planFeature.isEnabled,
         createdAt: new Date(),

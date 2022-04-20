@@ -2,7 +2,7 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    //get plan_tiers by name 'ChatFree', 'ChatPro'
+    //get plan_tiers by name 'ChatFree', 'ChatLite'
     const chatPlanTiers = [
       ...await queryInterface.select('', 'plan_tiers', {
         where: {
@@ -11,7 +11,7 @@ module.exports = {
       }),
       ...await queryInterface.select('', 'plan_tiers', {
         where: {
-          name: 'ChatPro'
+          name: 'ChatLite'
         }
       })
     ];

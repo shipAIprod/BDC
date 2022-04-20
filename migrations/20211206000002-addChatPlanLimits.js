@@ -2,7 +2,7 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    //get plan_tiers by name 'ChatFree', 'ChatPro'
+    //get plan_tiers by name 'ChatFree', 'ChatLite'
     const chatPlanTiers = [
       ...await queryInterface.select('', 'plan_tiers', {
         where: {
@@ -11,7 +11,7 @@ module.exports = {
       }),
       ...await queryInterface.select('', 'plan_tiers', {
         where: {
-          name: 'ChatPro'
+          name: 'ChatLite'
         }
       })
     ];
@@ -70,8 +70,8 @@ module.exports = {
     //   name: 'ChatFree'
     // }], {});
 
-    // const chatProPlanTierId = await queryInterface.bulkInsert('plan_tiers', [{
-    //   name: 'ChatPro'
+    // const chatLitePlanTierId = await queryInterface.bulkInsert('plan_tiers', [{
+    //   name: 'ChatLite'
     // }], {});
 
     // for (const planFeature of planFeatures) {
@@ -84,7 +84,7 @@ module.exports = {
     //   }]);
 
     //   await queryInterface.bulkInsert('plan_features', [{
-    //     tierId: chatProPlanTierId,
+    //     tierId: chatLitePlanTierId,
     //     featureId: planFeature.featureId,
     //     isEnabled: planFeature.isEnabled,
     //     createdAt: new Date(),

@@ -24,7 +24,8 @@ const getTierName = (tier) => {
     noPlan: 'noPlan',
     enterprise: 'enterprise',
     ChatFree: 'ChatFree',
-    ChatPro: 'chatPro'
+    ChatPro: 'chatPro',
+    ChatLite: 'chatLite'
   };
   return planTiers[tier] || null;
 };
