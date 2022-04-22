@@ -1279,7 +1279,7 @@ export default new Vuex.Store({
                 }
               }
             } else {
-              dispatch('addMessageToChannel', {
+              !state.deletedMessages.includes(e.timetoken) && dispatch('addMessageToChannel', {
                 channelId: e.channel,
                 message: new Message({
                   id: e.timetoken,
