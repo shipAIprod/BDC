@@ -555,7 +555,7 @@ export const createUser = [
           name,
           sponsor,
           avatarUrl,
-          externalId
+          externalId = utils.uuidv4()
         },
         file
       } = req;
@@ -614,7 +614,7 @@ export const updateUser = [
           email,
           name,
           sponsor,
-          externalId,
+          externalId = utils.uuidv4(),
           avatarUpdated,
           avatarUrl
         },
