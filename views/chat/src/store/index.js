@@ -51,6 +51,7 @@ export default new Vuex.Store({
     ballotWSConnected: false,
     subscribers: [],
     clearedPins: [],
+    deletedMessages: [],
     audioDevice: null,
     videoDevice: null,
     mediaDevices: null,
@@ -219,6 +220,7 @@ export default new Vuex.Store({
         state.audioDevice = localStorage.getItem('audioDeviceId');
         state.videoDevice = localStorage.getItem('videoDeviceId');
         state.clearedPins = JSON.parse(localStorage.getItem('clearedPins') || "[]");
+        state.deletedMessages = JSON.parse(localStorage.getItem('deletedMessages') || "[]");
       } catch (e) {
         console.log('Unable to load local storage', e);
       }
@@ -507,6 +509,14 @@ export default new Vuex.Store({
       } catch (e) {
         console.log('Unable to set cleared pins', e);
       }
+    },
+    addToDeleteMessageStore(state, timeToken) {
+      state.deletedMessages.push(timeToken);
+      try {
+        localStorage.setItem('deletedMessages', JSON.stringify(state.deletedMessages));
+      } catch (e) {
+        console.log('Unable to set deleted messages', e);
+      }
     }
   },
   actions: {
@@ -550,6 +560,7 @@ export default new Vuex.Store({
                 timeToken
               } = payload;
               commit('removeMessageFromChannel', { channelId, timeToken });
+              commit('addToDeleteMessageStore', timeToken);
               break;
             }
           }
@@ -1372,6 +1383,7 @@ export default new Vuex.Store({
                   channelId: e.channel,
                   actionId: e.data.actionTimetoken
                 });
+
                 break;
             }
           } catch (e) {
