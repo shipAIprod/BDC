@@ -89,11 +89,11 @@ export const forgotPassword = async (req, res, next) => {
                   border-color: #4CAF50;
                   text-decoration: none;">
                 Reset Your Password</a> <br><br>
-                If you have not requested to reset your Swift Polling password, please ignore this email. <br><br>
-  
+                If you have not requested to reset your Digital Joy Engage password, please ignore this email. <br><br>
+
                 Thanks, <br>
-                Swift Support`;
-  
+                Digital Joy Support`;
+
     const response = await sendEmail({subject, body, email: req.user.email});
     res.status(response.statusCode).json(response.body);
   } catch (err) {
