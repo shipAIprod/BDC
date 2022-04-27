@@ -7,7 +7,7 @@
   <Version>1.0.0.0</Version>
   <ProviderName>Digital Joy</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="Digital Joy" />
+  <DisplayName DefaultValue="Digital Joy Engage" />
   <Description DefaultValue="Insert your poll results directly into your slide" />
   <IconUrl DefaultValue="https://engageqa.digitaljoy.media/s/static/img/digitaljoy-ppt-32.png" />
   <HighResolutionIconUrl DefaultValue="https://engageqa.digitaljoy.media/s/static/img/digitaljoy-ppt-64.png"/>
