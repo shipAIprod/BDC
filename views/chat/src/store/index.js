@@ -346,9 +346,14 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
-    updateChannel(state, channel) {
-      const index = state.channels.findIndex(ch => ch.id === channel.id);
-      if (index !== -1) state.channels.splice(index, 1, channel);
+    updateChannel(state, { id, name, avatar, banner, description }) {
+      const channel = state.channels.find((channel) => channel.id === id);
+      if (channel) {
+        channel.name = name;
+        channel.avatar = avatar;
+        channel.banner = banner;
+        channel.description = description;
+      }
     },
     removeChannel(state, channelId) {
       const index = state.channels.findIndex(({ id }) => id === channelId);
