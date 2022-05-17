@@ -51,6 +51,7 @@ export default new Vuex.Store({
     ballotWSConnected: false,
     subscribers: [],
     clearedPins: [],
+    deletedMessages: [],
     audioDevice: null,
     videoDevice: null,
     mediaDevices: null,
@@ -219,6 +220,7 @@ export default new Vuex.Store({
         state.audioDevice = localStorage.getItem('audioDeviceId');
         state.videoDevice = localStorage.getItem('videoDeviceId');
         state.clearedPins = JSON.parse(localStorage.getItem('clearedPins') || "[]");
+        state.deletedMessages = JSON.parse(localStorage.getItem('deletedMessages') || "[]");
       } catch (e) {
         console.log('Unable to load local storage', e);
       }
@@ -344,9 +346,14 @@ export default new Vuex.Store({
     addChannel(state, channel) {
       state.channels.push(channel);
     },
-    updateChannel(state, channel) {
-      const index = state.channels.findIndex(ch => ch.id === channel.id);
-      if (index !== -1) state.channels.splice(index, 1, channel);
+    updateChannel(state, { id, name, avatar, banner, description }) {
+      const channel = state.channels.find((channel) => channel.id === id);
+      if (channel) {
+        channel.name = name;
+        channel.avatar = avatar;
+        channel.banner = banner;
+        channel.description = description;
+      }
     },
     removeChannel(state, channelId) {
       const index = state.channels.findIndex(({ id }) => id === channelId);
@@ -507,6 +514,14 @@ export default new Vuex.Store({
       } catch (e) {
         console.log('Unable to set cleared pins', e);
       }
+    },
+    addToDeleteMessageStore(state, timeToken) {
+      state.deletedMessages.push(timeToken);
+      try {
+        localStorage.setItem('deletedMessages', JSON.stringify(state.deletedMessages));
+      } catch (e) {
+        console.log('Unable to set deleted messages', e);
+      }
     }
   },
   actions: {
@@ -521,9 +536,9 @@ export default new Vuex.Store({
           channelId,
           senderUuid: message.sender.uuid
         });
-        if (channel.messages.length > 1000) {
-          channel.messages = channel.messages.slice(channel.messages.length - 1000);
-        }
+        // if (channel.messages.length > 1000) {
+        //   channel.messages = channel.messages.slice(channel.messages.length - 1000);
+        // }
       }
     },
     chatSettings({ commit }, { action, payload }) {
@@ -550,6 +565,7 @@ export default new Vuex.Store({
                 timeToken
               } = payload;
               commit('removeMessageFromChannel', { channelId, timeToken });
+              commit('addToDeleteMessageStore', timeToken);
               break;
             }
           }
@@ -1268,7 +1284,7 @@ export default new Vuex.Store({
                 }
               }
             } else {
-              dispatch('addMessageToChannel', {
+              !state.deletedMessages.includes(e.timetoken) && dispatch('addMessageToChannel', {
                 channelId: e.channel,
                 message: new Message({
                   id: e.timetoken,
@@ -1372,6 +1388,7 @@ export default new Vuex.Store({
                   channelId: e.channel,
                   actionId: e.data.actionTimetoken
                 });
+
                 break;
             }
           } catch (e) {

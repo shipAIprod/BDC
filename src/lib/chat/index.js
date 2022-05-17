@@ -369,7 +369,7 @@ export const removeMessage = async ({ channelId, timeToken }) => {
     const pubnub = init(ADMIN_UUID);
     await pubnub.deleteMessages({
       channel: channelId,
-      start: `${timeToken.substring(0, timeToken.length - 5)}${+timeToken.substr(timeToken.length - 5) - 1}`,
+      start: +timeToken - 1,
       end: timeToken
     });
   } catch (e) {
