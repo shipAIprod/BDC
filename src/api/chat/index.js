@@ -6,6 +6,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import utils from '../../helpers/utils';
 const {default: PQueue} = require('p-queue');
+import * as Sentry from '@sentry/node';
 
 const userQueue = new PQueue({ 
   concurrency: 5,
@@ -325,6 +326,10 @@ export const resetMessages = async (req, res, next) => {
       channelGroup: accountName,
       channels
     });
+    Sentry.configureScope((scope) => {
+      scope.setTag('accountName', accountName);
+    });
+    Sentry.captureMessage('Chat messages reset');
     res.sendStatus(200);
   } catch (e) {
     next(e);
@@ -555,7 +560,7 @@ export const createUser = [
           name,
           sponsor,
           avatarUrl,
-          externalId
+          externalId = utils.uuidv4()
         },
         file
       } = req;
@@ -614,7 +619,7 @@ export const updateUser = [
           email,
           name,
           sponsor,
-          externalId,
+          externalId = utils.uuidv4(),
           avatarUpdated,
           avatarUrl
         },
