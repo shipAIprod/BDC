@@ -10,6 +10,8 @@ import linkify from 'vue-linkify';
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
 import cssVars from 'css-vars-ponyfill';
+import '@/assets/css/customer-styles-general.css';
+import '@/assets/js/iframeResizer.contentWindow.min.js'
 cssVars();
 
 process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
