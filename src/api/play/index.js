@@ -403,8 +403,8 @@ const loadPlayTemplate = async (req, res, next) => {
           }
         });
         req.isData
-          ? res.render(req.viewModel.templateName, req.viewModel)
-          : res.json(req.viewModel);
+          ? res.json(req.viewModel)
+          : res.render(req.viewModel.templateName, req.viewModel);
         break;
       case 'dynamic':
         req.viewModel.activePollLink += `${req.accountName}/active`;
@@ -415,8 +415,8 @@ const loadPlayTemplate = async (req, res, next) => {
           }
         });
         req.isData
-          ? res.render(req.viewModel.templateName, req.viewModel)
-          : res.json(req.viewModel);
+          ? res.json(req.viewModel)
+          : res.render(req.viewModel.templateName, req.viewModel);
         break;
       default:
         res.sendStatus(404);
