@@ -31,10 +31,11 @@ export const checkInputParams = (req, res, next) => {
     } else {
       if (firstParam === 'preview') {
         req.playState = 'preview';
-      } else if (typeof secondParam === 'undefined') {
+      } else if (typeof secondParam === 'undefined' || secondParam === 'data') {
         // Dynamic link (active poll) /play/:accountName
         req.accountName = firstParam;
         req.playState = 'dynamic';
+        req.isData = true;
       } else {
         req.accountName = firstParam;
         if (!Number.isNaN(Number(secondParam))) {
@@ -397,7 +398,9 @@ const loadPlayTemplate = async (req, res, next) => {
             pollId: req.pollId
           }
         });
-        res.render(req.viewModel.templateName, req.viewModel);
+        req.isData
+          ? res.render(req.viewModel.templateName, req.viewModel)
+          : res.json(req.viewModel);
         break;
       case 'dynamic':
         req.viewModel.activePollLink += `${req.accountName}/active`;
@@ -407,7 +410,9 @@ const loadPlayTemplate = async (req, res, next) => {
             accountName: req.accountName
           }
         });
-        res.render(req.viewModel.templateName, req.viewModel);
+        req.isData
+          ? res.render(req.viewModel.templateName, req.viewModel)
+          : res.json(req.viewModel);
         break;
       default:
         res.sendStatus(404);

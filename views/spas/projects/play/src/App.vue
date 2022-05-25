@@ -45,6 +45,7 @@ import {
   mapMutations
 } from 'vuex';
 
+import axios from 'axios';
 import Admin from './components/Admin';
 import NavHeader from './components/NavHeader';
 import Preloader from './components/Preloader';
@@ -301,6 +302,10 @@ export default {
     window.addEventListener('hashchange', async () => {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
+
+    const data = await axios.get(`https://eq.digitaljoy.media/s/play/excitem/data`);
+    console.log('data', data);
+
     if (!await this.checkAuth()) {
       this.getGroup();
       if (this.group === 'veev') {
