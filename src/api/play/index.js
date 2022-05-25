@@ -31,11 +31,15 @@ export const checkInputParams = (req, res, next) => {
     } else {
       if (firstParam === 'preview') {
         req.playState = 'preview';
-      } else if (typeof secondParam === 'undefined' || secondParam === 'data') {
-        // Dynamic link (active poll) /play/:accountName
+      } else if (secondParam === 'data') {
+        // Dynamic link (active poll) /play/:accountName/data
         req.accountName = firstParam;
         req.playState = 'dynamic';
         req.isData = true;
+      } else if (typeof secondParam === 'undefined') {
+        // Dynamic link (active poll) /play/:accountName
+        req.accountName = firstParam;
+        req.playState = 'dynamic';
       } else {
         req.accountName = firstParam;
         if (!Number.isNaN(Number(secondParam))) {
