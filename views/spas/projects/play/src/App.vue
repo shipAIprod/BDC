@@ -304,7 +304,28 @@ export default {
     });
 
     const data = await axios.get(`https://eq.digitaljoy.media/s/play/excitem/data`);
-    console.log('data', data);
+    window.previewData = data.previewData;
+    window.staticContentLink = data.staticContentLink;
+    window.assetsLink = data.assetsLink;
+    window.accountName = data.accountName;
+    window.activeLinkParams = data.activeLinkParams;
+    window.wsOrigin = data.wsOrigin;
+    window.wsPath = data.wsPath;
+    window.environment = data.environment;
+    window.pollSettingsLink = data.pollSettingsLink;
+    window.basePath = data.basePath;
+    window.cdnOrigin = data.cdnOrigin;
+    window.captchaEnabled = data.captchaEnabled;
+    window.audienceQaEnabled = data.audienceQaEnabled;
+    window.isFreeAccount = data.isFreeAccount;
+    window.audienceQaLink = data.audienceQaLink;
+    window.templateLinks = data.templateLinks;
+    window.lastWebPollId = data.lastWebPollId;
+    window.viewType = data.viewType;
+    window.gamify = data.gamify;
+    window.gamificationLinks = data.gamificationLinks;
+    // console.log(wsOrigin, wsPath);
+    // console.log('data', data);
 
     if (!await this.checkAuth()) {
       this.getGroup();

@@ -403,7 +403,10 @@ const loadPlayTemplate = async (req, res, next) => {
           }
         });
         req.isData
-          ? res.json(req.viewModel)
+          ? res.json({ 
+            ...req.viewModel,
+            templateLinks: JSON.parse(req.viewModel.templateLinks)
+          })
           : res.render(req.viewModel.templateName, req.viewModel);
         break;
       case 'dynamic':
@@ -415,7 +418,10 @@ const loadPlayTemplate = async (req, res, next) => {
           }
         });
         req.isData
-          ? res.json(req.viewModel)
+          ? res.json({ 
+            ...req.viewModel,
+            templateLinks: JSON.parse(req.viewModel.templateLinks)
+          })
           : res.render(req.viewModel.templateName, req.viewModel);
         break;
       default:
