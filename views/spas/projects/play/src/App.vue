@@ -308,6 +308,7 @@ export default {
     });
 
     const [,,,accountName] = window.location.pathname.split('/');
+    console.log(window.location.pathname, accountName);
     const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/play/${accountName}/data`);
     this.setEJSVariables(data);
 
