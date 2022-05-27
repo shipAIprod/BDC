@@ -7,6 +7,7 @@ import * as pollLib from '../../lib/poll';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
+import * as Sentry from '@sentry/node';
 
 import FeaturesController from '../../controllers/user/feature';
 import BallotError from '../../lib/errors/BallotError';
@@ -386,6 +387,12 @@ const loadPlayTemplate = async (req, res, next) => {
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
+    Sentry.configureScope((scope) => {
+      scope.setTag('host', req.get('host'));
+      scope.setTag('templateName', templateName);
+      scope.setTag('origin', req.get('origin'));
+      scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
+    });
     if (templateName === 'nextgen' && req.get('host').includes(process.env.CDN_ORIGIN)) {
       return res.redirect(process.env.NEXTGEN_CDN_ORIGIN);
     }
