@@ -394,7 +394,7 @@ const loadPlayTemplate = async (req, res, next) => {
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
     if (templateName === 'nextGen' && process.env.CDN_ORIGIN.includes(req.get('host'))) {
-      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}${req.originalUrl}`);
+      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}/s${req.originalUrl}`);
     }
     req.viewModel.lastWebPollId = lastWebPollId;
 
