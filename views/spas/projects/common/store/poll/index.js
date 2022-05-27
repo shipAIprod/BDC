@@ -237,6 +237,26 @@ export default {
     disableVoting(state) {
       state.votingEnabled = false;
     },
+    setEJSVariables(state, data) {
+      state.staticContentLink = data.staticContentLink;
+      state.assetsLink = data.assetsLink;
+      state.accountName = data.accountName;
+      state.activeLinkParams = data.activeLinkParams;
+      state.wsOrigin = data.wsOrigin;
+      state.wsPath = data.wsPath;
+      state.environment = data.environment;
+      state.basePath = data.basePath;
+      state.viewType = data.viewType;
+      state.lastWebPollId = data.lastWebPollId;
+      state.audienceQaEnabled = data.audienceQaEnabled;
+      state.audienceQaLink = data.audienceQaLink;
+      state.templateLinks = data.templateLinks;
+      state.dynamicLink = data.dynamicLink;
+      state.pollSettingsLink = data.pollSettingsLink;
+      state.previewData = data.previewData;
+      state.permissions = data.permissions;
+      state.captchaEnabled = data.captchaEnabled;
+    },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
     },

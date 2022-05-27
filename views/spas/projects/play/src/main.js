@@ -32,7 +32,7 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
 });
 Vue.use(Notifications);
 Vue.directive('linkified', linkify);
-window.captchaEnabled && Vue.use(VueReCaptcha, {
+Vue.use(VueReCaptcha, {
   siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
 });
 

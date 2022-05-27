@@ -386,6 +386,9 @@ const loadPlayTemplate = async (req, res, next) => {
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
+    if (templateName === 'nextgen' && req.get('host').includes(process.env.CDN_ORIGIN)) {
+      return res.redirect(process.env.NEXTGEN_CDN_ORIGIN);
+    }
     req.viewModel.lastWebPollId = lastWebPollId;
 
     switch (req.playState) {
