@@ -237,7 +237,11 @@ export default {
     disableVoting(state) {
       state.votingEnabled = false;
     },
+    setAccountName(state, accountName) {
+      state.accountName = accountName;
+    },
     setEJSVariables(state, {
+      templateName,
       staticContentLink,
       assetsLink,
       accountName,
@@ -250,11 +254,14 @@ export default {
       lastWebPollId,
       audienceQaEnabled,
       audienceQaLink,
+      templateLinks,
+      dynamicLink,
       pollSettingsLink,
       previewData,
       permissions,
       captchaEnabled
     }) {
+      state.templateName = templateName;
       state.staticContentLink = staticContentLink;
       state.assetsLink = assetsLink;
       state.accountName = accountName;
@@ -580,6 +587,10 @@ export default {
       } catch (e) {
         Sentry.captureException(e);
       }
+    },
+    async loadTemplateVariables({ state, commit }) {
+      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/play/${state.accountName}/data`);
+      commit('setEJSVariables', data);
     },
     async toggleActive({ state }) {
       if (!state.permissions.canStartStopPolls) return;

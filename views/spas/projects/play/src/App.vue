@@ -202,10 +202,11 @@ export default {
       'loadPollSettings',
       'loadPollResults',
       'getGroup',
-      'loadTrustedDomains'
+      'loadTrustedDomains',
+      'loadTemplateVariables'
     ]),
     ...mapMutations('poll', [
-      'setEJSVariables'
+      'setAccountName'
     ]),
     ...mapActions('voter', [
       'switchView',
@@ -308,9 +309,8 @@ export default {
     });
 
     const [,,,accountName] = window.location.pathname.split('/');
-    console.log(window.location.pathname, accountName);
-    const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/play/${accountName}/data`);
-    this.setEJSVariables(data);
+    this.setAccountName(accountName);
+    await this.loadTemplateVariables();
 
     if (!await this.checkAuth()) {
       this.getGroup();
