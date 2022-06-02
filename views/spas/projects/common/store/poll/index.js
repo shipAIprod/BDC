@@ -237,25 +237,42 @@ export default {
     disableVoting(state) {
       state.votingEnabled = false;
     },
-    setEJSVariables(state, data) {
-      state.staticContentLink = data.staticContentLink;
-      state.assetsLink = data.assetsLink;
-      state.accountName = data.accountName;
-      state.activeLinkParams = data.activeLinkParams;
-      state.wsOrigin = data.wsOrigin;
-      state.wsPath = data.wsPath;
-      state.environment = data.environment;
-      state.basePath = data.basePath;
-      state.viewType = data.viewType;
-      state.lastWebPollId = data.lastWebPollId;
-      state.audienceQaEnabled = data.audienceQaEnabled;
-      state.audienceQaLink = data.audienceQaLink;
-      state.templateLinks = data.templateLinks;
-      state.dynamicLink = data.dynamicLink;
-      state.pollSettingsLink = data.pollSettingsLink;
-      state.previewData = data.previewData;
-      state.permissions = data.permissions;
-      state.captchaEnabled = data.captchaEnabled;
+    setEJSVariables(state, {
+      staticContentLink,
+      assetsLink,
+      accountName,
+      activeLinkParams,
+      wsOrigin,
+      wsPath,
+      environment,
+      basePath,
+      viewType,
+      lastWebPollId,
+      audienceQaEnabled,
+      audienceQaLink,
+      pollSettingsLink,
+      previewData,
+      permissions,
+      captchaEnabled
+    }) {
+      state.staticContentLink = staticContentLink;
+      state.assetsLink = assetsLink;
+      state.accountName = accountName;
+      state.activeLinkParams = activeLinkParams;
+      state.wsOrigin = wsOrigin;
+      state.wsPath = wsPath;
+      state.environment = environment;
+      state.basePath = basePath;
+      state.viewType = viewType;
+      state.lastWebPollId = lastWebPollId;
+      state.audienceQaEnabled = audienceQaEnabled;
+      state.audienceQaLink = audienceQaLink;
+      state.templateLinks = templateLinks;
+      state.dynamicLink = dynamicLink;
+      state.pollSettingsLink = pollSettingsLink;
+      state.previewData = previewData;
+      state.permissions = permissions;
+      state.captchaEnabled = captchaEnabled;
     },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
