@@ -45,7 +45,6 @@ import {
   mapMutations
 } from 'vuex';
 
-import axios from 'axios';
 import Admin from './components/Admin';
 import NavHeader from './components/NavHeader';
 import Preloader from './components/Preloader';
@@ -173,13 +172,17 @@ export default {
       });
     },
     templateName(name) {
-      if (name !== 'nextGen' && !this.stayTunedVisible) {
-        // Force reload the page and cloudfront cache
-        const searchParams = window.location.search.split('&');
-        window.location.search.length ?
-          searchParams.push(`timestamp=${new Date().getTime()}`) :
-          searchParams[0] = `?timestamp=${new Date().getTime()}`;
-        window.location.search = searchParams.join('&');
+      if (name !== 'nextGen') {
+        let searchParams = window.location.search;
+        if (!this.stayTunedVisible) {
+          // Force reload the page and cloudfront cache
+          const split = window.location.search.split('&');
+          window.location.search.length ?
+            split.push(`timestamp=${new Date().getTime()}`) :
+            split[0] = `?timestamp=${new Date().getTime()}`;
+          searchParams = split.join('&');
+        }
+        window.location.href = `${VUE_APP_API_URL}${window.location.pathname}${searchParams}`;
       }
     },
     async checkAuthentication(isAuthenticated) {
