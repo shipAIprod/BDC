@@ -182,7 +182,7 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        window.location.href = `${VUE_APP_API_URL}${window.location.pathname}${searchParams}`;
+        window.location.href = `${process.env.VUE_APP_API_URL}${window.location.pathname}${searchParams}`;
       }
     },
     async checkAuthentication(isAuthenticated) {
