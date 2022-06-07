@@ -101,6 +101,7 @@ export const prepViewModel = (req, res, next) => {
       recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
       captchaEnabled: get(req, 'user.user_setting.captchaEnabled', false),
     });
+    next();
   } catch (err) {
     next(new BallotError({ message: err }));
   }
