@@ -182,7 +182,7 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        window.location.href = `${process.env.VUE_APP_API_URL}${window.location.pathname}${searchParams}`;
+        window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
       }
     },
     async checkAuthentication(isAuthenticated) {
@@ -311,8 +311,8 @@ export default {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
 
-    const [,,,accountName] = window.location.pathname.split('/');
-    this.setAccountName(accountName);
+    const splitAccountName = window.location.pathname.split('/');
+    this.setAccountName(splitAccountName[splitAccountName.length - 1]);
     await this.loadTemplateVariables();
 
     if (!await this.checkAuth()) {
