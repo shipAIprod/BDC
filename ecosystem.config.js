@@ -41,7 +41,7 @@ module.exports = {
       WSS_BROADCAST_SNS_TOPIC: 'ballotWebsocketEvent',
       WSS_URL: 'wss://ha1bxt8783.execute-api.us-west-1.amazonaws.com/local/',
       API_ROOT: 'http://localhost:9000/',
-      NEXTGEN_CDN_ORIGIN: 'https://el2.digitaljoy.media',
+      NEXTGEN_CDN_ORIGIN: 'https://playl.digitaljoy.media',
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
       stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
       stripeWebhookSecret: 'whsec_dxFIB5ETJdanSfwrRgjMwTBq8GzOtU36',

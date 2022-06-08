@@ -103,7 +103,7 @@ export const prepViewModel = (req, res, next) => {
     });
     next();
   } catch (err) {
-    next(new BallotError({ message: err }));
+    next(new BallotError({ id: 'PLAY_PREP_VIEW_MODEL', message: err }));
   }
 };
 
@@ -437,10 +437,11 @@ const loadPlayTemplate = async (req, res, next) => {
     });
     if (
       templateName === 'nextGen' && 
-      process.env.CDN_ORIGIN.includes(req.get('host')) &&
-      !req.originalUrl.includes('data')
+      process.env.CDN_ORIGIN.includes(req.get('host'))
     ) {
-      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}/s${req.originalUrl}`);
+      const queryIndex = req.originalUrl.indexOf('?');
+      const query = (queryIndex >= 0) ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
+      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}${req.accountName}${query}`);
     }
     req.viewModel.lastWebPollId = lastWebPollId;
 
