@@ -1,4 +1,5 @@
 import controls from '../../controllers/gamification';
+import BallotError from '../../lib/errors/BallotError';
 
 const settings = (req, res) => {
   controls.getSettings(req.user.id, (err, data) => {
@@ -9,6 +10,32 @@ const settings = (req, res) => {
   });
 };
 
+const hasGamifyEnabled = (req, res, next) => {
+  try {
+    const {
+      user: {
+        endpoint_settings: [{
+          dataValues: {
+            gamify,
+            canGamify
+          }
+        }]
+      }
+    } = req;
+    if (+canGamify !== 1 || !gamify) {
+      throw new BallotError({
+        message: 'Unauthorized to access gaming features',
+        id: 'UNAUTHORIZED_GAME_FEATURES',
+        statusCode: 401
+      });
+    }
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
 export default {
-  settings
+  settings,
+  hasGamifyEnabled
 };

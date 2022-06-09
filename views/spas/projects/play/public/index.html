@@ -12,10 +12,10 @@
   <body>
     <div id="app"></div>
     <script type="text/javascript">
+      // @todo: Move these to the appropriate stores, and fetch from server directly
       window.previewData = JSON.parse('<%- previewData %>');
       window.staticContentLink = '<%- staticContentLink %>';
       window.assetsLink = '<%- assetsLink %>';
-      window.accountName = '<%- accountName %>';
       window.activeLinkParams = '<%- activeLinkParams %>';
       window.wsOrigin = '<%- wsOrigin %>';
       window.wsPath = '<%- wsPath %>';
@@ -31,7 +31,6 @@
       window.lastWebPollId = '<%- lastWebPollId %>';
       window.viewType = '<%- viewType %>';
       window.gamificationLinks = <%- JSON.stringify(gamificationLinks) %>;
-      console.log(wsOrigin, wsPath);
     </script>
     <script src="./static/js/lib/iframeResizer.contentWindow.min.js"></script>
     <!-- built files will be auto injected -->

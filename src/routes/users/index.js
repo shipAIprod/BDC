@@ -74,6 +74,7 @@ router.get('/:userId/tuned-backgrounds',
 router.get('/:userId/header-images',
   userApi.getUserHeaderImages
 );
+// @todo: Migrate tuned-backgrounds & header-images routes above to userApi.getUserImages
 router.get('/:userId/plan',
   userApi.getPlan,
   planApi.toJSON

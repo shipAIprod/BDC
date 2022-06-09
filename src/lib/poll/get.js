@@ -59,6 +59,7 @@ import ddb from '../../modules/DDBConnection';
  * @property {string} WEBNextType
  * @property {bool} WEBResultsEnabled
  * @property {bool} WEBShowCorrectOption
+ * * @property {bool} WEBCanSkip
  * @property {number} WEBCorrectOptionId
  * @property {string} WEBCorrectAnswerText
  * @property {number} WEBCorrectOptionPoints

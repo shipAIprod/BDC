@@ -5,7 +5,7 @@ import * as Sentry from '@sentry/vue';
 import { getLocalStorage } from '../../utils/storage';
 
 const localStorage = getLocalStorage();
-
+// @todo: update urls here
 export default {
   namespaced: true,
   state: {
@@ -23,7 +23,7 @@ export default {
     authorizationToken: localStorage.getItem('authorization_token'),
     resetToken: '',
     isAuthenticated: false,
-    showAuthHeader: false, // @todo make this configurable - will be false for BBL
+    showAuthHeader: true, // @todo make this configurable - will be false for BBL
     view: 'poll',
     formFields: ['name', 'email', 'birthday', 'password'], // @hack: should populate these based on whether email/password is enabled + custom-defined fields
     skipAuthentication: false,
@@ -257,6 +257,7 @@ export default {
           voterId,
           name: ''
         });
+        await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
         throw new Error(e);
@@ -365,7 +366,7 @@ export default {
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
-            accountName
+            accountName: state.accountName
           }
         });
         commit('setGamify', gamify);
@@ -385,7 +386,7 @@ export default {
           }
         } = await axios.get(`${state.gamificationLinks[`${state.authType}VoterInfo`]}`, {
           params: {
-            accountName: accountName
+            accountName
           },
           headers: {
             Authorization: state.authorizationToken

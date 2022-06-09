@@ -33,10 +33,11 @@ export default function (app) {
   router.use('/invite', require('../api/invite'));
   router.use('/appsumo', require('../routes/appsumo'));
   router.use('/csv', require('../routes/csv'));
+  router.use('/pollGroup', require('../routes/pollGroup'));
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
-  app.get(
+  app.get( // @todo: Do we need this?
     '/api/v2/registration/signup',
     templateRendererApi.renderSignUpTemplateV2
   );

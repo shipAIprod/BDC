@@ -200,7 +200,8 @@ export default {
       'loadPollSettings',
       'loadPollResults',
       'getGroup',
-      'loadTrustedDomains'
+      'loadTrustedDomains',
+      'getAccountName'
     ]),
     ...mapActions('voter', [
       'switchView',
@@ -303,6 +304,7 @@ export default {
     window.addEventListener('hashchange', async () => {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
+    await this.getAccountName();
     await this.getGameSettings();
     if (!await this.checkAuth()) {
       this.getGroup();
@@ -312,7 +314,7 @@ export default {
         if (await this.getQueryToken()) {
           location.href = `${location.protocol}//${location.host}${location.pathname}`;
         }
-        this.getExternalToken();
+        await this.getExternalToken();
         this.externalToken ?
         this.loginByToken() :
         this.switchView('signup');

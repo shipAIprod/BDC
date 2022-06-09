@@ -5,14 +5,14 @@ import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import utils from '../../helpers/utils';
-const {default: PQueue} = require('p-queue');
+import { v4 as uuidv4 } from 'uuid';
+const { default: PQueue } = require('p-queue');
 
 const userQueue = new PQueue({ 
   concurrency: 5,
   intervalCap: 5,
   interval: 1000
  });
-const uuidv4 = require('uuid/v4');
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 
 export const attachGuest = async (req, res, next, userId) => {
