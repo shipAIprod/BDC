@@ -40,6 +40,7 @@ let PollSetting = database.define('poll_setting', {
   WEBResultsEnabled: Sequelize.BOOLEAN,
   WEBShowCorrectOption: Sequelize.BOOLEAN,
   WEBCanSkip: Sequelize.BOOLEAN,
+  WEBTimeLimit: Sequelize.INTEGER,
   WEBCorrectOptionId: Sequelize.INTEGER,
   WEBCorrectAnswerText: Sequelize.STRING,
   WEBCorrectOptionPoints: Sequelize.INTEGER,

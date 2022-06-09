@@ -133,6 +133,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       resultsEnabled: poll.poll_setting.WEBResultsEnabled,
       showCorrectOption: poll.poll_setting.WEBShowCorrectOption,
       canSkip: poll.poll_setting.WEBCanSkip,
+      timeLimit: poll.poll_setting.timeLimit || -1,
       correctOptionId: poll.poll_setting.WEBCorrectOptionId || null,
       correctAnswerText: poll.poll_setting.WEBCorrectAnswerText || null,
       correctOptionPoints: poll.poll_setting.WEBCorrectOptionPoints || false,

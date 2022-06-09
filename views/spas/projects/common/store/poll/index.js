@@ -44,6 +44,7 @@ const state = {
   WEBResultPageText: 'Results',
   WEBShowCorrectOption: false,
   WEBCanSkip: false,
+  WEBTimeLimit: -1,
   WEBStoryLinkImage: null,
   WEBStoryLinkText: null,
   WEBStoryLinkURL: null,
