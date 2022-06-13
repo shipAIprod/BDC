@@ -137,27 +137,20 @@ export default {
       };
     },
     async _submitVote(option, event) {
-      console.log('_submitVote');
       event.preventDefault();
       if (this.view === 'correctAnswer') return;
       let recaptchaToken = null;
-
-      console.log('0');
 
       if (this.captchaEnabled) {
         await this.$recaptchaLoaded();
         recaptchaToken = await this.$recaptcha('vote');
       }
 
-      console.log('1');
-
       this.toggleSelection(option.id);
       !this.showMultiVote && await this.vote({
         recaptchaToken,
         registerVote: this.registerVote
       });
-
-      console.log('2');
 
       if (!this.showMultiVote && option.nextLink) {
         if (option.nextLinkType === 'textBlob') {
