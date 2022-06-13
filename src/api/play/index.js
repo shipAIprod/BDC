@@ -441,7 +441,7 @@ const loadPlayTemplate = async (req, res, next) => {
     ) {
       const queryIndex = req.originalUrl.indexOf('?');
       const query = (queryIndex >= 0) ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
-      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}${req.accountName}${query}`);
+      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}/${req.accountName}${query}`);
     }
     req.viewModel.lastWebPollId = lastWebPollId;
 
