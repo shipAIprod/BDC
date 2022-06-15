@@ -442,7 +442,8 @@ const loadPlayTemplate = async (req, res, next) => {
       const queryIndex = req.originalUrl.indexOf('?');
       const query = (queryIndex >= 0) ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
       const pollId = req.playState !== 'dynamic' && req.pollId ? `/${req.pollId}` : '';
-      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}/${req.accountName}${pollId}${query}`);
+      const accountName = req.accountName ? `/${req.accountName}` : '';
+      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}${accountName}${pollId}${query}`);
     }
     req.viewModel.lastWebPollId = lastWebPollId;
 
