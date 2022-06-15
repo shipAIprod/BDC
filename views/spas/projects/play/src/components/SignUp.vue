@@ -201,11 +201,11 @@ export default {
       'password',
       'confirmPassword',
       'birthday',
-      'accountName',
       'resetToken'
     ]),
     ...mapState('poll', [
-      'group'
+      'group',
+      'accountName'
     ]),
     ...mapGetters('voter', [
       'facebookSignInLink',

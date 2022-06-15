@@ -85,10 +85,9 @@ export const getGeneralTemplateModel = () => ({
 
 export const getGamificationLinks = (accountName) => ({
   rankings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${accountName}`,
-  socialVoterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/social/voter`,
-  emailVoterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/email/voter`,
+  voterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter`,
   gameSettings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${accountName}/game/settings`,
-  userVote: '',
+  userVote: `${process.env.AWS_API_GW_CTRL_API_URL}/voter/votes`,
   play: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`,
   userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`,
   login: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/login`,

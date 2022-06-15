@@ -17,7 +17,6 @@ router.get(
   endpointSettings.getByAccountName,
   playApi.loadPlayView
 );
-router.get('/user/vote/link/:authMethod', playApi.getUserVoteLink);
 router.get('/a/b/c/OjG8KYgjzpTZ3KAnsVaEiiarQKVk8w', (req, res) => {
   res.render('loadTester', templateLib.getGeneralTemplateModel());
 });

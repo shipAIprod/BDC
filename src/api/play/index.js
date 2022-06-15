@@ -134,26 +134,6 @@ export const loadPlayView = (req, res, next) => {
   }
 };
 
-export const getUserVoteLink = (req, res, next) => {
-  try {
-    let userVoteLink = `${process.env.AWS_API_GW_CTRL_API_URL}/user/`;
-    switch (req.params.authMethod) {
-      case 'email':
-        userVoteLink += 'e/votes';
-        break;
-      case 'facebook':
-        userVoteLink += 's/votes';
-        break;
-      default:
-        userVoteLink = '';
-        break;
-    }
-    res.json({ userVoteLink });
-  } catch (err) {
-    next(new BallotError({ message: err }));
-  }
-};
-
 export const routeByEventCode = async (req, res, next) => {
   try {
     const { eventCode } = req.params;

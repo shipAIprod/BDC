@@ -76,6 +76,10 @@ export default {
       state.name = name;
       localStorage.setItem('voterName', name);
     },
+    setAvatar(state, picture) {
+      state.avatar = picture;
+      localStorage.setItem('avatar', picture);
+    },
     setEmail(state, email) {
       state.email = email;
     },
@@ -193,7 +197,7 @@ export default {
       dispatch('initAuthorizedState', {
         authorizationToken,
         voterId,
-        name
+        name: ''
       });
     },
     async loginByToken({ state, commit, dispatch, rootState }) {
@@ -227,7 +231,7 @@ export default {
         dispatch('initAuthorizedState', {
           authorizationToken,
           voterId,
-          name
+          name: ''
         });
       } catch (e) {
         throw new Error(e);
@@ -355,6 +359,7 @@ export default {
       commit('setAuthType', null);
       commit('setVoterId', null);
       commit('setName', '');
+      commit('setAvatar', '');
       commit('setView', 'signup');
     },
     async getGameSettings({ commit, state }) {
@@ -375,26 +380,26 @@ export default {
         throw new Error(e);
       }
     },
+    async getVoterRank({ commit, state, dispatch }, voterId) {
+      // @todo: call on a schedule
+    },
     async getVoterData({ commit, state, dispatch }, accountName) {
       try {
         const {
           data: {
             points,
-            rank,
             name,
+            picture,
             voterId
           }
-        } = await axios.get(`${state.gamificationLinks[`${state.authType}VoterInfo`]}`, {
-          params: {
-            accountName
-          },
+        } = await axios.get(state.gamificationLinks.voterInfo, {
           headers: {
             Authorization: state.authorizationToken
           }
         });
         commit('setPoints', points);
-        commit('setRank', rank);
         commit('setName', name);
+        commit('setAvatar', picture);
         commit('setVoterId', voterId);
         commit('setAuthState', !!voterId);
       } catch (e) {
@@ -427,12 +432,7 @@ export default {
     },
     async registerVote({ state, getters }, data) {
       if (!getters.isGamificationEnabled) return;
-      const {
-        data: {
-          userVoteLink
-        }
-      } = await axios.get(`${state.gamificationLinks.userVoteLinkGenerator}${state.authType}`);
-      await axios.post(userVoteLink, {...data, ...{
+      await axios.post(state.gamificationLinks.userVote, {...data, ...{
         startTime: state.startTime,
         endTime: Date.now(),
         period: state.showTimer ? state.period : undefined
