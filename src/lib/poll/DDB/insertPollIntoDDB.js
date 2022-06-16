@@ -68,11 +68,11 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
 // TODO: We don't use views right now, disabling this for now
 const clearPriorWebPollEndpointSettings = async (playEndpoint) => {
   let params = {
-    TableName: "web-poll",
-    KeyConditionExpression: "playEndpoint = :playEndpoint",
-    IndexName: "play-endpoint",
+    TableName: 'web-poll',
+    KeyConditionExpression: 'playEndpoint = :playEndpoint',
+    IndexName: 'play-endpoint',
     ExpressionAttributeValues: {
-      ":playEndpoint": playEndpoint
+      ':playEndpoint': playEndpoint
     },
   };
 
@@ -81,15 +81,15 @@ const clearPriorWebPollEndpointSettings = async (playEndpoint) => {
     return false;
   }
   params = {
-    TableName: "web-poll",
+    TableName: 'web-poll',
     Key: {
-      "pollId": +data.Items[0].pollId
+      'pollId': +data.Items[0].pollId
     },
-    UpdateExpression: "set playEndpoint = :newVal",
+    UpdateExpression: 'set playEndpoint = :newVal',
     ExpressionAttributeValues: {
-      ':newVal': "null",
+      ':newVal': 'null',
     },
-    ReturnValues: "ALL_NEW"
+    ReturnValues: 'ALL_NEW'
   };
   return await connection.update(params).promise();
 };
@@ -98,7 +98,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
   //const playEndpoint = `${userData.views[0].type}/${userData.accountName}/${userData.views[0].name}`;
   //let err = clearPriorWebPollEndpointSettings(playEndpoint)
   //if (err) return err;
-  //"playEndpoint": playEndpoint,
+  //'playEndpoint': playEndpoint,
   const params = {
     Item: {
       pollId: +poll.id,
@@ -148,7 +148,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       keywordsEnabled: poll.poll_setting.keywordsEnabled,
       lastModifiedDate: new Date().getTime()
     },
-    "TableName": 'web-poll'
+    'TableName': 'web-poll'
   };
 
   poll.poll_questions.forEach((rawQuestionData) => {
@@ -177,9 +177,9 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
 
 const removeWebPollFromDDB = async (poll) =>
   await connection.delete({
-    TableName: "web-poll",
+    TableName: 'web-poll',
     Key: {
-      "pollId": +poll.id
+      'pollId': +poll.id
     }
   }).promise();
 
@@ -211,28 +211,28 @@ const getUserInfo = async (id) =>
 
 const editPollAttributes = async (poll) =>
   await connection.update({
-    TableName: "poll",
+    TableName: 'poll',
     Key: {
       pollId: poll.id
     },
-    UpdateExpression: "set generalLimit = :generalLimit, generalLimitPeriod = :generalLimitPeriod, textReply = :textReply",
+    UpdateExpression: 'set generalLimit = :generalLimit, generalLimitPeriod = :generalLimitPeriod, textReply = :textReply',
     ExpressionAttributeValues: {
-      ":generalLimit": poll.poll_setting.generalLimit,
-      ":generalLimitPeriod": poll.poll_setting.generalLimitPeriod,
-      ":textReply": poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com'
+      ':generalLimit': poll.poll_setting.generalLimit,
+      ':generalLimitPeriod': poll.poll_setting.generalLimitPeriod,
+      ':textReply': poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com'
     },
-    ReturnValues: "ALL_NEW"
+    ReturnValues: 'ALL_NEW'
   }).promise();
 
 const editPollCorrectOptionPoints = async (poll) =>
   await connection.update({
-    TableName: "option-points",
+    TableName: 'option-points',
     Key: {
       optionId: +poll.poll_setting.WEBCorrectOptionId
     },
-    UpdateExpression: "set points = :points",
+    UpdateExpression: 'set points = :points',
     ExpressionAttributeValues: {
-      ":points": +poll.poll_setting.WEBCorrectOptionPoints
+      ':points': +poll.poll_setting.WEBCorrectOptionPoints
     }
   }).promise();
 
