@@ -763,6 +763,7 @@ export default {
             userCookie: new UserToken().getByPollId(state.pollId),
             recaptchaToken
           };
+          // @todo: Future, combine these two hits
           await axios.post(state.templateLinks.submitVote, data);
           await registerVote(data);
         }

@@ -432,6 +432,7 @@ export default {
     },
     async registerVote({ state, getters }, data) {
       if (!getters.isGamificationEnabled) return;
+      // @todo: if we don't have a token, don't hit this endpoint
       await axios.post(state.gamificationLinks.userVote, {...data, ...{
         startTime: state.startTime,
         endTime: Date.now(),

@@ -242,26 +242,25 @@ const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
       WEBCorrectOptionId,
       WEBCorrectOptionPoints
     } = poll.poll_setting;
-    const requests = poll.poll_questions[0].poll_options.map((option) => {
-      if (+option.id !== +WEBCorrectOptionId) {
-        return ({
+    const requests = poll.poll_questions[0].poll_options.map((option) =>
+      +option.id !== +WEBCorrectOptionId ?
+        ({
           DeleteRequest: {
             Key: {
               optionId: option.id
             }
           }
-        });
-      } else {
-        return ({
+        }) :
+        ({
           PutRequest: {
             Item: {
               optionId: +WEBCorrectOptionId,
               points: +WEBCorrectOptionPoints,
+              pollId: poll.id
             }
           }
-        });
-      }
-    });
+        })
+    );
     await connection.batchWrite({
       RequestItems: {
         'option-points': requests
