@@ -260,7 +260,7 @@ const updateAttachedPollGroups = async ({ userId, pollGroups = [] }) => {
   try {
     await userInfoDDBLib.update({
       userId,
-      gamingPollGroups: pollGroups
+      gamingPollGroups: [...new Set(pollGroups)]
     });
   } catch (e) {
     throw new BallotError({
