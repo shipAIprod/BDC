@@ -87,7 +87,7 @@ export const getGamificationLinks = (accountName) => ({
   rankings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/leaderboard/${accountName}`,
   voterInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter`,
   gameSettings: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${accountName}/game/settings`,
-  userVote: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter/vote`,
+  userVote: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter/vote/`,
   play: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}`,
   userVoteLinkGenerator: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/user/vote/link/`,
   login: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${accountName}/login`,
