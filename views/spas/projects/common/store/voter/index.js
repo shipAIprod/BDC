@@ -412,7 +412,7 @@ export default {
     async checkForValidSession({ state, getters, dispatch }, accountName) {
       try {
         if (!state.authType ||
-            ['email', 'social'].indexOf(state.authType) === -1 ||
+            !['email', 'social'].includes(state.authType) ||
             !state.authorizationToken ||
             !accountName)
           return false;

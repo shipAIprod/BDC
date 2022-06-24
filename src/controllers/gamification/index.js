@@ -11,17 +11,19 @@ const json2csvParser = json2csv.Parser;
 
 const enable = async ({ gamify, userId }) => {
   try {
-    await endpointSetting.update({
-      gamify
-    }, {
-      where: {
-        userId
-      }
-    });
-    await userInfoLib.update({
-      userId,
-      gamify
-    });
+    await Promise.all([
+      endpointSetting.update({
+        gamify
+      }, {
+        where: {
+          userId
+        }
+      }),
+      userInfoLib.update({
+        userId,
+        gamify
+      })
+    ]);
   } catch (e) {
     throw new BallotError({
       id: 'GAME_ENABLE',

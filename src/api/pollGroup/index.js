@@ -1,6 +1,6 @@
 import { isUUID } from 'validator';
 import BallotError from '../../lib/errors/BallotError';
-import * as lib from '../../lib/pollGroup';
+import * as pollGroupLib from '../../lib/pollGroup';
 
 export const attachToRequest = async (req, res, next) => {
   try {
@@ -20,7 +20,7 @@ export const attachToRequest = async (req, res, next) => {
       });
     }
     req.data = req.data || {};
-    req.data.pollGroup = await lib.getOneByUserId({
+    req.data.pollGroup = await pollGroupLib.getOneByUserId({
       userId,
       pollGroupId
     });
@@ -44,7 +44,7 @@ export const getAll = async (req, res, next) => {
         id: userId
       }
     } = req;
-    res.send(await lib.getAll(userId));
+    res.send(await pollGroupLib.getAll(userId));
   } catch (e) {
     next(e);
   }
@@ -79,7 +79,7 @@ export const create = async (req, res, next) => {
         timingContext
       }
     } = req;
-    res.json(await lib.create({
+    res.json(await pollGroupLib.create({
       userId,
       badgeImage,
       label,
@@ -108,7 +108,7 @@ export const update = async (req, res, next) => {
         timingContext
       }
     } = req;
-    await lib.update({
+    await pollGroupLib.update({
       pollGroupId,
       badgeImage,
       label,
@@ -133,7 +133,7 @@ export const remove = async (req, res, next) => {
         id: pollGroupId
       }
     } = req;
-    await lib.remove({
+    await pollGroupLib.remove({
       userId,
       pollGroupId
     });
