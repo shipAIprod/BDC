@@ -1,6 +1,7 @@
 import passport from 'passport';
 import randomString from 'crypto-random-string';
 import { param as paramValidator } from 'express-validator';
+import * as Sentry from '@sentry/node';
 
 import * as securityLib from '../../lib/security';
 import * as tokenLib from '../../lib/token';
@@ -125,10 +126,15 @@ const attachSocialProfile = async (req, res, next) => {
       if (type === 'signin' && user) {
         if (user.socialId === id && user.provider === provider) {
           response.token = securityLib.createJwtToken(user.token());
-          response.url +=
-            !origin || origin === 'web'
-              ? '/poll/list'
-              : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
+          
+          if (req.get('host').includes('chat')) {
+            response.url = '/home';
+          } else {
+            response.url +=
+              !origin || origin === 'web'
+                ? '/poll/list'
+                : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
+          }
 
           return socialAuthResponse(
             { id: windowId, token: response.token },
@@ -181,12 +187,20 @@ const socialCallback = async (req, res, next) => {
       url: basePath
     };
 
+    Sentry.configureScope((scope) => {
+      scope.setTag('host', req.get('host'));
+      scope.setTag('planId', req.get('planId'));
+      scope.setTag('origin', req.get('origin'));
+    });
+
     if (req.data.email.includes('_blank@swift.com')) {
       response.url += `${
         process.env.API_ROOT
       }api/v1/registration/signup-email?${planId ? `&plandId=${planId}` : ''}`;
     } else if (planId) {
       response.url += `${process.env.API_ROOT}api/v1/registration/signup-payment?planId=${planId}`;
+    } else if (req.get('host').includes('chat')) {
+      response.url = '/home';
     } else if (!origin || origin === 'web') {
       response.url += '/poll/list';
     } else {
@@ -200,6 +214,7 @@ const socialCallback = async (req, res, next) => {
         type: 'social'
       }
     });
+    
     socialAuthResponse(
       { id: windowId, token: response.token },
       (err, sendResponse) => res.json(sendResponse ? response : {})
@@ -230,7 +245,6 @@ const authProvider = [
     const { provider } = req.params;
     passport.authenticate(provider, { session: false }, (err, user) => {
       if (err || !user) {
-        console.log('Social auth failed:', provider, err);
         return res.redirect(
           `${process.env.API_ROOT}api/v1/registration/signup`
         );

@@ -92,7 +92,7 @@ export const gatherDemoWebPollData = (req, res, next) => {
     sources: {
       WEB: true
     },
-    textReply: 'Thank you for your vote. Powered by swiftpolling.com',
+    textReply: 'Thank you for your vote. Powered by Digital Joy',
     type: 'poll',
     voteLimit: 1,
     voteLimitPeriod: 'year'

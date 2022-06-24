@@ -156,8 +156,7 @@ export const getActivePollByAccount = async (accountName) => {
           { model: PollQuestion, include: PollOption },
           PollSettings
         ],
-      }],
-      raw: true
+      }]
     });
 
     if (user && user.polls && user.polls.length) {

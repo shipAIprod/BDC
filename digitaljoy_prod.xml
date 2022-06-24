@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:type="ContentApp">
+  <Id>c841692e-cfe5-404b-98bc-e3e8bc2c7167</Id>
+  <Version>2.0.0.0</Version>
+  <ProviderName>Digital Joy</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="Digital Joy Engage" />
+  <Description DefaultValue="Insert your poll results directly into your slide" />
+  <IconUrl DefaultValue="https://engage.digitaljoy.media/s/static/img/digitaljoy-ppt-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://engage.digitaljoy.media/s/static/img/digitaljoy-ppt-64.png"/>
+  <SupportUrl DefaultValue="https://digitaljoy.media/" />
+  <AppDomains>
+    <AppDomain>https://engage.digitaljoy.media</AppDomain>
+    <AppDomain>https://engageqa.digitaljoy.media</AppDomain>
+    <AppDomain>https://digitaljoy.media</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation" />
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://engage.digitaljoy.media/s/api/v1/ppt/authorization" />
+    <RequestedWidth>900</RequestedWidth>
+    <RequestedHeight>500</RequestedHeight>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>

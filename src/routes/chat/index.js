@@ -16,6 +16,11 @@ router.post('/channel',
   chatApi.createChannel
 );
 
+router.put('/channel/:channelId',
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).fields([{ name: 'avatar' }, { name: 'banner' }]),
+  chatApi.updateChannel
+);
+
 router.delete('/channel/:channelId',
   chatApi.removeChannel
 );

@@ -11,7 +11,8 @@ body {
   cursor: pointer;
 }
 
-.user-logo {
+.user-logo,
+.default-logo {
   height: 30px;
 }
 

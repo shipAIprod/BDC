@@ -128,7 +128,6 @@ export default {
   },
   methods: {
     ...mapMutations([
-      'showSignUp',
       'setSignUpName',
       'setSignUpEmail'
     ]),

@@ -74,7 +74,6 @@ export default {
       'setActiveChannelById'
     ]),
     setActive(channelId) {
-      console.log(this.enabled, channelId);
       this.enabled && this.setActiveChannelById(channelId);
     }
   }

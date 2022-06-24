@@ -55,7 +55,7 @@ export default {
   height: 33px;
   border-radius: 50%;
   background: rgba(0,0,0,0.2);
-  background-size: auto 100%;
+  background-size: 100% 100%;
   background-position: center;
   text-align: center;
 

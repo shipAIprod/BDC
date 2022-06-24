@@ -14,6 +14,10 @@ let PlanMediumConfig = database.define('plan_medium_config', {
   twitter: {
     type: Sequelize.BOOLEAN,
     allowNull: false
+  },
+  chat: {
+    type: Sequelize.BOOLEAN,
+    allowNull: false
   }
 }, {
   timestamps: false

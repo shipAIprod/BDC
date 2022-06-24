@@ -64,6 +64,7 @@ passport.use(new FacebookStrategy(
     clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
     callbackURL: process.env.FACEBOOK_CALLBACK_URL,
     profileFields: ['id', 'emails', 'name'],
+    proxy: true
   },
   async (accessToken, refreshToken, user, cb) => {
     cb(null, user);
@@ -75,7 +76,8 @@ passport.use(new GoogleStrategy(
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     callbackURL: process.env.GOOGLE_CALLBACK_URL,
-    userProfileURL: 'https://www.googleapis.com/oauth2/v3/userinfo'
+    userProfileURL: 'https://www.googleapis.com/oauth2/v3/userinfo',
+    proxy: true
   },
   (accessToken, refreshToken, user, cb) => {
     cb(null, user);

@@ -161,7 +161,7 @@ export default {
         preprod: 'pre',
         local: 'l'
       };
-      return `https://vote${domainNameSuffix[state.environment]}.excitem.com/api/poll/${state.pollId}/results`;
+      return `https://vote${domainNameSuffix[state.environment]}.digitaljoy.media/api/poll/${state.pollId}/results`;
     },
     stayTunedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')

@@ -34,7 +34,7 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       generalLimitPeriod: poll.poll_setting.generalLimitPeriod,
       WEB_ON: !!poll.poll_setting.WEBVotingEnabled,
       SMS_ON: !!poll.poll_setting.smsEnabled,
-      textReply: poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com',
+      textReply: poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com',
       question: poll.poll_questions[0].question,
       anonymityEnabled: !!poll.poll_setting.anonymousVoting,
       profanityFilterEnabled: !!poll.poll_setting.profanityFilterEnabled,
@@ -219,7 +219,7 @@ const editPollAttributes = async (poll) =>
     ExpressionAttributeValues: {
       ':generalLimit': poll.poll_setting.generalLimit,
       ':generalLimitPeriod': poll.poll_setting.generalLimitPeriod,
-      ':textReply': poll.poll_setting.textReply || 'Thank you for voting. Powered by swiftpolling.com'
+      ':textReply': poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com'
     },
     ReturnValues: 'ALL_NEW'
   }).promise();

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import expressJwt from 'express-jwt';
+import * as Sentry from '@sentry/node';
 
 import config from '../../config/environment';
 import authApi from '../../api/auth';
@@ -28,6 +29,7 @@ router.get(
   planApi.setPlanResponseLimit,
   userApi.saveUserInfo,
   registrationApi.insertUserSettings,
+  registrationApi.insertChatSettings,
   registrationApi.insertEndpointSettings,
   registrationApi.insertDefaultFeatures,
   registrationApi.addDefaultView,

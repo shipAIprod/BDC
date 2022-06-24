@@ -7,6 +7,7 @@ import BallotError from '../../lib/errors/BallotError';
 import utils from '../../helpers/utils';
 import { v4 as uuidv4 } from 'uuid';
 const { default: PQueue } = require('p-queue');
+import * as Sentry from '@sentry/node';
 
 const userQueue = new PQueue({ 
   concurrency: 5,
@@ -119,6 +120,7 @@ export const getChannelMessagesDownload = async (req, res, next) => {
 
 export const createChannel = [
   checkBody('name').isString().not().isEmpty(),
+  checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -130,12 +132,14 @@ export const createChannel = [
         },
         body: {
           name,
-          description
+          description,
+          avatarUrl
         },
         files
       } = req;
       const channelId = uuidv4();
-      const avatar = (files['avatar'] || [{}])[0].key;
+      let avatar = (files['avatar'] || [{}])[0].key;
+      avatar = (avatarUrl) ? avatarUrl : (avatar) ? getAvatarURL(avatar) : undefined;
       const banner = (files['banner'] || [{}])[0].key;
 
       await chatLib.createChannel({
@@ -150,15 +154,88 @@ export const createChannel = [
         banner,
         channelGroup: accountName
       });
-      clients.broadcast('/user', accountName, 'chatChannel', {
+
+      const clientData = {
         action: 'added',
         channelGroup: accountName,
         channelId,
         name,
-        avatar: (avatar) ? getAvatarURL(avatar) : undefined,
-        banner: (avatar) ? getAvatarURL(banner) : undefined,
         description
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      if (banner) {
+        clientData.banner = (banner) ? getAvatarURL(banner) : undefined;
+      }
+      clients.broadcast('/user', accountName, 'chatChannel', clientData);
+      res.json({ channelId });
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+export const updateChannel = [
+  checkBody('name').isString().not().isEmpty(),
+  checkBody('avatarUpdated').optional().isBoolean().toBoolean(),
+  checkBody('bannerUpdated').optional().isBoolean().toBoolean(),
+  checkBody('avatarUrl').optional(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        data: {
+          user: {
+            accountName
+          },
+          channel: {
+            custom: {
+              avatar: existingAvatar,
+              banner: existingBanner
+            }
+          }
+        },
+        body: {
+          name,
+          description,
+          avatarUpdated,
+          bannerUpdated,
+          avatarUrl
+        },
+        params: {
+          channelId
+        },
+        files
+      } = req;
+
+      let avatar = (files['avatar'] || [{}])[0].key;
+      avatar = avatarUpdated ? (avatarUrl) ? avatarUrl : avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
+      const banner = bannerUpdated ? (files['banner'] || [{}])[0].key : existingBanner;
+
+      await chatLib.setChannelMeta({
+        name,
+        channelId,
+        description,
+        avatar,
+        banner,
+        channelGroup: accountName
       });
+
+      const clientData = {
+        action: 'updated',
+        channelGroup: accountName,
+        channelId,
+        name,
+        description
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      if (banner) {
+        clientData.banner = (banner) ? getAvatarURL(banner) : undefined;
+      }
+      clients.broadcast('/user', accountName, 'chatChannel', clientData);
       res.json({ channelId });
     } catch (e) {
       next(e);
@@ -249,6 +326,10 @@ export const resetMessages = async (req, res, next) => {
       channelGroup: accountName,
       channels
     });
+    Sentry.configureScope((scope) => {
+      scope.setTag('accountName', accountName);
+    });
+    Sentry.captureMessage('Chat messages reset');
     res.sendStatus(200);
   } catch (e) {
     next(e);
@@ -464,6 +545,7 @@ export const createUser = [
   checkBody('email').isEmail().normalizeEmail(),
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
   checkBody('sponsor').optional().isBoolean().toBoolean(),
+  checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -477,12 +559,13 @@ export const createUser = [
           email,
           name,
           sponsor,
-          externalId
+          avatarUrl,
+          externalId = utils.uuidv4()
         },
         file
       } = req;
       let avatar = (file || {}).key;
-      avatar = (avatar) ? getAvatarURL(avatar) : undefined;
+      avatar = (avatarUrl) ? avatarUrl : (avatar) ? getAvatarURL(avatar) : undefined;
       const userId = utils.uuidv4();
       await chatLib.setUserMeta({
         userId,
@@ -494,16 +577,19 @@ export const createUser = [
         sponsor
       });
       res.json({ uuid: userId });
-      clients.broadcast('/user', chatId, 'chatUser', {
+      const clientData = {
         action: 'create',
         accountName: chatId,
         uuid: userId,
         name,
         email,
         externalId,
-        avatar,
         sponsor
-      });
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      clients.broadcast('/user', chatId, 'chatUser', clientData);
     } catch (e) {
       next(e);
     }
@@ -515,6 +601,7 @@ export const updateUser = [
   checkBody('name').isString().not().isEmpty().isLength({ min: 2 }),
   checkBody('sponsor').optional().isBoolean().toBoolean(),
   checkBody('avatarUpdated').optional().isBoolean().toBoolean(),
+  checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -532,13 +619,14 @@ export const updateUser = [
           email,
           name,
           sponsor,
-          externalId,
-          avatarUpdated
+          externalId = utils.uuidv4(),
+          avatarUpdated,
+          avatarUrl
         },
         file
       } = req;
       let avatar = (file || {}).key;
-      avatar = avatarUpdated ? avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
+      avatar = avatarUpdated ? (avatarUrl) ? avatarUrl : avatar ? getAvatarURL(avatar) : undefined : existingAvatar;
       await chatLib.setUserMeta({
         chatId,
         userId,
@@ -549,16 +637,19 @@ export const updateUser = [
         sponsor
       });
       res.json({ uuid: userId });
-      clients.broadcast('/user', chatId, 'chatUser', {
+      const clientData = {
         action: 'update',
         accountName: chatId,
         uuid: userId,
         name,
         email,
         externalId,
-        avatar,
         sponsor
-      });
+      };
+      if (avatar) {
+        clientData.avatar = avatar;
+      }
+      clients.broadcast('/user', chatId, 'chatUser', clientData);
     } catch (e) {
       next(e);
     }

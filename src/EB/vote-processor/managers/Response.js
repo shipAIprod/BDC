@@ -6,7 +6,7 @@ const docClient = require('../helpers/DDBConnection');
 const responses = {};
 
 const track = (inputData) => {
-  if (!['FB', 'TW'].includes(inputData.source) || !inputData.userInfo) return;
+  if (['FB', 'TW'].includes(inputData.source) || !inputData.userInfo) return;
 
   const userId = +inputData.userInfo.userId;
   if (isNaN(userId)) return;

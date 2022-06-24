@@ -8,6 +8,7 @@ var $passwordInput = $('input[name="password"]');
 var $formGroup = $emailInput.closest('.form-group');
 var env = 'web';
 var reRouting = false;
+var isChat = window.location.host.split('.')[0].indexOf('chat') !== -1;
 const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
 function addErrorMessage($formGroup, message) {
@@ -154,6 +155,7 @@ function isCorrectLength(password) {
 }
 
 function requestCreateUser($form, recaptchaToken) {
+  var group = window.location.host.split('.')[0].substring(0,4);
   $.ajax({
     url: basePath + 'api/v1/registration/createUser',
     data: JSON.stringify({
@@ -164,7 +166,8 @@ function requestCreateUser($form, recaptchaToken) {
         recaptchaToken: recaptchaToken
       },
       inviteCode: inviteCode,
-      appsumoCode: appsumoCode
+      appsumoCode: appsumoCode,
+      group: isChat ? 'chat' : undefined
     }),
     dataType: "json",
     contentType: "application/json; charset=utf-8",
@@ -176,7 +179,7 @@ function requestCreateUser($form, recaptchaToken) {
         event: 'signup',
         authProvider: 'email'
       });
-      onSignIn(data);
+      onSignIn(data, group);
     },
     error: function(err) {
       console.log('some error here', err);
@@ -197,13 +200,15 @@ function requestCreateUser($form, recaptchaToken) {
   });
 }
 
-function onSignIn(userInfo) {
+function onSignIn(userInfo, group) {
   if (reRouting) return;
   reRouting = true;
 
   if (env === 'ppt') {
     Authentication.emailSignIn(userInfo);
     AddIn.next(urls.mainPage);
+  } else if (group === 'chat') {
+    window.location.href = '/home';
   } else {
     window.location.href = urls.pollList;
   }

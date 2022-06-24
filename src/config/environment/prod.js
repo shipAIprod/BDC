@@ -16,6 +16,7 @@ module.exports = {
   },
   stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
   stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
-  registrationLink: 'https://poll.excitem.com/s/api/v1/registration/signup',
-  passwordResetLink: 'http://poll.excitem.com/password/reset/',
+  registrationLink: 'https://engage.digitaljoy.media/s/api/v1/registration/signup',
+  passwordResetLink: 'http://engage.digitaljoy.media/password/reset/',
+  passwordResetLinkChat: 'http://chat.digitaljoy.media/password/reset/'
 };
