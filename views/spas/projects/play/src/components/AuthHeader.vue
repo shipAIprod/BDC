@@ -1,7 +1,7 @@
 <template>
   <div class="header play-user-name">
     <div class="header-inner">
-      <span class="header-name">
+      <span class="header-name" v-if="name.length">
         Hi <span class="user-name">{{name}}</span>
       </span>
       <span class="header-score">
@@ -13,7 +13,7 @@
         </a>
       </span>
       <span class="header-logout">
-        <a href="#" @click="logout()">
+        <a href="#" @click.prevent="logout()">
           <span>Logout</span>
         </a>
       </span>

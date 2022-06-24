@@ -2,25 +2,35 @@ import connection from '../../modules/DDBConnection';
 import endpointSetting from '../../models/endpoint_setting';
 import * as EmailController from '../../api/email/email.controller';
 import * as userLib from '../../lib/users';
+import * as userInfoLib from '../../lib/userInfo';
 import BallotError from '../../lib/errors/BallotError';
+import * as userInfoDDBLib from '../../lib/userInfo';
 import * as UserHelper from '../../helpers/user';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
 
-const enable = (gamify, userId, cb) => {
-  endpointSetting.update({
-    gamify,
-  }, {
-    where: {
-      userId,
-    }
-  })
-  .then(() => {
-    cb(null);
-  })
-  .catch((err) => {
-    cb(err);
-  });
+const enable = async ({ gamify, userId }) => {
+  try {
+    await Promise.all([
+      endpointSetting.update({
+        gamify
+      }, {
+        where: {
+          userId
+        }
+      }),
+      userInfoLib.update({
+        userId,
+        gamify
+      })
+    ]);
+  } catch (e) {
+    throw new BallotError({
+      id: 'GAME_ENABLE',
+      message: e,
+      statusCode: 500
+    });
+  }
 };
 
 const activate = (canGamify, userId, cb) => {
@@ -55,20 +65,37 @@ const leaderboardEnable = (leaderboardEnabled, userId, cb) => {
   });
 };
 
-const getSettings = (userId) =>
-  endpointSetting
-    .findOne({
+const getSettings = async (userId) => {
+  try {
+    const settings = await endpointSetting.findOne({
       where: {
         userId
       }
-    })
-    .catch((err) => {
-      throw new BallotError({
-        message: err.message,
-        id: 'GET_SETTINGS',
-        statusCode: 500
-      });
     });
+    const {
+      gamingAuthMethods = 'email',
+      gamingScoringAlgorithm = 'none',
+      gamingPollGroups = [],
+      gamingLogoUrl = '',
+      gamingAdEmbed = ''
+    } = await userInfoDDBLib.get(userId);
+    settings.dataValues = {
+      ...settings.dataValues,
+      auth: gamingAuthMethods,
+      scoring: gamingScoringAlgorithm,
+      pollGroups: gamingPollGroups,
+      logoUrl: gamingLogoUrl,
+      hasAdEmbed: gamingAdEmbed.length > 0
+    };
+    return settings;
+  } catch (e) {
+    throw new BallotError({
+      message: e && e.message || e,
+      id: 'GET_SETTINGS',
+      statusCode: 500
+    });
+  }
+};
 
 const gatherVoterData = (accountName, cb) => {
   const voters = [];
@@ -195,10 +222,97 @@ const getVotersInfo = async (userId) => {
   });
 };
 
+const updateAuthenticationMethods = async ({ userId, email, passwordFree, facebook, google, microsoft }) => {
+  try {
+    await userInfoDDBLib.update({
+      userId,
+      gamingAuthMethods: {
+        email,
+        passwordFree,
+        facebook,
+        google,
+        microsoft
+      }
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GAME_UPDATE_AUTH_METHODS',
+      statusCode: 500
+    });
+  }
+};
+
+const updateScoringAlgorithm = async ({ userId, algorithm = 'points' }) => {
+  try {
+    await userInfoDDBLib.update({
+      userId,
+      gamingScoringAlgorithm: algorithm
+    });
+  } catch (e) {
+    throw new BallotError({
+      id: 'GAME_UPDATE_SCORING_ALGORITHM',
+      message: e,
+      statusCode: 500
+    });
+  }
+};
+
+const updateAttachedPollGroups = async ({ userId, pollGroups = [] }) => {
+  try {
+    await userInfoDDBLib.update({
+      userId,
+      gamingPollGroups: [...new Set(pollGroups)]
+    });
+  } catch (e) {
+    throw new BallotError({
+      id: 'GAME_UPDATE_ATTACHED_POLL_GROUPS',
+      message: e,
+      statusCode: 500
+    });
+  }
+};
+
+const updateLogo = async ({ userId, url = '' }) => {
+  try {
+    await userInfoDDBLib.update({
+      userId,
+      gamingLogoUrl: url
+    });
+  } catch (e) {
+    throw new BallotError({
+      id: 'GAME_UPDATE_LOGO',
+      message: e,
+      statusCode: 500
+    });
+  }
+};
+
+const updateAdEmbed = async ({ userId, embed = '' }) => {
+  try {
+    await userInfoDDBLib.update({
+      userId,
+      gamingAdEmbed: embed
+    });
+  } catch (e) {
+    throw new BallotError({
+      id: 'GAME_UPDATE_AD_EMBED',
+      message: e,
+      statusCode: 500
+    });
+  }
+};
+
+
 export default {
   activate,
   enable,
   leaderboardEnable,
   getVotersInfo,
-  getSettings
+  getSettings,
+  updateAuthenticationMethods,
+  updateScoringAlgorithm,
+  updateAttachedPollGroups,
+  updateLogo,
+  updateAdEmbed
 };

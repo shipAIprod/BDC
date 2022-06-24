@@ -9,6 +9,7 @@ import * as controller from '../../controllers/asset';
 import clients from '../event/clients';
 import * as assetLib from '../../lib/assets';
 import * as pollLib from '../../lib/poll';
+import * as userInfoLib from '../../lib/userInfo';
 import BallotError from '../../lib/errors/BallotError';
 
 AWS.config.update({
@@ -23,6 +24,7 @@ const buckets = {
   poll: 'ballot-upload',
   template: 'static.excitem.com'
 };
+const s3Path = 's3.amazonaws.com/';
 
 const bucketAssoc = {
   optionImage: 'poll',
@@ -31,40 +33,40 @@ const bucketAssoc = {
   'stay-tuned': 'template',
   background: 'template',
   headerImage: 'template',
+  gameLogo: 'template',
   presentationBackground: 'poll'
 };
 
-const needThumbnail = ['presentationBackground', 'logo'];
+const needThumbnail = ['presentationBackground', 'logo', 'gameLogo'];
 
-const uploadFromBuffer = ({ imageData, fileName, type }, cb) => {
+const uploadFromBuffer = ({ imageData, fileName, type }) => new Promise((y, n) =>
   s3.upload({
     Bucket: buckets[type] || buckets.template,
     ACL: 'public-read',
     Body: imageData,
     ContentType: 'image/png',
     Key: `${fileName}.thumbnail.png`
-  }, (err, data) => {
-    cb(err, data);
-  });
-};
+  }, (err, data) =>
+    err ? n(err) : y(data)
+  )
+);
 
-const getThumbnail = ({path}, cb) => {
-  rawReq(path, (err, response, body) => {
-    sharp(new Buffer(body))
-    .resize(640, 360, {
-      fit: sharp.fit.inside,
-      withoutEnlargement: true
-    })
-    .toFormat('png')
-    .toBuffer()
-    .then((data, info) => {
-      cb(null, data);
-    })
-    .catch((err) => {
-      cb(err);
-    });
-  });
-};
+const getThumbnail = ({path}, cb) => new Promise ((y, n) =>
+  rawReq(path, async (err, response, body) => {
+    if (err) return n(err);
+    try {
+      y(await sharp(Buffer.from(body))
+      .resize(640, 360, {
+        fit: sharp.fit.inside,
+        withoutEnlargement: true
+      })
+      .toFormat('png')
+      .toBuffer());
+    } catch (e) {
+      n(e);
+    }
+  })
+);
 
 const imageFileFilter = (req, file, cb) => {
   const fileTypes = /jpeg|jpg|png|gif/;
@@ -94,82 +96,119 @@ const checkType = (req, res, next) => {
   }
 };
 
-const uploadImageToBucket = (bucketName) =>
+// @todo: Add recaptcha to anyone that uses this to prevent us getting slammed
+const uploadImageToBucket = (bucketName = '') =>
   multer({
+    fileFilter: imageFileFilter,
     storage: multerS3({
-      fileFilter: imageFileFilter,
       s3,
-      bucket: bucketName,
+      bucket: bucketName || buckets.template,
       acl: 'public-read',
       contentType: multerS3.AUTO_CONTENT_TYPE,
       key: getImageName
     })
   });
 
-const uploadFromFormData = (req, res, next) => {
-  req.uploadType = bucketAssoc[req.params.type];
-
-  const uploadImage = multer({
-    fileFilter: imageFileFilter,
-    storage: multerS3({
-      s3,
-      bucket: buckets[req.uploadType],
-      acl: 'public-read',
-      contentType: multerS3.AUTO_CONTENT_TYPE,
-      key: getImageName,
-    })
-  }).single('filename');
-
-  uploadImage(req, res, (err) => {
-    if (err) {
-      return res.status(400).json({error: 'Invalid image type'});
-    }
-    if (!req.file || (req.uploadType !== 'template' && !needThumbnail.includes(req.params.type))) {
+const uploadFromFormData = [
+  (req, res, next) => {
+    req.uploadType = bucketAssoc[req.params.type];
+    return uploadImageToBucket(buckets[req.uploadType]).single('filename')(req, res, next);
+  },
+  async (req, res, next) => {
+    if (!req.file || !needThumbnail.includes(req.params.type)) {
       return next();
     }
-    getThumbnail({
-      path: req.file.location,
-    }, (err, imageData) => {
-      if (err) {
-        return res.status(400).json({error: 'Invalid image data'});
-      }
-      uploadFromBuffer({
-        imageData,
+    try {
+      await uploadFromBuffer({
+        imageData: await getThumbnail({
+          path: req.file.location,
+        }),
         fileName: req.file.key,
         type: req.uploadType
-      }, (err) => {
-        if (err) {
-          return res.status(400).json({error: 'Failed to upload thumbnail'});
-        }
-        next();
       });
+      next();
+    } catch (e) {
+      throw new BallotError({
+        id: 'UPLOAD_FROM_FORM_DATA',
+        message: e,
+        statusCode: 400
+      });
+    }
+  }
+];
+
+const associate = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      },
+      params: {
+        type
+      },
+      body: {
+        label
+      },
+      file: {
+        key: bucketKey,
+        location: uri
+      }
+    } = req;
+    const {
+      id: assetId
+    } = await controller.create({
+      uri,
+      type,
+      label,
+      bucketKey
     });
-  });
+    req.assetId = assetId;
+    await controller.addToMyAssets({
+      assetId,
+      userId
+    });
+    req.uploadType === 'template' && await userInfoLib.update({
+      userId,
+      [type]: uri
+    });
+    next();
+  } catch (e) {
+    next(e);
+  }
 };
 
-const associate = (req, res, next) => {
-  controller.newAsset({
-    uri: req.file.location,
-    type: req.params.type,
-    label: req.body.label,
-    bucketKey: req.file.key,
-  }, (err, assetId) => {
-    if (err) {
-      return res.status(400).json({error: 'Failed to save image'});
-    }
-
-    req.assetId = assetId;
-
-    controller.addToMyAssets({
-      assetId,
-      userId: req.user.id
-    }, (err) => {
-      if (err) {
-        return res.status(400).json({error: 'Failed to save image'});
+const replace = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      },
+      params: {
+        type
+      },
+      body: {
+        label
+      },
+      file: {
+        key: bucketKey,
+        location: uri
       }
-      next();
+    } = req;
+    await controller.replace({
+      userId,
+      type,
+      uri,
+      label,
+      bucketKey
     });
-  });
+    req.uploadType === 'template' && await userInfoLib.update({
+      userId,
+      [type]: uri.replace(s3Path, '')
+    });
+    next();
+  } catch (e) {
+    next(e);
+  }
 };
 
 const getMetaData = (req, res, next) => {
@@ -203,6 +242,53 @@ const remove = async (req, res, next) => {
     next();
   } catch (err) {
     next(err);
+  }
+};
+
+const select = async (req, res, next) => {
+  try {
+    const {
+      data: {
+        asset: {
+          uri,
+          type
+        }
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    const assetType = bucketAssoc[type];
+    assetType === 'template' && await userInfoLib.update({
+      userId,
+      [type]: uri
+    });
+
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
+const clearSelected = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        type
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    const assetType = bucketAssoc[type];
+    assetType === 'template' && await userInfoLib.update({
+      userId,
+      [type]: ''
+    });
+
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
   }
 };
 
@@ -285,13 +371,36 @@ const readCSVContent = (req, res, next) => {
   }
 };
 
+const getUserImages = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        type
+      },
+      user: {
+        id: userId
+      }
+    } = req;
+    res.json(await assetLib.getUserImagesByType({
+      userId,
+      type
+    }));
+  } catch (e) {
+    next(e);
+  }
+};
+
 export default {
+  getUserImages,
   checkType,
   uploadImageToBucket,
   uploadFromFormData,
   associate,
+  replace,
   getMetaData,
   remove,
+  select,
+  clearSelected,
   removeFromPolls,
   attachToRequest,
   readCSVContent

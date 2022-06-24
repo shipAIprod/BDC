@@ -51,6 +51,8 @@ export const gatherDemoWebPollData = (req, res, next) => {
       selectedBackground: 'none',
       selectedTemplate: 'nextGen',
       showCorrectOption: false,
+      canSkip: false,
+      timeLimit: -1,
       stayTunedBackground: 'none',
       stayTunedTemplate: 'spectrum',
       storyLinkImage: null,

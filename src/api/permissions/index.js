@@ -18,7 +18,6 @@ export const isAdmin = (req, res, next) => {
 export const checkAccess = ({ resource, groups }) => (req, res, next) => {
   try {
     const testResource = req.data[resource];
-
     if (!testResource) {
       throw Error('test resource not found');
     }

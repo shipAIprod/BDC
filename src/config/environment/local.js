@@ -2,7 +2,7 @@
 // ==================================
 module.exports = {
   sequelize: {
-    uri: 'mysql://root@localhost/ballot_t',
+    uri: 'mysql://root:root@localhost/ballot_local',
     options: {
       dialect: 'mysql',
       //storage: './dev.db',
@@ -11,7 +11,7 @@ module.exports = {
   },
 
   jwt: {
-    secret: 'secret',
+    secret: process.env.JWT_SECRET,
     expires: '1y',
   },
   registrationLink: 'http://localhost:9000/api/v1/registration/signup',

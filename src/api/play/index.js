@@ -97,7 +97,7 @@ export const prepViewModel = (req, res, next) => {
       accountName: req.accountName,
       dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
       activeLinkParams: `${activeLinkParams}`,
-      gamify: req.gamify,
+      gamify: req.gamify.enabled,
       recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
       captchaEnabled: get(req, 'user.user_setting.captchaEnabled', false),
     });
@@ -228,6 +228,7 @@ export const routeByEventCode = async (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadForgotPasswordTemplate = (req, res, next) => {
   try {
     if (!req.gamify.enabled) {
@@ -243,6 +244,7 @@ const loadForgotPasswordTemplate = (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadResetPasswordTemplate = (req, res, next) => {
   try {
     if (!req.gamify.enabled) {
@@ -259,6 +261,7 @@ const loadResetPasswordTemplate = (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadLoginTemplate = (req, res, next) => {
   try {
     if (!req.gamify.enabled) {
@@ -286,6 +289,7 @@ const loadLoginTemplate = (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadLeaderboardTemplate = (req, res, next) => {
   try {
     if (!req.gamify.leaderboardEnabled) {

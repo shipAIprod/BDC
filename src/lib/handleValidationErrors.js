@@ -6,11 +6,15 @@ module.exports = (req, res, next) => {
     const {
       errors
     } = validationResult(req);
-    if(errors && errors[0]) {
-      throw new BallotError({ message: `Invalid value '${errors[0].value}' supplied in ${errors[0].location} for '${errors[0].param}'`, id: 'API_VALIDATION_FAILED', statusCode: 400 });
+    if (errors && errors[0]) {
+      throw new BallotError({
+        message: `Invalid value '${errors[0].value}' supplied in ${errors[0].location} for '${errors[0].param}'`,
+        id: 'API_VALIDATION_FAILED',
+        statusCode: 400
+      });
     }
     next();
-  } catch(e) {
+  } catch (e) {
     next(e);
   }
 };

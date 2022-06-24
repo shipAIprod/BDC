@@ -217,15 +217,17 @@ export default {
       'loadHashSettings',
       'loadHashSettingsView',
       'getExternalToken',
+      'getQueryToken',
       'loginByToken',
-      'loginVeevUser'
+      'loginVeevUser',
+      'getGameSettings'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
       'setStartTime',
       'setAuthorizationToken',
       'setVoterId',
-      'setAuthType'
+      'setAuthType',
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -239,7 +241,7 @@ export default {
     },
     async checkAuth() {
       const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
-        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+        (this.isGamificationEnabled && !this.skipAuthentication && (await this.checkForValidSession(this.accountName)));
       window.parent.postMessage({
         auth
       }, '*');
@@ -253,7 +255,7 @@ export default {
           provider: this.fontProvider
         });
         await this.loadPollSettings();
-        this.loadHashSettings();
+        this.loadHashSettings();s
         if (this.isGamificationEnabled && this.view === 'poll') {
           window.parent.postMessage({
             pollSettingsReady: true
@@ -314,13 +316,16 @@ export default {
     const splitAccountName = window.location.pathname.split('/');
     this.setAccountName(splitAccountName[splitAccountName.length - 1]);
     await this.loadTemplateVariables();
-
+    await this.getGameSettings();
     if (!await this.checkAuth()) {
       this.getGroup();
       if (this.group === 'veev') {
         await this.loginVeevUser();
       } else {
-        this.getExternalToken();
+        if (await this.getQueryToken()) {
+          location.href = `${location.protocol}//${location.host}${location.pathname}`;
+        }
+        await this.getExternalToken();
         this.externalToken ?
         this.loginByToken() :
         this.switchView('signup');

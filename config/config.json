@@ -1,8 +1,8 @@
 {
   "development": {
     "username": "root",
-    "password": "",
-    "database": "express_app",
+    "password": "root",
+    "database": "ballot_local",
     "host": "127.0.0.1",
     "dialect": "mysql",
     "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
