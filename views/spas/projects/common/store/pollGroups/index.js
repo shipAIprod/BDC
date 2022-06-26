@@ -17,7 +17,7 @@ export default {
   },
   actions: {
     async getPollGroups({ state, commit }) {
-      // const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/play/${state.accountName}/data`);
+      // const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/pollGroups/${state.accountName}/data`);
       commit('setPollGroups', data);
     }
   },

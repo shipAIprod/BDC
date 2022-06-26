@@ -367,7 +367,8 @@ export default {
         const {
           data: {
             gamify,
-            gamingAuthMethods
+            gamingAuthMethods,
+            gamingPollGroups
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
