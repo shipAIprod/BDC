@@ -34,6 +34,7 @@ export default {
     pageLoadTime: 0,
     gamify: false,
     gameAuthMethods: {},
+    gamePollGroups: [],
     gamificationLinks: window.gamificationLinks,
     hashSettings: {},
     startTime: null,
@@ -104,6 +105,9 @@ export default {
     },
     setGameAuthMethods(state, authMethods) {
       state.gameAuthMethods = authMethods;
+    },
+    setGamePollGroups(state, pollGroups) {
+      state.gamePollGroups = pollGroups;
     },
     setPoints(state, points) {
       state.points = points;
@@ -377,6 +381,7 @@ export default {
         });
         commit('setGamify', gamify);
         commit('setGameAuthMethods', gamingAuthMethods);
+        commit('setGamePollGroups', gamingPollGroups);
       } catch (e) {
         throw new Error(e);
       }

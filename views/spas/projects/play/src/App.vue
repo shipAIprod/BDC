@@ -8,6 +8,7 @@
     </transition>
     <SignUp v-if="view === 'signup'" />
     <Leaderboard v-if="view === 'leaderboard'" />
+    <PollGroups v-if="view === 'pollGroups'" />
     <Winner v-if="view === 'winner'" />
     <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
       <Admin v-if="showAdmin" />
@@ -58,6 +59,7 @@ import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import Winner from './components/Winner';
+import PollGroups from './components/PollGroups';
 import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
 
@@ -76,6 +78,7 @@ export default {
     Feedback,
     AuthHeader,
     Leaderboard,
+    PollGroups,
     Winner,
     OptionActionModal,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
@@ -122,7 +125,8 @@ export default {
       'showAuthHeader',
       'view',
       'showTimer',
-      'externalToken'
+      'externalToken',
+      'gamePollGroups'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -136,7 +140,8 @@ export default {
       'isDynamicLink',
       'headerEnabled',
       'pollType',
-      'isFeedbackPoll'
+      'isFeedbackPoll',
+      'isPollGroupMode'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -228,6 +233,7 @@ export default {
       'setAuthorizationToken',
       'setVoterId',
       'setAuthType',
+      'setGamePollGroups'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -255,7 +261,7 @@ export default {
           provider: this.fontProvider
         });
         await this.loadPollSettings();
-        this.loadHashSettings();s
+        this.loadHashSettings();
         if (this.isGamificationEnabled && this.view === 'poll') {
           window.parent.postMessage({
             pollSettingsReady: true
@@ -316,7 +322,25 @@ export default {
     const splitAccountName = window.location.pathname.split('/');
     this.setAccountName(splitAccountName[splitAccountName.length - 1]);
     await this.loadTemplateVariables();
-    await this.getGameSettings();
+    //await this.getGameSettings();
+    this.setGamePollGroups([{
+      "pollGroupId": "fad74876-66aa-4d6a-a454-5ad9b517bf7a",
+      "badgeImage": "https://source.unsplash.com/random/?nature&1",
+      "dateCreated": "",
+      "dateModified": "",
+      "deleted": false,
+      "groupArticles": true,
+      "groupResults": false,
+      "label": "Itaque expedita cum amet ullam necessitatibus debitis accusantium maiores.",
+      "pollIds": [{
+        "N": "5699"
+      },{
+        "N": "7050"
+      }],
+      "pollsWithCustomStyling": [],
+      "timingContext": "poll",
+      "userId": "99"
+    }]);
     if (!await this.checkAuth()) {
       this.getGroup();
       if (this.group === 'veev') {
@@ -330,6 +354,10 @@ export default {
         this.loginByToken() :
         this.switchView('signup');
       }
+      return;
+    }
+    if (this.gamePollGroups.length && this.isPollGroupMode) {
+      this.switchView('pollGroups');
       return;
     }
     if (this.isGamificationEnabled) {

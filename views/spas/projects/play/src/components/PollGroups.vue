@@ -3,16 +3,26 @@
     <div class="v-align">
       <div class="inner">
         <h2>Poll Groups</h2>
+
+        <ul>
+          <li v-for="(pollGroup, index) in gamePollGroups" :key="index">
+            <a>
+              <img :src="pollGroup.badgeImage" />
+              <span>{{pollGroup.label}}</span>
+            </a>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 </template>
 
 <script>
-// import {
-//   mapActions,
-//   mapState
-// } from 'vuex';
+import {
+  // mapActions,
+  mapState,
+  // mapMutations
+} from 'vuex';
 
 export default {
   name: 'PollGroups',
@@ -21,13 +31,17 @@ export default {
     }
   },
   computed: {
-    // ...mapState('poll', [])
+    ...mapState('voter', [
+      'gamePollGroups'
+    ])
   },
   methods: {
     // ...mapActions('poll', [])
+    // ...mapMutations('voter', [
+    //   'setGamePollGroups'
+    // ])
   },
   async mounted() {
-    // load poll groups
   }
 }
 </script>
