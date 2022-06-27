@@ -64,7 +64,6 @@ const state = {
   resetEnabled: false,
   position: 0,
   hasNextPoll: true,
-  isPollGroupMode: false,
 
   // FROM EJS
   staticContentLink: window.staticContentLink,
@@ -114,6 +113,9 @@ export default {
         groupName: `/poll:${state.oldPollId}`
       });
       return connectionRequests;
+    },
+    isPollGroupMode(state) {
+      return state.accountName;
     },
     showMultiVote(state) {
       return state.WEBMultiSelect;
@@ -283,7 +285,6 @@ export default {
       state.previewData = previewData;
       state.permissions = permissions;
       state.captchaEnabled = captchaEnabled;
-      state.isPollGroupMode = !accountName;
     },
     setWebsocketSetup(state) {
       state.websocketSetup = true;

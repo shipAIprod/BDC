@@ -341,21 +341,21 @@ export default {
       "timingContext": "poll",
       "userId": "99"
     }]);
-    if (!await this.checkAuth()) {
-      this.getGroup();
-      if (this.group === 'veev') {
-        await this.loginVeevUser();
-      } else {
-        if (await this.getQueryToken()) {
-          location.href = `${location.protocol}//${location.host}${location.pathname}`;
-        }
-        await this.getExternalToken();
-        this.externalToken ?
-        this.loginByToken() :
-        this.switchView('signup');
-      }
-      return;
-    }
+    // if (!await this.checkAuth()) {
+    //   this.getGroup();
+    //   if (this.group === 'veev') {
+    //     await this.loginVeevUser();
+    //   } else {
+    //     if (await this.getQueryToken()) {
+    //       location.href = `${location.protocol}//${location.host}${location.pathname}`;
+    //     }
+    //     await this.getExternalToken();
+    //     this.externalToken ?
+    //     this.loginByToken() :
+    //     this.switchView('signup');
+    //   }
+    //   return;
+    // }
     if (this.gamePollGroups.length && this.isPollGroupMode) {
       this.switchView('pollGroups');
       return;
