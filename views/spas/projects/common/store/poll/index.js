@@ -1,4 +1,5 @@
 /* eslint-disable */
+import Vue from 'vue';
 import WebFont from 'webfontloader';
 import axios from 'axios';
 import * as Sentry from '@sentry/vue';
@@ -647,7 +648,7 @@ export default {
         });
       return prevPollId;
     },
-    async loadPollSettings({state, commit, dispatch}) {
+    async loadPollSettings({ state, commit, dispatch }) {
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
@@ -979,7 +980,28 @@ export default {
       } catch (e) {
         commit('setNextPoll', false);
       }
+    },
+    async initPoll({ state, dispatch }, pollId) {
+      try {
+        pollId && commit('setPollId', pollId);
+        dispatch('getGroup');
+        dispatch('loadFont', {
+          id: state.fontId,
+          provider: state.fontProvider
+        });
+        await dispatch('loadPollSettings');
+        dispatch('voter/loadHashSettings', {}, { root: true });
+        await dispatch('loadPollResults');
+        state.viewType === 'nextPoll' && dispatch('voter/setStartTime', Date.now(), { root: true });
+      } catch (e) {
+        Vue.prototype.$notify({
+          group: 'general',
+          title: 'Setup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
     }
   }
-
 };

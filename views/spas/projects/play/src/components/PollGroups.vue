@@ -28,6 +28,8 @@
 
 <script>
 import {
+  mapActions,
+  mapMutations,
   mapState
 } from 'vuex';
 
@@ -49,11 +51,17 @@ export default {
   },
   methods: {
     startPollGroup(group) {
-      console.log('go!', group);
-    }
+      this.setPollGroup(group);
+      this.nextPoll();
+    },
+    ...mapActions('pollGroup', [
+      'nextPoll'
+    ]),
+    ...mapMutations('pollGroup', [
+      'setPollGroup'
+    ])
   },
   async mounted() {
-    console.log('mounted pollGroups', this.gamePollGroups);
   }
 }
 </script>
