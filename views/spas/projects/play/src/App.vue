@@ -331,7 +331,24 @@ export default {
       "deleted": false,
       "groupArticles": true,
       "groupResults": false,
-      "label": "Itaque expedita cum amet ullam necessitatibus debitis accusantium maiores.",
+      "label": "Survey #1",
+      "pollIds": [{
+        "N": "5699"
+      },{
+        "N": "7050"
+      }],
+      "pollsWithCustomStyling": [],
+      "timingContext": "poll",
+      "userId": "99"
+    }, {
+      "pollGroupId": "fad74876-66aa-4d6a-a454-5ad9b517bf7b",
+      "badgeImage": "https://source.unsplash.com/random/?nature&1",
+      "dateCreated": "",
+      "dateModified": "",
+      "deleted": false,
+      "groupArticles": true,
+      "groupResults": false,
+      "label": "Survey #2",
       "pollIds": [{
         "N": "5699"
       },{
