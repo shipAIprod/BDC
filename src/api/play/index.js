@@ -7,6 +7,7 @@ import * as pollLib from '../../lib/poll';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
+import * as Sentry from '@sentry/node';
 
 import FeaturesController from '../../controllers/user/feature';
 import BallotError from '../../lib/errors/BallotError';
@@ -82,7 +83,7 @@ const getSearchString = ({ e, intro, h, group }) => {
   return new URLSearchParams(queryParameters);
 };
 
-export const loadPlayView = (req, res, next) => {
+export const prepViewModel = (req, res, next) => {
   try {
     req.viewModel = templateLib.getGeneralTemplateModel();
     const { e, intro, h } = req.query;
@@ -100,7 +101,14 @@ export const loadPlayView = (req, res, next) => {
       recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
       captchaEnabled: get(req, 'user.user_setting.captchaEnabled', false),
     });
+    next();
+  } catch (err) {
+    next(new BallotError({ id: 'PLAY_PREP_VIEW_MODEL', message: err }));
+  }
+};
 
+export const loadPlayView = (req, res, next) => {
+  try {
     if (req.gamify.enabled) {
       req.viewModel.gamificationLinks = templateLib.getGamificationLinks(
         req.accountName
@@ -131,6 +139,46 @@ export const loadPlayView = (req, res, next) => {
       case 'custom':
         return loadCustomTemplate(req, res);
     }
+  } catch (err) {
+    next(new BallotError({ message: err }));
+  }
+};
+
+export const loadData = async (req, res, next) => {
+  try {
+    const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
+    Object.assign(req.viewModel, {
+      activePollLink: pollLinkBase,
+      voteLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/receiveWebVote`,
+      feedbackLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/logWebFeedback`,
+      pollSettingsLink:
+        req.playState === 'dynamic'
+          ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/active/settings?viewType=${req.playState}`
+          : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/settings?viewType=${req.playState}`,
+      templateNameLink:
+        req.playState === 'dynamic'
+          ? `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.accountName}/poll/templateName`
+          : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
+      audienceQaEnabled: false,
+      audienceQaLink: false,
+      previewData: JSON.stringify({})
+    });
+
+    const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
+    if (templateName) {
+      req.viewModel.templateName = templateName;
+    }
+    Sentry.configureScope((scope) => {
+      scope.setTag('host', req.get('host'));
+      scope.setTag('templateName', templateName);
+      scope.setTag('origin', req.get('origin'));
+      scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
+    });
+    req.viewModel.lastWebPollId = lastWebPollId;
+    res.json({ 
+      ...req.viewModel,
+      templateLinks: JSON.parse(req.viewModel.templateLinks)
+    });
   } catch (err) {
     next(new BallotError({ message: err }));
   }
@@ -380,6 +428,22 @@ const loadPlayTemplate = async (req, res, next) => {
     const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
     if (templateName) {
       req.viewModel.templateName = templateName;
+    }
+    Sentry.configureScope((scope) => {
+      scope.setTag('host', req.get('host'));
+      scope.setTag('templateName', templateName);
+      scope.setTag('origin', req.get('origin'));
+      scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
+    });
+    if (
+      templateName === 'nextGen' && 
+      process.env.CDN_ORIGIN.includes(req.get('host'))
+    ) {
+      const queryIndex = req.originalUrl.indexOf('?');
+      const query = (queryIndex >= 0) ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
+      const pollId = req.playState !== 'dynamic' && req.pollId ? `/${req.pollId}` : '';
+      const accountName = req.accountName ? `/${req.accountName}` : '';
+      return res.redirect(`${process.env.NEXTGEN_CDN_ORIGIN}${accountName}${pollId}${query}`);
     }
     req.viewModel.lastWebPollId = lastWebPollId;
 

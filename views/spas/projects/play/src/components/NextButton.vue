@@ -29,6 +29,7 @@ export default {
   methods: {
     followNextLink(e) {
       e.preventDefault();
+      console.log('this.nextLink', this.nextLink);
       window.location.href = this.nextLink;
     }
   }

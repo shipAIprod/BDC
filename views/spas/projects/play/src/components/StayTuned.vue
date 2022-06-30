@@ -1,17 +1,18 @@
 <template>
   <section>
-    <iframe :src="stayTunedLink" width="100%" height="100%" frameborder="0"></iframe>
+    <iframe v-if="basePath !== undefined" :src="stayTunedLink" width="100%" height="100%" frameborder="0"></iframe>
   </section>
 </template>
 
 <script>
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 
 export default {
   name: 'StayTuned',
   props: {
   },
   computed: {
+    ...mapState('poll', ['basePath']),
     ...mapGetters('poll', ['stayTunedLink'])
   }
 }
