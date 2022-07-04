@@ -5,6 +5,7 @@ import insertNotification from '../../controllers/notification/insert';
 import Subscription from '../../controllers/payment/subscription';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import track from '../../lib/providers/tracking';
+import * as hubspotLib from '../../lib/hubspot';
 
 export const getAll = async (req, res) => {
   const {
@@ -118,6 +119,22 @@ export const changePlan = async (req, res, next) => {
 
     plan.recurring = +(plan.length === 'year' || plan.length === 'month');
     plan.previousPlan = previousPlan;
+
+    await hubspotLib.addDeal({
+      email,
+      paymentDate: Date.now(),
+      amount: plan.recurring ? plan.recurringPrice : plan.price,
+      plan: plan.name,
+      length: plan.length
+    });
+    await hubspotLib.updateContact(email, {
+      plan: plan.name,
+      accountStatus: 'Active',
+      previousPlan: previousPlan.name,
+      planStartDate: Date.now(),
+      planInterval: plan.length,
+      planExpiryDate: Date.now()
+    });
 
     if (plan.price === 0) {
       await planLib.switchToFreePlan(user, plan);
