@@ -5,7 +5,7 @@
         <i class="exicon-bar-chart"></i>
         Polls
       </a>
-      <a class="go-to-audienceQa nav-link" :href="`${basePath}play/${accountName}/audienceQA?${activeLinkParams}`">
+      <a class="go-to-audienceQa nav-link" :href="`${process.env.VUE_APP_API_URL}/s/play/${accountName}/audienceQA?${activeLinkParams}`">
         <i class="exicon-qa-alt"></i>
         Q & A
       </a>
