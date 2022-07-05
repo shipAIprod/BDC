@@ -28,7 +28,7 @@ export default {
       'basePath'
     ]),
     audienceQaLink() {
-      return `${process.env.VUE_APP_API_URL}/s/play/${accountName}/audienceQA?${activeLinkParams}`;
+      return `${process.env.VUE_APP_API_URL}/s/play/${this.accountName}/audienceQA?${this.activeLinkParams}`;
     }
   }
 }
