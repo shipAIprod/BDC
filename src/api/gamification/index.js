@@ -9,7 +9,9 @@ router.put('/enable', modify.enable);
 
 router.use(get.hasGamifyEnabled);
 
-router.put('/leaderboard/enable', modify.leaderboardEnable);
+router.put('/leaderboard/enable',
+  modify.leaderboardEnable
+);
 router.put('/auth',
   modify.updateAuthSettings
 );
