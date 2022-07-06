@@ -604,7 +604,7 @@ export default {
       }
     },
     async loadTemplateVariables({ state, commit }) {
-      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/play/${state.accountName}/data`);
+      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/play/${state.accountName}/data${window.location.search}`);
       const params = new URLSearchParams(window.location.search);
       const templateInfo = JSON.parse(params.get('templateInfo'));
       data.previewData = (templateInfo || {}).pollInfo;
