@@ -112,7 +112,8 @@ export default {
       'isActive',
       'isFreeAccount',
       'group',
-      'trustedDomains'
+      'trustedDomains',
+      'pollSettingsLink'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -171,13 +172,17 @@ export default {
       });
     },
     templateName(name) {
-      if (name !== 'nextGen' && !this.stayTunedVisible) {
-        // Force reload the page and cloudfront cache
-        const searchParams = window.location.search.split('&');
-        window.location.search.length ?
-          searchParams.push(`timestamp=${new Date().getTime()}`) :
-          searchParams[0] = `?timestamp=${new Date().getTime()}`;
-        window.location.search = searchParams.join('&');
+      if (name !== 'nextGen') {
+        let searchParams = window.location.search;
+        if (!this.stayTunedVisible) {
+          // Force reload the page and cloudfront cache
+          const split = window.location.search.split('&');
+          window.location.search.length ?
+            split.push(`timestamp=${new Date().getTime()}`) :
+            split[0] = `?timestamp=${new Date().getTime()}`;
+          searchParams = split.join('&');
+        }
+        window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
       }
     },
     async checkAuthentication(isAuthenticated) {
@@ -201,7 +206,11 @@ export default {
       'loadPollResults',
       'getGroup',
       'loadTrustedDomains',
-      'getAccountName'
+      'getAccountName',
+      'loadTemplateVariables'
+    ]),
+    ...mapMutations('poll', [
+      'setAccountName'
     ]),
     ...mapActions('voter', [
       'switchView',
@@ -304,8 +313,12 @@ export default {
     window.addEventListener('hashchange', async () => {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
-    await this.getAccountName();
+
+    const splitAccountName = window.location.pathname.split('/');
+    this.setAccountName(splitAccountName[splitAccountName.length - 1]);
+    await this.loadTemplateVariables();
     await this.getGameSettings();
+
     if (!await this.checkAuth()) {
       this.getGroup();
       if (this.group === 'veev') {

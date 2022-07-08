@@ -12,9 +12,17 @@ router.get(
 );
 router.get('/event/:eventCode', playApi.routeByEventCode);
 router.get(
+  '/:firstParam/data',
+  playApi.checkInputParams,
+  endpointSettings.getByAccountName,
+  playApi.prepViewModel,
+  playApi.loadData
+);
+router.get(
   '/:firstParam/:secondParam?/:thirdParam?',
   playApi.checkInputParams,
   endpointSettings.getByAccountName,
+  playApi.prepViewModel,
   playApi.loadPlayView
 );
 router.get('/a/b/c/OjG8KYgjzpTZ3KAnsVaEiiarQKVk8w', (req, res) => {

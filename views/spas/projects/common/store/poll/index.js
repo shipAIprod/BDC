@@ -168,7 +168,7 @@ export default {
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
         : state.stayTunedTemplate || 'spectrum';
       const group = (state.stayTunedTemplate === 'custom') ? `&group=${state.group}` : `?group=${state.group}`;
-      return `${state.basePath}play/stay-tuned-template/${template}${group}`;
+      return `${process.env.VUE_APP_API_URL}${state.basePath}play/stay-tuned-template/${template}${group}`;
     },
     isDynamicLink(state) {
       return state.viewType === 'dynamic';
@@ -241,6 +241,50 @@ export default {
     },
     disableVoting(state) {
       state.votingEnabled = false;
+    },
+    setAccountName(state, accountName) {
+      state.accountName = accountName;
+    },
+    setEJSVariables(state, {
+      templateName,
+      staticContentLink,
+      assetsLink,
+      accountName,
+      activeLinkParams,
+      wsOrigin,
+      wsPath,
+      environment,
+      basePath,
+      viewType,
+      lastWebPollId,
+      audienceQaEnabled,
+      audienceQaLink,
+      templateLinks,
+      dynamicLink,
+      pollSettingsLink,
+      previewData,
+      permissions,
+      captchaEnabled
+    }) {
+      state.templateName = templateName;
+      state.staticContentLink = staticContentLink;
+      state.assetsLink = assetsLink;
+      state.accountName = accountName;
+      state.activeLinkParams = activeLinkParams;
+      state.wsOrigin = wsOrigin;
+      state.wsPath = wsPath;
+      state.environment = environment;
+      state.basePath = basePath;
+      state.viewType = viewType;
+      state.lastWebPollId = lastWebPollId;
+      state.audienceQaEnabled = audienceQaEnabled;
+      state.audienceQaLink = audienceQaLink;
+      state.templateLinks = templateLinks;
+      state.dynamicLink = dynamicLink;
+      state.pollSettingsLink = pollSettingsLink;
+      state.previewData = previewData;
+      state.permissions = permissions;
+      state.captchaEnabled = captchaEnabled;
     },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
@@ -557,6 +601,13 @@ export default {
       } catch (e) {
         Sentry.captureException(e);
       }
+    },
+    async loadTemplateVariables({ state, commit }) {
+      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}/s/play/${state.accountName}/data${window.location.search}`);
+      const params = new URLSearchParams(window.location.search);
+      const templateInfo = JSON.parse(params.get('templateInfo'));
+      data.previewData = (templateInfo || {}).pollInfo;
+      commit('setEJSVariables', data);
     },
     async toggleActive({ state }) {
       if (!state.permissions.canStartStopPolls) return;

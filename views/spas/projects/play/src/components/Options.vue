@@ -155,11 +155,11 @@ export default {
         if (option.nextLinkType === 'textBlob') {
           this.setOptionActionText(option.nextLink);
         } else {
-          window.location.href = option.nextLink;
+          window.location.href = `${process.env.VUE_APP_API_URL}${option.nextLink}`;
         }
       }
       if (this.WEBNextType === 'storyLink' && !this.WEBResultsEnabled && this.WEBStoryLinkURL) {
-        window.location.href = this.WEBStoryLinkURL;
+        window.location.href = `${process.env.VUE_APP_API_URL}${this.WEBStoryLinkURL}`;
       }
     }
   },
