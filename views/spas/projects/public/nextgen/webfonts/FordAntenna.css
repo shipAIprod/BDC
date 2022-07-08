@@ -1,0 +1,20 @@
+@font-face {
+  font-family: "Ford Antenna";
+  font-weight: 700;
+  src: url('FordAntenna-Bold.ttf') format('truetype');
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Ford Antenna";
+  font-weight: 500;
+  src: url('FordAntenna-Medium.ttf') format('truetype');
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Ford Antenna";
+  font-weight: 400;
+  src: url('FordAntenna-Regular.ttf') format('truetype');
+  font-style: normal;
+}

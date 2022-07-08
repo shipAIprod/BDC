@@ -5,7 +5,7 @@
         <i class="exicon-bar-chart"></i>
         Polls
       </a>
-      <a class="go-to-audienceQa nav-link" :href="`${basePath}play/${accountName}/audienceQA?${activeLinkParams}`">
+      <a class="go-to-audienceQa nav-link" :href="audienceQaLink">
         <i class="exicon-qa-alt"></i>
         Q & A
       </a>
@@ -26,7 +26,10 @@ export default {
     ...mapState('poll', [
       'activeLinkParams',
       'basePath'
-    ])
+    ]),
+    audienceQaLink() {
+      return `${process.env.VUE_APP_API_URL}/s/play/${this.accountName}/audienceQA?${this.activeLinkParams}`;
+    }
   }
 }
 </script>
