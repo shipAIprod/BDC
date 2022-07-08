@@ -13,6 +13,12 @@ export default {
     activePollIdIndex: -1
   },
   getters: {
+    pollGroupModeActive: (state) => {
+      return state.activePollIdIndex !== -1;
+    },
+    hasNextPoll: (state) => {
+      return !!state.pollIds[state.activePollIdIndex + 1];
+    }
   },
   mutations: {
     setPollGroup(state, { 
@@ -42,8 +48,8 @@ export default {
   },
   actions: {
     async nextPoll({ state, commit, dispatch }) {
-      commit('setActivePollIndex', state.setActivePollIndex + 1);
-      dispatch('poll/initPoll', state.pollIds[state.setActivePollIndex], { root: true });
+      commit('setActivePollIndex', state.activePollIdIndex + 1);
+      dispatch('poll/initPoll', state.pollIds[state.activePollIdIndex].N, { root: true });
     }
   },
   modules: {

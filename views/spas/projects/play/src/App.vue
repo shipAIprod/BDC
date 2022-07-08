@@ -149,6 +149,9 @@ export default {
     ...mapGetters('voter', [
       'isGamificationEnabled',
       'checkAuthentication'
+    ]),
+    ...mapGetters('pollGroup', [
+      'pollGroupModeActive'
     ])
   },
   watch: {
@@ -333,7 +336,7 @@ export default {
       "groupResults": false,
       "label": "Survey #1",
       "pollIds": [{
-        "N": "5699"
+        "N": "6755"
       },{
         "N": "7050"
       }],
@@ -350,9 +353,9 @@ export default {
       "groupResults": false,
       "label": "Survey #2",
       "pollIds": [{
-        "N": "5699"
-      },{
         "N": "7050"
+      },{
+        "N": "6755"
       }],
       "pollsWithCustomStyling": [],
       "timingContext": "poll",

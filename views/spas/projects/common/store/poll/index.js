@@ -563,7 +563,7 @@ export default {
       }
       return false;
     },
-    savePollSettings({getters, commit}, data) {
+    savePollSettings({getters, commit, rootGetters}, data) {
       try {
         if (!(data || {}).type) return;
         const {
@@ -579,7 +579,7 @@ export default {
         } = data;
         console.log('savePollSettings', pollId)
         commit('setPollId', pollId);
-        commit('setActive', isActive);
+        commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
         commit('setPollType', type);
         commit('setPosition', position);
@@ -648,7 +648,7 @@ export default {
         });
       return prevPollId;
     },
-    async loadPollSettings({ state, commit, dispatch }) {
+    async loadPollSettings({ state, commit, dispatch, rootGetters }) {
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
@@ -672,12 +672,19 @@ export default {
           });
           commit('setIsFreeAccount', true);
         } else {
+          console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
           const {
             data: {
               pollInfo,
               isFreeAccount
             }
-          } = utils.embedCode() ?
+          } = rootGetters['pollGroup/pollGroupModeActive'] ?
+            await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
+              params: {
+                timestamp: new Date().getTime()
+              }
+            }) :  
+            utils.embedCode() ?
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
                 timestamp: new Date().getTime()
@@ -691,7 +698,10 @@ export default {
                 Authorization: `Bearer ${utils.token()}`
               }
             });
-          if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
+          if (!rootGetters['pollGroup/pollGroupModeActive'] && 
+            (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId))
+          ) {
+            console.log('setActive', false);
             return commit('setActive', false);
           }
           // @todo find a better way for all the group styles
@@ -978,12 +988,13 @@ export default {
         const pollId = await dispatch('getNextPollId');
         pollId ? commit('setNextPoll', true) : commit('setNextPoll', false);
       } catch (e) {
-        commit('setNextPoll', false);
+        commit('setNextPoll', falfse);
       }
     },
-    async initPoll({ state, dispatch }, pollId) {
+    async initPoll({ state, commit, dispatch }, pollId) {
       try {
-        pollId && commit('setPollId', pollId);
+        console.log('pollId', pollId);
+        pollId && commit('setPollId', pollId);  
         dispatch('getGroup');
         dispatch('loadFont', {
           id: state.fontId,
