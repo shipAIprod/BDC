@@ -77,7 +77,8 @@ const getSettings = async (userId) => {
       gamingScoringAlgorithm = 'none',
       gamingPollGroups = [],
       gamingLogoUrl = '',
-      gamingAdEmbed = ''
+      gamingAdEmbed = '',
+      numPollGroups
     } = await userInfoDDBLib.get(userId);
     settings.dataValues = {
       ...settings.dataValues,
@@ -85,7 +86,8 @@ const getSettings = async (userId) => {
       scoring: gamingScoringAlgorithm,
       pollGroups: gamingPollGroups,
       logoUrl: gamingLogoUrl,
-      hasAdEmbed: gamingAdEmbed.length > 0
+      hasAdEmbed: gamingAdEmbed.length > 0,
+      numPollGroups
     };
     return settings;
   } catch (e) {

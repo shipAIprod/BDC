@@ -20,6 +20,7 @@ export const create = async ({ userId, badgeImage, label, pollIds, groupResults 
         deleted: false,
         badgeImage,
         label,
+        labelLowerCase: label.toLowerCase(),
         pollIds,
         pollsWithCustomStyling: [],
         groupResults,
@@ -37,19 +38,28 @@ export const create = async ({ userId, badgeImage, label, pollIds, groupResults 
   }
 };
 
-export const getAll = async (userId) => {
+// @todo: how to make this more scalable?
+export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
   try {
-    const {
-      Items: pollGroups
-    } = await ddb.query({
+    const params = {
       TableName,
       IndexName: 'user-poll-groups-index',
       KeyConditionExpression: 'userId = :userId',
       ExpressionAttributeValues: {
         ':userId': +userId
       },
-    }).promise();
-    return pollGroups;
+    };
+    const result = [];
+    do {
+      const {
+        Items,
+        LastEvaluatedKey
+      } = await ddb.query(params).promise();
+      result.push(...Items);
+      params.ExclusiveStartKey = LastEvaluatedKey;
+    } while (params.ExclusiveStartKey && result.length < pageNumber * limit);
+
+    return result.slice((pageNumber - 1) * limit, pageNumber * limit);
   } catch (err) {
     throw new BallotError({
       id: 'GET_ALL_POLL_GROUPS',
@@ -73,6 +83,30 @@ export const getOne = async (pollGroupId) => {
   } catch (err) {
     throw new BallotError({
       id: 'GET_ONE_POLL_GROUP',
+      message: err,
+      statusCode: 500
+    });
+  }
+};
+
+export const findByLabel = async ({ userId, label }) => {
+  try {
+    const {
+      Items: pollGroups
+    } = await ddb.query({
+      TableName,
+      IndexName: 'user-poll-groups-index',
+      KeyConditionExpression: 'userId = :userId',
+      FilterExpression: 'contains(labelLowerCase, :labelString)',
+      ExpressionAttributeValues: {
+        ':userId': userId,
+        ':labelString': label
+      }
+    }).promise();
+    return pollGroups;
+  } catch (err) {
+    throw new BallotError({
+      id: 'FIND_BY_LABEL',
       message: err,
       statusCode: 500
     });
@@ -110,6 +144,10 @@ export const update = async ({ pollGroupId, ...settings }) => {
     for (const field in settings) {
       expression += `${field} = :${field},`;
       attributeValues[`:${field}`] = settings[field];
+      if (field === 'label') {
+        expression += `${field}LowerCase = :${field}LowerCase,`;
+        attributeValues[`:${field}LowerCase`] = settings[field].toLowerCase();
+      }
     }
     expression += `${dateField} = :${dateField}`;
     attributeValues[`:${dateField}`] = new Date().toUTCString();

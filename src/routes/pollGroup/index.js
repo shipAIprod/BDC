@@ -18,7 +18,7 @@ router.param('id', api.attachToRequest);
 
 // @todo: add pagination (future)
 router.get('/all', api.getAll);
-
+router.get('/search', api.findByLabel);
 router.get('/:id', api.getOne);
 
 router.post('/',
