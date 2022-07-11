@@ -31,6 +31,13 @@ const Plan = database.define('plan', {
   },
   mediumId: {
     type: Sequelize.INTEGER
+  },
+  needToContact: {
+    type: Sequelize.BOOLEAN
+  },
+  SKU: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 });
 
