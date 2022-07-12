@@ -613,7 +613,8 @@ const createPlan = ({
   userStatusId,
   lengthId,
   mediumId,
-  sku
+  sku,
+  needToContact
 }) =>
   Plan.build({
     externalId,
@@ -624,7 +625,8 @@ const createPlan = ({
     userStatusId,
     lengthId,
     mediumId,
-    SKU: sku
+    SKU: sku,
+    needToContact
   }).save();
 
 export const setupNewPlan = async ({
