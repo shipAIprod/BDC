@@ -176,7 +176,7 @@ const handle = async (event) => {
         participants,
         mediums,
         sku,
-        needToContact
+        needToContact: +needToContact
       });
     break;
   }
