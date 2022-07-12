@@ -25,7 +25,10 @@ const getTierName = (tier) => {
     enterprise: 'enterprise',
     ChatFree: 'ChatFree',
     ChatPro: 'chatPro',
-    ChatLite: 'chatLite'
+    ChatLite: 'chatLite',
+    EngagePlus: 'Engage Plus',
+    EngagePro: 'Engage Pro',
+    EngagePlatinum: 'Engage Platinum'
   };
   return planTiers[tier] || null;
 };
