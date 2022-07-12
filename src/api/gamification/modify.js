@@ -105,7 +105,7 @@ const updateScoringAlgorithm = [
 ];
 
 const updateAttachedPollGroups = [
-  checkBody('pollGroups').isArray().not().isEmpty(),
+  checkBody('pollGroups').isArray(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
