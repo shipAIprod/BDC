@@ -9,6 +9,7 @@
   "author": "ExM Eng <eng@excitem.tv>",
   "license": "MIT",
   "devDependencies": {
+    "@types/stripe": "^8.0.417",
     "babel-plugin-transform-object-rest-spread": "^6.23.0",
     "babel-polyfill": "^6.23.0",
     "babel-preset-es2015": "^6.24.1",

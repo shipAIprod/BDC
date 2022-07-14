@@ -125,7 +125,8 @@ export const changePlan = async (req, res, next) => {
       paymentDate: Date.now(),
       amount: plan.recurring ? plan.recurringPrice : plan.price,
       plan: plan.name,
-      length: plan.length
+      length: plan.length,
+      externalId: plan.externalId
     });
     await hubspotLib.updateContact(email, {
       plan: plan.name,

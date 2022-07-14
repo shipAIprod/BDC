@@ -1,7 +1,9 @@
 import { Client } from '@hubspot/api-client';
 
+const { NODE_ENV, HUBSPOT_API_KEY } = process.env;
+
 const hubSpotClient = new Client({
-  apiKey: process.env.HUBSPOT_API_KEY,
+  apiKey: HUBSPOT_API_KEY,
 });
 
 const toHubspotDate = (date) =>
@@ -24,6 +26,7 @@ export const createCustomer = ({ name, email, plan, expiresAt }) => {
       plan_expiry_date: toHubspotDate(expiresAt),
       sign_up_date: toHubspotDate(Date.now()),
       account_status: 'Active',
+      environment: NODE_ENV
     },
   });
 };
@@ -48,9 +51,11 @@ const findContactByEmail = async (email) => {
   return contact;
 };
 
-export const addDeal = async ({ email, amount, plan, paymentDate, length }) => {
+export const addDeal = async ({ email, amount, plan, paymentDate, length, externalId }) => {
   const contact = await findContactByEmail(email);
-  if (!contact) return;
+  const product = await findProductByExternalId(externalId);
+
+  if (!contact || !product) return;
 
   const usageTime = length === 'year' ? 31536000000 : 2592000000;
   const expiredAt = toHubspotDate(Date.now() + usageTime);
@@ -60,11 +65,49 @@ export const addDeal = async ({ email, amount, plan, paymentDate, length }) => {
       amount,
       dealname: plan,
       payment_date: toHubspotDate(paymentDate),
-      closedate: expiredAt
+      closedate: expiredAt,
+      environment: NODE_ENV
     },
   });
 
-  await hubSpotClient.crm.deals.associationsApi.create(deal.id, 'contact', contact.id, 'deal_to_contact');
+  await attachDealToContact(deal.id, contact.id);
+  await attachProudctToDeal(product.id, deal.id);
+};
+
+const getOrCreateLineItemByProductId = async (productId) => {
+  let {
+    results: [lineItem],
+  } = await hubSpotClient.crm.lineItems.searchApi.doSearch({
+    filterGroups: [
+      {
+        filters: [
+          {
+            propertyName: 'hs_product_id',
+            operator: 'EQ',
+            value: productId,
+          },
+        ],
+      },
+    ],
+  });
+
+  if (!lineItem) {
+    lineItem = await hubSpotClient.crm.lineItems.basicApi.create({
+      properties: {
+        hs_product_id: productId,
+      },
+    });
+  }
+
+  return lineItem;
+};
+
+const attachDealToContact = (dealId, contactId) =>
+  hubSpotClient.crm.deals.associationsApi.create(dealId, 'contact', contactId, 'deal_to_contact');
+
+const attachProudctToDeal = async (productId, dealId) => {
+  const lineItem = await getOrCreateLineItemByProductId(productId);
+  await hubSpotClient.crm.lineItems.associationsApi.create(lineItem.id, 'deal', dealId, 'line_item_to_deal');
 };
 
 /**
@@ -123,4 +166,47 @@ export const updateContact = async (
     cancellation_date: toHubspotDate(cancellationDate),
   });
   return hubSpotClient.crm.contacts.basicApi.update(contact.id, { properties });
+};
+
+
+export const createProduct = async ({ name, price, sku, externalId }) =>
+  hubSpotClient.crm.products.basicApi.create({
+    properties: {
+      price,
+      name,
+      hs_sku: sku,
+      external_id: externalId,
+      environment: NODE_ENV
+    }
+  });
+
+export const updateProduct = async ({ name, price, sku, externalId }) => {
+  const product = await findProductByExternalId(externalId);
+  return hubSpotClient.crm.products.basicApi.update(product.id, {
+    properties: {
+      name,
+      price,
+      sku
+    }
+  });
+};
+
+const findProductByExternalId = async (externalId) => {
+  const {
+    results: [product],
+  } = await hubSpotClient.crm.products.searchApi.doSearch({
+    filterGroups: [
+      {
+        filters: [
+          {
+            propertyName: 'external_id',
+            operator: 'EQ',
+            value: externalId,
+          },
+        ],
+      },
+    ],
+  });
+
+  return product;
 };

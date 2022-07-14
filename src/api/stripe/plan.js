@@ -1,4 +1,5 @@
 import * as planLib from '../../lib/plans';
+import * as hubspotLib from '../../lib/hubspot';
 import PlanCharacteristics from './characteristics';
 import * as Sentry from '@sentry/node';
 
@@ -48,6 +49,7 @@ const getMediums = (mediums) => {
 // We either link to this Stripe plan, or create it
 const processActiveStripePlan = async ({
   planName,
+  name,
   planLength,
   externalId,
   price,
@@ -111,6 +113,12 @@ const processActiveStripePlan = async ({
       responses: responses / (Length.name === 'year' ? 12 : 1),
       participants
     });
+    await hubspotLib.updateProduct({
+      price,
+      name,
+      externalId,
+      sku: planName
+    });
     Sentry.captureMessage('plan updated');
   } else {
     await planLib.setupNewPlan(Object.assign(
@@ -121,13 +129,20 @@ const processActiveStripePlan = async ({
       responses: responses / (Length.name === 'year' ? 12 : 1),
       participants
     }));
+    await hubspotLib.createProduct({
+      price,
+      name,
+      externalId,
+      sku: planName,
+    });
     Sentry.captureMessage('new plan added');
   }
 };
 
-/*
-  Here, we make sure our plans are in sync with Stripe
-*/
+/**
+ * Here, we make sure our plans are in sync with Stripe
+ * @param {import('stripe').Stripe.Event} event 
+ */
 const handle = async (event) => {
   const { type } = event;
   const {
@@ -135,11 +150,11 @@ const handle = async (event) => {
   } = event.data.object;
   switch (type) {
     case 'plan.created':
-    // ignore
-    break;
+      // ignore
+      break;
     case 'plan.deleted':
       await processInActiveStripePlan(externalId);
-    break;
+      break;
     case 'plan.updated':
       const {
         amount,
@@ -151,12 +166,14 @@ const handle = async (event) => {
           mediums
         },
         nickname: planName,
+        name,
         interval: planLength
       } = event.data.object;
 
       await processInActiveStripePlan(externalId);
       (+showPlan === 1) && await processActiveStripePlan({
         planName,
+        name,
         planLength,
         externalId,
         recurringPrice: Math.round(amount / 100),
@@ -165,7 +182,7 @@ const handle = async (event) => {
         participants,
         mediums
       });
-    break;
+      break;
   }
 };
 
