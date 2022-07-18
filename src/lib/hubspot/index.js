@@ -184,14 +184,14 @@ export const updateProduct = async ({ name, price, sku, externalId }) => {
   let product = await findOrCreateProductByExternalId(externalId);
 
   if (!product) {
-    product = await createProduct({ name, price, sku, externalId });
+    return createProduct({ name, price, sku, externalId });
   }
 
   return hubSpotClient.crm.products.basicApi.update(product.id, {
     properties: {
       name,
       price,
-      sku
+      hs_sku: sku,
     }
   });
 };
