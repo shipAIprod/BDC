@@ -343,7 +343,9 @@ export const updatePlanData = ({
   price,
   recurringPrice,
   responses,
-  participants
+  participants,
+  sku,
+  needToContact
 }) => {
   const params = {
     externalId
@@ -352,6 +354,10 @@ export const updatePlanData = ({
   params.price = price || null;
   if (recurringPrice) {
     params.recurringPrice = recurringPrice;
+  }
+  params.needToContact = needToContact === 1;
+  if (sku) {
+    params.SKU = sku;
   }
   updates.push(
     Plan.update(params, {
@@ -606,7 +612,9 @@ const createPlan = ({
   locationId,
   userStatusId,
   lengthId,
-  mediumId
+  mediumId,
+  sku,
+  needToContact
 }) =>
   Plan.build({
     externalId,
@@ -616,7 +624,9 @@ const createPlan = ({
     locationId,
     userStatusId,
     lengthId,
-    mediumId
+    mediumId,
+    SKU: sku,
+    needToContact
   }).save();
 
 export const setupNewPlan = async ({
@@ -629,7 +639,9 @@ export const setupNewPlan = async ({
   lengthId,
   responses,
   participants,
-  mediumId
+  mediumId,
+  sku,
+  needToContact
 }) => {
   price = price || null;
   const plan = await createPlan({
@@ -640,7 +652,9 @@ export const setupNewPlan = async ({
     locationId,
     userStatusId,
     lengthId,
-    mediumId
+    mediumId,
+    sku,
+    needToContact
   });
 
   if (plan) {
