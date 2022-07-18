@@ -114,7 +114,7 @@ const processActiveStripePlan = async ({
       participants
     });
     await hubspotLib.updateProduct({
-      price,
+      price: recurringPrice,
       name,
       externalId,
       sku: planName
@@ -130,7 +130,7 @@ const processActiveStripePlan = async ({
       participants
     }));
     await hubspotLib.createProduct({
-      price,
+      price: recurringPrice,
       name,
       externalId,
       sku: planName,
