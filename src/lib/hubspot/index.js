@@ -181,7 +181,7 @@ export const createProduct = async ({ name, price, sku, externalId }) =>
   });
 
 export const updateProduct = async ({ name, price, sku, externalId }) => {
-  let product = await findOrCreateProductByExternalId(externalId);
+  let product = await findProductByExternalId(externalId);
 
   if (!product) {
     return createProduct({ name, price, sku, externalId });
@@ -196,7 +196,7 @@ export const updateProduct = async ({ name, price, sku, externalId }) => {
   });
 };
 
-const findOrCreateProductByExternalId = async (externalId) => {
+const findProductByExternalId = async (externalId) => {
   const {
     results: [product],
   } = await hubSpotClient.crm.products.searchApi.doSearch({
