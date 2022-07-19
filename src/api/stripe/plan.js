@@ -52,7 +52,6 @@ const getMediums = (mediums) => {
 // We either link to this Stripe plan, or create it
 const processActiveStripePlan = async ({
   planName,
-  name,
   planLength,
   externalId,
   price,
@@ -122,7 +121,7 @@ const processActiveStripePlan = async ({
     });
     await hubspotLib.updateProduct({
       price: recurringPrice,
-      name,
+      name: tierName,
       externalId,
       sku
     });
@@ -140,7 +139,7 @@ const processActiveStripePlan = async ({
     }));
     await hubspotLib.createProduct({
       price: recurringPrice,
-      name,
+      name: tierName,
       externalId,
       sku,
     });
