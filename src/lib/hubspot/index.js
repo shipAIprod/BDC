@@ -198,17 +198,31 @@ const updatePlanProperties = async (name) => {
       hubSpotClient.crm.properties.coreApi.getByName('contact', 'subscription')
     ]);
 
-    await Promise.all([
+    const comparator = (name) => (opt) => opt.label === name && opt.value === name;
+
+    const hasPreviousPlanOption = !!previousPlanProperty.options.find(comparator(name));
+    const hasCurrentPlanOption = !!currentPlanProperty.options.find(comparator(name));
+    const hasSubscriptionOption = !!subscriptionProperty.options.find(comparator(name));
+
+    const promises = [];
+
+    !hasPreviousPlanOption && promises.push(
       hubSpotClient.crm.properties.coreApi.update('contact', 'prev_plan', {
         options: [...previousPlanProperty.options, option]
-      }),
+      })
+    );
+    !hasCurrentPlanOption && promises.push(
       hubSpotClient.crm.properties.coreApi.update('contact', 'current_plan', {
         options: [...currentPlanProperty.options, option]
-      }),
+      })
+    );
+    !hasSubscriptionOption && promises.push(
       hubSpotClient.crm.properties.coreApi.update('contact', 'subscription', {
         options: [...subscriptionProperty.options, option]
       })
-    ]);
+    );
+
+    await Promise.all(promises);
   } catch (err) {
     console.error('Failed to update plan properties', err);
     Sentry.captureException(err);
