@@ -1,4 +1,5 @@
 import { Client } from '@hubspot/api-client';
+import * as Sentry from '@sentry/node';
 
 const { NODE_ENV, HUBSPOT_API_KEY } = process.env;
 
@@ -52,54 +53,64 @@ const findContactByEmail = async (email) => {
 };
 
 export const addDeal = async ({ email, amount, plan, paymentDate, length, externalId }) => {
-  const contact = await findContactByEmail(email);
-  const product = await findProductByExternalId(externalId);
-
-  if (!contact || !product) return;
-
-  const usageTime = length === 'year' ? 31536000000 : 2592000000;
-  const expiredAt = toHubspotDate(Date.now() + usageTime);
-
-  const deal = await hubSpotClient.crm.deals.basicApi.create({
-    properties: {
-      amount,
-      dealname: plan,
-      payment_date: toHubspotDate(paymentDate),
-      closedate: expiredAt,
-      environment: NODE_ENV
-    },
-  });
-
-  await attachDealToContact(deal.id, contact.id);
-  await attachProudctToDeal(product.id, deal.id);
+  try {
+    const contact = await findContactByEmail(email);
+    const product = await findProductByExternalId(externalId);
+  
+    if (!contact || !product) return;
+  
+    const usageTime = length === 'year' ? 31536000000 : 2592000000;
+    const expiredAt = toHubspotDate(Date.now() + usageTime);
+  
+    const deal = await hubSpotClient.crm.deals.basicApi.create({
+      properties: {
+        amount,
+        dealname: plan,
+        payment_date: toHubspotDate(paymentDate),
+        closedate: expiredAt,
+        environment: NODE_ENV
+      },
+    });
+  
+    await attachDealToContact(deal.id, contact.id);
+    await attachProudctToDeal(product.id, deal.id);
+  } catch (err) {
+    console.error('Failed to add deal', err);
+    Sentry.captureException(err);
+  }
 };
 
 const getOrCreateLineItemByProductId = async (productId) => {
-  let {
-    results: [lineItem],
-  } = await hubSpotClient.crm.lineItems.searchApi.doSearch({
-    filterGroups: [
-      {
-        filters: [
-          {
-            propertyName: 'hs_product_id',
-            operator: 'EQ',
-            value: productId,
-          },
-        ],
-      },
-    ],
-  });
-
-  if (!lineItem) {
-    lineItem = await hubSpotClient.crm.lineItems.basicApi.create({
-      properties: {
-        hs_product_id: productId,
-      },
+  try {
+    let {
+      results: [lineItem],
+    } = await hubSpotClient.crm.lineItems.searchApi.doSearch({
+      filterGroups: [
+        {
+          filters: [
+            {
+              propertyName: 'hs_product_id',
+              operator: 'EQ',
+              value: productId,
+            },
+          ],
+        },
+      ],
     });
+  
+    if (!lineItem) {
+      lineItem = await hubSpotClient.crm.lineItems.basicApi.create({
+        properties: {
+          hs_product_id: productId,
+        },
+      });
+    }
+  
+    return lineItem;
+  } catch (err) {
+    console.error('Failed to create line item', err);
+    Sentry.captureException(err);
   }
-
-  return lineItem;
 };
 
 const attachDealToContact = (dealId, contactId) =>
@@ -146,54 +157,109 @@ export const updateContact = async (
     reasonForCancellation,
   }
 ) => {
-  const contact = await findContactByEmail(email);
-  if (!contact) return;
-  const properties = clearUndefinedProperties({
-    zip,
-    phone,
-    country,
-    company,
-    subscription: plan,
-    prev_plan: previousPlan,
-    plan_interval: planInterval === 'year'
-      ? 'Yearly'
-      : planInterval === 'month' ? 'Month' : undefined,
-    account_status: accountStatus,
-    industry_sector: industrySector,
-    reason_for_cancellation: reasonForCancellation,
-    plan_expiry_date: toHubspotDate(planExpiryDate),
-    plan_start_date: toHubspotDate(planStartDate),
-    cancellation_date: toHubspotDate(cancellationDate),
-  });
-  return hubSpotClient.crm.contacts.basicApi.update(contact.id, { properties });
+  try {
+    const contact = await findContactByEmail(email);
+    if (!contact) return;
+    const properties = clearUndefinedProperties({
+      zip,
+      phone,
+      country,
+      company,
+      subscription: plan,
+      prev_plan: previousPlan,
+      plan_interval: planInterval === 'year'
+        ? 'Yearly'
+        : planInterval === 'month' ? 'Month' : undefined,
+      account_status: accountStatus,
+      industry_sector: industrySector,
+      reason_for_cancellation: reasonForCancellation,
+      plan_expiry_date: toHubspotDate(planExpiryDate),
+      plan_start_date: toHubspotDate(planStartDate),
+      cancellation_date: toHubspotDate(cancellationDate),
+    });
+    const updatedContact = await hubSpotClient.crm.contacts.basicApi.update(contact.id, { properties });
+    return updatedContact;
+  } catch (err) {
+    console.error(err);
+    Sentry.captureException(err);
+  }
+};
+
+const updatePlanProperties = async (name) => {
+  try {
+    const option = {
+      label: name,
+      value: name,
+    };
+
+    const [previousPlanProperty, currentPlanProperty, subscriptionProperty] = await Promise.all([
+      hubSpotClient.crm.properties.coreApi.getByName('contact', 'prev_plan'),
+      hubSpotClient.crm.properties.coreApi.getByName('contact', 'current_plan'),
+      hubSpotClient.crm.properties.coreApi.getByName('contact', 'subscription')
+    ]);
+
+    await Promise.all([
+      hubSpotClient.crm.properties.coreApi.update('contact', 'prev_plan', {
+        options: [...previousPlanProperty.options, option]
+      }),
+      hubSpotClient.crm.properties.coreApi.update('contact', 'current_plan', {
+        options: [...currentPlanProperty.options, option]
+      }),
+      hubSpotClient.crm.properties.coreApi.update('contact', 'subscription', {
+        options: [...subscriptionProperty.options, option]
+      })
+    ]);
+  } catch (err) {
+    console.error('Failed to update plan properties', err);
+    Sentry.captureException(err);
+  }
 };
 
 
-export const createProduct = async ({ name, price, sku, externalId }) =>
-  hubSpotClient.crm.products.basicApi.create({
-    properties: {
-      price,
-      name,
-      hs_sku: sku,
-      external_id: externalId,
-      environment: NODE_ENV
-    }
-  });
+export const createProduct = async ({ name, price, sku, externalId }) => {
+  try {
+    const product = await hubSpotClient.crm.products.basicApi.create({
+      properties: {
+        price,
+        name,
+        hs_sku: sku,
+        external_id: externalId,
+        environment: NODE_ENV
+      }
+    });
+
+    await updatePlanProperties(name);
+
+    return product;
+  } catch (err) {
+    console.error('Failed to create product', err);
+    Sentry.captureException(err);
+  }
+};
 
 export const updateProduct = async ({ name, price, sku, externalId }) => {
-  let product = await findProductByExternalId(externalId);
+  try {
+    let product = await findProductByExternalId(externalId);
 
-  if (!product) {
-    return createProduct({ name, price, sku, externalId });
-  }
-
-  return hubSpotClient.crm.products.basicApi.update(product.id, {
-    properties: {
-      name,
-      price,
-      hs_sku: sku,
+    if (!product) {
+      return createProduct({ name, price, sku, externalId });
     }
-  });
+
+    const updatedProduct = await hubSpotClient.crm.products.basicApi.update(product.id, {
+      properties: {
+        name,
+        price,
+        hs_sku: sku,
+      }
+    });
+
+    await updatePlanProperties(name);
+
+    return updatedProduct;
+  } catch (err) {
+    console.error('Failed to update product', err);
+    Sentry.captureException(err);
+  }
 };
 
 const findProductByExternalId = async (externalId) => {
