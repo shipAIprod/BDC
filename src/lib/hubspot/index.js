@@ -44,6 +44,11 @@ const findContactByEmail = async (email) => {
             operator: 'EQ',
             value: email,
           },
+          {
+            propertyName: 'environment',
+            operator: 'EQ',
+            value: NODE_ENV
+          }
         ],
       },
     ],
@@ -93,6 +98,11 @@ const getOrCreateLineItemByProductId = async (productId) => {
               operator: 'EQ',
               value: productId,
             },
+            {
+              propertyName: 'environment',
+              operator: 'EQ',
+              value: NODE_ENV
+            }
           ],
         },
       ],
@@ -288,6 +298,11 @@ const findProductByExternalId = async (externalId) => {
             operator: 'EQ',
             value: externalId,
           },
+          {
+            propertyName: 'environment',
+            operator: 'EQ',
+            value: NODE_ENV
+          }
         ],
       },
     ],
