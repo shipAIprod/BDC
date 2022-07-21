@@ -246,7 +246,7 @@ export const createProduct = async ({ name, price, sku, externalId }) => {
       properties: {
         price,
         name,
-        hs_sku: sku,
+        product_sku: sku,
         external_id: externalId,
         environment: NODE_ENV
       }
@@ -273,7 +273,7 @@ export const updateProduct = async ({ name, price, sku, externalId }) => {
       properties: {
         name,
         price,
-        hs_sku: sku,
+        product_sku: sku,
       }
     });
 
