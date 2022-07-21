@@ -23,7 +23,7 @@ export const createCustomer = ({ name, email, plan, expiresAt }) => {
       firstname,
       lastname,
       email,
-      subscription: plan || 'Free',
+      subscription: plan || 'Engage',
       plan_expiry_date: toHubspotDate(expiresAt),
       sign_up_date: toHubspotDate(Date.now()),
       account_status: 'Active',
