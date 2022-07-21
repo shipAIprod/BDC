@@ -153,6 +153,7 @@ export const updateContact = async (
   email,
   {
     zip,
+    sku,
     plan,
     phone,
     country,
@@ -175,6 +176,7 @@ export const updateContact = async (
       phone,
       country,
       company,
+      plan_sku: sku,
       subscription: plan,
       prev_plan: previousPlan,
       plan_interval: planInterval === 'year'

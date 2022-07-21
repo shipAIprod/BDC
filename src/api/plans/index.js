@@ -129,6 +129,7 @@ export const changePlan = async (req, res, next) => {
       externalId: plan.externalId
     });
     await hubspotLib.updateContact(email, {
+      sku: plan.SKU,
       plan: plan.name,
       accountStatus: 'Active',
       previousPlan: previousPlan.name,
