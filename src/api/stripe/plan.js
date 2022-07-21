@@ -26,6 +26,7 @@ const getTierName = (tier) => {
     ChatFree: 'ChatFree',
     ChatPro: 'chatPro',
     ChatLite: 'chatLite',
+    ChatPlus: 'chatPlus',
     EngagePlus: 'Engage Plus',
     EngagePro: 'Engage Pro',
     EngagePlatinum: 'Engage Platinum'
