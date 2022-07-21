@@ -390,7 +390,9 @@ const giveInitialPlan = async (req, res, next) => {
         statusCode: 400
       });
     }
-    const freePlan = plans.find((plan) => plan.name === 'Engage');
+    const freePlan = isChat
+      ? plans.find((plan) => plan.name.includes('Free'))
+      : plans.find((plan) => plan.name === 'Engage');
     if (!freePlan) {
       throw new BallotError({
         id: 'GET_INITIAL_PLAN_FREE',
