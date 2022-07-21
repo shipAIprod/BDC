@@ -8,8 +8,8 @@ const validationSteps = [
   checkBody('badgeImage').isURL(),
   checkBody('label').isString(),
   checkBody('pollIds').isArray({ min: 1 }),
-  checkBody('groupResults').isBoolean(),
-  checkBody('groupArticles').isBoolean(),
+  checkBody('groupResults').isBoolean().toBoolean(),
+  checkBody('groupArticles').isBoolean().toBoolean(),
   checkBody('timingContext').isIn(['poll', 'group']),
   handleValidationErrors
 ];

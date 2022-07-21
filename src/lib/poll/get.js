@@ -338,11 +338,14 @@ const getVotePercentages = async (pollId) => {
   }
 };
 
-export const paginatedList = async ({ userId, page, limit, filter, question }) => {
+export const paginatedList = async ({ userId, product, page, limit, filter, question }) => {
   try {
     const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
     limit = limit && parseInt(limit) || 10;
-    const pollSettingsWhere = { id: { [Op.gt]: 0 } };
+    const pollSettingsWhere = {
+      id: { [Op.gt]: 0 },
+      product
+    };
     if (filter) {
       const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
       for (let i = 0; i < filter.length; i++) {

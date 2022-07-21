@@ -28,15 +28,29 @@ const enable = [
   }
 ];
 
-const leaderboardEnable = (req, res) => {
-  if (typeof req.body.state !== 'boolean') {
-    return res.status(400).end();
+const leaderboardEnable = [
+  checkBody('state').isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          state
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      await controls.leaderboardEnabled({
+        userId,
+        enabled: state
+      });
+      res.sendStatus(200);
+    } catch (e) {
+      next(e);
+    }
   }
-  controls.leaderboardEnable(req.body.state, req.user.id, (err) => {
-    err && console.log('Failed to enable gamification leaderboard:', err);
-    res.status(err ? 400 : 200).end();
-  });
-};
+];
 
 const getSettings = async (req, res, next) => {
   try {

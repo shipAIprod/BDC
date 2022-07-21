@@ -34,6 +34,7 @@ const bucketAssoc = {
   background: 'template',
   headerImage: 'template',
   gameLogo: 'template',
+  badgeImage: 'poll',
   presentationBackground: 'poll'
 };
 

@@ -107,7 +107,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       questions: [],
       isActive: !!makePollActive,
       stopTimeStamp: poll.stopDate ? (new Date(poll.stopDate)).getTime() : 0,
-      templateName: poll.poll_setting.WEBTemplateName || 'general',
+      templateName: poll.poll_setting.WEBTemplateName || 'nextGen',
       templateType: poll.poll_setting.WEBTemplateType || 'list',
       backgroundName: poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
       headerImageURI: poll.poll_setting.WEBHeaderImageURI || null,
@@ -146,6 +146,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       generalLimit: poll.poll_setting.generalLimit || -1,
       generalLimitPeriod: poll.poll_setting.generalLimitPeriod || 'year',
       keywordsEnabled: poll.poll_setting.keywordsEnabled,
+      product: poll.poll_setting.product,
       lastModifiedDate: new Date().getTime()
     },
     'TableName': 'web-poll'
@@ -286,7 +287,7 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
     await userInfoDDBLib.setLastActiveTemplate({
       userId: userData.id,
       pollId: poll.id,
-      templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+      templateName: (poll.poll_setting || {}).WEBTemplateName || 'nextGen'
     });
   })
   .then(async () =>
@@ -343,7 +344,7 @@ const insertData = async ({ poll, userData, makePollActive, isNew }) => {
       await userInfoDDBLib.setLastActiveTemplate({
         userId: userData.id,
         pollId: poll.id,
-        templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+        templateName: (poll.poll_setting || {}).WEBTemplateName || 'nextGen'
       });
     } else {
       await removeWebPollFromDDB(poll);

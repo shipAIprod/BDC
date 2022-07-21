@@ -76,26 +76,6 @@ export const pollPositions = async (userId) => {
   }
 };
 
-export const correctOptionId = async (data) => {
-  if (!data.WEB.correctOptionId || data.WEB.correctOptionId === 'none') {
-    data.WEB.showCorrectOption = false;
-    data.WEB.correctOptionId = null;
-    return;
-  }
-
-  const options = await get.optionsByQuestionId(data.questionId);
-
-  let setOptionId = false;
-  data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
-
-  options.forEach((option) => {
-    if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
-      data.WEB.correctOptionId = option.id;
-      setOptionId = true;
-    }
-  });
-};
-
 export const pollType = async (pollId, userId, pollType) =>
   updateByKeyValues(pollId, userId, ['type'], [pollType]);
 

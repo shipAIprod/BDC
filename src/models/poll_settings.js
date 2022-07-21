@@ -121,6 +121,10 @@ let PollSetting = database.define('poll_setting', {
   presentationBackground: {
     type: Sequelize.STRING,
     allowNull: true
+  },
+  product: {
+    type: Sequelize.ENUM('engage', 'pollGroup'),
+    defaultValue: 'engage'
   }
 }, {
   timestamps: false

@@ -130,7 +130,7 @@ const createPollInMedias = async (req, res, next) => {
     const {
       sources
     } = req.body;
-    if (!sources || ! Object.keys(sources).filter(key => sources[key]).length) {
+    if (!sources || ! Object.keys(sources).filter((key) => sources[key]).length) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'no_source_selected',
@@ -157,12 +157,6 @@ const insertIntoRDS = async (req, res, next) => {
   req.body.questionId = questionId;
 
   await pollLib.create.bulkInsertOptions(req.body);
-
-
-  if ((req.body.WEB || {}).correctOptionId) {
-    await pollLib.update.correctOptionId(req.body);
-  }
-
   await insertPollSettings(req, res, next);
 };
 
@@ -248,7 +242,12 @@ export const successHandler = async (req, res, next) => {
 
 export const isQuestionMissing = async (req, res, next) => {
   try {
-    const { body: { question }, user } = req;
+    const {
+      body: {
+        question
+      },
+      user
+    } = req;
     const poll = await pollLib.get.byPollByQuestionAndUserId(question, user.id);
     if (poll) {
       throw new BallotError({

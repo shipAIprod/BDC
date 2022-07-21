@@ -3,7 +3,14 @@ import BallotError from '../../lib/errors/BallotError';
 
 export const getPollList = async (req, res, next) => {
   try {
-    const { page, limit, filter, question, minimal } = req.query;
+    const {
+      page,
+      limit,
+      filter,
+      question,
+      product = 'engage',
+      minimal
+    } = req.query;
     if (minimal) {
       const polls = await pollLib.get.minimalPollList(req.user.id);
       return res.json(polls);
@@ -19,6 +26,7 @@ export const getPollList = async (req, res, next) => {
 
     const listOptions = {
       userId: req.user.id,
+      product,
       page,
       limit
     };

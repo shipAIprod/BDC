@@ -49,20 +49,19 @@ const activate = (canGamify, userId, cb) => {
   });
 };
 
-const leaderboardEnable = (leaderboardEnabled, userId, cb) => {
-  endpointSetting.update({
-    leaderboardEnabled,
-  }, {
-    where: {
+const leaderboardEnabled = async ({ userId, enabled }) => {
+  try {
+    await userInfoDDBLib.update({
       userId,
-    }
-  })
-  .then(() => {
-    cb(null);
-  })
-  .catch((err) => {
-    cb(err);
-  });
+      leaderboardEnabled: enabled
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'LEADERBOARD_ENABLED',
+      statusCode: 500
+    });
+  }
 };
 
 const getSettings = async (userId) => {
@@ -78,6 +77,7 @@ const getSettings = async (userId) => {
       gamingPollGroups = [],
       gamingLogoUrl = '',
       gamingAdEmbed = '',
+      leaderboardEnabled,
       numPollGroups
     } = await userInfoDDBLib.get(userId);
     settings.dataValues = {
@@ -87,6 +87,7 @@ const getSettings = async (userId) => {
       pollGroups: gamingPollGroups,
       logoUrl: gamingLogoUrl,
       hasAdEmbed: gamingAdEmbed.length > 0,
+      leaderboardEnabled,
       numPollGroups
     };
     return settings;
@@ -309,7 +310,7 @@ const updateAdEmbed = async ({ userId, embed = '' }) => {
 export default {
   activate,
   enable,
-  leaderboardEnable,
+  leaderboardEnabled,
   getVotersInfo,
   getSettings,
   updateAuthenticationMethods,
