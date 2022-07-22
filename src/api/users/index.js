@@ -564,7 +564,10 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
         id: userId
       }
     } = req;
-    res.json(await assetLib.getUserStayTunedBackgrounds(userId));
+    res.json(await assetLib.getUserImagesByType({
+      userId,
+      type: 'stay-tuned'
+    }));
   } catch (err) {
     err.status = 500;
     next(err);
@@ -578,7 +581,10 @@ export const getUserHeaderImages = async (req, res, next) => {
         id: userId
       }
     } = req;
-    res.json(await assetLib.getUserHeaderImages(userId));
+    res.json(await assetLib.getUserImagesByType({
+      userId,
+      type: 'headerImage'
+    }));
   } catch (err) {
     next(err);
   }

@@ -39,6 +39,8 @@ let PollSetting = database.define('poll_setting', {
   },
   WEBResultsEnabled: Sequelize.BOOLEAN,
   WEBShowCorrectOption: Sequelize.BOOLEAN,
+  WEBCanSkip: Sequelize.BOOLEAN,
+  WEBTimeLimit: Sequelize.INTEGER,
   WEBCorrectOptionId: Sequelize.INTEGER,
   WEBCorrectAnswerText: Sequelize.STRING,
   WEBCorrectOptionPoints: Sequelize.INTEGER,
@@ -119,6 +121,10 @@ let PollSetting = database.define('poll_setting', {
   presentationBackground: {
     type: Sequelize.STRING,
     allowNull: true
+  },
+  product: {
+    type: Sequelize.ENUM('engage', 'pollGroup'),
+    defaultValue: 'engage'
   }
 }, {
   timestamps: false

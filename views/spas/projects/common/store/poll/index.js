@@ -43,6 +43,8 @@ const state = {
   WEBOnPollClosing: 'tuned',
   WEBResultPageText: 'Results',
   WEBShowCorrectOption: false,
+  WEBCanSkip: false,
+  WEBTimeLimit: -1,
   WEBStoryLinkImage: null,
   WEBStoryLinkText: null,
   WEBStoryLinkURL: null,
@@ -231,6 +233,9 @@ export default {
     }
   },
   mutations: {
+    setAccountName(state, accountName) {
+      state.accountName = accountName;
+    },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
     },
@@ -548,6 +553,15 @@ export default {
     }
   },
   actions: {
+    getAccountName({ commit }) {
+      const templatePathBase = '/play/';
+      const accountName = window.location.pathname.substring(window.location.pathname.indexOf(templatePathBase) + templatePathBase.length);
+      if (isNaN(+accountName)) {
+        commit('setAccountName', accountName);
+        return true;
+      }
+      return false;
+    },
     savePollSettings({getters, commit}, data) {
       try {
         if (!(data || {}).type) return;
@@ -800,6 +814,7 @@ export default {
             userCookie: new UserToken().getByPollId(state.pollId),
             recaptchaToken
           };
+          // @todo: Future, combine these two hits
           await axios.post(state.templateLinks.submitVote, data);
           await registerVote(data);
         }

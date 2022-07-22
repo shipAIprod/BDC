@@ -1,36 +1,200 @@
+import { body as checkBody } from 'express-validator';
 import controls from '../../controllers/gamification';
+import BallotError from '../../lib/errors/BallotError';
+import handleValidationErrors from '../../lib/handleValidationErrors';
+const scoringAlgorithmOptions = ['none', 'points', 'pointsAndTiming'];
 
-const enable = (req, res) => {
-  if(typeof req.body.state !== 'boolean') {
-    return res.status(400).end();
+const enable = [
+  checkBody('state').isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          state
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      await controls.enable({
+        gamify: state,
+        userId
+      });
+      res.sendStatus(200);
+    } catch (e) {
+      next(e);
+    }
   }
-  controls.enable(req.body.state, req.user.id, (err) => {
-    err && console.log('Failed to enable gamification:', err);
-    res.status(err ? 400 : 200).end();
-  });
-};
+];
 
-const leaderboardEnable = (req, res) => {
-  if(typeof req.body.state !== 'boolean') {
-    return res.status(400).end();
+const leaderboardEnable = [
+  checkBody('state').isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          state
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      await controls.leaderboardEnabled({
+        userId,
+        enabled: state
+      });
+      res.sendStatus(200);
+    } catch (e) {
+      next(e);
+    }
   }
-  controls.leaderboardEnable(req.body.state, req.user.id, (err) => {
-    err && console.log('Failed to enable gamification leaderboard:', err);
-    res.status(err ? 400 : 200).end();
-  });
-};
+];
 
 const getSettings = async (req, res, next) => {
   try {
-    const gameSettings = await controls.getSettings(req.user.id);
-    res.send(gameSettings);
+    res.send(await controls.getSettings(req.user.id));
   } catch (err) {
     next(err);
   }
 };
 
+const updateAuthSettings = [
+  checkBody('email').isBoolean().toBoolean(),
+  checkBody('passwordFree').isBoolean().toBoolean(),
+  checkBody('facebook').isBoolean().toBoolean(),
+  checkBody('google').isBoolean().toBoolean(),
+  checkBody('microsoft').isBoolean().toBoolean(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          email,
+          passwordFree,
+          facebook,
+          google,
+          microsoft
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      res.send(await controls.updateAuthenticationMethods({
+        userId,
+        email,
+        passwordFree,
+        facebook,
+        google,
+        microsoft
+      }));
+    } catch (err) {
+      next(err);
+    }
+  }
+];
+
+const updateScoringAlgorithm = [
+  checkBody('algorithm').isString().not().isEmpty().custom((value) => scoringAlgorithmOptions.includes(value)),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          algorithm
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      res.send(await controls.updateScoringAlgorithm({
+        userId,
+        algorithm
+      }));
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+const updateAttachedPollGroups = [
+  checkBody('pollGroups').isArray(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          pollGroups
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      res.send(await controls.updateAttachedPollGroups({
+        userId,
+        pollGroups
+      }));
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+const updateLogo = [
+  checkBody('url').isString().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          url
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      res.send(await controls.updateLogo({
+        userId,
+        url
+      }));
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+const updateAdEmbed = [
+  checkBody('embed').isString().not().isEmpty(),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        body: {
+          embed
+        },
+        user: {
+          id: userId
+        }
+      } = req;
+      res.send(await controls.updateAdEmbed({
+        userId,
+        embed
+      }));
+    } catch (e) {
+      next(e);
+    }
+  }
+];
+
+
 export default {
   enable,
   leaderboardEnable,
-  getSettings
+  getSettings,
+  updateAuthSettings,
+  updateScoringAlgorithm,
+  updateAttachedPollGroups,
+  updateLogo,
+  updateAdEmbed
 };

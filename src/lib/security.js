@@ -11,7 +11,7 @@ const PBKDF_OPTIONS = {
 
 const JWT_OPTIONS = {
   expiresIn: config.jwt.expires,
-  issuer: config.jwt.issuer,
+  issuer: config.jwt.issuer
 };
 
 /**

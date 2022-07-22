@@ -70,14 +70,14 @@ export default {
       return this.roundPoints(rankings);
     },
     ...mapState('poll', [
-      'group'
+      'group',
+      'accountName'
     ]),
     ...mapState('voter', [
       'points',
       'rank',
       'voterId',
-      'name',
-      'accountName'
+      'name'
     ])
   },
   methods: {

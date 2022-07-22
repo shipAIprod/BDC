@@ -7,6 +7,7 @@ import * as permissionApi from '../permissions';
 import * as userApi from '../users';
 import * as pollApi from '../poll';
 import * as pollLib from '../../lib/poll';
+import gamificationModify from '../gamification/modify';
 
 const router = express.Router();
 
@@ -48,6 +49,9 @@ router.param('userId', userApi.attachToRequest);
 router.use(
   ['/:userId/inboundPhoneNumber', '/:userId/inboundPhoneNumbers'],
   require('./inboundPhoneNumbers')
+);
+router.post('/pollGroup/adEmbed',
+  gamificationModify.updateAdEmbed
 );
 
 module.exports = router;

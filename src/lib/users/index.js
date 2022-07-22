@@ -281,12 +281,15 @@ export const isWebOnly = (user) =>
   (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
 
 export const toJSON = (user) => {
+  user.endpoint_settings = user.endpoint_settings || [{ canGamify: false, gamify: false }];
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
     isAdmin: isAdmin(user),
     isWebOnly: isWebOnly(user),
-    canGamify: (+(user.endpoint_settings || [{ canGamify: false }])[0].canGamify) === 1
+    canGamify: +user.endpoint_settings[0].canGamify === 1,
+    gamify: +user.endpoint_settings[0].canGamify === 1 &&
+            +user.endpoint_settings[0].gamify === 1
   };
   delete copy.password;
   delete copy.salt;

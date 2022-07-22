@@ -11,7 +11,11 @@ export const attachToRequest = async (req, res, next) => {
     const userToken = externalToken ? await userLib.getUserToken(externalToken) : {};
     const userId = (userToken || {}).userId || (req.token || {}).id;
     if (!userId) {
-      throw new BallotError({ message: 'Unauthorized', id: 'GET_USER_BY_TOKEN', statusCode: 401 });
+      throw new BallotError({
+        message: 'Unauthorized',
+        id: 'GET_USER_BY_TOKEN',
+        statusCode: 401
+      });
     }
     req.user = await userLib.getOne(userId);
     req.data.permissions = {
