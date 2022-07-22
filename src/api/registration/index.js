@@ -134,10 +134,10 @@ const changePhoneNumber = [
         email,
         isTest
       });
-      
+
       req.body.phoneNumber = phoneNumber.replace(`+${countryCodeNumeric}`, '');
 
-      await userSettingLib.updateByUserId({ 
+      await userSettingLib.updateByUserId({
         userId,
         data: {
           phoneSID
@@ -278,7 +278,7 @@ const insertDefaultFeatures = async (req, res, next) => {
         userId
       }
     } = req;
-    await Feature.addFeaturesForUser({ 
+    await Feature.addFeaturesForUser({
       group: req.get('host').includes('chat') ? 'chat' : undefined,
       userId
     }); // @todo: Feature -> featureLib
@@ -390,7 +390,9 @@ const giveInitialPlan = async (req, res, next) => {
         statusCode: 400
       });
     }
-    const freePlan = plans.find((plan) => plan.name.includes('Free'));
+    const freePlan = isChat
+      ? plans.find((plan) => plan.name.includes('Free'))
+      : plans.find((plan) => plan.name === 'Engage');
     if (!freePlan) {
       throw new BallotError({
         id: 'GET_INITIAL_PLAN_FREE',

@@ -25,7 +25,11 @@ const getTierName = (tier) => {
     enterprise: 'enterprise',
     ChatFree: 'ChatFree',
     ChatPro: 'chatPro',
-    ChatLite: 'chatLite'
+    ChatLite: 'chatLite',
+    ChatPlus: 'chatPlus',
+    EngagePlus: 'Engage Plus',
+    EngagePro: 'Engage Pro',
+    EngagePlatinum: 'Engage Platinum'
   };
   return planTiers[tier] || null;
 };
@@ -54,7 +58,9 @@ const processActiveStripePlan = async ({
   recurringPrice,
   responses,
   participants,
-  mediums
+  mediums,
+  sku,
+  needToContact
 }) => {
   const [tier, location, userStatus] = planName.split('.');
   Sentry.configureScope((scope) => {
@@ -109,7 +115,9 @@ const processActiveStripePlan = async ({
       price,
       recurringPrice: recurringPrice / (Length.name === 'year' ? 12 : 1),
       responses: responses / (Length.name === 'year' ? 12 : 1),
-      participants
+      participants,
+      sku,
+      needToContact
     });
     Sentry.captureMessage('plan updated');
   } else {
@@ -119,7 +127,9 @@ const processActiveStripePlan = async ({
       price,
       recurringPrice: recurringPrice / (Length.name === 'year' ? 12 : 1),
       responses: responses / (Length.name === 'year' ? 12 : 1),
-      participants
+      participants,
+      sku,
+      needToContact: needToContact === 1
     }));
     Sentry.captureMessage('new plan added');
   }
@@ -148,9 +158,11 @@ const handle = async (event) => {
           oneTime: price,
           responses,
           participants,
-          mediums
+          mediums,
+          planName,
+          needToContact
         },
-        nickname: planName,
+        nickname: sku,
         interval: planLength
       } = event.data.object;
 
@@ -163,7 +175,9 @@ const handle = async (event) => {
         price,
         responses,
         participants,
-        mediums
+        mediums,
+        sku,
+        needToContact: +needToContact
       });
     break;
   }
