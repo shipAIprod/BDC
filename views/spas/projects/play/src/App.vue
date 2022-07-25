@@ -214,10 +214,7 @@ export default {
       'loadPollResults',
       'getGroup',
       'loadTrustedDomains',
-<<<<<<< HEAD
       'getAccountName',
-=======
->>>>>>> @{-1}
       'loadTemplateVariables'
     ]),
     ...mapMutations('poll', [
