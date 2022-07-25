@@ -15,7 +15,8 @@ const bucketsByType = {
   'stay-tuned': 'static.excitem.com',
   background: 'static.excitem.com',
   headerImage: 'static.excitem.com',
-  gameLogo: 'static.excitem.com'
+  gameLogo: 'static.excitem.com',
+  badgeImage: 'ballot-upload'
 };
 
 const s3 = new AWS.S3();
