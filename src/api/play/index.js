@@ -182,6 +182,7 @@ export const loadData = async (req, res, next) => {
   }
 };
 
+<<<<<<< HEAD
 export const getUserVoteLink = (req, res, next) => {
   try {
     let userVoteLink = `${process.env.AWS_API_GW_CTRL_API_URL}/user/`;
@@ -202,6 +203,8 @@ export const getUserVoteLink = (req, res, next) => {
   }
 };
 
+=======
+>>>>>>> @{-1}
 export const routeByEventCode = async (req, res, next) => {
   try {
     const { eventCode } = req.params;

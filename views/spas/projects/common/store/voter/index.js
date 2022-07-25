@@ -34,6 +34,7 @@ export default {
     pageLoadTime: 0,
     gamify: false,
     gameAuthMethods: {},
+    gamePollGroups: [],
     gamificationLinks: window.gamificationLinks,
     hashSettings: {},
     startTime: null,
@@ -58,7 +59,7 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner'];
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups'];
       state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
     },
     setAuthorizationToken(state, token) {
@@ -104,6 +105,9 @@ export default {
     },
     setGameAuthMethods(state, authMethods) {
       state.gameAuthMethods = authMethods;
+    },
+    setGamePollGroups(state, pollGroups) {
+      state.gamePollGroups = pollGroups;
     },
     setPoints(state, points) {
       state.points = points;
@@ -367,7 +371,8 @@ export default {
         const {
           data: {
             gamify,
-            gamingAuthMethods
+            gamingAuthMethods,
+            gamingPollGroups
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
@@ -376,6 +381,7 @@ export default {
         });
         commit('setGamify', gamify);
         commit('setGameAuthMethods', gamingAuthMethods);
+        commit('setGamePollGroups', gamingPollGroups);
       } catch (e) {
         throw new Error(e);
       }

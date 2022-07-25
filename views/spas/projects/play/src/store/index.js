@@ -4,6 +4,7 @@ import Vuex from 'vuex';
 import socket from '../../../common/store/socket';
 import poll from '../../../common/store/poll';
 import voter from '../../../common/store/voter';
+import pollGroup from '../../../common/store/pollGroup';
 
 Vue.use(Vuex);
 
@@ -12,6 +13,7 @@ export default new Vuex.Store({
   modules: {
     socket,
     poll,
-    voter
+    voter,
+    pollGroup
   }
 });
