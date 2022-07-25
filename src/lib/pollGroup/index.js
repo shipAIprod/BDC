@@ -59,7 +59,11 @@ export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
       params.ExclusiveStartKey = LastEvaluatedKey;
     } while (params.ExclusiveStartKey && result.length < pageNumber * limit);
 
-    return result.slice((pageNumber - 1) * limit, pageNumber * limit);
+    return result
+    .sort(({ dateCreated: firstDateCreated }, { dateCreated: secondDateCreated }) =>
+      new Date(secondDateCreated) - new Date(firstDateCreated)
+    )
+    .slice((pageNumber - 1) * limit, pageNumber * limit);
   } catch (err) {
     throw new BallotError({
       id: 'GET_ALL_POLL_GROUPS',
