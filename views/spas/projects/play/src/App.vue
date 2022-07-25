@@ -325,57 +325,22 @@ export default {
     const splitAccountName = window.location.pathname.split('/');
     this.setAccountName(splitAccountName[splitAccountName.length - 1]);
     await this.loadTemplateVariables();
-    //await this.getGameSettings();
-    this.setGamePollGroups([{
-      "pollGroupId": "fad74876-66aa-4d6a-a454-5ad9b517bf7a",
-      "badgeImage": "https://source.unsplash.com/random/?nature&1",
-      "dateCreated": "",
-      "dateModified": "",
-      "deleted": false,
-      "groupArticles": true,
-      "groupResults": false,
-      "label": "Survey #1",
-      "pollIds": [{
-        "N": "6755"
-      },{
-        "N": "7050"
-      }],
-      "pollsWithCustomStyling": [],
-      "timingContext": "poll",
-      "userId": "99"
-    }, {
-      "pollGroupId": "fad74876-66aa-4d6a-a454-5ad9b517bf7b",
-      "badgeImage": "https://source.unsplash.com/random/?nature&1",
-      "dateCreated": "",
-      "dateModified": "",
-      "deleted": false,
-      "groupArticles": true,
-      "groupResults": false,
-      "label": "Survey #2",
-      "pollIds": [{
-        "N": "7050"
-      },{
-        "N": "6755"
-      }],
-      "pollsWithCustomStyling": [],
-      "timingContext": "poll",
-      "userId": "99"
-    }]);
-    // if (!await this.checkAuth()) {
-    //   this.getGroup();
-    //   if (this.group === 'veev') {
-    //     await this.loginVeevUser();
-    //   } else {
-    //     if (await this.getQueryToken()) {
-    //       location.href = `${location.protocol}//${location.host}${location.pathname}`;
-    //     }
-    //     await this.getExternalToken();
-    //     this.externalToken ?
-    //     this.loginByToken() :
-    //     this.switchView('signup');
-    //   }
-    //   return;
-    // }
+    await this.getGameSettings();
+    if (!await this.checkAuth()) {
+      this.getGroup();
+      if (this.group === 'veev') {
+        await this.loginVeevUser();
+      } else {
+        if (await this.getQueryToken()) {
+          location.href = `${location.protocol}//${location.host}${location.pathname}`;
+        }
+        await this.getExternalToken();
+        this.externalToken ?
+        this.loginByToken() :
+        this.switchView('signup');
+      }
+      return;
+    }
     if (this.gamePollGroups.length && this.isPollGroupMode) {
       this.switchView('pollGroups');
       return;
