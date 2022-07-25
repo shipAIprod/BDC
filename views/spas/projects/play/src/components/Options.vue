@@ -49,7 +49,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
+      <NextButton v-if="votingComplete && (WEBNextType === 'poll' || pollGroupModeActive)" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -100,6 +100,9 @@ export default {
       'showMultiVote',
       'selectedMaxOptions',
       'captchaEnabled'
+    ]),
+    ...mapGetters('pollGroup', [
+      'pollGroupModeActive'
     ])
   },
   methods: {

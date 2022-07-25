@@ -1,4 +1,5 @@
 /* eslint-disable */
+import Vue from 'vue';
 import WebFont from 'webfontloader';
 import axios from 'axios';
 import * as Sentry from '@sentry/vue';
@@ -113,6 +114,9 @@ export default {
         groupName: `/poll:${state.oldPollId}`
       });
       return connectionRequests;
+    },
+    isPollGroupMode(state) {
+      return state.accountName;
     },
     showMultiVote(state) {
       return state.WEBMultiSelect;
@@ -233,9 +237,6 @@ export default {
     }
   },
   mutations: {
-    setAccountName(state, accountName) {
-      state.accountName = accountName;
-    },
     toggleSetting(state, key, override) {
       state[key] = typeof override === 'boolean' ? override : !state[key];
     },
@@ -562,7 +563,7 @@ export default {
       }
       return false;
     },
-    savePollSettings({getters, commit}, data) {
+    savePollSettings({getters, commit, rootGetters}, data) {
       try {
         if (!(data || {}).type) return;
         const {
@@ -578,7 +579,7 @@ export default {
         } = data;
         console.log('savePollSettings', pollId)
         commit('setPollId', pollId);
-        commit('setActive', isActive);
+        commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
         commit('setPollType', type);
         commit('setPosition', position);
@@ -647,7 +648,7 @@ export default {
         });
       return prevPollId;
     },
-    async loadPollSettings({state, commit, dispatch}) {
+    async loadPollSettings({ state, commit, dispatch, rootGetters }) {
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
@@ -671,12 +672,19 @@ export default {
           });
           commit('setIsFreeAccount', true);
         } else {
+          console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
           const {
             data: {
               pollInfo,
               isFreeAccount
             }
-          } = utils.embedCode() ?
+          } = rootGetters['pollGroup/pollGroupModeActive'] ?
+            await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
+              params: {
+                timestamp: new Date().getTime()
+              }
+            }) :  
+            utils.embedCode() ?
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
                 timestamp: new Date().getTime()
@@ -690,7 +698,10 @@ export default {
                 Authorization: `Bearer ${utils.token()}`
               }
             });
-          if (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId)) {
+          if (!rootGetters['pollGroup/pollGroupModeActive'] && 
+            (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId))
+          ) {
+            console.log('setActive', false);
             return commit('setActive', false);
           }
           // @todo find a better way for all the group styles
@@ -977,9 +988,31 @@ export default {
         const pollId = await dispatch('getNextPollId');
         pollId ? commit('setNextPoll', true) : commit('setNextPoll', false);
       } catch (e) {
-        commit('setNextPoll', false);
+        commit('setNextPoll', falfse);
+      }
+    },
+    async initPoll({ state, commit, dispatch }, pollId) {
+      try {
+        console.log('pollId', pollId);
+        pollId && commit('setPollId', pollId);  
+        dispatch('getGroup');
+        dispatch('loadFont', {
+          id: state.fontId,
+          provider: state.fontProvider
+        });
+        await dispatch('loadPollSettings');
+        dispatch('voter/loadHashSettings', {}, { root: true });
+        await dispatch('loadPollResults');
+        state.viewType === 'nextPoll' && dispatch('voter/setStartTime', Date.now(), { root: true });
+      } catch (e) {
+        Vue.prototype.$notify({
+          group: 'general',
+          title: 'Setup failed',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
       }
     }
   }
-
 };

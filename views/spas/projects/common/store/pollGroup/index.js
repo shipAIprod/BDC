@@ -1,0 +1,57 @@
+export default {
+  namespaced: true,
+  state: {
+    pollGroupId: null,
+    badgeImage: null,
+    groupArticles: true,
+    groupResults: false,
+    label: null,
+    pollIds: [],
+    pollsWithCustomStyling: [],
+    timingContext: null,
+    userId: null,
+    activePollIdIndex: -1
+  },
+  getters: {
+    pollGroupModeActive: (state) => {
+      return state.activePollIdIndex !== -1;
+    },
+    hasNextPoll: (state) => {
+      return !!state.pollIds[state.activePollIdIndex + 1];
+    }
+  },
+  mutations: {
+    setPollGroup(state, { 
+      pollGroupId,
+      badgeImage, 
+      groupArticles,
+      groupResults,
+      label,
+      pollIds,
+      pollsWithCustomStyling,
+      timingContext,
+      userId 
+    }) {
+      state.pollGroupId = pollGroupId;
+      state.badgeImage = badgeImage;
+      state.groupArticles = groupArticles;
+      state.groupResults = groupResults;
+      state.label = label;
+      state.pollIds = pollIds;
+      state.pollsWithCustomStyling = pollsWithCustomStyling;
+      state.timingContext = timingContext;
+      state.userId = userId;
+    },
+    setActivePollIndex(state, index) {
+      state.activePollIdIndex = index;
+    }
+  },
+  actions: {
+    async nextPoll({ state, commit, dispatch }) {
+      commit('setActivePollIndex', state.activePollIdIndex + 1);
+      dispatch('poll/initPoll', state.pollIds[state.activePollIdIndex].N, { root: true });
+    }
+  },
+  modules: {
+  }
+};
