@@ -35,10 +35,10 @@ export default {
     gamify: false,
     gameAuthMethods: {},
     gamePollGroups: [],
-    gamificationLinks: window.gamificationLinks,
+    gamificationLinks: {},
     hashSettings: {},
     startTime: null,
-    accountName: window.accountName
+    accountName: null
   },
   getters: {
     isGamificationEnabled: (state) => {

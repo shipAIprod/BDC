@@ -159,6 +159,9 @@ export const loadData = async (req, res, next) => {
           : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
       audienceQaEnabled: false,
       audienceQaLink: false,
+      gamificationLinks: templateLib.getGamificationLinks(
+        req.accountName
+      ),
       previewData: JSON.stringify({})
     });
 
