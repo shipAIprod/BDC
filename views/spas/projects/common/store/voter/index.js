@@ -154,11 +154,22 @@ export default {
     },
     setExternalToken(state, token) {
       state.externalToken = token;
+    },
+    setGamificationLinks(state, gamificationLinks) {
+      state.gamificationLinks = gamificationLinks;
+    },
+    setAccountName(state, accountName) {
+      state.accountName = accountName;
     }
   },
   actions: {
     switchView({ commit }, viewName) {
       commit('setView', viewName);
+    },
+    setEJSVariables({ commit }, data) {
+      console.log('setEJSVariables', data);
+      commit('setGamificationLinks', data.gamificationLinks);
+      commit('setAccountName', data.accountName);
     },
     initAuthorizedState({state, commit}, {
       authorizationToken,

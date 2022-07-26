@@ -265,7 +265,8 @@ export default {
       pollSettingsLink,
       previewData,
       permissions,
-      captchaEnabled
+      captchaEnabled,
+      gamificationLinks
     }) {
       state.templateName = templateName;
       state.staticContentLink = staticContentLink;
@@ -286,6 +287,7 @@ export default {
       state.previewData = previewData;
       state.permissions = permissions;
       state.captchaEnabled = captchaEnabled;
+      state.gamificationLinks = gamificationLinks;
     },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
@@ -610,6 +612,7 @@ export default {
       const templateInfo = JSON.parse(params.get('templateInfo'));
       data.previewData = (templateInfo || {}).pollInfo;
       commit('setEJSVariables', data);
+      dispatch('voter/setEJSVariables', data, { root: true });
     },
     async toggleActive({ state }) {
       if (!state.permissions.canStartStopPolls) return;
