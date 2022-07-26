@@ -47,7 +47,7 @@ export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
       KeyConditionExpression: 'userId = :userId',
       ExpressionAttributeValues: {
         ':userId': +userId
-      },
+      }
     };
     const result = [];
     do {
