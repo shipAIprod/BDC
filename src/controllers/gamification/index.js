@@ -72,13 +72,19 @@ const getSettings = async (userId) => {
       }
     });
     const {
-      gamingAuthMethods = 'email',
+      gamingAuthMethods = {
+        email: true,
+        passwordFree: false,
+        facebook: false,
+        google: false,
+        microsoft: false
+      },
       gamingScoringAlgorithm = 'none',
       gamingPollGroups = [],
       gamingLogoUrl = '',
       gamingAdEmbed = '',
-      leaderboardEnabled,
-      numPollGroups
+      leaderboardEnabled = false,
+      numPollGroups = 0
     } = await userInfoDDBLib.get(userId);
     settings.dataValues = {
       ...settings.dataValues,
