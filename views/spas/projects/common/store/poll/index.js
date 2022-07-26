@@ -556,7 +556,8 @@ export default {
   actions: {
     getAccountName({ commit }) {
       const templatePathBase = '/play/';
-      const accountName = window.location.pathname.substring(window.location.pathname.indexOf(templatePathBase) + templatePathBase.length);
+      const path = window.location.pathname;
+      const accountName = path.substring(path.indexOf(templatePathBase) + templatePathBase.length);
       if (isNaN(+accountName)) {
         commit('setAccountName', accountName);
         return true;
