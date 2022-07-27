@@ -39,9 +39,35 @@ export const pollQuestion = async ({ pollId, question }) => {
   }
 };
 
+const getOptionsByQuestionId = async (questionId) => {
+  try {
+    return await PollOption.findAll({
+      where: {
+        questionId
+      },
+    });
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'POLL_OPTIONS_BY_QUESTION_ID',
+      statusCode: 500
+    });
+  }
+};
+
 export const pollSettings = async (data) => {
   try {
-    const { pollId, sources, textReply, WEB = {}} = data;
+    const { pollId, type, questionId, sources, textReply, WEB = {}} = data;
+
+    if (type === 'poll' && WEB.correctAnswerText) {
+      const correctOption = (await getOptionsByQuestionId(questionId))
+        .find(({ optionText }) =>
+          optionText.toLowerCase().includes(WEB.correctAnswerText.toLowerCase())
+        );
+      if (correctOption) {
+        WEB.correctOptionId = correctOption.id;
+      }
+    }
 
     return await PollSetting.build({
       pollId,

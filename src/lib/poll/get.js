@@ -567,18 +567,6 @@ export const byPollByQuestionAndUserId = async (question, userId) => {
   }
 };
 
-export const optionsByQuestionId = async (questionId) => {
-  try {
-    return await PollOption.findAll({
-      where: {
-        questionId
-      },
-    });
-  } catch (err) {
-    throw new BallotError({ id: 'POLL_OPTIONS_BY_QUESTION_ID', message: err });
-  }
-};
-
 export const pollTotalCount = async ({ userId, filter, question }) => {
   try {
     const pollSettingsWhere = {id: { [Op.gt]: 0 }};
