@@ -127,7 +127,7 @@
             required
           />
         </div>
-        <button class="email" v-if="gameAuthMethods.email" :disabled="processing.length > 0" @click.prevent="emailFormSubmit">
+        <button class="email" v-if="gameAuthMethods.email || gameAuthMethods.passwordFree" :disabled="processing.length > 0" @click.prevent="emailFormSubmit">
           <span class="icon">
             <fa-icon
               :icon="processing.includes('email') || processing.includes('password') ? 'spinner' : 'envelope'"
@@ -138,7 +138,7 @@
           {{formSubmitButtonText}}
         </button>
         <span v-if="!gameAuthMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" >Register</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
-        <hr />
+        <hr v-if="haveMultipleAuthMethods" />
         <div>
           <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length > 0" @click.prevent="facebookSignIn">
             <span class="icon">
@@ -269,6 +269,13 @@ export default {
     },
     nameLabel: function () {
       return this.group === 'bbl' ? `Enter the username <br> you entered in the prior step.` : 'Name';
+    },
+    haveMultipleAuthMethods() {
+      let num = 0;
+      for (const type in this.auth) {
+        num += this.auth[type] ? 1 : 0
+      }
+      return num > 1;
     }
   },
   watch: {

@@ -2,6 +2,8 @@ const CopyPlugin = require("copy-webpack-plugin");
 
 module.exports = {
   publicPath: process.env.VUE_APP_PUBLIC_PATH,
+  outputDir: '../../../../public/nextGen', 
+  indexPath: '../../../nextGen.ejs',
   configureWebpack: {
     module: {
       rules: [
