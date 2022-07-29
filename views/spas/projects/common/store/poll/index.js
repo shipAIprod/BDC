@@ -116,7 +116,7 @@ export default {
       return connectionRequests;
     },
     isPollGroupMode(state) {
-      return state.accountName;
+      return !!state.accountName;
     },
     showMultiVote(state) {
       return state.WEBMultiSelect;
@@ -653,7 +653,7 @@ export default {
         });
       return prevPollId;
     },
-    async loadPollSettings({ state, commit, dispatch, rootGetters }) {
+    async loadPollSettings({ state, commit, dispatch, rootGetters, rootState }) {
       try {
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
@@ -681,10 +681,14 @@ export default {
           const {
             data: {
               pollInfo,
-              isFreeAccount
+              isFreeAccount,
+              voteId
             }
           } = rootGetters['pollGroup/pollGroupModeActive'] ?
             await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
+              headers: {
+                Authorization: rootState.voter.authorizationToken
+              },
               params: {
                 timestamp: new Date().getTime()
               }
@@ -717,6 +721,7 @@ export default {
           }
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
+          dispatch('voter/setVoteId', voteId, { root: true });
         }
       } catch (e) {
         if ((e.response || {}).status === 404) {

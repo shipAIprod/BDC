@@ -35,10 +35,12 @@ export default {
     gamify: false,
     gameAuthMethods: {},
     gamePollGroups: [],
+    gamePollGroupIds: [],
     gamificationLinks: {},
     hashSettings: {},
     startTime: null,
-    accountName: null
+    accountName: null,
+    voteId: null
   },
   getters: {
     isGamificationEnabled: (state) => {
@@ -109,6 +111,9 @@ export default {
     setGamePollGroups(state, pollGroups) {
       state.gamePollGroups = pollGroups;
     },
+    setGamePollGroupIds(state, pollGroupIds) {
+      state.gamePollGroupIds = pollGroupIds;
+    },
     setPoints(state, points) {
       state.points = points;
     },
@@ -160,6 +165,9 @@ export default {
     },
     setAccountName(state, accountName) {
       state.accountName = accountName;
+    },
+    setVoteId(state, voteId) {
+      state.voteId = voteId;
     }
   },
   actions: {
@@ -377,7 +385,7 @@ export default {
       commit('setAvatar', '');
       commit('setView', 'signup');
     },
-    async getGameSettings({ commit, state }) {
+    async getGameSettings({ commit, state, dispatch }) {
       try {
         const {
           data: {
@@ -392,13 +400,28 @@ export default {
         });
         commit('setGamify', gamify);
         commit('setGameAuthMethods', gamingAuthMethods);
-        commit('setGamePollGroups', gamingPollGroups);
+        commit('setGamePollGroupIds', gamingPollGroups);
       } catch (e) {
         throw new Error(e);
       }
     },
     async getVoterRank({ commit, state, dispatch }, voterId) {
       // @todo: call on a schedule
+    },
+    async getAllPollGroups({ commit, state }) {
+      console.log('getAllPollGroups', state.authorizationToken);
+      const {
+        data
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active`, {
+        headers: {
+          Authorization: state.authorizationToken
+        }
+      });
+      console.log('getAllPollGroups', data);
+      commit('setGamePollGroups', data);
+    },
+    setVoteId({ commit }, voteId) {
+      commit('setVoteId', voteId);
     },
     async getVoterData({ commit, state, dispatch }, accountName) {
       try {
@@ -450,7 +473,7 @@ export default {
     async registerVote({ state, getters }, data) {
       if (!getters.isGamificationEnabled) return;
       // @todo: if we don't have a token, don't hit this endpoint
-      await axios.post(state.gamificationLinks.userVote, {...data, ...{
+      await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
         startTime: state.startTime,
         endTime: Date.now(),
         period: state.showTimer ? state.period : undefined
