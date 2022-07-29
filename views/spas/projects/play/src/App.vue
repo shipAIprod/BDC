@@ -126,7 +126,8 @@ export default {
       'view',
       'showTimer',
       'externalToken',
-      'gamePollGroups'
+      'gamePollGroups',
+      'gamePollGroupIds'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -195,7 +196,16 @@ export default {
     },
     async checkAuthentication(isAuthenticated) {
       try {
-        isAuthenticated && (await this.init());
+        if (isAuthenticated) {
+          if (this.gamePollGroupIds.length > 0) {
+            await this.getAllPollGroups();
+          }
+          if (this.gamePollGroups.length && this.isPollGroupMode) {
+            this.switchView('pollGroups');
+          } else {
+            await this.init();
+          }
+        }
       } catch (e) {
         this.$notify({
           group: 'general',
@@ -229,7 +239,8 @@ export default {
       'getQueryToken',
       'loginByToken',
       'loginVeevUser',
-      'getGameSettings'
+      'getGameSettings',
+      'getAllPollGroups'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
@@ -328,6 +339,7 @@ export default {
     await this.loadTemplateVariables();
     await this.getGameSettings();
     if (!await this.checkAuth()) {
+      console.log('checkAuth');
       this.getGroup();
       if (this.group === 'veev') {
         await this.loginVeevUser();
@@ -342,8 +354,7 @@ export default {
       }
       return;
     }
-    if (this.gamePollGroups.length && this.isPollGroupMode) {
-      this.switchView('pollGroups');
+    if (this.gamePollGroupIds.length > 0) {
       return;
     }
     if (this.isGamificationEnabled) {
