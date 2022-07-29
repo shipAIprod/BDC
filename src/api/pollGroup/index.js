@@ -4,6 +4,7 @@ import { isUUID } from 'validator';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as userInfoLib from '../../lib/userInfo';
+import * as pollLib from '../../lib/poll';
 
 // @todo: Move these to SLS, especially findByLabel
 
@@ -148,8 +149,10 @@ export const create = async (req, res, next) => {
 export const update = async (req, res, next) => {
   try {
     const {
-      params: {
-        id: pollGroupId
+      data: {
+        pollGroup: {
+          pollGroupId
+        }
       },
       body: {
         badgeImage,
@@ -175,14 +178,34 @@ export const update = async (req, res, next) => {
   }
 };
 
+const removePollGroupPoll = async ({ userId, pollId }) => {
+  try {
+    await pollLib.update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false]);
+    await pollLib.remove.removePollDDB({
+      pollId,
+      isDeletion: true,
+      userId
+    });
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'REMOVE_POLL_GROUP_POLL',
+      statusCode: 500
+    });
+  }
+};
+
 export const remove = async (req, res, next) => {
   try {
     const {
       user: {
         id: userId
       },
-      params: {
-        id: pollGroupId
+      data: {
+        pollGroup: {
+          pollGroupId,
+          pollIds
+        }
       }
     } = req;
     let {
@@ -192,6 +215,14 @@ export const remove = async (req, res, next) => {
       userId,
       pollGroupId
     });
+
+    await Promise.all(pollIds.map((pollId) =>
+      removePollGroupPoll({
+        userId,
+        pollId
+      })
+    ));
+
     await userInfoLib.update({
       userId,
       numPollGroups: --numPollGroups
