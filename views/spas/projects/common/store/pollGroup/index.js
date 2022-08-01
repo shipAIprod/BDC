@@ -50,6 +50,9 @@ export default {
     async nextPoll({ state, commit, dispatch }) {
       commit('setActivePollIndex', state.activePollIdIndex + 1);
       dispatch('poll/initPoll', state.pollIds[state.activePollIdIndex], { root: true });
+    },
+    reset({ commit }) {
+      commit('setActivePollIndex', -1);
     }
   },
   modules: {
