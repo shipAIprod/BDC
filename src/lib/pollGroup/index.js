@@ -176,7 +176,7 @@ export const update = async ({ pollGroupId, ...settings }) => {
 export const remove = async ({ userId, pollGroupId }) => {
   try {
     const {
-      gamingPollGroups
+      gamingPollGroups = []
     } = await getUserInfo(userId);
     if (gamingPollGroups.includes(pollGroupId)) {
       await updateUserInfo({

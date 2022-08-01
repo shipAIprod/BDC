@@ -24,6 +24,7 @@ import * as planLib from '../../lib/plans';
 import * as featureLib from '../../lib/features';
 import FeaturesController from '../../controllers/user/feature';
 import inboundVotersLib from '../../lib/inboundVoters';
+import gameController from '../../controllers/gamification';
 import * as gamificationLib from '../../lib/gamification';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import adminDeleteUserController from '../../controllers/admin/deleteUser';
@@ -655,7 +656,11 @@ export const checkPlanMedium = (req, res, next) => {
 
 export const saveUserInfo = async (req, res, next) => {
   try {
+    const {
+      userId
+    } = req.data;
     await userInfoDDBLib.add(req.data);
+    await gameController.updateAuthenticationMethods({ userId });
     next();
   } catch (e) {
     next(e);
