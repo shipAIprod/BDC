@@ -4,7 +4,6 @@ import * as EmailController from '../../api/email/email.controller';
 import * as userLib from '../../lib/users';
 import * as userInfoLib from '../../lib/userInfo';
 import BallotError from '../../lib/errors/BallotError';
-import * as userInfoDDBLib from '../../lib/userInfo';
 import * as UserHelper from '../../helpers/user';
 import json2csv from 'json2csv';
 const json2csvParser = json2csv.Parser;
@@ -51,7 +50,7 @@ const activate = (canGamify, userId, cb) => {
 
 const leaderboardEnabled = async ({ userId, enabled }) => {
   try {
-    await userInfoDDBLib.update({
+    await userInfoLib.update({
       userId,
       leaderboardEnabled: enabled
     });
@@ -85,7 +84,7 @@ const getSettings = async (userId) => {
       gamingAdEmbed = '',
       leaderboardEnabled = false,
       numPollGroups = 0
-    } = await userInfoDDBLib.get(userId);
+    } = await userInfoLib.get(userId);
     settings.dataValues = {
       ...settings.dataValues,
       auth: gamingAuthMethods,
@@ -231,9 +230,16 @@ const getVotersInfo = async (userId) => {
   });
 };
 
-const updateAuthenticationMethods = async ({ userId, email, passwordFree, facebook, google, microsoft }) => {
+const updateAuthenticationMethods = async ({
+  userId,
+  email = true,
+  passwordFree = false,
+  facebook = false,
+  google = false,
+  microsoft = false
+}) => {
   try {
-    await userInfoDDBLib.update({
+    await userInfoLib.update({
       userId,
       gamingAuthMethods: {
         email,
@@ -254,7 +260,7 @@ const updateAuthenticationMethods = async ({ userId, email, passwordFree, facebo
 
 const updateScoringAlgorithm = async ({ userId, algorithm = 'points' }) => {
   try {
-    await userInfoDDBLib.update({
+    await userInfoLib.update({
       userId,
       gamingScoringAlgorithm: algorithm
     });
@@ -269,7 +275,7 @@ const updateScoringAlgorithm = async ({ userId, algorithm = 'points' }) => {
 
 const updateAttachedPollGroups = async ({ userId, pollGroups = [] }) => {
   try {
-    await userInfoDDBLib.update({
+    await userInfoLib.update({
       userId,
       gamingPollGroups: [...new Set(pollGroups)]
     });
@@ -284,7 +290,7 @@ const updateAttachedPollGroups = async ({ userId, pollGroups = [] }) => {
 
 const updateLogo = async ({ userId, url = '' }) => {
   try {
-    await userInfoDDBLib.update({
+    await userInfoLib.update({
       userId,
       gamingLogoUrl: url
     });
@@ -299,7 +305,7 @@ const updateLogo = async ({ userId, url = '' }) => {
 
 const updateAdEmbed = async ({ userId, embed = '' }) => {
   try {
-    await userInfoDDBLib.update({
+    await userInfoLib.update({
       userId,
       gamingAdEmbed: embed
     });
