@@ -284,7 +284,6 @@ export default {
           voterId,
           name: ''
         });
-        await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
         throw new Error(e);

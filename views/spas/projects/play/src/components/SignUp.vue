@@ -394,7 +394,7 @@ export default {
           group: 'general',
           title: 'Forgot Password',
           type: 'success',
-          text: 'Please check your email for further instructions.',
+          text: 'If you have signed up with this address, you will receive an email with further instructions',
           duration: 15000
         });
       } catch (e) {
