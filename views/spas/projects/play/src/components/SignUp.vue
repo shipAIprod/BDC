@@ -358,7 +358,7 @@ export default {
       this.processing = 'emailSignUp';
       try {
         await this.signup({
-          name: this.gameAuthMethods.passwordFree ? uuidv4() : this.signUpName,
+          name: this.gameAuthMethods.passwordFree ? 'Anonymous' : this.signUpName,
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.gameAuthMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
           birthday: this.gameAuthMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,
