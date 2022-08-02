@@ -97,7 +97,7 @@ export default {
   async mounted() {
     try {
       [this.rankings] = await Promise.all([
-        await this.getLeaderboard(this.group),
+        await this.getLeaderboard({ group: this.group }),
         await this.getVoterData(this.accountName)
       ]);
     } catch (e) {

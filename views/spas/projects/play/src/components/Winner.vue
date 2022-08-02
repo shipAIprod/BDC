@@ -34,7 +34,7 @@ export default {
   },
   async mounted() {
     try {
-      [this.winner] = await this.getLeaderboard(this.group);
+      [this.winner] = await this.getLeaderboard({ group: this.group });
     } catch (e) {
       this.winner = undefined;
     }

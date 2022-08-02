@@ -1,6 +1,7 @@
 <template>
   <section :class="[{
-    fontLoaded: true
+    fontLoaded: true,
+    loading
   }]">
     <div class="v-align">
       <div class="inner">
@@ -23,6 +24,10 @@
         </transition-group>
       </div>
     </div>
+
+    <transition name="preloader">
+      <Preloader v-if="loading" />
+    </transition>
   </section>
 </template>
 
@@ -33,10 +38,16 @@ import {
   mapState
 } from 'vuex';
 
+import Preloader from './Preloader';
+
 export default {
   name: 'PollGroups',
+  components: {
+    Preloader
+  },
   data() {
     return {
+      loading: false
     }
   },
   computed: {
@@ -51,6 +62,7 @@ export default {
   },
   methods: {
     startPollGroup(group) {
+      this.loading = true;
       this.setPollGroup(group);
       this.nextPoll();
     },
@@ -62,6 +74,9 @@ export default {
     ])
   },
   async mounted() {
+  },
+  destroyed() {
+    this.loading = false;
   }
 }
 </script>
@@ -234,5 +249,14 @@ h2 {
       opacity: 0.5;
     }
   }
+}
+
+.preloader-enter-active, .preloader-leave-active {
+  transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 250ms;
+}
+.preloader-enter, .preloader-leave-to {
+  opacity: 0;
+  transform: scale(0.8);
 }
 </style>

@@ -37,12 +37,14 @@ export default {
     ...mapActions('pollGroup', [
       'nextPoll'
     ]),
+    ...mapActions('voter', [
+      'switchView'
+    ]),
     followNextLink(e) {
       e.preventDefault();
-      console.log('this.nextLink', this.nextLink, this.pollGroupModeActive, this.hasNextPoll);
       if (this.pollGroupModeActive) {
         this.hasNextPoll && this.nextPoll();
-        !this.hasNextPoll && console.log('show results');
+        !this.hasNextPoll && this.switchView('leaderboard');
       } else {
         window.location.href = this.nextLink;
       }

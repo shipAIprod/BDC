@@ -477,7 +477,7 @@ export default {
       }
       WebFont.load(data);
     },
-    setLoaded(state, {isFeedbackType}) {
+    setLoaded(state, { isFeedbackType }) {
       state.loaded = true;
       state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
