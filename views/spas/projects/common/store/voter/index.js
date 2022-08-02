@@ -376,13 +376,16 @@ export default {
         throw new Error(e);
       }
     },
-    logout({ commit }) {
+    logout({ commit, dispatch }) {
       commit('setAuthorizationToken', null);
       commit('setAuthType', null);
       commit('setVoterId', null);
       commit('setName', '');
       commit('setAvatar', '');
       commit('setView', 'signup');
+      commit('setAuthState', false);
+      dispatch('pollGroup/reset', {}, { root: true });
+      dispatch('poll/resetStateData', {}, { root: true });
     },
     async getGameSettings({ commit, state, dispatch }) {
       try {

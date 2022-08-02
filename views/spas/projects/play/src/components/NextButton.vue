@@ -30,7 +30,7 @@ export default {
       'pollGroupModeActive'
     ]),
     buttonTitle() {
-      return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'View Results') || this.WEBNextLinkButtonTitle;
+      return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'Leaderboard') || this.WEBNextLinkButtonTitle;
     }
   },
   methods: {

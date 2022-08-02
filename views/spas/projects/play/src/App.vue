@@ -196,6 +196,7 @@ export default {
     },
     async checkAuthentication(isAuthenticated) {
       try {
+        console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
         if (isAuthenticated) {
           if (this.gamePollGroupIds.length > 0) {
             await this.getAllPollGroups();
