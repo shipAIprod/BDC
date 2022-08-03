@@ -61,6 +61,7 @@ export const addDeal = async ({ email, amount, plan, paymentDate, length, extern
   try {
     const contact = await findContactByEmail(email);
     const product = await findProductByExternalId(externalId);
+    product.properties.amount
   
     if (!contact || !product) return;
   
@@ -69,7 +70,7 @@ export const addDeal = async ({ email, amount, plan, paymentDate, length, extern
   
     const deal = await hubSpotClient.crm.deals.basicApi.create({
       properties: {
-        amount,
+        amount: product.properties.amount || (length === 'year' ? amount * 12 : amount),
         dealname: plan,
         payment_date: toHubspotDate(paymentDate),
         closedate: expiredAt,
