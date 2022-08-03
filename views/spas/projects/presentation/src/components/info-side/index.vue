@@ -51,7 +51,7 @@ export default {
     font-weight: 600;
   }
   h3 {
-    font-size: 1.7rem;
+    font-size: 1.5rem;
     line-height: 1.3em;
   }
   .badge {
@@ -77,7 +77,7 @@ export default {
 @media only screen and (max-width: 1200px) {
   .ex-info {
     h3 {
-      font-size: 1.6vw;
+      font-size: 1.4vw;
     }
     .badge {
       font-size: 2.2vw;
