@@ -85,49 +85,18 @@ export const addDeal = async ({ email, amount, plan, paymentDate, length, extern
   }
 };
 
-const getOrCreateLineItemByProductId = async (productId) => {
-  try {
-    let {
-      results: [lineItem],
-    } = await hubSpotClient.crm.lineItems.searchApi.doSearch({
-      filterGroups: [
-        {
-          filters: [
-            {
-              propertyName: 'hs_product_id',
-              operator: 'EQ',
-              value: productId,
-            },
-            {
-              propertyName: 'environment',
-              operator: 'EQ',
-              value: NODE_ENV
-            }
-          ],
-        },
-      ],
-    });
-  
-    if (!lineItem) {
-      lineItem = await hubSpotClient.crm.lineItems.basicApi.create({
-        properties: {
-          hs_product_id: productId,
-        },
-      });
-    }
-  
-    return lineItem;
-  } catch (err) {
-    console.error('Failed to create line item', err);
-    Sentry.captureException(err);
-  }
-};
+const createLineItem = (productId) =>
+  hubSpotClient.crm.lineItems.basicApi.create({
+    properties: {
+      hs_product_id: productId,
+    },
+  });
 
 const attachDealToContact = (dealId, contactId) =>
   hubSpotClient.crm.deals.associationsApi.create(dealId, 'contact', contactId, 'deal_to_contact');
 
 const attachProudctToDeal = async (productId, dealId) => {
-  const lineItem = await getOrCreateLineItemByProductId(productId);
+  const lineItem = await createLineItem(productId);
   await hubSpotClient.crm.lineItems.associationsApi.create(lineItem.id, 'deal', dealId, 'line_item_to_deal');
 };
 
