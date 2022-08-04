@@ -5,6 +5,7 @@ import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as userInfoLib from '../../lib/userInfo';
 import * as pollLib from '../../lib/poll';
+import clients from '../../api/event/clients';
 
 // @todo: Move these to SLS, especially findByLabel
 
@@ -163,7 +164,7 @@ export const update = async (req, res, next) => {
         timingContext
       }
     } = req;
-    await pollGroupLib.update({
+    const pollGroup = {
       pollGroupId,
       badgeImage,
       label,
@@ -171,6 +172,11 @@ export const update = async (req, res, next) => {
       groupResults,
       groupArticles,
       timingContext
+    };
+    await pollGroupLib.update(pollGroup);
+    clients.broadcast('/pollGroup', pollGroupId, 'change', {
+      delta: false,
+      set: pollGroup
     });
     res.sendStatus(200);
   } catch (e) {

@@ -2,6 +2,7 @@ import { body as checkBody } from 'express-validator';
 import controls from '../../controllers/gamification';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
+import clients from '../event/clients';
 const scoringAlgorithmOptions = ['none', 'points', 'pointsAndTiming'];
 
 const enable = [
@@ -128,13 +129,22 @@ const updateAttachedPollGroups = [
           pollGroups
         },
         user: {
-          id: userId
+          id: userId,
+          accountName
         }
       } = req;
-      res.send(await controls.updateAttachedPollGroups({
+      await controls.updateAttachedPollGroups({
         userId,
         pollGroups
-      }));
+      });
+      clients.broadcast('/user', accountName, 'pollGroup', {
+        delta: true,
+        set: [{
+          action: 'attached',
+          pollGroups
+        }]
+      });
+      res.send();
     } catch (e) {
       next(e);
     }
