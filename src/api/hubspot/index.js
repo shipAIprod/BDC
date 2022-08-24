@@ -15,6 +15,7 @@ export const createHubspotContact = async (req, res, next) => {
     });
     next();
   } catch (err) {
-    next(err);
+    console.error('Failed to create customer in hubspot', err);
+    next();
   }
 };
