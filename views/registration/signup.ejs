@@ -90,6 +90,18 @@
       deviceId: deviceId
     } : null);
   </script>
+  <script>
+    function loadLogo() {
+      if (window.location.href.indexOf('chat') !== -1) {
+        document.getElementById('logo').src = 'static/img/digitaljoy-chat-light.png';
+        document.getElementById('tagline').innerHTML = '';
+        document.querySelector("link[rel~='icon']").href = '/static/img/favicon-chat.ico?v=1';
+      }
+      setTimeout(function() {
+        document.getElementById('header').style.opacity = 1;
+      }, 250);
+    }
+  </script>
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
   <link rel="stylesheet" href="static/css/style-landing-new.css<%- versionSuffix %>" />
