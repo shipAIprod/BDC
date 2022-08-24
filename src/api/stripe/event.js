@@ -5,6 +5,7 @@ import Plan from './plan';
 import * as userLib from '../../lib/users';
 import * as planLib from '../../lib/plans';
 
+/** @type {import('stripe').Stripe} */
 const stripe = Stripe(process.env.stripeSecretKey);
 const stripeWebhookSecret = process.env.stripeWebhookSecret;
 
