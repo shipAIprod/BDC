@@ -49,7 +49,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="votingComplete && (WEBNextType === 'poll' || pollGroupModeActive)" />
+      <NextButton v-if="(votingComplete && (WEBNextType === 'poll' || pollGroupModeActive)) || WEBCanSkip" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -90,7 +90,8 @@ export default {
       'isActive',
       'answerTextColor',
       'answerBackgroundColor',
-      'WEBStoryLinkURL'
+      'WEBStoryLinkURL',
+      'WEBCanSkip'
     ]),
     ...mapState('voter', [
       'view'
