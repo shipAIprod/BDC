@@ -22,7 +22,6 @@
               placeholder="Enter username..."
               required
             />
-            <p class="help">Name must be at least 2 characters</p>
           </div>
 
           <div>
@@ -39,7 +38,6 @@
               v-model="signUpEmail"
               required
             />
-            <p class="help">Email address must be valid</p>
           </div>
 
           <div>
@@ -55,7 +53,6 @@
               v-model="signUpBirthday"
               required
             />
-            <p class="help">Birthday must be valid</p>
           </div>
 
           <div>
@@ -68,10 +65,10 @@
               name="password"
               placeholder="Password"
               pattern="(?=.*[!@#$%^&*=]).{8,}$"
+              title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
               v-model="signUpPassword"
               required
             />
-            <p class="help">Must contain at least one symbol (!@#$%^&*=) and at least 8 characters</p>
           </div>
         </div>
 
@@ -366,20 +363,8 @@ export default {
       return result;
     },
     async emailSignUp() {
-      const isValidForm = this.$refs.signUpForm.checkValidity();
+      const isValidForm = this.$refs.signUpForm.reportValidity();
       if (this.processing.length || (this.gameAuthMethods.passwordFree && !this.signUpEmail.length) || !isValidForm) {
-        if (!isValidForm) {
-          const form = this.$refs.signUpForm;
-          const field = Array.from(form.elements);
-          field.forEach(i => {
-            if (i.checkValidity()) {
-              i.parentElement.classList.remove('invalid');
-            }
-            else {
-              i.parentElement.classList.add('invalid');
-            }
-          });
-        }
         return;
       }
       this.processing = 'emailSignUp';
@@ -647,14 +632,6 @@ button {
 
 .fade-enter, .fade-leave-to {
   opacity: 0;
-}
-
-.help { display: none; }
-.invalid .help { display: block; }
-.invalid label, .invalid input, .invalid .help {
-  color: red;
-  border-color: red;
-  font-size: 12px;
 }
 
 .style-bbl {
