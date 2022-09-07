@@ -6,61 +6,72 @@
       <form ref="signUpForm">
         <div v-if="emailFormType === 'signUp'">
           <h2 v-if="group === 'bbl'">Welcome to Ford <span>Gameday Trivia</span>!</h2>
-          <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
-          </label>
-          <input
-            v-if="!gameAuthMethods.passwordFree && formFields.includes('name')"
-            ref="signUpName"
-            type="text"
-            pattern="\S(?:\s*\S){0}.*\S"
-            title="Name must be at least 2 characters"
-            autocomplete="name"
-            id="signUpName"
-            name="name"
-            v-model="signUpName"
-            placeholder="Enter username..."
-            required
-          />
+          <div class="formInput">
+            <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
+            </label>
+            <input
+              v-if="!gameAuthMethods.passwordFree && formFields.includes('name')"
+              ref="signUpName"
+              type="text"
+              pattern="\S(?:\s*\S){0}.*\S"
+              title="Name must be at least 2 characters"
+              autocomplete="name"
+              id="signUpName"
+              name="name"
+              v-model="signUpName"
+              placeholder="Enter username..."
+              required
+            />
+          </div>
 
-          <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
-          <input
-            v-if="formFields.includes('email')"
-            type="text"
-            autocomplete="email"
-            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-            title="Email address must be valid"
-            id="signUpEmail"
-            name="email"
-            placeholder="Email Address"
-            v-model="signUpEmail"
-            required
-          />
+          <div>
+            <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
+            <input
+              v-if="formFields.includes('email')"
+              type="text"
+              autocomplete="email"
+              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+              title="Email address must be valid"
+              id="signUpEmail"
+              name="email"
+              placeholder="Email Address"
+              v-model="signUpEmail"
+              required
+            />
+          </div>
 
-          <label for="signUpBirthday" v-if="formFields.includes('birthday')">Birthday</label>
-          <input
-            v-if="formFields.includes('birthday')"
-            type="date"
-            autocomplete="birthday"
-            title="Birthday must be valid"
-            id="signUpBirthday"
-            name="birthday"
-            placeholder="Birthday"
-            v-model="signUpBirthday"
-            required
-          />
+          <div>
+            <label for="signUpBirthday" v-if="formFields.includes('birthday')">Birthday</label>
+            <input
+              v-if="formFields.includes('birthday')"
+              type="date"
+              autocomplete="birthday"
+              title="Birthday must be valid"
+              id="signUpBirthday"
+              name="birthday"
+              placeholder="Birthday"
+              v-model="signUpBirthday"
+              required
+            />
+          </div>
 
-          <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">Password</label>
-          <input
-            v-if="!gameAuthMethods.passwordFree"
-            type="password"
-            autocomplete="password"
-            id="signUpPassword"
-            name="password"
-            placeholder="Password"
-            v-model="signUpPassword"
-            required
-          />
+          <div>
+            <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">Password</label>
+            <input
+              v-if="!gameAuthMethods.passwordFree"
+              type="password"
+              autocomplete="password"
+              id="signUpPassword"
+              name="password"
+              placeholder="Password"
+              pattern="(?=.*[!@#$%^&*=]).{8,}$"
+              title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
+              v-model="signUpPassword"
+              required
+            />
+          </div>
         </div>
+
         <div v-if="emailFormType === 'signIn'">
           <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
           <input
@@ -352,7 +363,8 @@ export default {
       return result;
     },
     async emailSignUp() {
-      if (this.processing.length || (this.gameAuthMethods.passwordFree && !this.signUpEmail.length) || !this.$refs.signUpForm.checkValidity()) {
+      const isValidForm = this.$refs.signUpForm.reportValidity();
+      if (this.processing.length || (this.gameAuthMethods.passwordFree && !this.signUpEmail.length) || !isValidForm) {
         return;
       }
       this.processing = 'emailSignUp';
