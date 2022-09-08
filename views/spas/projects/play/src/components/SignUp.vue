@@ -95,6 +95,8 @@
             id="signUpPassword"
             name="password"
             placeholder="Password"
+            pattern="(?=.*[!@#$%^&*=]).{8,}$"
+            title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
             v-model="signUpPassword"
             required
           />
@@ -329,7 +331,7 @@ export default {
       }
     },
     async emailSignIn() {
-      if (!this.$refs.signUpForm.checkValidity() || this.processing.length) {
+      if (!this.$refs.signUpForm.reportValidity() || this.processing.length) {
         return;
       }
       this.processing = 'emailSignIn';
