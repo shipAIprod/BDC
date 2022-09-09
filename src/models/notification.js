@@ -10,7 +10,7 @@ let Notification = database.define('notification', {
     primaryKey: true,
     type: Sequelize.INTEGER
   },
-  text: Sequelize.STRING,
+  text: Sequelize.TEXT,
   url: Sequelize.STRING
 }, {
   timestamps: false
