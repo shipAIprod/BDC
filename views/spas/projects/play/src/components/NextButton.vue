@@ -4,7 +4,11 @@
     'style-square': cornerStyle === 'square',
     fontLoaded
   }">
-    <button :style="{ fontFamily: fontFamilyCSS }" @click="followNextLink">{{buttonTitle}}</button>
+    <button :style="{ fontFamily: fontFamilyCSS }" 
+      @click="followNextLink"
+      v-if="!isLoading"
+    >{{buttonTitle}}
+    </button>
   </section>
 </template>
 
@@ -27,7 +31,8 @@ export default {
     ]),
     ...mapGetters('pollGroup', [
       'hasNextPoll',
-      'pollGroupModeActive'
+      'pollGroupModeActive',
+      'isLoading'
     ]),
     buttonTitle() {
       return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'Leaderboard') || this.WEBNextLinkButtonTitle;
@@ -43,8 +48,7 @@ export default {
     followNextLink(e) {
       e.preventDefault();
       if (this.pollGroupModeActive) {
-        this.hasNextPoll && this.nextPoll();
-        !this.hasNextPoll && this.switchView('leaderboard');
+        this.hasNextPoll && this.nextPoll() || this.switchView('leaderboard');
       } else {
         window.location.href = this.nextLink;
       }
