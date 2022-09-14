@@ -362,7 +362,8 @@ export default {
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.gameAuthMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
           birthday: this.gameAuthMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,
-          accountName: this.accountName
+          accountName: this.accountName,
+          loginWithoutPass: this.gameAuthMethods.passwordFree
         });
         this.processing = '';
         window.parent.postMessage({
