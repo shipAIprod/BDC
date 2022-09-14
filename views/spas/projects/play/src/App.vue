@@ -200,10 +200,10 @@ export default {
       try {
         console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
         if (isAuthenticated) {
-          if (this.gamePollGroupIds.length > 0) {
+          if (this.isGamificationEnabled && this.gamePollGroupIds.length > 0) {
             await this.getAllPollGroups();
           }
-          if (this.gamePollGroups.length && this.isPollGroupMode) {
+          if (this.isGamificationEnabled && this.gamePollGroups.length && this.isPollGroupMode) {
             this.switchView('pollGroups');
           } else {
             await this.init();
@@ -265,7 +265,7 @@ export default {
     },
     async checkAuth() {
       const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
-        (this.isGamificationEnabled && !this.skipAuthentication && (await this.checkForValidSession(this.accountName)));
+        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
       window.parent.postMessage({
         auth
       }, '*');
@@ -342,7 +342,6 @@ export default {
     await this.loadTemplateVariables();
     await this.getGameSettings();
     if (!await this.checkAuth()) {
-      console.log('checkAuth');
       this.getGroup();
       if (this.group === 'veev') {
         await this.loginVeevUser();
@@ -357,10 +356,10 @@ export default {
       }
       return;
     }
-    if (this.gamePollGroupIds.length > 0) {
-      return;
-    }
     if (this.isGamificationEnabled) {
+      if (this.gamePollGroupIds.length > 0) {
+        return;
+      }
       await this.loadTrustedDomains();
       addEventListener('message', (e) => this.postMessageListener(e), false);
     }
