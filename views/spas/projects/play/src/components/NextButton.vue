@@ -6,7 +6,7 @@
   }">
     <button :style="{ fontFamily: fontFamilyCSS }" 
       @click="followNextLink"
-      v-if="!isLoading"
+      v-if="!isNextPollLoading"
     >{{buttonTitle}}
     </button>
   </section>
@@ -32,7 +32,7 @@ export default {
     ...mapGetters('pollGroup', [
       'hasNextPoll',
       'pollGroupModeActive',
-      'isLoading'
+      'isNextPollLoading'
     ]),
     buttonTitle() {
       return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'Leaderboard') || this.WEBNextLinkButtonTitle;
@@ -48,7 +48,7 @@ export default {
     followNextLink(e) {
       e.preventDefault();
       if (this.pollGroupModeActive) {
-        this.hasNextPoll && this.nextPoll() || this.switchView('leaderboard');
+        this.hasNextPoll ? this.nextPoll() : this.switchView('leaderboard');
       } else {
         window.location.href = this.nextLink;
       }
