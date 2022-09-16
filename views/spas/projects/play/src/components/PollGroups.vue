@@ -106,11 +106,9 @@ section {
 }
 
 h2 {
-  // margin: 0 18px;
   font-size: var(--question-fontsize);
   color: var(--question-color);
   transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-  // text-align: left;
 }
 
 ul {
