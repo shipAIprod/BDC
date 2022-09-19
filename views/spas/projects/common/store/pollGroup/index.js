@@ -10,7 +10,8 @@ export default {
     pollsWithCustomStyling: [],
     timingContext: null,
     userId: null,
-    activePollIdIndex: -1
+    activePollIdIndex: -1,
+    nextPollLoading: false
   },
   getters: {
     pollGroupModeActive: (state) => {
@@ -18,6 +19,9 @@ export default {
     },
     hasNextPoll: (state) => {
       return !!state.pollIds[state.activePollIdIndex + 1];
+    },
+    isNextPollLoading: (state) => {
+      return state.nextPollLoading;
     }
   },
   mutations: {
@@ -48,8 +52,10 @@ export default {
   },
   actions: {
     async nextPoll({ state, commit, dispatch }) {
+      state.nextPollLoading = true;
       commit('setActivePollIndex', state.activePollIdIndex + 1);
-      dispatch('poll/initPoll', state.pollIds[state.activePollIdIndex], { root: true });
+      await dispatch('poll/initPoll', state.pollIds[state.activePollIdIndex], { root: true });
+      state.nextPollLoading = false;
     },
     reset({ commit }) {
       commit('setActivePollIndex', -1);
