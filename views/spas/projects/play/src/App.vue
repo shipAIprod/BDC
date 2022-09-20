@@ -1,5 +1,6 @@
 <template>
-  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
+  <section 
+    :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
     <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
@@ -358,6 +359,10 @@ export default {
     }
     if (this.isGamificationEnabled) {
       if (this.gamePollGroupIds.length > 0) {
+        this.loadFont({
+          id: this.fontId,
+          provider: this.fontProvider
+        });
         return;
       }
       await this.loadTrustedDomains();
