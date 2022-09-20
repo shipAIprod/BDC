@@ -40,7 +40,8 @@ export default {
     hashSettings: {},
     startTime: null,
     accountName: null,
-    voteId: null
+    voteId: null,
+    leaderboardEnabled: false
   },
   getters: {
     isGamificationEnabled: (state) => {
@@ -104,6 +105,9 @@ export default {
     },
     setGamify(state, gamify) {
       state.gamify = gamify;
+    },
+    setLeaderboardEnabled(state, leaderboardEnabled) {
+      state.leaderboardEnabled = leaderboardEnabled;
     },
     setGameAuthMethods(state, authMethods) {
       state.gameAuthMethods = authMethods;
@@ -393,7 +397,8 @@ export default {
           data: {
             gamify,
             gamingAuthMethods,
-            gamingPollGroups
+            gamingPollGroups,
+            leaderboardEnabled
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
@@ -401,6 +406,7 @@ export default {
           }
         });
         commit('setGamify', gamify);
+        commit('setLeaderboardEnabled', leaderboardEnabled);
         commit('setGameAuthMethods', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
       } catch (e) {
