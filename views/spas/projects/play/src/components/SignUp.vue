@@ -395,7 +395,7 @@ export default {
       }
     },
     async passwordForgot() {
-      if (!this.$refs.signUpForm.checkValidity() || this.processing.length) {
+      if (!this.$refs.signUpForm.reportValidity() || this.processing.length) {
         return;
       }
       this.processing = 'passwordForgot';
