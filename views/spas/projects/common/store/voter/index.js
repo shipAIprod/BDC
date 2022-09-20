@@ -342,7 +342,8 @@ export default {
       zipCode,
       phoneNumber,
       optIns,
-      accountName
+      accountName,
+      loginWithoutPass
     }) {
       try {
         const {
@@ -360,7 +361,8 @@ export default {
           zipCode,
           phoneNumber,
           optIns,
-          accountName
+          accountName,
+          loginWithoutPass
         });
         if (errorMessage) {
           commit('setError', errorMessage);
