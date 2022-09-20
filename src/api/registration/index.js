@@ -25,6 +25,7 @@ import * as templateLib from '../../lib/template';
 import * as emailLib from '../../lib/email';
 import * as responseLimitLib from '../../lib/responseLimit';
 import * as chatLib from '../../lib/chat';
+import * as hubspotLib from '../../lib/hubspot';
 
 const DDBThroughput = {
   local: 1,
@@ -35,6 +36,10 @@ const DDBThroughput = {
 const unsubscribePlan = async (req, res, next) => {
   try {
     await Subscription.cancel(req.user.user_setting.stripeSubscriptionId);
+    await hubspotLib.updateContact(req.user.email, {
+      accountStatus: 'Cancelled',
+      cancellationDate: Date.now()
+    });
     res.sendStatus(200);
   } catch (err) {
     next(err);

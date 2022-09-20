@@ -1,4 +1,5 @@
 import * as planLib from '../../lib/plans';
+import * as hubspotLib from '../../lib/hubspot';
 import PlanCharacteristics from './characteristics';
 import * as Sentry from '@sentry/node';
 
@@ -119,6 +120,12 @@ const processActiveStripePlan = async ({
       sku,
       needToContact
     });
+    await hubspotLib.updateProduct({
+      price: recurringPrice,
+      name: tierName,
+      externalId,
+      sku
+    });
     Sentry.captureMessage('plan updated');
   } else {
     await planLib.setupNewPlan(Object.assign(
@@ -131,13 +138,20 @@ const processActiveStripePlan = async ({
       sku,
       needToContact: needToContact === 1
     }));
+    await hubspotLib.createProduct({
+      price: recurringPrice,
+      name: tierName,
+      externalId,
+      sku,
+    });
     Sentry.captureMessage('new plan added');
   }
 };
 
-/*
-  Here, we make sure our plans are in sync with Stripe
-*/
+/**
+ * Here, we make sure our plans are in sync with Stripe
+ * @param {import('stripe').Stripe.Event} event 
+ */
 const handle = async (event) => {
   const { type } = event;
   const {
@@ -145,11 +159,11 @@ const handle = async (event) => {
   } = event.data.object;
   switch (type) {
     case 'plan.created':
-    // ignore
-    break;
+      // ignore
+      break;
     case 'plan.deleted':
       await processInActiveStripePlan(externalId);
-    break;
+      break;
     case 'plan.updated':
       const {
         amount,
@@ -162,6 +176,7 @@ const handle = async (event) => {
           planName,
           needToContact
         },
+        name,
         nickname: sku,
         interval: planLength
       } = event.data.object;
@@ -169,6 +184,7 @@ const handle = async (event) => {
       await processInActiveStripePlan(externalId);
       (+showPlan === 1) && await processActiveStripePlan({
         planName,
+        name,
         planLength,
         externalId,
         recurringPrice: Math.round(amount / 100),
@@ -179,7 +195,7 @@ const handle = async (event) => {
         sku,
         needToContact: +needToContact
       });
-    break;
+      break;
   }
 };
 

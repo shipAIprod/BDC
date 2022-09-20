@@ -70,7 +70,8 @@ module.exports = {
       CHAT_S3_BUCKET: 'ballot-chat',
       CHAT_S3_URL: 'https://ballot-chat.s3.amazonaws.com/',
       AMPLITUDE_API_KEY: '4e53dda41835343e966a197ddaf31ebb',
-      RELEASE_DATE: now
+      RELEASE_DATE: now,
+      HUBSPOT_API_KEY: 'e0a9df3f-9c22-4610-a05a-6c3a690f794f'
     },
     env_staging: {
       NODE_ENV: 'staging',
@@ -103,7 +104,8 @@ module.exports = {
 
       PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',
-      RELEASE_DATE: now
+      RELEASE_DATE: now,
+      HUBSPOT_API_KEY: 'e0a9df3f-9c22-4610-a05a-6c3a690f794f'
     },
     env_preprod: {
       NODE_ENV: 'preprod',
@@ -135,7 +137,8 @@ module.exports = {
       GOOGLE_CALLBACK_URL: '/s/api/v1/auth/google/callback',
       PUBNUB_PUBLISH_KEY: 'pub-c-32411b0e-39eb-4e41-b9bf-6a2d0ff8151a',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-ed78acce-33fd-11eb-bb60-1afa7ba42f78',
-      RELEASE_DATE: now
+      RELEASE_DATE: now,
+      HUBSPOT_API_KEY: 'e0a9df3f-9c22-4610-a05a-6c3a690f794f'
     },
     env_prod: {
       NODE_ENV: 'prod',
@@ -176,7 +179,8 @@ module.exports = {
       PUBNUB_PUBLISH_KEY: 'pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
       AMPLITUDE_API_KEY: '2aeab0cda59159192ad5ee119f8e2a25',
-      RELEASE_DATE: now
+      RELEASE_DATE: now,
+      HUBSPOT_API_KEY: 'e0a9df3f-9c22-4610-a05a-6c3a690f794f'
     },
     instances: 1,
     exec_mode: 'cluster'

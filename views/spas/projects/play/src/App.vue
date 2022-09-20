@@ -62,6 +62,7 @@ import Winner from './components/Winner';
 import PollGroups from './components/PollGroups';
 import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
+import { VueReCaptcha } from 'vue-recaptcha-v3';
 
 export default {
   name: 'App',
@@ -118,7 +119,8 @@ export default {
       'isFreeAccount',
       'group',
       'trustedDomains',
-      'pollSettingsLink'
+      'pollSettingsLink',
+      'captchaEnabled'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -341,6 +343,10 @@ export default {
     this.setAccountName(splitAccountName[splitAccountName.length - 1]);
     await this.loadTemplateVariables();
     await this.getGameSettings();
+    this.captchaEnabled && Vue.use(VueReCaptcha, {
+      siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
+    });
+
     if (!await this.checkAuth()) {
       this.getGroup();
       if (this.group === 'veev') {
