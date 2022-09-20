@@ -17,7 +17,7 @@
       </transition>
       <Background />
       <transition name="block-1">
-        <Timer v-if="loaded && showTimer || showThankYou" />
+        <Timer v-if="scoring === 'pointsAndTiming' && (loaded && showTimer || showThankYou)"  />
       </transition>
       <transition name="block-2">
         <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
@@ -129,7 +129,8 @@ export default {
       'showTimer',
       'externalToken',
       'gamePollGroups',
-      'gamePollGroupIds'
+      'gamePollGroupIds',
+      'scoring'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',

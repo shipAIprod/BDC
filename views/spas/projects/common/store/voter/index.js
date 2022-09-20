@@ -36,6 +36,7 @@ export default {
     gameAuthMethods: {},
     gamePollGroups: [],
     gamePollGroupIds: [],
+    scoring: 'none',
     gamificationLinks: {},
     hashSettings: {},
     startTime: null,
@@ -114,6 +115,9 @@ export default {
     setGamePollGroupIds(state, pollGroupIds) {
       state.gamePollGroupIds = pollGroupIds;
     },
+    setScoring(state, scoring) {
+      state.scoring = scoring;
+    },
     setPoints(state, points) {
       state.points = points;
     },
@@ -178,6 +182,10 @@ export default {
       console.log('setEJSVariables', data);
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
+    },
+    setTimeLimit({ commit }, period) {
+      commit('setTimer', period);
+      commit('setPeriod', period);
     },
     initAuthorizedState({state, commit}, {
       authorizationToken,
@@ -393,7 +401,8 @@ export default {
           data: {
             gamify,
             gamingAuthMethods,
-            gamingPollGroups
+            gamingPollGroups,
+            scoring
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
@@ -403,6 +412,7 @@ export default {
         commit('setGamify', gamify);
         commit('setGameAuthMethods', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
+        commit('setScoring', scoring);
       } catch (e) {
         throw new Error(e);
       }

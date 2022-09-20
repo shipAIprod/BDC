@@ -569,7 +569,7 @@ export default {
       }
       return false;
     },
-    savePollSettings({getters, commit, rootGetters}, data) {
+    savePollSettings({getters, commit, rootGetters, dispatch}, data) {
       try {
         if (!(data || {}).type) return;
         const {
@@ -605,6 +605,9 @@ export default {
           provider: 'google'
         });
         commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
+        if (state.WEBTimeLimit) {
+          dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
+        }
       } catch (e) {
         Sentry.captureException(e);
       }
