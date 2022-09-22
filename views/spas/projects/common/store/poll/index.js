@@ -235,9 +235,6 @@ export default {
     presentationBackground(state) {
       return state.presentationBackground;
     },
-    showNextButton(state, _, rootState, rootGetters) {
-      return (state.votingComplete && ((state.WEBNextType === 'poll' || state.WEBNextType === 'leaderboard') || (rootGetters['pollGroup/pollGroupModeActive'] && rootGetters['pollGroup/hasNextPoll']) || rootState.voter.leaderboardEnabled)) || state.WEBCanSkip;
-    },
   },
   mutations: {
     toggleSetting(state, key, override) {
