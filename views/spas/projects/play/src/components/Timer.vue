@@ -67,7 +67,9 @@ export default {
     ...mapState('poll', [
       'showThankYou',
       'votingComplete',
-      'fontLoaded'
+      'fontLoaded',
+      'pollId',
+      'oldPollId'
     ]),
     ...mapState('voter', [
       'showTimer',
@@ -102,6 +104,11 @@ export default {
     }
   },
   watch: {
+    pollId(newValue) {
+      if (newValue !== this.oldPollId) {
+        this.resetStart();
+      }
+    },
     showTimer(newValue) {
       if (newValue && !this.votingComplete) {
         this.startTimer();
@@ -110,7 +117,7 @@ export default {
       }
     },
     votingComplete(newValue) {
-      newValue && this.abortTimer();
+      newValue ? this.abortTimer() : this.resetStart();
     },
     timeLeft(newValue) {
       (newValue === 0) && this.onTimesUp();
@@ -136,6 +143,14 @@ export default {
     },
     startTimer() {
       this.timerInterval = setInterval(() => (this.timePassed += 1), 1000);
+    },
+    resetStart() {
+      this.abortTimer();
+      if (this.showTimer) {
+        this.timePassed = 0;
+        this.startTimer();
+        this.showTimesUp = false;
+      }
     }
   }
 };
