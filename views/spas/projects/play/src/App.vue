@@ -121,7 +121,8 @@ export default {
       'group',
       'trustedDomains',
       'pollSettingsLink',
-      'captchaEnabled'
+      'captchaEnabled',
+      'previewData'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -344,7 +345,7 @@ export default {
     const splitAccountName = window.location.pathname.split('/');
     this.setAccountName(splitAccountName[splitAccountName.length - 1]);
     await this.loadTemplateVariables();
-    await this.getGameSettings();
+    !(this.previewData || {}).poll_setting && await this.getGameSettings();
     this.captchaEnabled && Vue.use(VueReCaptcha, {
       siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
     });
