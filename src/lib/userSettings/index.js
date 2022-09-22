@@ -171,3 +171,9 @@ export const enableTextReply = async (userId, enable = 0) => {
     });
   }
 };
+
+export const findByUserId = async (userId) =>
+  UserSettings.findOne({
+    where: { userId },
+    raw: true
+  });

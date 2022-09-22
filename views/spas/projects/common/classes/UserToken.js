@@ -1,9 +1,8 @@
-import Vue from 'vue';
-
+ /* eslint-disable */ 
 export default class UserToken {
   constructor() {
-    this.tokens = JSON.parse(Vue.$localStorage.get('playToken') || '{}');
-    this.accountTokens = JSON.parse(Vue.$localStorage.get('audienceQAToken') || '{}');
+    this.tokens = JSON.parse(localStorage.getItem('playToken') || '{}');
+    this.accountTokens = JSON.parse(localStorage.getItem('audienceQAToken') || '{}');
   }
 
   uuidv4() {
@@ -16,7 +15,7 @@ export default class UserToken {
   getByPollId(pollId) {
     if (!this.tokens[pollId]) {
       this.tokens[pollId] = this.uuidv4();
-      Vue.$localStorage.set('playToken', JSON.stringify(this.tokens));
+      localStorage.setItem('playToken', JSON.stringify(this.tokens));
     }
 
     return this.tokens[pollId];
@@ -25,7 +24,7 @@ export default class UserToken {
   getByAccountName(accountName) {
     if (!this.accountTokens[accountName]) {
       this.accountTokens[accountName] = this.uuidv4();
-      Vue.$localStorage.set('audienceQAToken', JSON.stringify(this.accountTokens));
+      localStorage.setItem('audienceQAToken', JSON.stringify(this.accountTokens));
     }
 
     return this.accountTokens[accountName];

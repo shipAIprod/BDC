@@ -2,10 +2,9 @@ import Vue from 'vue';
 import App from './App.vue';
 import store from './store';
 import Notifications from 'vue-notification';
-import Storage from 'vue-web-storage';
+import Storage from '../../../libs/vue-web-storage';
 import VueNativeSock from 'vue-native-websocket';
 import * as Sentry from '@sentry/vue';
-import { VueReCaptcha } from 'vue-recaptcha-v3';
 import linkify from 'vue-linkify';
 import 'core-js/stable';
 import 'regenerator-runtime/runtime';
@@ -52,9 +51,6 @@ Vue.use(VueNativeSock, process.env.VUE_APP_AWS_WEBSOCKET_URL, {
 });
 Vue.use(Notifications);
 Vue.directive('linkified', linkify);
-Vue.use(VueReCaptcha, {
-  siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
-});
 
 new Vue({
   store,

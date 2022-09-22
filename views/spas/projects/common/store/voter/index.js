@@ -36,6 +36,7 @@ export default {
     gameAuthMethods: {},
     gamePollGroups: [],
     gamePollGroupIds: [],
+    scoring: 'none',
     gamificationLinks: {},
     hashSettings: {},
     startTime: null,
@@ -118,6 +119,9 @@ export default {
     setGamePollGroupIds(state, pollGroupIds) {
       state.gamePollGroupIds = pollGroupIds;
     },
+    setScoring(state, scoring) {
+      state.scoring = scoring;
+    },
     setPoints(state, points) {
       state.points = points;
     },
@@ -182,6 +186,10 @@ export default {
       console.log('setEJSVariables', data);
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
+    },
+    setTimeLimit({ commit }, period) {
+      commit('setTimer', period);
+      commit('setPeriod', period);
     },
     initAuthorizedState({state, commit}, {
       authorizationToken,
@@ -346,7 +354,8 @@ export default {
       zipCode,
       phoneNumber,
       optIns,
-      accountName
+      accountName,
+      loginWithoutPass
     }) {
       try {
         const {
@@ -364,7 +373,8 @@ export default {
           zipCode,
           phoneNumber,
           optIns,
-          accountName
+          accountName,
+          loginWithoutPass
         });
         if (errorMessage) {
           commit('setError', errorMessage);
@@ -398,7 +408,8 @@ export default {
             gamify,
             gamingAuthMethods,
             gamingPollGroups,
-            leaderboardEnabled
+            leaderboardEnabled,
+            scoring
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
@@ -409,6 +420,7 @@ export default {
         commit('setLeaderboardEnabled', leaderboardEnabled);
         commit('setGameAuthMethods', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
+        commit('setScoring', scoring);
       } catch (e) {
         throw new Error(e);
       }
@@ -470,7 +482,7 @@ export default {
         throw new Error(e);
       }
     },
-    async getLeaderboard({ rootState }, { group, pageNumber = 0, limit = 100 }) {
+    async getLeaderboard({ rootState }, { group, pageNumber = 1, limit = 100 }) {
       const { data } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/user/${rootState.poll.accountName}/leaderboard`, {
         params: {
           pageNumber,

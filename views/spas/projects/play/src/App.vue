@@ -1,5 +1,6 @@
 <template>
-  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
+  <section 
+    :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
     <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
@@ -17,7 +18,7 @@
       </transition>
       <Background />
       <transition name="block-1">
-        <Timer v-if="loaded && showTimer || showThankYou" />
+        <Timer v-if="scoring === 'pointsAndTiming' && (loaded && showTimer || showThankYou)"  />
       </transition>
       <transition name="block-2">
         <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
@@ -62,6 +63,7 @@ import Winner from './components/Winner';
 import PollGroups from './components/PollGroups';
 import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
+import { VueReCaptcha } from 'vue-recaptcha-v3';
 
 export default {
   name: 'App',
@@ -118,7 +120,9 @@ export default {
       'isFreeAccount',
       'group',
       'trustedDomains',
-      'pollSettingsLink'
+      'pollSettingsLink',
+      'captchaEnabled',
+      'previewData'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -130,7 +134,8 @@ export default {
       'externalToken',
       'gamePollGroups',
       'gamePollGroupIds',
-+     'leaderboardEnabled'
++     'leaderboardEnabled',
+      'scoring'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -341,7 +346,11 @@ export default {
     const splitAccountName = window.location.pathname.split('/');
     this.setAccountName(splitAccountName[splitAccountName.length - 1]);
     await this.loadTemplateVariables();
-    await this.getGameSettings();
+    !(this.previewData || {}).poll_setting && await this.getGameSettings();
+    this.captchaEnabled && Vue.use(VueReCaptcha, {
+      siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
+    });
+
     if (!await this.checkAuth()) {
       this.getGroup();
       if (this.group === 'veev') {
@@ -359,6 +368,10 @@ export default {
     }
     if (this.isGamificationEnabled) {
       if (this.gamePollGroupIds.length > 0) {
+        this.loadFont({
+          id: this.fontId,
+          provider: this.fontProvider
+        });
         return;
       }
       await this.loadTrustedDomains();
