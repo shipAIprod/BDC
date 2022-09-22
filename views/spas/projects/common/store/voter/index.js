@@ -476,7 +476,7 @@ export default {
         throw new Error(e);
       }
     },
-    async getLeaderboard({ rootState }, { group, pageNumber = 0, limit = 100 }) {
+    async getLeaderboard({ rootState }, { group, pageNumber = 1, limit = 100 }) {
       const { data } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/user/${rootState.poll.accountName}/leaderboard`, {
         params: {
           pageNumber,
