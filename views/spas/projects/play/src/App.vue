@@ -26,7 +26,7 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !stayTunedVisible" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
@@ -93,7 +93,7 @@ export default {
     stayTunedVisible() {
       return (this.isVoteable && !this.loaded) ||
         (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
-        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.gamify);
+        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.isGamificationEnabled);
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -189,16 +189,16 @@ export default {
     },
     templateName(name) {
       if (name !== 'nextGen') {
-        let searchParams = window.location.search;
-        if (!this.stayTunedVisible) {
-          // Force reload the page and cloudfront cache
-          const split = window.location.search.split('&');
-          window.location.search.length ?
-            split.push(`timestamp=${new Date().getTime()}`) :
-            split[0] = `?timestamp=${new Date().getTime()}`;
-          searchParams = split.join('&');
-        }
-        window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
+        // let searchParams = window.location.search;
+        // if (!this.stayTunedVisible) {
+        //   // Force reload the page and cloudfront cache
+        //   const split = window.location.search.split('&');
+        //   window.location.search.length ?
+        //     split.push(`timestamp=${new Date().getTime()}`) :
+        //     split[0] = `?timestamp=${new Date().getTime()}`;
+        //   searchParams = split.join('&');
+        // }
+        // window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
       }
     },
     async checkAuthentication(isAuthenticated) {
