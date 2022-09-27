@@ -95,7 +95,8 @@ const state = {
   wordCloudListURL: '',
   features: {},
   showOptionModal: false,
-  optionActionText: ''
+  optionActionText: '',
+  pollGroupId: null
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -245,6 +246,9 @@ export default {
     },
     setAccountName(state, accountName) {
       state.accountName = accountName;
+    },
+    setPollGroupId(state, pollGroupId) {
+      state.pollGroupId = pollGroupId;
     },
     setEJSVariables(state, {
       templateName,
@@ -559,15 +563,16 @@ export default {
     reset({ state }) {
 
     },
-    getAccountName({ commit }) {
+    getAccountParameters({ commit }) {
       const templatePathBase = '/play/';
       const path = window.location.pathname;
-      const accountName = path.substring(path.indexOf(templatePathBase) + templatePathBase.length);
-      if (isNaN(+accountName)) {
-        commit('setAccountName', accountName);
-        return true;
+      const [accountName, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
+      if (pollGroupId) {
+        commit('setPollGroupId', pollGroupId);
       }
-      return false;
+      if (accountName && isNaN(+accountName)) {
+        commit('setAccountName', accountName);
+      }
     },
     savePollSettings({getters, commit, rootGetters, dispatch}, data) {
       try {
@@ -698,7 +703,7 @@ export default {
               params: {
                 timestamp: new Date().getTime()
               }
-            }) :  
+            }) :
             utils.embedCode() ?
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
@@ -713,7 +718,7 @@ export default {
                 Authorization: `Bearer ${utils.token()}`
               }
             });
-          if (!rootGetters['pollGroup/pollGroupModeActive'] && 
+          if (!rootGetters['pollGroup/pollGroupModeActive'] &&
             (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId))
           ) {
             console.log('setActive', false);
@@ -1010,7 +1015,7 @@ export default {
     async initPoll({ state, commit, dispatch }, pollId) {
       try {
         console.log('pollId', pollId);
-        pollId && commit('setPollId', pollId);  
+        pollId && commit('setPollId', pollId);
         dispatch('getGroup');
         dispatch('loadFont', {
           id: state.fontId,
