@@ -46,7 +46,7 @@ export default async (req, res) => {
     }
     const features = await database.query(`
         SELECT id, name FROM features
-        WHERE name IN ('audienceQa', 'feedbackUpvotingEnabled', 'feedbackModerationEnabled', 'anonymityEnabled', 'profanityFilterEnabled')
+        WHERE name IN ('audienceQa', 'feedbackUpvotingEnabled', 'feedbackModerationEnabled', 'anonymityEnabled', 'profanityFilterEnabled', 'autoShowRepliesEnabled')
     `, { type: Sequelize.QueryTypes.SELECT });
 
     if (!features) {

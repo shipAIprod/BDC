@@ -18,7 +18,8 @@ const featureEnabledSetting = {
   feedbackModerationEnabled: false,
   anonymityEnabled: false,
   profanityFilterEnabled: false,
-  chat: false
+  chat: false,
+  autoShowRepliesEnabled: false
 };
 
 const addFeaturesForUser = async ({ group, userId }) => {

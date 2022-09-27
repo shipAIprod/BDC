@@ -39,7 +39,8 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'feedbackModerationEnabled',
   'profanityFilterEnabled',
   'anonymityEnabled',
-  'chat'
+  'chat',
+  'autoShowRepliesEnabled'
 ]);
 
 const HAS_SPECIAL_CHARACTER_PATTERN = /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/;

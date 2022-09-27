@@ -394,7 +394,7 @@ const AudienceController = (function($, noty, storage) {
     try {
       $('.feedback-' + item.parentFeedbackId).each(function (i) {
         const message = $(this).find('.answer-copy').html();
-        $(this).find('.answer-copy').html(message + addReply({ children: [item] }, false));
+        $(this).find('.answer-copy').html(message + addReply({ children: [item] }, features.autoShowRepliesEnabled));
         if ($(this).parent('.answers').attr('data-tab-name') !== 'my') return;
         ++unreadReplies;
         setUnread(unreadReplies);
