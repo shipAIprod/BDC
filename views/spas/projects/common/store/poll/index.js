@@ -605,7 +605,7 @@ export default {
           provider: 'google'
         });
         commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
-        if (state.WEBTimeLimit) {
+        if (state.WEBTimeLimit !== -1) {
           dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
         }
       } catch (e) {
@@ -698,7 +698,7 @@ export default {
               params: {
                 timestamp: new Date().getTime()
               }
-            }) :  
+            }) :
             utils.embedCode() ?
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
@@ -713,7 +713,7 @@ export default {
                 Authorization: `Bearer ${utils.token()}`
               }
             });
-          if (!rootGetters['pollGroup/pollGroupModeActive'] && 
+          if (!rootGetters['pollGroup/pollGroupModeActive'] &&
             (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId))
           ) {
             console.log('setActive', false);
@@ -1010,7 +1010,7 @@ export default {
     async initPoll({ state, commit, dispatch }, pollId) {
       try {
         console.log('pollId', pollId);
-        pollId && commit('setPollId', pollId);  
+        pollId && commit('setPollId', pollId);
         dispatch('getGroup');
         dispatch('loadFont', {
           id: state.fontId,
