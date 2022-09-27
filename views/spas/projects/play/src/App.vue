@@ -189,16 +189,16 @@ export default {
     },
     templateName(name) {
       if (name !== 'nextGen') {
-        let searchParams = window.location.search;
-        if (!this.stayTunedVisible) {
-          // Force reload the page and cloudfront cache
-          const split = window.location.search.split('&');
-          window.location.search.length ?
-            split.push(`timestamp=${new Date().getTime()}`) :
-            split[0] = `?timestamp=${new Date().getTime()}`;
-          searchParams = split.join('&');
-        }
-        window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
+        // let searchParams = window.location.search;
+        // if (!this.stayTunedVisible) {
+        //   // Force reload the page and cloudfront cache
+        //   const split = window.location.search.split('&');
+        //   window.location.search.length ?
+        //     split.push(`timestamp=${new Date().getTime()}`) :
+        //     split[0] = `?timestamp=${new Date().getTime()}`;
+        //   searchParams = split.join('&');
+        // }
+        // window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
       }
     },
     async checkAuthentication(isAuthenticated) {
