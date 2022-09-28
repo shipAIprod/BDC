@@ -14,6 +14,7 @@ import pollService from './poll';
 import fillChatFeature from './fillChatFeature';
 import fillChatFeatureDDB from './fillChatFeatureDDB';
 import * as pollLib from '../../lib/poll';
+import fillShowRepliesFeature from './fillShowRepliesFeature';
 
 const router = express.Router();
 
@@ -44,5 +45,6 @@ router.get('/addLastActiveTemplate', addLastActiveTemplate);
 router.get('/addKeywordsEnabled', pollService.setKeywordEnabled);
 
 router.get('/fillChatFeature', fillChatFeature, fillChatFeatureDDB);
+router.get('/fillShowRepliesFeature', fillShowRepliesFeature);
 
 module.exports = router;
