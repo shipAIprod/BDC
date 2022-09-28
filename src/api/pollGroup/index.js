@@ -77,7 +77,6 @@ export const getOne = async (req, res, next) => {
         pollGroup
       }
     } = req;
-    
     res.send(pollGroup);
   } catch (e) {
     next(e);
@@ -97,7 +96,7 @@ export const findByLabel = [
           label
         }
       } = req;
-      
+
       res.json(
         await pollGroupLib.findByLabel({
           userId,

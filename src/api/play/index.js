@@ -25,6 +25,7 @@ import BallotError from '../../lib/errors/BallotError';
 export const checkInputParams = (req, res, next) => {
   try {
     const { firstParam, secondParam, thirdParam } = req.params;
+
     if (!Number.isNaN(Number(firstParam))) {
       // Static link -> /play/:pollId
       req.pollId = Number(firstParam);
@@ -63,6 +64,9 @@ export const checkInputParams = (req, res, next) => {
         ) {
           req.playState = 'custom';
           req.templateName = customTemplates.play[req.accountName][secondParam];
+        } else if (secondParam.toLowerCase().trim() === 'pollgroup') {
+          req.accountName = firstParam;
+          req.playState = 'dynamic';
         } else {
           return res.sendStatus(404);
         }
@@ -176,7 +180,7 @@ export const loadData = async (req, res, next) => {
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
     req.viewModel.lastWebPollId = lastWebPollId;
-    res.json({ 
+    res.json({
       ...req.viewModel,
       templateLinks: JSON.parse(req.viewModel.templateLinks)
     });
@@ -441,7 +445,7 @@ const loadPlayTemplate = async (req, res, next) => {
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
     if (
-      templateName === 'nextGen' && 
+      templateName === 'nextGen' &&
       process.env.CDN_ORIGIN.includes(req.get('host'))
     ) {
       const queryIndex = req.originalUrl.indexOf('?');
