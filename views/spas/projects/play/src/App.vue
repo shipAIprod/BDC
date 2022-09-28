@@ -93,7 +93,7 @@ export default {
     stayTunedVisible() {
       return (this.isVoteable && !this.loaded) ||
         (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
-        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.gamify);
+        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.isGamificationEnabled);
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
