@@ -1,8 +1,8 @@
 <template>
   <div class="header play-user-name">
     <div class="header-inner">
-      <span class="header-name" v-if="name.length">
-        Hi <span class="user-name">{{name}}</span>
+      <span class="header-name">
+        Hi <span class="user-name">{{name || 'Anonymous'}}</span>
       </span>
       <span class="header-score">
         <a v-if="view === 'poll'" @click="switchView('leaderboard')">

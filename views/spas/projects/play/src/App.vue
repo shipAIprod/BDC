@@ -1,5 +1,5 @@
 <template>
-  <section 
+  <section
     :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
@@ -93,7 +93,7 @@ export default {
     stayTunedVisible() {
       return (this.isVoteable && !this.loaded) ||
         (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
-        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.gamify);
+        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.isGamificationEnabled);
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -122,7 +122,8 @@ export default {
       'trustedDomains',
       'pollSettingsLink',
       'captchaEnabled',
-      'previewData'
+      'previewData',
+      'pollGroupId'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -205,11 +206,17 @@ export default {
       try {
         console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
         if (isAuthenticated) {
-          if (this.isGamificationEnabled && this.gamePollGroupIds.length > 0) {
-            await this.getAllPollGroups();
-          }
-          if (this.isGamificationEnabled && this.gamePollGroups.length && this.isPollGroupMode) {
-            this.switchView('pollGroups');
+          if (this.isGamificationEnabled) {
+            if (this.pollGroupId) {
+              const group = await this.getPollGroup(this.pollGroupId);
+              this.setPollGroup(group);
+              await this.nextPoll();
+            } else if (this.gamePollGroupIds.length > 0) {
+              await this.getAllPollGroups();
+              if (this.isPollGroupMode) {
+                this.switchView('pollGroups');
+              }
+            }
           } else {
             await this.init();
           }
@@ -234,7 +241,7 @@ export default {
       'loadPollResults',
       'getGroup',
       'loadTrustedDomains',
-      'getAccountName',
+      'getAccountParameters',
       'loadTemplateVariables'
     ]),
     ...mapMutations('poll', [
@@ -251,7 +258,11 @@ export default {
       'loginVeevUser',
       'getGameSettings',
       'getAllPollGroups',
+      'getPollGroup',
       'logout'
+    ]),
+    ...mapActions('pollGroup', [
+      'nextPoll'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
@@ -260,6 +271,9 @@ export default {
       'setVoterId',
       'setAuthType',
       'setGamePollGroups'
+    ]),
+    ...mapMutations('pollGroup', [
+      'setPollGroup'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -345,8 +359,7 @@ export default {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
 
-    const splitAccountName = window.location.pathname.split('/');
-    this.setAccountName(splitAccountName[splitAccountName.length - 1]);
+    this.getAccountParameters();
     await this.loadTemplateVariables();
     !(this.previewData || {}).poll_setting && await this.getGameSettings();
     this.captchaEnabled && Vue.use(VueReCaptcha, {
