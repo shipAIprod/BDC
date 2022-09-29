@@ -262,7 +262,8 @@ export default {
     },
     async signin({ state, commit, rootState, dispatch }, {
       email,
-      password
+      password,
+      accountName
     }) {
       try {
         const {
@@ -273,7 +274,8 @@ export default {
           }
         } = await axios.post(state.gamificationLinks.voterSignIn, {
           email,
-          password
+          password,
+          accountName
         });
         if (errorMessage) {
           commit('setError', errorMessage);

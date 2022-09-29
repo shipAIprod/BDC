@@ -337,6 +337,7 @@ export default {
         await this.signin({
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.signUpPassword.length ? this.signUpPassword : undefined,
+          accountName: this.accountName,
         });
         this.processing = '';
         window.parent.postMessage({
