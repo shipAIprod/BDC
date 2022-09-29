@@ -229,6 +229,8 @@ export default {
           text: 'Failed to load the poll',
           duration: -1
         });
+        this.logout();
+        this.switchView('signup');
       }
     }
   },
@@ -256,7 +258,8 @@ export default {
       'loginVeevUser',
       'getGameSettings',
       'getAllPollGroups',
-      'getPollGroup'
+      'getPollGroup',
+      'logout'
     ]),
     ...mapActions('pollGroup', [
       'nextPoll'
