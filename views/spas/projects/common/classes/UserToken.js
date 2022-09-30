@@ -1,4 +1,4 @@
- /* eslint-disable */ 
+ /* eslint-disable */
 export default class UserToken {
   constructor() {
     this.tokens = JSON.parse(localStorage.getItem('playToken') || '{}');
@@ -18,6 +18,10 @@ export default class UserToken {
       localStorage.setItem('playToken', JSON.stringify(this.tokens));
     }
 
+    return this.tokens[pollId];
+  }
+  getByPollIdIfExists(pollId) {
+    console.log('this.tokens', this.tokens, pollId)
     return this.tokens[pollId];
   }
 

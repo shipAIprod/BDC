@@ -92,7 +92,8 @@ const state = {
   wordCloudListURL: '',
   features: {},
   showOptionModal: false,
-  optionActionText: ''
+  optionActionText: '',
+  voteLimitReached: false
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -786,7 +787,16 @@ export default {
     timeExpired({commit}) {
       commit('disableVoting');
     },
+    checkVoteLimit({dispatch, getters, state, commit}) {
+      const voterId = new UserToken().getByPollIdIfExists(state.pollId);
+      if (state.generalLimit === 1 && voterId) {
+        state.voteLimitReached = true;
+      }
+
+      console.log('state.generalLimit', state.generalLimit, voterId);
+    },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
+      console.log('vote!')
       dispatch('completeVoting');
       const options = getters.selectedOptions;
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
