@@ -11,7 +11,7 @@
     <Leaderboard v-if="view === 'leaderboard'" />
     <PollGroups v-if="view === 'pollGroups'" />
     <Winner v-if="view === 'winner'" />
-    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && loaded">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -26,7 +26,7 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !nextPollLoading" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
@@ -160,7 +160,8 @@ export default {
       'checkAuthentication'
     ]),
     ...mapGetters('pollGroup', [
-      'pollGroupModeActive'
+      'pollGroupModeActive',
+      'nextPollLoading'
     ])
   },
   watch: {
