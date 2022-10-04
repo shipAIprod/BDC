@@ -274,7 +274,8 @@ export default {
     },
     async signin({ state, commit, rootState, dispatch }, {
       email,
-      password
+      password,
+      accountName
     }) {
       try {
         const {
@@ -285,7 +286,8 @@ export default {
           }
         } = await axios.post(state.gamificationLinks.voterSignIn, {
           email,
-          password
+          password,
+          accountName
         });
         if (errorMessage) {
           commit('setError', errorMessage);
@@ -439,6 +441,16 @@ export default {
       });
       console.log('getAllPollGroups', data);
       commit('setGamePollGroups', data);
+    },
+    async getPollGroup({ commit, state }, pollGroupId) {
+      const {
+        data
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/${pollGroupId}/settings`, {
+        headers: {
+          Authorization: state.authorizationToken
+        }
+      });
+      return data;
     },
     setVoteId({ commit }, voteId) {
       commit('setVoteId', voteId);

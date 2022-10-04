@@ -199,6 +199,28 @@ h2 {
     }
   }
 
+  .you {
+    padding-right: 15px;
+    flex: 1 1 auto;
+    position: relative;
+    z-index: 1;
+
+    p {
+      font-size: var(--answer-fontsize);
+
+      span {
+        display: inline;
+
+        &.animateLetter {
+          animation: letterPop ease-in-out .35s;
+          animation-iteration-count: 1;
+          animation-fill-mode: forwards;
+          position: relative;
+        }
+      }
+    }
+  }
+
   .swbar {
     position: absolute;
     left: 0;
