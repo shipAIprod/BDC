@@ -43,7 +43,10 @@ export default {
       'submitButtonText',
       'pollType',
       'showMultiVote',
-      'captchaEnabled'
+      'captchaEnabled',
+      'pollId',
+      'getFeedback',
+      'accountName'
     ])
   },
   methods: {
@@ -70,6 +73,12 @@ export default {
         });
       } else {
         await this.submitFeedback(recaptchaToken);
+        await this.registerVote({
+          recaptchaToken,
+          accountName: this.accountName,
+          answer: this.getFeedback,
+          pollId: this.pollId
+        });
       }
     }
   },
