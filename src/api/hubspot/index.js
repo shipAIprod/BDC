@@ -11,7 +11,7 @@ export const createHubspotContact = async (req, res, next) => {
     await hubspotLib.createCustomer({
       name,
       email,
-      plan: isChat ? 'Chat' : 'Engage',
+      plan: isChat ? 'Digital Joy Chat' : 'Engage',
       createdAt: userSettings.activatingDate,
       expiresAt: new Date(new Date(userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).getTime(),
     });
