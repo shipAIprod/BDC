@@ -235,7 +235,7 @@ export default {
     },
     presentationBackground(state) {
       return state.presentationBackground;
-    }
+    },
   },
   mutations: {
     toggleSetting(state, key, override) {

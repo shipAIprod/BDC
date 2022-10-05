@@ -5,7 +5,7 @@
         Hi <span class="user-name">{{name || 'Anonymous'}}</span>
       </span>
       <span class="header-score">
-        <a v-if="view === 'poll'" @click="switchView('leaderboard')">
+        <a v-if="view === 'poll' && leaderboardEnabled" @click="switchView('leaderboard')">
           <span>Show Leaderboard</span>
         </a>
         <a v-if="view === 'leaderboard'" @click="switchView('poll')">
@@ -34,7 +34,8 @@ export default {
   computed: {
     ...mapState('voter', [
       'name',
-      'view'
+      'view',
+      'leaderboardEnabled'
     ])
 
   },

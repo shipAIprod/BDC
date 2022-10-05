@@ -33,7 +33,7 @@
         <VoteButton v-if="loaded && !resetEnabled" />
       </transition>
       <ResetButton v-if="votingComplete && resetEnabled" />
-      <NextButton v-if="WEBCanSkip || (votingComplete && (WEBNextType === 'poll' || pollGroupModeActive))" />
+      <NextButton v-if="(votingComplete || WEBCanSkip) && ((this.pollGroupModeActive && this.hasNextPoll) || hasLeaderBoard)" />
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
@@ -82,7 +82,11 @@ export default {
       'getFeedback'
     ]),
     ...mapGetters('pollGroup', [
-      'pollGroupModeActive'
+      'pollGroupModeActive',
+      'hasNextPoll'
+    ]),
+    ...mapState('voter', [
+      'leaderboardEnabled'
     ]),
     feedback: {
       get() {
@@ -97,6 +101,9 @@ export default {
       const count = characterCount - this.feedback.length;
       count < 0 || count === characterCount ? this.disableVoting() : this.enableVoting();
       return count;
+    },
+    hasLeaderBoard() {
+      return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
     }
   },
   methods: {

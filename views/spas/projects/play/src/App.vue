@@ -8,7 +8,7 @@
       <NavHeader v-if="headerEnabled" />
     </transition>
     <SignUp v-if="view === 'signup'" />
-    <Leaderboard v-if="view === 'leaderboard'" />
+    <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled" />
     <PollGroups v-if="view === 'pollGroups'" />
     <Winner v-if="view === 'winner'" />
     <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && loaded">
@@ -135,6 +135,7 @@ export default {
       'externalToken',
       'gamePollGroups',
       'gamePollGroupIds',
++     'leaderboardEnabled',
       'scoring'
     ]),
     ...mapGetters('poll', [
