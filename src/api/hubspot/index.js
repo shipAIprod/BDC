@@ -6,10 +6,12 @@ export const createHubspotContact = async (req, res, next) => {
   try {
     const { name, email } = req.body;
     const userSettings = await userSettingsLib.findByUserId(req.data.userId);
+    const isChat = req.get('host').includes('chat');
 
     await hubspotLib.createCustomer({
       name,
       email,
+      plan: isChat ? 'Chat' : 'Engage',
       createdAt: userSettings.activatingDate,
       expiresAt: new Date(new Date(userSettings.activatingDate).getTime() + 30 * 24 * 60 * 60 * 1000).getTime(),
     });
