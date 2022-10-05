@@ -26,7 +26,7 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !nextPollLoading" />
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
@@ -161,7 +161,7 @@ export default {
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
-      'nextPollLoading'
+      'isNextPollLoading'
     ])
   },
   watch: {
