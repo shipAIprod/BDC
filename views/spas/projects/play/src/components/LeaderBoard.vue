@@ -25,7 +25,10 @@
             </div>
             <div class="you" v-if="ranking.self">You</div>
           </li>
-        </transition-group>
+        </transition-group>   
+        <transition appear name="summary-button">
+          <SummaryButton/>
+        </transition>     
       </div>
     </div>
   </section>
@@ -37,8 +40,13 @@ import {
   mapState
 } from 'vuex';
 
+import SummaryButton from './SummaryButton';
+
 export default {
   name: 'Leaderboard',
+  components: {
+    SummaryButton
+  },
   data() {
     return {
       rankings: []
