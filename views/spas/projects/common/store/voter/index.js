@@ -494,10 +494,11 @@ export default {
         throw new Error(e);
       }
     },
-    async getVoterSummary({ commit, state, dispatch, rootState }) {
+    async getVoterSummary({ state, dispatch, rootState }) {
       try {
         const {
-          data } = await axios.get(`${state.gamificationLinks.summaryInfo}/${rootState.pollGroup.pollGroupId}`, {
+          data 
+        } = await axios.get(`${state.gamificationLinks.summaryInfo}/${rootState.pollGroup.pollGroupId}`, {
           headers: {
             Authorization: state.authorizationToken
           }

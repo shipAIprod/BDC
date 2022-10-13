@@ -10,7 +10,7 @@
             v-for="(summary, index) in summaryList" :key="index + 1"
           >
             <div class="top">
-              <div class="number">Q{{ index + 1}}</div>
+              <div class="number">Q{{ index + 1 }}</div>
               <div class="status-correct" v-if="summary.correct"><span class="status-text">Correct</span></div>            
               <div class="status-incorrect" v-if="!summary.correct"><span class="status-text">Incorrect</span></div>
             </div>
@@ -19,11 +19,11 @@
             </div>
             <div class="answer">
               <span class="answer-title">Correct Answer</span>
-              <span class="answer-content">{{ summary.correctAnswerText}}</span>
+              <span class="answer-content">{{ summary.correctAnswerText }}</span>
             </div>
             <div class="answer" v-if="!summary.correct">
               <span class="answer-title">Your Answer</span>
-              <span class="answer-content">{{ summary.answerText}}</span>
+              <span class="answer-content">{{ summary.answerText }}</span>
             </div>
             <div class="history-link" v-if="summary.storyLinkURL">
               <a class="history-link-content" :href="summary.historyLink" target="_blank">Learn more about this</a>
@@ -62,9 +62,7 @@ export default {
   },
   async mounted() {
     try {
-      console.log('sdasaa');
       this.summaryList = await this.getVoterSummary();
-      console.log(this.summaryList);
     } catch (e) {
       this.summaryList = [];
     }
