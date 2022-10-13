@@ -8,7 +8,7 @@
       <NavHeader v-if="headerEnabled" />
     </transition>
     <SignUp v-if="view === 'signup'" />
-    <Leaderboard v-if="view === 'leaderboard && leaderboardEnabled'" />
+    <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled" />
     <Summary v-if="view === 'summary'" />
     <PollGroups v-if="view === 'pollGroups'" />
     <Winner v-if="view === 'winner'" />
@@ -138,7 +138,7 @@ export default {
       'externalToken',
       'gamePollGroups',
       'gamePollGroupIds',
-+     'leaderboardEnabled',
+      'leaderboardEnabled',
       'scoring'
     ]),
     ...mapGetters('poll', [
