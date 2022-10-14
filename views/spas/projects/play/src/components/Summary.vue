@@ -11,7 +11,7 @@
           >
             <div class="top">
               <div class="number">Q{{ index + 1 }}</div>
-              <div class="status-correct" v-if="summary.correct"><span class="status-text">Correct</span></div>            
+              <div class="status-correct" v-if="summary.correct"><span class="status-text">Correct</span></div>
               <div class="status-incorrect" v-if="!summary.correct"><span class="status-text">Incorrect</span></div>
             </div>
             <div class="question">
@@ -29,7 +29,7 @@
               <a class="history-link-content" :href="summary.historyLink" target="_blank">Learn more about this</a>
             </div>
           </li>
-        </transition-group>        
+        </transition-group>
       </div>
     </div>
   </section>
@@ -49,7 +49,7 @@ export default {
   },
   computed: {
     getCountIncorrect() {
-      return this.summaryList.filter( x => !x.correct ).length;
+      return this.summaryList.filter(x => !x.correct).length;
     },
     getCountTotal() {
       return this.summaryList.length;
@@ -155,7 +155,7 @@ h2 {
     padding: 1px;
     width: 100px;
     height: 20px;
-    align-items: center;  
+    align-items: center;
   }
 
   .status-incorrect {
@@ -165,7 +165,7 @@ h2 {
     border-radius: 25px;
     padding: 1px;
     width: 100px;
-    height: 20px;  
+    height: 20px;
     align-items: center;
   }
 

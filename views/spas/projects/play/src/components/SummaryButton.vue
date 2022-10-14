@@ -1,31 +1,21 @@
 <template>
-  <button :style="{ fontFamily: fontFamilyCSS }" 
+  <button :style="{ fontFamily: fontFamilyCSS }"
     @click="switchView('summary')"
   >Summary
   </button>
 </template>
 
 <script>
-import { mapState, mapGetters, mapActions } from 'vuex';
+import {
+  mapGetters,
+  mapActions
+} from 'vuex';
 
 export default {
   name: 'SummaryButton',
-  props: {
-  },
   computed: {
-    ...mapState('poll', [
-      'WEBNextLinkButtonTitle',
-      'cornerStyle',
-      'fontLoaded'
-    ]),
     ...mapGetters('poll', [
-      'fontFamilyCSS',
-      'nextLink'
-    ]),
-    ...mapGetters('pollGroup', [
-      'hasNextPoll',
-      'pollGroupModeActive',
-      'isNextPollLoading'
+      'fontFamilyCSS'
     ])
   },
   methods: {
@@ -62,14 +52,12 @@ button {
 }
 
 .style-square {
-
   button {
     border-radius: 4px;
   }
 }
 
 .fontLoaded {
-
   button {
     opacity: 1;
 
