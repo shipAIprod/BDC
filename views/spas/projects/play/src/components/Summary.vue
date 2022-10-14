@@ -1,35 +1,43 @@
 <template>
-  <section>
-    <div class="v-align">
-      <div class="inner">
-        <h2>Answers Summary</h2>
-        <span>You had {{ getCountIncorrect }} of {{ getCountTotal }} incorrect answers</span>
-        <transition-group appear name="option-list" tag="ul">
-          <li
-            class="option-list answer-list"
-            v-for="(summary, index) in summaryList" :key="index + 1"
-          >
-            <div class="top">
-              <div class="number">Q{{ index + 1 }}</div>
-              <div class="status-correct" v-if="summary.correct"><span class="status-text">Correct</span></div>
-              <div class="status-incorrect" v-if="!summary.correct"><span class="status-text">Incorrect</span></div>
+  <section class="swpoll-summary">
+    <div class="swpoll-summary-head">
+      <button class="swpoll-close btn-closesummary">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9.53032 1.53033C9.82321 1.23744 9.82321 0.762563 9.53032 0.46967C9.23743 0.176777 8.76255 0.176777 8.46966 0.46967L9.53032 1.53033ZM0.46967 8.46967C0.176777 8.76256 0.176777 9.23744 0.46967 9.53033C0.762564 9.82322 1.23744 9.82322 1.53033 9.53033L0.46967 8.46967ZM1.53034 0.46967C1.23745 0.176777 0.762572 0.176777 0.469678 0.46967C0.176785 0.762563 0.176785 1.23744 0.469678 1.53033L1.53034 0.46967ZM8.46967 9.53033C8.76256 9.82322 9.23744 9.82322 9.53033 9.53033C9.82322 9.23744 9.82322 8.76256 9.53033 8.46967L8.46967 9.53033ZM8.46966 0.46967L0.46967 8.46967L1.53033 9.53033L9.53032 1.53033L8.46966 0.46967ZM0.469678 1.53033L8.46967 9.53033L9.53033 8.46967L1.53034 0.46967L0.469678 1.53033Z" fill="white"/>
+        </svg>              
+      </button>
+      <h5>Answers Summary</h5>
+      <p>You had {{ getCountIncorrectAnswers }} of {{ getCountTotalAnswers }} incorrect answers</p>
+    </div>
+
+    <div class="swpoll-summary-body">
+      <div class="swpoll-summary-content">
+        <div class="card-q" v-for="(summary, index) in getSummary" :key="index + 1">
+          <div class="card-q-head">
+            <p class="card-q-q"></p>
+            <p class="card-q-r">
+              <span class="card-q-badge danger" v-if="!summary.correct">Incorrect</span>
+              <span class="card-q-badge" v-if="summary.correct">Correct</span>
+            </p>
+          </div>
+          <div class="card-q-body">
+            <h6>{{ summary.questionText}}</h6>
+            <dl>
+              <dt>Correct Answer:</dt>
+              <dd>{{ summary.correctAnswerText }}</dd>
+              <dt v-if="!summary.correct">Your Answer:</dt>
+              <dd v-if="!summary.correct">{{ summary.answerText }}</dd>
+            </dl>
+            <div cass="card-q-link" v-if="summary.storyLinkURL">
+              <a :href="summary.historyLink" target="_blank" class="link-external">
+                Learn more about this
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M14.9999 1.00001L6.24994 9.75001M14.9999 1.00001L15 6.25M14.9999 1.00001L9.74999 1M6.24999 1.00001H1V15H15V9.75" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>                    
+              </a>
             </div>
-            <div class="question">
-              <p>{{ summary.questionText}}</p>
-            </div>
-            <div class="answer">
-              <span class="answer-title">Correct Answer</span>
-              <span class="answer-content">{{ summary.correctAnswerText }}</span>
-            </div>
-            <div class="answer" v-if="!summary.correct">
-              <span class="answer-title">Your Answer</span>
-              <span class="answer-content">{{ summary.answerText }}</span>
-            </div>
-            <div class="history-link" v-if="summary.storyLinkURL">
-              <a class="history-link-content" :href="summary.historyLink" target="_blank">Learn more about this</a>
-            </div>
-          </li>
-        </transition-group>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -37,165 +45,220 @@
 
 <script>
   import {
-  mapActions
+  mapGetters
 } from 'vuex';
 
 export default {
   name: 'Summary',
-  data() {
-    return {
-      summaryList: []
-    }
-  },
   computed: {
-    getCountIncorrect() {
-      return this.summaryList.filter(x => !x.correct).length;
-    },
-    getCountTotal() {
-      return this.summaryList.length;
-    }
+    ...mapGetters('voter', [
+      'getCountIncorrectAnswers',
+      'getCountTotalAnswers',
+      'getSummary'
+    ]),
   },
-  methods: {
-    ...mapActions('voter', [
-      'getVoterSummary'
-    ])
-  },
-  async mounted() {
-    try {
-      this.summaryList = await this.getVoterSummary();
-    } catch (e) {
-      this.summaryList = [];
-    }
-  }
 }
 </script>
 
 <style scoped lang="scss">
-section {
+h5 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.swpoll-summary {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  background-color: var(--background-color);
+  z-index: 3;
+  text-align: center;
+}
+
+.swpoll-summary-head, .swpoll-summary-body {
+  // -webkit-transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+  // transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+  // -webkit-transform: translateY(70px);
+  //         transform: translateY(70px);
+  // opacity: 0;
+}
+
+.swpoll-summary .swpoll-close {
   position: absolute;
-  top: 40px;
-  left: 40px;
-  right: 40px;
-  bottom: 40px;
-  margin: 0 auto;
-  min-width: 140px;
-  z-index: 100;
-  text-align: center;
-  overflow-x: auto;
-
-  > .v-align {
-    display: table;
-    margin: 0 auto;
-    height: 100%;
-
-    > .inner {
-      display: flex;
-      flex-direction: column;
-      vertical-align: middle;
-    }
-  }
+  right: 8px;
+  top: 8px;
 }
 
-ul {
-  padding: 0;
-  list-style: none;
-  display: inline-block;
+.swpoll-summary-head {
+  -webkit-box-flex: 0;
+      -ms-flex: 0 0 auto;
+          flex: 0 0 auto;
+  padding: 30px 30px 16px 30px;
+  width: 100%;
 }
 
-h2 {
-  margin: 0 18px;
-  font-size: var(--question-fontsize);
-  color: var(--question-color);
-  transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-  text-align: center;
+.swpoll-summary-head h5 + p {
+  margin-top: 4px;
 }
 
-.answer-list {
-  align-items: center;
-  position: relative;
-  // color: var(--answer-color);
-  color: #000;
-  box-shadow: inset 0 0 0 var(--answer-borderwidth) var(--answer-bordercolor);
-  // background-color: var(--answer-bg);
-  background-color: #fff;
-  transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
-              box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
-  border-radius: 15px;
-  padding: var(--answer-padding-ver) var(--answer-padding-hor);
-  text-decoration: none !important;
-  margin-bottom: var(--answer-bottommargin);
-  margin-right: 1px;
-  transition: .3s ease-out;
-  transform: scale(1) translate3d(0,0,0);
-  opacity: 1;
-  backdrop-filter: blur(4px);
-  min-height: var(--answer-min-height);
-  text-align: left;
+.swpoll-summary-body {
+  -webkit-box-flex: 1;
+      -ms-flex: 1 1 auto;
+          flex: 1 1 auto;
+  overflow-y: auto;
+  width: 100%;
+  padding: 0 16px 30px 16px;
+}
 
-  p {
-    margin: 0;
-  }
-
-  .top {
-    display: flex;
-    justify-content: space-between;
-    padding-bottom: 10px;
-  }
-
-  .number {
-    display: flex;
-    color: #666
-  }
-
-  .status-correct {
-    display: flex;
-    color: #fff;
-    background: green;
-    border-radius: 25px;
-    padding: 1px;
-    width: 100px;
-    height: 20px;
-    align-items: center;
-  }
-
-  .status-incorrect {
-    display: flex;
-    color: #fff;
-    background-color: red;
-    border-radius: 25px;
-    padding: 1px;
-    width: 100px;
-    height: 20px;
-    align-items: center;
-  }
-
-  .status-text {
+@media only screen and (min-width: 600px) {
+  .swpoll-summary-content {
     width: 100%;
-    text-align: center;
-  }
-  .question {
-    display: flex;
-    padding-bottom: 15px;
-  }
-
-  .answer {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding-bottom: 15px;
-
-    &-title {
-      color: #666;
-    }
-  }
-
-  .history-link {
-    display: flex;
-
-    &-content {
-      color: rgb(72, 175, 209);
-      text-decoration: none;
-    }
+    max-width: 640px;
+    -webkit-box-flex: 0;
+        -ms-flex: 0 0 auto;
+            flex: 0 0 auto;
+    margin: 0 auto;
   }
 }
+
+.card-q {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 20px;
+  text-align: left;
+  margin-bottom: 8px;
+  // opacity: 0;
+  // -webkit-transform: translateY(30px);
+  //         transform: translateY(30px);
+  // -webkit-transition: -webkit-transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  // transition: -webkit-transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  // transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  // transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), -webkit-transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.card-q.makevisible {
+  opacity: 1;
+  -webkit-transform: translateY(0);
+          transform: translateY(0);
+}
+
+.card-q-head {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+}
+
+.card-q-head p {
+  margin: 0;
+  -webkit-box-flex: 1;
+      -ms-flex: 1 1 auto;
+          flex: 1 1 auto;
+}
+
+.card-q-q {
+  opacity: .5;
+}
+
+.card-q-r {
+  text-align: right;
+}
+
+.card-q h6 {
+  font-size: 1rem;
+  margin: 16px 0;
+}
+
+.card-q dt, .card-q dd {
+  padding: 0;
+  margin: 0;
+}
+
+.card-q dt {
+  opacity: .7;
+}
+
+.card-q dd {
+  font-weight: 700;
+}
+
+.card-q dd + dt {
+  margin-top: 8px;
+}
+
+.card-q-badge {
+  background-color: var(--success-color);
+  color: var(--white);
+  font-size: .9rem;
+  padding: 1px 8px;
+  border-radius: 10px;
+}
+
+.card-q-badge.danger {
+  background-color: var(--danger-color);
+}
+
+.card-q-link {
+  padding-top: 8px;
+}
+
+.link-external {
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-column-gap: 4px;
+          column-gap: 4px;
+  color: var(--answer-color);
+  text-decoration: underline;
+  -webkit-transition: .2s;
+  transition: .2s;
+}
+
+.link-external svg {
+  opacity: .7;
+}
+
+.link-external:hover {
+  text-decoration: none;
+}
+
+.swpoll-close {
+  display: inline-block;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  background-color: transparent;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  -webkit-box-shadow: 0 0 0 1px inset var(--answer-color);
+          box-shadow: 0 0 0 1px inset var(--answer-color);
+  -webkit-transition: .2s;
+  transition: .2s;
+}
+
+.swpoll-close:hover {
+  -webkit-box-shadow: 0 0 0 2px inset var(--answer-color);
+          box-shadow: 0 0 0 2px inset var(--answer-color);
+  cursor: pointer;
+}
+
 </style>
