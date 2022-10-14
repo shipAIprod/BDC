@@ -65,7 +65,11 @@
         </div>
         <div class="swpoll-lboard-foot">
           <button class="btn btn-small btn-outline">Retake Quiz</button>
-          <button class="btn btn-small btn-outline btn-showsummary">Summary</button>
+          <button class="btn btn-small btn-outline btn-showsummary"
+                  @click="switchView('summary')"
+          >
+            Summary
+          </button>
         </div>
       </div>
     </div>
@@ -143,7 +147,8 @@ export default {
     ...mapActions('voter', [
       'getLeaderboard',
       'getVoterData',
-      'getVoterRank'
+      'getVoterRank',
+      'switchView'
     ]),
     setTab(tabName) {
       this.activeTab = tabName;

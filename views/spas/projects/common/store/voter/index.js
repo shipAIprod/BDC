@@ -63,7 +63,7 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups'];
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary'];
       state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
     },
     setAuthorizationToken(state, token) {
@@ -502,6 +502,23 @@ export default {
         await dispatch('getVoterData', accountName);
         return state.isAuthenticated;
       } catch (e) {
+        throw new Error(e);
+      }
+    },
+    async getVoterSummary({ state, dispatch, rootState }) {
+      try {
+        const {
+          data 
+        } = await axios.get(`${state.gamificationLinks.summaryInfo}/${rootState.pollGroup.pollGroupId}`, {
+          headers: {
+            Authorization: state.authorizationToken
+          }
+        });
+        return data;
+      } catch (e) {
+        if ((e.response || {}).status === 401) {
+          return dispatch('logout');
+        }
         throw new Error(e);
       }
     },

@@ -97,7 +97,9 @@ export const getGamificationLinks = (accountName) => ({
   socialSignIn: `${process.env.AUTH_API_URL}/authentication/signin/`,
   refreshToken: `${process.env.AUTH_API_URL}/authentication/refresh/`,
   voterSignUp: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signup`,
-  voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`
+  voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
+  voteLog: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter/log`,
+  summaryInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter/votessummary`,
 });
 
 export const getPPTTemplateModel = () => ({

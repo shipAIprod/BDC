@@ -9,6 +9,7 @@
     </transition>
     <SignUp v-if="view === 'signup'" />
     <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled" />
+    <Summary v-if="view === 'summary'" />
     <PollGroups v-if="view === 'pollGroups'" />
     <Winner v-if="view === 'winner'" />
     <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && loaded">
@@ -59,6 +60,7 @@ import PoweredBy from './components/PoweredBy';
 import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
+import Summary from './components/Summary';
 import Winner from './components/Winner';
 import PollGroups from './components/PollGroups';
 import OptionActionModal from './components/OptionActionModal';
@@ -80,6 +82,7 @@ export default {
     Feedback,
     AuthHeader,
     Leaderboard,
+    Summary,
     PollGroups,
     Winner,
     OptionActionModal,
