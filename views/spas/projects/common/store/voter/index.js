@@ -427,8 +427,18 @@ export default {
         throw new Error(e);
       }
     },
-    async getVoterRank({ commit, state, dispatch }, voterId) {
-      // @todo: call on a schedule
+    async getVoterRank({ commit, state }) {
+      const {
+        data: rank
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/voter/rank`, {
+        headers: {
+          Authorization: state.authorizationToken
+        },
+        params: {
+          accountName: state.accountName
+        }
+      });
+      commit('setRank', rank);
     },
     async getAllPollGroups({ commit, state }) {
       console.log('getAllPollGroups', state.authorizationToken);
