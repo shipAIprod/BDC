@@ -641,23 +641,6 @@ h5 {
   margin: 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .swpoll-lboard {
   position: fixed;
   left: 0;
