@@ -135,7 +135,7 @@ export default {
       'externalToken',
       'gamePollGroups',
       'gamePollGroupIds',
-+     'leaderboardEnabled',
+      'leaderboardEnabled',
       'scoring'
     ]),
     ...mapGetters('poll', [
