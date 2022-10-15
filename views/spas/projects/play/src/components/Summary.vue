@@ -26,7 +26,7 @@
               <span class="answer-content">{{ summary.answerText }}</span>
             </div>
             <div class="history-link" v-if="summary.storyLinkURL">
-              <a class="history-link-content" :href="summary.historyLink" target="_blank">Learn more about this</a>
+              <a class="history-link-content" :href="summary.storyLinkURL" target="_blank">Learn more about this</a>
             </div>
           </li>
         </transition-group>        
