@@ -4,7 +4,7 @@
       <div class="inner">
         <form ref="signUpForm" @submit="submit">
           <h4>{{visualSettings.signUpHeaderLabel}}</h4>
-          
+
           <transition name="fade" mode="out-in">
             <div v-if="!showingSignUpCode" key="1">
               <label for="signUpFullName">Full Name</label>
@@ -32,7 +32,7 @@
                 name="email"
                 placeholder="Email Address"
                 v-model="signUpEmail"
-                :disabled="showingSignUpCode"
+                :disabled="showingSignUpCode || !enableSignUpEmailField"
               />
             </div>
             <div v-if="showingSignUpCode" key="2">
@@ -98,8 +98,9 @@ export default {
       name: '',
       email: '',
       code: '',
-      processing: false
-    }
+      processing: false,
+      enableSignUpEmailField: this.$store.state.signUpEmail.length === 0
+    };
   },
   computed: {
     ...mapGetters([
@@ -225,7 +226,7 @@ input {
   }
 
   &::placeholder,
-  &::-webkit-input-placeholder, 
+  &::-webkit-input-placeholder,
   :-ms-input-placeholder {
     color: rgb(47,49,56);
   }

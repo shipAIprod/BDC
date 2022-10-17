@@ -127,7 +127,8 @@ export default {
       'setChatEnabled',
       'setDemoMode',
       'setExternalId',
-      'initLocalStorageData'
+      'initLocalStorageData',
+      'setSignUpEmail'
     ]),
     ...mapActions([
       'loginUser',
@@ -150,6 +151,10 @@ export default {
     this.facebookUrl = urlParams.get('facebookUrl');
     this.externalId = urlParams.get('externalId') || urlParams.get('userId') || urlParams.get('userID');
     this.demo = urlParams.get('demo');
+
+    if(this.email) {
+      this.setSignUpEmail(this.email);
+    }
 
     this.initLocalStorageData();
     this.setChannelGroup(this.group);

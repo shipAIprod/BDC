@@ -100,21 +100,21 @@ export default new Vuex.Store({
         dominantSpeaker: true,
         maxAudioBitrate: 16000,
         preferredVideoCodecs: [{
-          codec: 'VP8',
-          simulcast: true
+            codec: 'VP8',
+            simulcast: true
         }],
         video: (videoInput && videoInput.deviceId) ? { 
-          height: 720,
-          frameRate: 24,
-          width: 1280,
-          deviceId: { 
-            exact: videoInput.deviceId
-          }
+                height: 720,
+                frameRate: 24,
+                width: 1280,
+                deviceId: {
+                  exact: videoInput.deviceId
+                }
         } : false,
         audio: (audioInput && audioInput.deviceId) ? {
-          deviceId: { 
-            exact: audioInput.deviceId
-          }
+                deviceId: {
+                  exact: audioInput.deviceId
+                }
         } : false,
         name: (state.activeChannel || {}).id
       }
@@ -254,22 +254,22 @@ export default new Vuex.Store({
     async sortUsers(state) {
       const [recentUsers, activeUsers] = await Promise.all([
         this._vm.$worker.run((state) => {
-          return state.users
-            .filter(({ name, channelId }) => {
+            return state.users
+              .filter(({ name, channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
               return name && channel && ((channel.messages || []).length || channel.notificationCount);
-            })
-            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
+              })
+              .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
         }, [{ users: state.users, channels: state.channels, demoMode: state.demoMode }]),
         this._vm.$worker.run((state) => {
-          return state.users
+            return state.users
             .filter(({ active, sponsor }) => state.users.length > 150 ? active || sponsor : true)
-            .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
-            .filter(({ channelId }) => {
+              .filter(({ uuid }) => state.demoMode || uuid !== 'demo')
+              .filter(({ channelId }) => {
               const channel = state.channels.find(({ id }) => id === channelId);
               return !(channel && ((channel.messages || []).length || channel.notificationCount));
-            })
+              })
             .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
             .sort((a, b) => a.sponsor === b.sponsor ? 0 : a.sponsor ? -1 : 1)
             .sort((a, b) => a.active === b.active ? 0 : a.active ? -1 : 1);
@@ -291,15 +291,15 @@ export default new Vuex.Store({
     addUser(state, { uuid, name, email, avatar, sponsor, bio, phone, facebookUrl, title }) {
       const user = state.users.find((user) => user.uuid === uuid);
       !user && state.users.push(new User({
-        uuid,
-        name,
-        email,
-        avatar,
-        sponsor,
-        bio,
-        phone,
-        facebookUrl,
-        title
+            uuid,
+            name,
+            email,
+            avatar,
+            sponsor,
+            bio,
+            phone,
+            facebookUrl,
+            title
       }));
     },
     updateUser(state, { uuid, name, email, avatar, sponsor, bio, phone, facebookUrl, title }) {
@@ -581,22 +581,22 @@ export default new Vuex.Store({
               break;
             case 'added':
               payload.channelGroup === state.channelGroup && dispatch('addChannel', new Channel({
-                id: payload.channelId,
-                name: payload.name,
-                avatar: payload.avatar,
-                banner: payload.banner,
-                description: payload.description,
-                type: 'group'
+                    id: payload.channelId,
+                    name: payload.name,
+                    avatar: payload.avatar,
+                    banner: payload.banner,
+                    description: payload.description,
+                    type: 'group'
               }));
               break;
             case 'updated':
               commit('updateChannel', new Channel({
-                id: payload.channelId,
-                name: payload.name,
-                avatar: payload.avatar,
-                banner: payload.banner,
-                description: payload.description,
-                type: 'group'
+                  id: payload.channelId,
+                  name: payload.name,
+                  avatar: payload.avatar,
+                  banner: payload.banner,
+                  description: payload.description,
+                  type: 'group'
               }));
               break;
           }
@@ -643,7 +643,7 @@ export default new Vuex.Store({
               facebookUrl: payload.facebookUrl
             });
           }
-          
+
           const channel = new Channel({
             id: getters.directChannelId(payload.uuid),
             name: payload.name,
@@ -705,47 +705,62 @@ export default new Vuex.Store({
       }
       if (attachment) {
         state.chatApi.sendFile({
-          channel: state.activeChannel.id,
-          file: attachment,
-          message: {
-            text: message
+            channel: state.activeChannel.id,
+            file: attachment,
+            message: {
+              text: message
+            },
+            meta: {
+              senderUuid: state.activeUser.uuid,
+              channelGroup: state.channelGroup
+            }
           },
-          meta: {
-            senderUuid: state.activeUser.uuid
+          async (status) => {
+            if (!status.error) {
+              await dispatch('sendMessageNotification', { message });
+            }
           }
-        });
+        );
       } else {
         state.chatApi.publish({
-          channel: state.activeChannel.id,
-          message: {
-            text: message
+            channel: state.activeChannel.id,
+            message: {
+              text: message
+            },
+            meta: {
+              isNotification,
+              isCall,
+              senderUuid: state.activeUser.uuid,
+              channelGroup: state.channelGroup
+            }
           },
-          meta: {
-            isNotification,
-            isCall,
-            senderUuid: state.activeUser.uuid
+          async (status) => {
+            if (!status.error) {
+              await dispatch('sendMessageNotification', { message });
+            }
           }
-        });
+        );
       }
 
       //traffic message
       state.activeChannel.type !== 'group' && state.chatApi.publish({
-        channel: getters.chatterId,
-        message: {
+          channel: getters.chatterId,
+          message: {
           text: (state.users.find((user) => user.channelId === state.activeChannel.id) || {}).uuid
-        },
-        meta: {
-          senderUuid: state.activeUser.uuid,
-          isNotification,
-          isCall
-        }
-      });
+          },
+          meta: {
+            senderUuid: state.activeUser.uuid,
+            isNotification,
+            isCall
+          }
+        });
 
-      commit('setChannelSticky', { 
+      commit('setChannelSticky', {
         channelId: state.activeChannel.id,
         isSticky: true
       });
 
+      process.env.VUE_APP_ENVIRONMENT !== 'local' &&
       Vue.prototype.$gtag.event('sent_message', {});
       // dispatch('stopTyping');
     },
@@ -755,10 +770,10 @@ export default new Vuex.Store({
     },
     getTracks(obj, participant) {
       return Array.from(participant.tracks.values()).filter((publication) => {
-        return publication.track;
+          return publication.track;
       }).map((publication) => {
-        return publication.track;
-      });
+          return publication.track;
+        });
     },
     attachTracks({ state }, publication) {
       publication.on('subscribed', track => {
@@ -777,7 +792,7 @@ export default new Vuex.Store({
           detachedElement.remove();
         });
       });
-    },  
+    },
     attachParticipantTracks({ dispatch }, participant) {
       participant.tracks.forEach(publication => {
         dispatch('attachTracks', publication);
@@ -804,14 +819,14 @@ export default new Vuex.Store({
         state.callLocalRef.innerHTML = '';
 
         !otherHungUp && dispatch('sendMessage', {
-          message: `has ended the call`,
-          isNotification: true
-        });
+            message: `has ended the call`,
+            isNotification: true
+          });
       }
     },
     async loadMediaDevices({ commit }) {
       try {
-        await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
+        await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
         commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
       } catch (e) {
         Vue.prototype.$notify({
@@ -843,67 +858,68 @@ export default new Vuex.Store({
             }
           });
         }
-      } catch(e) {
+      } catch (e) {
         console.error(e);
       }
       commit('setLoadingVideo', false);
     },
     async initCall({ commit, state, dispatch, getters }, { video }) {
       try {
-        if (state.callLocalTrack) {
-          return;
-        }
-        commit('setCallLocalTrack', true);
-        video && commit('setShowingVideo', true);
+            if (state.callLocalTrack) {
+              return;
+            }
+            commit('setCallLocalTrack', true);
+            video && commit('setShowingVideo', true);
         commit('setCallRoom', await connect(state.videoToken, getters.videoConnectOptions()));
 
-        window.room = state.callRoom;
+            window.room = state.callRoom;
 
-        dispatch('attachParticipantTracks', window.room.localParticipant);
-        
+            dispatch('attachParticipantTracks', window.room.localParticipant);
+
         state.callRoom.participants.forEach((participant) => {
-          console.log('participantPreconnected', participant);
+              console.log('participantPreconnected', participant);
           commit('setCallParticipants', [...state.callParticipants, participant]);
-          dispatch('attachParticipantTracks', participant);
-        });
+              dispatch('attachParticipantTracks', participant);
+            });
 
-        // When a Participant joins the Room, log the event.
+            // When a Participant joins the Room, log the event.
         window.room.on('participantConnected', (participant) => {
-          console.log('participantConnected', participant);
+              console.log('participantConnected', participant);
           commit('setCallParticipants', [...state.callParticipants, participant]);
-          dispatch('attachParticipantTracks', participant);    
-        });
+              dispatch('attachParticipantTracks', participant);
+            });
 
-        // When a Participant leaves the Room, detach its Tracks.
+            // When a Participant leaves the Room, detach its Tracks.
         window.room.on('participantDisconnected', (participant) => {
-          console.log('participantDisconnected', participant);
-          commit('setCallParticipants', []);
-          dispatch('detachParticipantTracks', participant);    
-          dispatch('hangUp', { otherHungUp: true });
-        });
+              console.log('participantDisconnected', participant);
+              commit('setCallParticipants', []);
+              dispatch('detachParticipantTracks', participant);
+              dispatch('hangUp', { otherHungUp: true });
+            });
 
         commit('setLocalVideoTrack', Array.from(state.callRoom.localParticipant.videoTracks.values())[0].track);
         await state.callRoom.localParticipant.publishTrack(state.localVideoTrack);
-        state.callLocalRef.appendChild(state.localVideoTrack.attach());
+            state.callLocalRef.appendChild(state.localVideoTrack.attach());
 
-        !video && dispatch('showVideo', { show: video });
+            !video && dispatch('showVideo', { show: video });
 
-        dispatch('sendMessage', {
+            dispatch('sendMessage', {
           message: state.callRoom.participants.length ? 'has answered the call' : `has initiated a call`,
-          isCall: !state.callRoom.participants.length,
-          isNotification: true
-        });
+              isCall: !state.callRoom.participants.length,
+              isNotification: true
+            });
 
-        Vue.prototype.$gtag.event('entered_call', {});
-      } catch (e) {
+            process.env.VUE_APP_ENVIRONMENT !== 'local' &&
+              Vue.prototype.$gtag.event('entered_call', {});
+          } catch (e) {
         console.log(e);
       }
     },
     async createAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channel/${channelId}/message/${messageId}/action`, {
-        userUuid: state.activeUser.uuid,
-        type,
-        value
+          userUuid: state.activeUser.uuid,
+          type,
+          value
       });
     },
     async removeAction({ state }, { messageId, channelId, actionId }) {
@@ -911,26 +927,26 @@ export default new Vuex.Store({
     },
     async createAdminAction({ state }, { messageId, channelId, type, value }) {
       await axios.post(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/action`, {
-        type,
-        value
+          type,
+          value
       }, {
-        headers: {
-          Authorization: `Bearer ${state.token}`
-        }
+          headers: {
+            Authorization: `Bearer ${state.token}`
+          }
       });
     },
     async removeAdminAction({ state }, { messageId, channelId, actionId }) {
       await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}/action/${actionId}`, {
-        headers: {
-          Authorization: `Bearer ${state.token}`
-        }
+          headers: {
+            Authorization: `Bearer ${state.token}`
+          }
       });
     },
     async removeMessage({ state }, { messageId, channelId }) {
       await axios.delete(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me/chat/channel/${channelId}/message/${messageId}`, {
-        headers: {
-          Authorization: `Bearer ${state.token}`
-        }
+          headers: {
+            Authorization: `Bearer ${state.token}`
+          }
       });
     },
     async addChannelMessageActionsPage({ state, commit, getters, dispatch }, channelId) {
@@ -960,7 +976,7 @@ export default new Vuex.Store({
               }
             })
           });
-          
+
           if (actions.length > 0 && actions.length < 100) {
             await dispatch('addChannelMessageActionsPage', channelId);
           }
@@ -984,7 +1000,7 @@ export default new Vuex.Store({
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
           })
-          
+
           commit('addChannelMessageHistory', {
             channelId,
             nextTimeToken,
@@ -1023,9 +1039,9 @@ export default new Vuex.Store({
       channels = channels.filter((channel) => !state.subscribers.includes(channel));
       channels.length && commit('addSubscribers', channels);
       channels.length && state.chatApi.subscribe({
-        channels: channels,
-        withPresence: true
-      });
+          channels: channels,
+          withPresence: true
+        });
     },
     addChannel({ dispatch, commit }, channel) {
       dispatch('initChannels', [channel.id]);
@@ -1064,13 +1080,13 @@ export default new Vuex.Store({
           if ((name || email || avatar || phone || bio || title || facebookUrl) && !state.demoMode) {
             try {
               await axios.put(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest/${user.uuid}`, {
-                name,
-                email,
-                avatar,
-                bio,
-                phone,
-                facebookUrl,
-                title
+                  name,
+                  email,
+                  avatar,
+                  bio,
+                  phone,
+                  facebookUrl,
+                  title
               });
             } catch (e) {
               Sentry.captureException(e);
@@ -1081,7 +1097,7 @@ export default new Vuex.Store({
           return dispatch('initChat');
         }
       }
-      
+
       if (name) {
         return dispatch('signUpUser', { name, email, avatar, bio, phone, facebookUrl, title });
       } else if (!state.visualSettings.publicMode) {
@@ -1093,21 +1109,21 @@ export default new Vuex.Store({
     async signUpUser({ state, commit, dispatch, getters }, { name, email, avatar, bio, phone, facebookUrl, title, code }) {
       try {
         const { data } = await axios.post(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guest`, {
-          name,
-          email,
-          avatar,
-          bio,
-          phone,
-          facebookUrl,
-          title,
-          externalId: state.externalId,
-          code
+            name,
+            email,
+            avatar,
+            bio,
+            phone,
+            facebookUrl,
+            title,
+            externalId: state.externalId,
+            code
         });
         commit('showSignUp', false);
         commit('setUuid', data.uuid);
         !getters.userById(data.uuid) && commit('addUser', {
-          uuid: data.uuid
-        });
+            uuid: data.uuid
+          });
         await dispatch('loginUser', {});
         commit('setSignUpName', '');
         commit('setSignUpEmail', '');
@@ -1139,9 +1155,9 @@ export default new Vuex.Store({
             accountName
           }
         } = await axios.get(`${process.env.VUE_APP_CDN_ORIGIN}${process.env.VUE_APP_API_ROOT}api/v1/user/me`, {
-          headers: {
-            Authorization: `Bearer ${state.token}`
-          }
+            headers: {
+              Authorization: `Bearer ${state.token}`
+            }
         });
         if (state.channelGroup === accountName) {
           commit('setAdmin', true);
@@ -1179,14 +1195,14 @@ export default new Vuex.Store({
       try {
         const { data: channels } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/channels`);
         commit('setChannels', channels.map(({ id, name, avatar, banner, description }) => {
-          return new Channel({
-            id,
-            name,
-            avatar,
-            banner,
-            description,
-            type: 'group'
-          });
+            return new Channel({
+              id,
+              name,
+              avatar,
+              banner,
+              description,
+              type: 'group'
+            });
         }));
       } catch (e) {
         Sentry.captureException(e);
@@ -1201,18 +1217,18 @@ export default new Vuex.Store({
       try {
         const { data: users } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/guests`)
         commit('setUsers', users.map(({ userId: uuid, name, email, externalId, avatar, sponsor, phone, title, bio, facebookUrl }) => {
-          return new User({
-            uuid,
-            name,
-            email,
-            externalId,
-            avatar,
-            sponsor,
-            phone,
-            title,
-            bio,
-            facebookUrl
-          });
+              return new User({
+                uuid,
+                name,
+                email,
+                externalId,
+                avatar,
+                sponsor,
+                phone,
+                title,
+                bio,
+                facebookUrl
+              });
         }));
         state.demoMode && commit('addUser', state.demoUser);
       } catch (e) {
@@ -1234,8 +1250,8 @@ export default new Vuex.Store({
         includeUUIDs: true
       });
       channels && Object.keys(channels).length && channels[Object.keys(channels)[0]].occupants.forEach(({ uuid }) => {
-        commit('setUserActive', uuid);
-      });
+          commit('setUserActive', uuid);
+        });
       state.users.map(({ uuid, name }) => {
         const channel = new Channel({
           id: getters.directChannelId(uuid),
@@ -1285,18 +1301,18 @@ export default new Vuex.Store({
               }
             } else {
               !state.deletedMessages.includes(e.timetoken) && dispatch('addMessageToChannel', {
-                channelId: e.channel,
-                message: new Message({
-                  id: e.timetoken,
-                  text: e.message.text,
                   channelId: e.channel,
-                  isNotification: e.userMetadata.isNotification,
-                  isCall: e.userMetadata.isCall,
-                  sender: getters.userById(e.publisher) || {
-                    uuid: e.publisher
-                  }
-                })
-              });
+                  message: new Message({
+                    id: e.timetoken,
+                    text: e.message.text,
+                    channelId: e.channel,
+                    isNotification: e.userMetadata.isNotification,
+                    isCall: e.userMetadata.isCall,
+                    sender: getters.userById(e.publisher) || {
+                      uuid: e.publisher
+                    }
+                  })
+                });
             }
           } catch (e) {
             console.log(e);
@@ -1375,11 +1391,11 @@ export default new Vuex.Store({
                 commit('addChannelMessageActions', {
                   channelId: e.channel,
                   actions: [{
-                    type: e.data.type,
-                    value: e.data.value,
-                    userUuid: e.data.uuid,
-                    actionId: e.data.actionTimetoken,
-                    messageId: e.data.messageTimetoken
+                      type: e.data.type,
+                      value: e.data.value,
+                      userUuid: e.data.uuid,
+                      actionId: e.data.actionTimetoken,
+                      messageId: e.data.messageTimetoken
                   }]
                 });
                 break;
@@ -1428,7 +1444,17 @@ export default new Vuex.Store({
       dispatch('initVideo');
       dispatch('verifyAdmin');
 
-      Vue.prototype.$gtag.event('joined_chat', {});
+      process.env.VUE_APP_ENVIRONMENT !== 'local' &&
+        Vue.prototype.$gtag.event('joined_chat', {});
+    },
+    async sendMessageNotification({ state }, { message }) {
+      await axios.post(
+        `${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/notifications/chats/${state.channelGroup}/channels/${state.activeChannel.id}`,
+        {
+          message,
+          senderId: state.activeUser.uuid
+        }
+      );
     }
   }
 });
