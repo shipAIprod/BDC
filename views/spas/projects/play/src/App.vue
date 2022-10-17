@@ -8,6 +8,7 @@
       <NavHeader v-if="headerEnabled" />
     </transition>
     <SignUp v-if="view === 'signup'" />
+    <Congratulations v-if="view === 'congratulations' && pollGroupModeActive" />
     <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled" />
     <Summary v-if="view === 'summary'" />
     <PollGroups v-if="view === 'pollGroups'" />
@@ -66,6 +67,7 @@ import PollGroups from './components/PollGroups';
 import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
+import Congratulations from './components/Congratulations';
 
 export default {
   name: 'App',
@@ -86,6 +88,7 @@ export default {
     PollGroups,
     Winner,
     OptionActionModal,
+    Congratulations,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
     SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp')
   },

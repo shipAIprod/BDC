@@ -42,7 +42,8 @@ export default {
     startTime: null,
     accountName: null,
     voteId: null,
-    leaderboardEnabled: false
+    leaderboardEnabled: false,
+    summary: []
   },
   getters: {
     isGamificationEnabled: (state) => {
@@ -59,11 +60,20 @@ export default {
     },
     microsoftSignInLink(state) {
       return `${state.gamificationLinks.socialSignIn}microsoft`;
+    },
+    getSummary(state) {
+      return state.summary;
+    },
+    getIncorrectAnswersCount(state) {
+      return state.summary.filter(x => !x.correct).length;
+    },
+    getTotalAnswersCount(state) {
+      return state.summary.length;
     }
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary'];
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations'];
       state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
     },
     setAuthorizationToken(state, token) {
@@ -176,6 +186,9 @@ export default {
     },
     setVoteId(state, voteId) {
       state.voteId = voteId;
+    },
+    setSummary(state, summary) {
+      state.summary = summary;
     }
   },
   actions: {
@@ -505,20 +518,22 @@ export default {
         throw new Error(e);
       }
     },
-    async getVoterSummary({ state, dispatch, rootState }) {
+    async loadVoterSummary({ commit, state, dispatch, rootState }) {
       try {
         const {
-          data 
+          data
         } = await axios.get(`${state.gamificationLinks.summaryInfo}/${rootState.pollGroup.pollGroupId}`, {
           headers: {
             Authorization: state.authorizationToken
           }
         });
+        commit('setSummary', data);
         return data;
       } catch (e) {
         if ((e.response || {}).status === 401) {
           return dispatch('logout');
         }
+        commit('setSummary', []);
         throw new Error(e);
       }
     },

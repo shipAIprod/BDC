@@ -35,7 +35,7 @@ export default {
       'isNextPollLoading'
     ]),
     buttonTitle() {
-      return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'Leaderboard') || this.WEBNextLinkButtonTitle;
+      return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'Finish') || this.WEBNextLinkButtonTitle;
     }
   },
   methods: {
@@ -48,7 +48,7 @@ export default {
     followNextLink(e) {
       e.preventDefault();
       if (this.pollGroupModeActive) {
-        this.hasNextPoll ? this.nextPoll() : this.switchView('leaderboard');
+        this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
       } else {
         window.location.href = this.nextLink;
       }
