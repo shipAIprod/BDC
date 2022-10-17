@@ -32,11 +32,11 @@
               <p>sec</p>
             </div>
           </div>
-          <p v-if="!loading">and you had <strong>{{ getCountIncorrectAnswers }}/{{ getCountTotalAnswers }}</strong> incorrect answers</p>
+          <p v-if="!loading">and you had <strong>{{ getIncorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> incorrect answers</p>
         </div>
-        <div class="swpoll-congrats-conclusion">
-          <p>This qualifies you for the <strong>32nd place</strong> on the current quiz, and <strong>48th place</strong> all time.</p>
-        </div>
+<!--        <div class="swpoll-congrats-conclusion">-->
+<!--          <p>This qualifies you for the <strong>32nd place</strong> on the current quiz, and <strong>48th place</strong> all time.</p>-->
+<!--        </div>-->
         <div class="swpoll-congrats-cta">
           <button class="btn btn-outline btn-block btn-showsummary"
             @click="switchView('summary')"
@@ -88,8 +88,8 @@ export default {
       'countTotalAnswers'
     ]),
     ...mapGetters('voter', [
-      'getCountIncorrectAnswers',
-      'getCountTotalAnswers'
+      'getIncorrectAnswersCount',
+      'getTotalAnswersCount'
     ]),
   },
   methods: {
@@ -103,7 +103,7 @@ export default {
     const ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    
+
     await this.loadVoterSummary();
     this.loading = false;
     this.$confetti.start({
@@ -111,12 +111,12 @@ export default {
       particles: [
         {
           type: 'rect'
-        },
-      ],
+        }
+      ]
     });
-    setTimeout(()=>{
+    setTimeout(() => {
       this.$confetti.stop()
-    },3000)
+    }, 3000)
   }
 }
 </script>

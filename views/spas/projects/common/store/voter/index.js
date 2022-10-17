@@ -64,10 +64,10 @@ export default {
     getSummary(state) {
       return state.summary;
     },
-    getCountIncorrectAnswers(state) {
+    getIncorrectAnswersCount(state) {
       return state.summary.filter(x => !x.correct).length;
     },
-    getCountTotalAnswers(state) {
+    getTotalAnswersCount(state) {
       return state.summary.length;
     }
   },
@@ -521,7 +521,7 @@ export default {
     async loadVoterSummary({ commit, state, dispatch, rootState }) {
       try {
         const {
-          data 
+          data
         } = await axios.get(`${state.gamificationLinks.summaryInfo}/${rootState.pollGroup.pollGroupId}`, {
           headers: {
             Authorization: state.authorizationToken
