@@ -25,6 +25,7 @@ export default {
     isAuthenticated: false,
     showAuthHeader: true, // @todo make this configurable - will be false for BBL
     view: 'poll',
+    previousView: 'poll',
     formFields: ['name', 'email', 'birthday', 'password'], // @hack: should populate these based on whether email/password is enabled + custom-defined fields
     skipAuthentication: false,
     errorMessage: '',
@@ -74,6 +75,7 @@ export default {
   mutations: {
     setView(state, name) {
       const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations'];
+      state.previousView = state.view;
       state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
     },
     setAuthorizationToken(state, token) {
@@ -518,11 +520,11 @@ export default {
         throw new Error(e);
       }
     },
-    async loadVoterSummary({ commit, state, dispatch, rootState }) {
+    async loadVoterSummary({ commit, state, dispatch }, pollGroupId) {
       try {
         const {
           data
-        } = await axios.get(`${state.gamificationLinks.summaryInfo}/${rootState.pollGroup.pollGroupId}`, {
+        } = await axios.get(`${state.gamificationLinks.summaryInfo}/${pollGroupId}`, {
           headers: {
             Authorization: state.authorizationToken
           }

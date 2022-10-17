@@ -10,7 +10,7 @@
 
       <div class="swpoll-congrats-content">
         <div class="swpoll-congrats-picto">
-          <img src="../assets/img/completed-quiz.svg" alt="A cup pictogram">
+          <img src="@/assets/img/completed-quiz.svg" alt="A cup pictogram">
         </div>
         <h5>You completed the quiz!</h5>
         <div class="swpoll-timer-static">
@@ -34,9 +34,9 @@
           </div>
           <p v-if="!loading">and you had <strong>{{ getIncorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> incorrect answers</p>
         </div>
-<!--        <div class="swpoll-congrats-conclusion">-->
+        <div class="swpoll-congrats-conclusion">
 <!--          <p>This qualifies you for the <strong>32nd place</strong> on the current quiz, and <strong>48th place</strong> all time.</p>-->
-<!--        </div>-->
+        </div>
         <div class="swpoll-congrats-cta">
           <button class="btn btn-outline btn-block btn-showsummary"
             @click="switchView('summary')"
@@ -77,7 +77,8 @@ export default {
   computed: {
     ...mapState('poll', [
       'group',
-      'accountName'
+      'accountName',
+      'pollGroupId'
     ]),
     ...mapState('voter', [
       'points',
@@ -90,13 +91,13 @@ export default {
     ...mapGetters('voter', [
       'getIncorrectAnswersCount',
       'getTotalAnswersCount'
-    ]),
+    ])
   },
   methods: {
     ...mapActions('voter', [
       'switchView',
       'loadVoterSummary'
-    ]),
+    ])
   },
   async mounted() {
     const canvas = document.getElementById("canvas-confetti");
@@ -104,7 +105,7 @@ export default {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    await this.loadVoterSummary();
+    await this.loadVoterSummary(this.pollGroupId);
     this.loading = false;
     this.$confetti.start({
       canvasId: 'canvas-confetti',
@@ -116,7 +117,7 @@ export default {
     });
     setTimeout(() => {
       this.$confetti.stop()
-    }, 3000)
+    }, 3000);
   }
 }
 </script>
@@ -226,6 +227,7 @@ h5 {
 
 .swpoll-congrats-conclusion {
   margin-top: 24px;
+  width: 350px;
 }
 
 @media only screen and (min-width: 600px) {
