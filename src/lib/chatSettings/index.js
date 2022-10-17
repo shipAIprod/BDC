@@ -25,7 +25,8 @@ export const DEFAULT_CHAT_SETTINGS = {
   messageAttachments: true,
   messageEmojis: true,
   messageQuickReactions: ['👍', '😀', '❤️', '🎉'],
-  publicMode: true
+  publicMode: true,
+  chatProfanityFilter: true,
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
