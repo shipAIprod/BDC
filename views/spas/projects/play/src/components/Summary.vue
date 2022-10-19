@@ -28,7 +28,7 @@
               <dt v-if="!summary.correct">Your Answer:</dt>
               <dd v-if="!summary.correct">{{ summary.answerText }}</dd>
             </dl>
-            <div cass="card-q-link" v-if="summary.storyLinkURL">
+            <div cass="card-q-link" v-if="groupArticles && summary.storyLinkURL">
               <a :href="summary.storyLinkURL" target="_blank" class="link-external">
                 Learn more about this
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -60,6 +60,9 @@ export default {
     ]),
     ...mapState('voter', [
       'previousView'
+    ]),
+    ...mapState('pollGroup', [
+      'groupArticles'
     ])
   },
   methods: {
