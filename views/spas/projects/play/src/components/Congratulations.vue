@@ -91,7 +91,13 @@ export default {
     ...mapGetters('voter', [
       'getIncorrectAnswersCount',
       'getTotalAnswersCount'
-    ])
+    ]),
+    ...mapState('poll', {
+      pollGroupIdFromPollStore: state => state.pollGroupId
+    }),
+    ...mapState('pollGroup', {
+      pollGroupIdFromPollGroupStore: state => state.pollGroupId
+    })
   },
   methods: {
     ...mapActions('voter', [
@@ -105,7 +111,7 @@ export default {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    await this.loadVoterSummary(this.pollGroupId);
+    await this.loadVoterSummary(this.pollGroupIdFromPollStore || this.pollGroupIdFromPollGroupStore);
     this.loading = false;
     this.$confetti.start({
       canvasId: 'canvas-confetti',
