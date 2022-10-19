@@ -489,3 +489,20 @@ export const updateStayTunedTemplates = ({
     updatePoll.updateStayTunedTemplatesInDDB({ ids: pollIds, stayTunedTemplate, stayTunedBackground })
   ]);
 };
+
+export const incrementRevision = async (pollId) => {
+  try {
+    return await Poll.increment('revision', {
+      where: {
+        id: +pollId
+      }
+    })
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'INCREMENT_REVISION',
+      statusCode: 500
+    });
+  }
+
+};

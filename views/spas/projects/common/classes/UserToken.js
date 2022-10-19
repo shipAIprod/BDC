@@ -2,6 +2,7 @@
 export default class UserToken {
   constructor() {
     this.tokens = JSON.parse(localStorage.getItem('playToken') || '{}');
+    this.revisions = JSON.parse(localStorage.getItem('revisions') || '{}');
     this.accountTokens = JSON.parse(localStorage.getItem('audienceQAToken') || '{}');
   }
 
@@ -12,16 +13,33 @@ export default class UserToken {
     });
   }
 
-  getByPollId(pollId) {
+  getRevision(pollId) {
+    return this.revisions[pollId];
+  }
+
+  clearTokens(pollId) {
+    delete this.tokens[pollId];
+    delete this.revisions[pollId];
+    localStorage.setItem('playToken', JSON.stringify(this.tokens));
+    localStorage.setItem('revisions', JSON.stringify(this.revisions));
+  }
+
+  setRevision(pollId, revision = 0) {
+    this.revisions[pollId] = revision;
+    localStorage.setItem('revisions', JSON.stringify(this.revisions));
+  }
+
+  getByPollId(pollId, revision = 0) {
     if (!this.tokens[pollId]) {
       this.tokens[pollId] = this.uuidv4();
       localStorage.setItem('playToken', JSON.stringify(this.tokens));
+      this.setRevision(pollId, revision);
     }
 
     return this.tokens[pollId];
   }
   getByPollIdIfExists(pollId) {
-    console.log('this.tokens', this.tokens, pollId)
+    console.log('this.tokens', this.tokens, pollId);
     return this.tokens[pollId];
   }
 
