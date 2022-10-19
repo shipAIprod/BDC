@@ -48,6 +48,7 @@
     </div>
     <div class="swpoll-congrats-foot">
       <button class="btn btn-primary btn-block btn-showleaderboard"
+        v-if="leaderboardEnabled"
         @click="switchView('leaderboard')"
       >
         Go To Leaderboard
@@ -86,7 +87,8 @@ export default {
       'voterId',
       'name',
       'countIncorrectAnswers',
-      'countTotalAnswers'
+      'countTotalAnswers',
+      'leaderboardEnabled',
     ]),
     ...mapGetters('voter', [
       'getIncorrectAnswersCount',
