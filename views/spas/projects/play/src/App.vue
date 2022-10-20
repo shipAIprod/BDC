@@ -9,11 +9,11 @@
     </transition>
     <SignUp v-if="view === 'signup'" />
     <Congratulations v-if="view === 'congratulations' && pollGroupModeActive" />
-    <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled" />
+    <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled && isGamificationEnabled" />
     <Summary v-if="view === 'summary'" />
     <PollGroups v-if="view === 'pollGroups'" />
     <Winner v-if="view === 'winner'" />
-    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && loaded">
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -35,8 +35,8 @@
       </transition>
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
-      <StayTuned v-if="stayTunedVisible" />
     </div>
+    <StayTuned v-if="stayTunedVisible && loaded" />
     <notifications group="general" position="top right" />
   </section>
 </template>
@@ -207,7 +207,10 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
+        if (this.isActive) {
+          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
+        }
+
       }
     },
     async checkAuthentication(isAuthenticated) {

@@ -173,7 +173,7 @@ export default {
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
         : state.stayTunedTemplate || 'spectrum';
       const group = (state.stayTunedTemplate === 'custom') ? `&group=${state.group}` : `?group=${state.group}`;
-      return `${process.env.VUE_APP_API_URL}/play/stay-tuned-template/${template}${group}`;
+      return `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play/stay-tuned-template/${template}${group}`;
     },
     isDynamicLink(state) {
       return state.viewType === 'dynamic';
@@ -984,10 +984,6 @@ export default {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
         } else {
-          if ((((data.payload || {}).set || {}).poll_setting || {}).WEBTemplateName !== 'nextGen') {
-            window.location.reload();
-            return;
-          }
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
         }
