@@ -97,8 +97,7 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
-      return (this.isVoteable && !this.loaded) ||
-        (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
+      return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
         (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.isGamificationEnabled);
     },
     brandClass() {
