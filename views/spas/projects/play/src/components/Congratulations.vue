@@ -43,16 +43,17 @@
           >
             See Answers Summary
           </button>
+          <br/>
+          <button class="btn btn-primary btn-block btn-showleaderboard"
+            v-if="leaderboardEnabled"
+            @click="switchView('leaderboard')"
+          >
+            Go To Leaderboard
+          </button>
         </div>
       </div>
     </div>
     <div class="swpoll-congrats-foot">
-      <button class="btn btn-primary btn-block btn-showleaderboard"
-        v-if="leaderboardEnabled"
-        @click="switchView('leaderboard')"
-      >
-        Go To Leaderboard
-      </button>
     </div>
   </section>
 </template>
