@@ -134,7 +134,7 @@ export const pollSettings = async (pollId, data) => {
       WEBResultsEnabled: WEB.resultsEnabled,
       WEBShowCorrectOption: WEB.showCorrectOption,
       WEBCanSkip: WEB.canSkip,
-      WEBTimeLimit: WEB.timeLimit,
+      WEBTimeLimit: WEB.timeLimit || -1,
       WEBCorrectOptionId: WEB.correctOptionId,
       WEBCorrectAnswerText: WEB.correctAnswerText,
       WEBCorrectOptionPoints: WEB.correctOptionPoints,
