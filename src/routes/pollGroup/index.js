@@ -5,7 +5,7 @@ import * as api from '../../api/pollGroup';
 
 const router = Router();
 const validationSteps = [
-  checkBody('badgeImage').isURL(),
+  checkBody('badgeImage').optional({checkFalsy: true}).isURL(),
   checkBody('label').isString(),
   checkBody('pollIds').isArray({ min: 1 }),
   checkBody('groupResults').isBoolean().toBoolean(),
