@@ -1,7 +1,7 @@
 <template>
   <section :class="{ fontLoaded }">
     <h2 :style="{ color: questionTextColor }">{{ question }}</h2>
-    <h2 :style="{ color: questionTextColor }">{{ description }}</h2>
+    <h3 class="description" :style="{ color: questionTextColor }">{{ description }}</h3>
   </section>
 </template>
 
@@ -55,6 +55,21 @@ h2 {
   h2 {
     opacity: 1;
   }
+
+  .description {
+    opacity: 1;
+  }
+}
+
+.description {
+  margin: 0;
+  font-size: 15px;
+  font-weight: var(--question-fontweight);
+  color: var(--question-color);
+  transition: all 500ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
+  text-align: center;
+  opacity: 0;
+  padding-top:10px;
 }
 
 .style-bbl,
