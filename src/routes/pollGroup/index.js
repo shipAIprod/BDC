@@ -7,6 +7,7 @@ const router = Router();
 const validationSteps = [
   checkBody('badgeImage').optional({checkFalsy: true}).isURL(),
   checkBody('label').isString(),
+  checkBody('link').isString(),
   checkBody('pollIds').isArray({ min: 1 }),
   checkBody('groupResults').isBoolean().toBoolean(),
   checkBody('groupArticles').isBoolean().toBoolean(),
@@ -19,6 +20,7 @@ router.param('id', api.attachToRequest);
 // @todo: add pagination (future)
 router.get('/all', api.getAll);
 router.get('/search', api.findByLabel);
+router.get('/qr-code/', api.qr.getQRCode);
 router.get('/:id', api.getOne);
 
 router.post('/',
