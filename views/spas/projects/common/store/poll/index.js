@@ -11,6 +11,7 @@ const state = {
   oldPollId: null,
   isActive: true,
   question: '',
+  description: '',
   options: [],
   feedback: '',
   totalVotes: 0,
@@ -321,6 +322,9 @@ export default {
     setQuestion(state, question) {
       state.question = question;
     },
+    setDescription(state, description) {
+      state.description = description;
+    },
     setPresentationBackground(state, background) {
       state.presentationBackground = background;
     },
@@ -565,8 +569,9 @@ export default {
     },
     getAccountParameters({ commit }) {
       const path = window.location.pathname;
-      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
+      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/static/nextgen/';
       const [accountName, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
+      console.log(pollGroupId);
       if (pollGroupId) {
         commit('setPollGroupId', pollGroupId);
       }
@@ -583,6 +588,7 @@ export default {
           isActive,
           poll_questions: [{
             question,
+            description,
             poll_options: options
           }],
           poll_setting: settings,
@@ -592,6 +598,7 @@ export default {
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
+        commit('setDescription', description);
         commit('setPollType', type);
         commit('setPosition', position);
         if (getters.isFeedbackPoll) {
