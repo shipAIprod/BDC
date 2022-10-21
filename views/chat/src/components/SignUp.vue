@@ -99,7 +99,7 @@ export default {
       email: '',
       code: '',
       processing: false,
-      enableSignUpEmailField: this.$store.state.signUpEmail.length === 0
+      enableSignUpEmailField: this.signUpEmail.length === 0
     };
   },
   computed: {
@@ -108,7 +108,8 @@ export default {
     ]),
     ...mapState([
       'showingSignUpCode',
-      'showingSignUpIncorrectCode'
+      'showingSignUpIncorrectCode',
+      'signUpEmail'
     ]),
     signUpName: {
       get() {

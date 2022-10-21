@@ -152,7 +152,7 @@ export default {
     this.externalId = urlParams.get('externalId') || urlParams.get('userId') || urlParams.get('userID');
     this.demo = urlParams.get('demo');
 
-    if(this.email) {
+    if (this.email) {
       this.setSignUpEmail(this.email);
     }
 
