@@ -39,6 +39,7 @@
         </div>
         <div class="swpoll-congrats-cta">
           <button class="btn btn-outline btn-block btn-showsummary"
+            v-if="groupResults"
             @click="switchView('summary')"
           >
             See Answers Summary
@@ -94,6 +95,9 @@ export default {
     ...mapGetters('voter', [
       'getIncorrectAnswersCount',
       'getTotalAnswersCount'
+    ]),
+    ...mapState('pollGroup', [
+      'groupResults'
     ]),
     ...mapState('poll', {
       pollGroupIdFromPollStore: state => state.pollGroupId
