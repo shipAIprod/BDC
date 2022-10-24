@@ -33,7 +33,7 @@
         <VoteButton v-if="loaded && !resetEnabled" />
       </transition>
       <ResetButton v-if="votingComplete && resetEnabled" />
-      <NextButton v-if="votingComplete || WEBCanSkip" />
+      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip)" />
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
