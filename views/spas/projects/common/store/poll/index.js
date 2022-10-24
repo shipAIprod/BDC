@@ -1005,7 +1005,7 @@ export default {
         const pollId = await dispatch('getNextPollId');
         pollId ? commit('setNextPoll', true) : commit('setNextPoll', false);
       } catch (e) {
-        commit('setNextPoll', falfse);
+        commit('setNextPoll', false);
       }
     },
     async initPoll({ state, commit, dispatch }, pollId) {
