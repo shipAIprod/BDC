@@ -57,8 +57,8 @@ section {
   display: flex;
   align-items: center;
   justify-content: center;
-  left: 0;
-  top: 0;
+  left: 0 !important;
+  top: 0 !important;
   width: 100%;
   height: 100%;
   background: var(--preloader-bg);
@@ -77,6 +77,7 @@ section {
   position: absolute;
   top: 0;
   left: 0;
+  right: 100%;
   overflow: hidden;
   transition: 300ms linear;
 }

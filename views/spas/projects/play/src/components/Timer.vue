@@ -3,7 +3,7 @@
     fontLoaded,
     hidden: !(showTimer || (showThankYou && votingComplete))
   }">
-    <svg v-if="showTimer && !showTimesUp && !votingComplete" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <svg v-if="showTimer && !showTimesUp && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
         <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
         <path
@@ -19,8 +19,8 @@
         ></path>
       </g>
     </svg>
-    <span v-if="showTimer && !showTimesUp && !votingComplete" class="base-timer__label">{{ formattedTimeLeft }}</span>
-    <span v-if="showTimer && showTimesUp && !votingComplete" class="base-timer__times-up">Time's up!</span>
+    <span v-if="showTimer && !showTimesUp && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__label">{{ formattedTimeLeft }}</span>
+    <span v-if="showTimer && showTimesUp && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__times-up">Time's up!</span>
     <ThankYou v-if="showThankYou && votingComplete" />
   </section>
 </template>
@@ -67,11 +67,14 @@ export default {
     ...mapState('poll', [
       'showThankYou',
       'votingComplete',
-      'fontLoaded'
+      'fontLoaded',
+      'pollId',
+      'oldPollId'
     ]),
     ...mapState('voter', [
       'showTimer',
-      'timerLimit'
+      'timerLimit',
+      'scoring'
     ]),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
@@ -102,6 +105,11 @@ export default {
     }
   },
   watch: {
+    pollId(newValue) {
+      if (newValue !== this.oldPollId) {
+        this.resetStart();
+      }
+    },
     showTimer(newValue) {
       if (newValue && !this.votingComplete) {
         this.startTimer();
@@ -110,7 +118,7 @@ export default {
       }
     },
     votingComplete(newValue) {
-      newValue && this.abortTimer();
+      newValue ? this.abortTimer() : this.resetStart();
     },
     timeLeft(newValue) {
       (newValue === 0) && this.onTimesUp();
@@ -136,6 +144,14 @@ export default {
     },
     startTimer() {
       this.timerInterval = setInterval(() => (this.timePassed += 1), 1000);
+    },
+    resetStart() {
+      this.abortTimer();
+      if (this.showTimer) {
+        this.timePassed = 0;
+        this.startTimer();
+        this.showTimesUp = false;
+      }
     }
   }
 };

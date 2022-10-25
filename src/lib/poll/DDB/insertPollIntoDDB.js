@@ -6,7 +6,6 @@ import TwitterHashtags from './twitterHashtags';
 import clients from '../../../api/event/clients';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import * as userInfoDDBLib from '../../../lib/userInfo';
-import cloudfrontLib from '../../../lib/aws/cloudfront';
 import BallotError from '../../../lib/errors/BallotError';
 
 /**
@@ -69,11 +68,11 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
 // TODO: We don't use views right now, disabling this for now
 const clearPriorWebPollEndpointSettings = async (playEndpoint) => {
   let params = {
-    TableName: "web-poll",
-    KeyConditionExpression: "playEndpoint = :playEndpoint",
-    IndexName: "play-endpoint",
+    TableName: 'web-poll',
+    KeyConditionExpression: 'playEndpoint = :playEndpoint',
+    IndexName: 'play-endpoint',
     ExpressionAttributeValues: {
-      ":playEndpoint": playEndpoint
+      ':playEndpoint': playEndpoint
     },
   };
 
@@ -82,15 +81,15 @@ const clearPriorWebPollEndpointSettings = async (playEndpoint) => {
     return false;
   }
   params = {
-    TableName: "web-poll",
+    TableName: 'web-poll',
     Key: {
-      "pollId": +data.Items[0].pollId
+      'pollId': +data.Items[0].pollId
     },
-    UpdateExpression: "set playEndpoint = :newVal",
+    UpdateExpression: 'set playEndpoint = :newVal',
     ExpressionAttributeValues: {
-      ':newVal': "null",
+      ':newVal': 'null',
     },
-    ReturnValues: "ALL_NEW"
+    ReturnValues: 'ALL_NEW'
   };
   return await connection.update(params).promise();
 };
@@ -99,55 +98,58 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
   //const playEndpoint = `${userData.views[0].type}/${userData.accountName}/${userData.views[0].name}`;
   //let err = clearPriorWebPollEndpointSettings(playEndpoint)
   //if (err) return err;
-  //"playEndpoint": playEndpoint,
+  //'playEndpoint': playEndpoint,
   const params = {
     Item: {
-      "pollId": +poll.id,
-      "type": poll.type,
-      "userId": +userData.id,
-      "questions": [],
-      "isActive": !!makePollActive,
-      "stopTimeStamp": poll.stopDate ? (new Date(poll.stopDate)).getTime() : 0,
-      "templateName": poll.poll_setting.WEBTemplateName || 'general',
-      "templateType": poll.poll_setting.WEBTemplateType || 'list',
-      "backgroundName": poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
-      "headerImageURI": poll.poll_setting.WEBHeaderImageURI || null,
-      "fontId": poll.poll_setting.fontId || 'Open Sans',
-      "questionTextColor": poll.poll_setting.questionTextColor || '#FFFFFF',
-      "answerBackgroundColor": poll.poll_setting.answerBackgroundColor || '#FFFFFF',
-      "answerTextColor": poll.poll_setting.answerTextColor || '#FFFFFF',
-      "cornerStyle": poll.poll_setting.cornerStyle || 'round',
-      "isHorizontal": poll.poll_setting.WEBIsHorizontal || false,
-      "multiSelect": poll.poll_setting.WEBMultiSelect || false,
-      "fontProvider": poll.poll_setting.fontProvider || 'google',
-      "onPollClosing": poll.poll_setting.WEBOnPollClosing || 'tuned',
-      "stayTunedTemplate": poll.poll_setting.stayTunedTemplate || 'spectrum',
+      pollId: +poll.id,
+      type: poll.type,
+      userId: +userData.id,
+      questions: [],
+      isActive: !!makePollActive,
+      stopTimeStamp: poll.stopDate ? (new Date(poll.stopDate)).getTime() : 0,
+      templateName: poll.poll_setting.WEBTemplateName || 'nextGen',
+      templateType: poll.poll_setting.WEBTemplateType || 'list',
+      backgroundName: poll.poll_setting.WEBBackgroundURI || '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
+      headerImageURI: poll.poll_setting.WEBHeaderImageURI || null,
+      fontId: poll.poll_setting.fontId || 'Open Sans',
+      questionTextColor: poll.poll_setting.questionTextColor || '#FFFFFF',
+      answerBackgroundColor: poll.poll_setting.answerBackgroundColor || '#FFFFFF',
+      answerTextColor: poll.poll_setting.answerTextColor || '#FFFFFF',
+      cornerStyle: poll.poll_setting.cornerStyle || 'round',
+      isHorizontal: poll.poll_setting.WEBIsHorizontal || false,
+      multiSelect: poll.poll_setting.WEBMultiSelect || false,
+      fontProvider: poll.poll_setting.fontProvider || 'google',
+      onPollClosing: poll.poll_setting.WEBOnPollClosing || 'tuned',
+      stayTunedTemplate: poll.poll_setting.stayTunedTemplate || 'spectrum',
       stayTunedBackground: poll.poll_setting.stayTunedBackground || null,
-      "preloaderEnabled": true,
-      "votingEnabled": poll.poll_setting.WEBVotingWidget || true,
-      "storyLinkURL": poll.poll_setting.WEBStoryLinkURL || false,
-      "storyLinkText": poll.poll_setting.WEBStoryLinkText || false,
-      "storyLinkImage": poll.poll_setting.WEBStoryLinkImage || false,
-      "nextLinkButtonTitle": poll.poll_setting.WEBNextLinkButtonTitle || false,
-      "nextPollId": poll.poll_setting.WEBNextPollId || null,
-      "nextType": poll.poll_setting.WEBNextType || 'none',
-      "resultsEnabled": poll.poll_setting.WEBResultsEnabled,
-      "showCorrectOption": poll.poll_setting.WEBShowCorrectOption,
-      "correctOptionId": poll.poll_setting.WEBCorrectOptionId || null,
-      "correctAnswerText": poll.poll_setting.WEBCorrectAnswerText || null,
-      "correctOptionPoints": poll.poll_setting.WEBCorrectOptionPoints || false,
-      "callToActionText": poll.poll_setting.WEBCallToActionText || '',
-      "callToActionSelectedBackground": poll.poll_setting.WEBCallToActionSelectedBackground || '',
-      "resultsPageText": poll.poll_setting.WEBResultPageText || false,
-      "scheduled": !!poll.poll_setting.scheduled,
-      "scheduledStart": poll.poll_setting.scheduledStart && poll.poll_setting.scheduledStart.toGMTString() || false,
-      "scheduledStop": poll.poll_setting.scheduledStop && poll.poll_setting.scheduledStop.toGMTString() || false,
-      "generalLimit": poll.poll_setting.generalLimit || -1,
-      "generalLimitPeriod": poll.poll_setting.generalLimitPeriod || 'year',
-      "keywordsEnabled": poll.poll_setting.keywordsEnabled,
-      "lastModifiedDate": new Date().getTime()
+      preloaderEnabled: true,
+      votingEnabled: poll.poll_setting.WEBVotingWidget || true,
+      storyLinkURL: poll.poll_setting.WEBStoryLinkURL || false,
+      storyLinkText: poll.poll_setting.WEBStoryLinkText || false,
+      storyLinkImage: poll.poll_setting.WEBStoryLinkImage || false,
+      nextLinkButtonTitle: poll.poll_setting.WEBNextLinkButtonTitle || false,
+      nextPollId: poll.poll_setting.WEBNextPollId || null,
+      nextType: poll.poll_setting.WEBNextType || 'none',
+      resultsEnabled: poll.poll_setting.WEBResultsEnabled,
+      showCorrectOption: poll.poll_setting.WEBShowCorrectOption,
+      canSkip: poll.poll_setting.WEBCanSkip,
+      timeLimit: poll.poll_setting.WEBTimeLimit || -1,
+      correctOptionId: poll.poll_setting.WEBCorrectOptionId || null,
+      correctAnswerText: poll.poll_setting.WEBCorrectAnswerText || null,
+      correctOptionPoints: poll.poll_setting.WEBCorrectOptionPoints || false,
+      callToActionText: poll.poll_setting.WEBCallToActionText || '',
+      callToActionSelectedBackground: poll.poll_setting.WEBCallToActionSelectedBackground || '',
+      resultsPageText: poll.poll_setting.WEBResultPageText || false,
+      scheduled: !!poll.poll_setting.scheduled,
+      scheduledStart: poll.poll_setting.scheduledStart && poll.poll_setting.scheduledStart.toGMTString() || false,
+      scheduledStop: poll.poll_setting.scheduledStop && poll.poll_setting.scheduledStop.toGMTString() || false,
+      generalLimit: poll.poll_setting.generalLimit || -1,
+      generalLimitPeriod: poll.poll_setting.generalLimitPeriod || 'year',
+      keywordsEnabled: poll.poll_setting.keywordsEnabled,
+      product: poll.poll_setting.product,
+      lastModifiedDate: new Date().getTime()
     },
-    "TableName": 'web-poll'
+    'TableName': 'web-poll'
   };
 
   poll.poll_questions.forEach((rawQuestionData) => {
@@ -176,9 +178,9 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
 
 const removeWebPollFromDDB = async (poll) =>
   await connection.delete({
-    TableName: "web-poll",
+    TableName: 'web-poll',
     Key: {
-      "pollId": +poll.id
+      'pollId': +poll.id
     }
   }).promise();
 
@@ -210,28 +212,28 @@ const getUserInfo = async (id) =>
 
 const editPollAttributes = async (poll) =>
   await connection.update({
-    TableName: "poll",
+    TableName: 'poll',
     Key: {
       pollId: poll.id
     },
-    UpdateExpression: "set generalLimit = :generalLimit, generalLimitPeriod = :generalLimitPeriod, textReply = :textReply",
+    UpdateExpression: 'set generalLimit = :generalLimit, generalLimitPeriod = :generalLimitPeriod, textReply = :textReply',
     ExpressionAttributeValues: {
-      ":generalLimit": poll.poll_setting.generalLimit,
-      ":generalLimitPeriod": poll.poll_setting.generalLimitPeriod,
-      ":textReply": poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com'
+      ':generalLimit': poll.poll_setting.generalLimit,
+      ':generalLimitPeriod': poll.poll_setting.generalLimitPeriod,
+      ':textReply': poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com'
     },
-    ReturnValues: "ALL_NEW"
+    ReturnValues: 'ALL_NEW'
   }).promise();
 
 const editPollCorrectOptionPoints = async (poll) =>
   await connection.update({
-    TableName: "option-points",
+    TableName: 'option-points',
     Key: {
       optionId: +poll.poll_setting.WEBCorrectOptionId
     },
-    UpdateExpression: "set points = :points",
+    UpdateExpression: 'set points = :points',
     ExpressionAttributeValues: {
-      ":points": +poll.poll_setting.WEBCorrectOptionPoints
+      ':points': +poll.poll_setting.WEBCorrectOptionPoints
     }
   }).promise();
 
@@ -241,26 +243,25 @@ const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
       WEBCorrectOptionId,
       WEBCorrectOptionPoints
     } = poll.poll_setting;
-    const requests = poll.poll_questions[0].poll_options.map((option) => {
-      if (+option.id !== +WEBCorrectOptionId) {
-        return ({
+    const requests = poll.poll_questions[0].poll_options.map((option) =>
+      +option.id !== +WEBCorrectOptionId ?
+        ({
           DeleteRequest: {
             Key: {
               optionId: option.id
             }
           }
-        });
-      } else {
-        return ({
+        }) :
+        ({
           PutRequest: {
             Item: {
               optionId: +WEBCorrectOptionId,
               points: +WEBCorrectOptionPoints,
+              pollId: poll.id
             }
           }
-        });
-      }
-    });
+        })
+    );
     await connection.batchWrite({
       RequestItems: {
         'option-points': requests
@@ -286,7 +287,7 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) =>
     await userInfoDDBLib.setLastActiveTemplate({
       userId: userData.id,
       pollId: poll.id,
-      templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+      templateName: (poll.poll_setting || {}).WEBTemplateName || 'nextGen'
     });
   })
   .then(async () =>
@@ -343,7 +344,7 @@ const insertData = async ({ poll, userData, makePollActive, isNew }) => {
       await userInfoDDBLib.setLastActiveTemplate({
         userId: userData.id,
         pollId: poll.id,
-        templateName: (poll.poll_setting || {}).WEBTemplateName || 'general'
+        templateName: (poll.poll_setting || {}).WEBTemplateName || 'nextGen'
       });
     } else {
       await removeWebPollFromDDB(poll);

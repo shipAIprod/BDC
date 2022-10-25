@@ -39,65 +39,93 @@ export const pollQuestion = async ({ pollId, question }) => {
   }
 };
 
+const getOptionsByQuestionId = async (questionId) => {
+  try {
+    return await PollOption.findAll({
+      where: {
+        questionId
+      },
+    });
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'POLL_OPTIONS_BY_QUESTION_ID',
+      statusCode: 500
+    });
+  }
+};
+
 export const pollSettings = async (data) => {
   try {
-    const { pollId, sources, textReply, WEB = {}} = data;
+    const { pollId, type, questionId, sources, textReply, WEB = {}} = data;
 
-    return await PollSetting
-      .build({
-        pollId,
-        cmsEnabled: !!sources.CMS,
-        scheduled: data.scheduled,
-        scheduledStart: data.scheduledStart,
-        scheduledStop: data.scheduledStop,
-        fbPollingType: data.FB && data.FB.type,
-        fbPage: data.FB && data.FB.page && data.FB.page,
-        fbPostId: data.FB && data.FB.postId,
-        twitterEnabled: !!sources.TW,
-        facebookEnabled: !!sources.FB,
-        WEBVotingEnabled: !!sources.WEB,
-        anonymousVoting: data.anonymousVoting,
-        profanityFilterEnabled: data.profanityFilterEnabled,
-        generalLimit: data.voteLimit,
-        generalLimitPeriod: data.voteLimitPeriod,
-        smsEnabled: !!sources.SMS,
-        textReply,
-        WEBTemplateName: WEB.selectedTemplate,
-        WEBBackgroundURI: WEB.selectedBackground,
-        WEBWidgetVoting: WEB.widgetVoting,
-        WEBStoryLinkURL: WEB.storyLinkURL,
-        WEBStoryLinkText: WEB.storyLinkText,
-        WEBStoryLinkImage: WEB.storyLinkImage,
-        WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
-        WEBHeaderImageURI: WEB.selectedHeaderImage,
-        WEBNextPollId: WEB.nextPollId,
-        WEBNextType: WEB.nextType,
-        fontId: WEB.fontId,
-        fontProvider: WEB.fontProvider,
-        questionTextColor: WEB.questionTextColor,
-        answerBackgroundColor: WEB.answerBackgroundColor,
-        answerTextColor: WEB.answerTextColor,
-        cornerStyle: WEB.cornerStyle,
-        WEBIsHorizontal: WEB.isHorizontal,
-        WEBMultiSelect: WEB.multiSelect,
-        WEBResultsEnabled: WEB.resultsEnabled,
-        WEBShowCorrectOption: WEB.showCorrectOption,
-        WEBCorrectOptionId: WEB.correctOptionId,
-        WEBCorrectAnswerText: WEB.correctAnswerText,
-        WEBCorrectOptionPoints: WEB.correctOptionPoints,
-        WEBResultPageText: WEB.resultPageText,
-        WEBOnPollClosing: WEB.onPollClosing,
-        stayTunedTemplate: WEB.stayTunedTemplate,
-        stayTunedBackground: WEB.stayTunedBackground,
-        WEBCallToActionText: WEB.callToActionText,
-        WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
-        TWText: data.TW && data.TW.TWText,
-        TWImage: data.TW && data.TW.TWImage,
-        TWPollType: data.TW && data.TW.TWPollType,
-        TWPostId: data.TW && data.TW.TWPostId,
-        keywordsEnabled: data.keywordsEnabled
-      })
-      .save();
+    if (type === 'poll' && WEB.correctAnswerText) {
+      const correctOption = (await getOptionsByQuestionId(questionId))
+        .find(({ optionText }) =>
+          optionText.toLowerCase().includes(WEB.correctAnswerText.toLowerCase())
+        );
+      if (correctOption) {
+        WEB.correctOptionId = correctOption.id;
+      }
+    }
+
+    return await PollSetting.build({
+      pollId,
+      cmsEnabled: !!sources.CMS,
+      scheduled: data.scheduled,
+      scheduledStart: data.scheduledStart,
+      scheduledStop: data.scheduledStop,
+      fbPollingType: data.FB && data.FB.type,
+      fbPage: data.FB && data.FB.page && data.FB.page,
+      fbPostId: data.FB && data.FB.postId,
+      twitterEnabled: !!sources.TW,
+      facebookEnabled: !!sources.FB,
+      WEBVotingEnabled: !!sources.WEB,
+      anonymousVoting: data.anonymousVoting,
+      profanityFilterEnabled: data.profanityFilterEnabled,
+      generalLimit: data.voteLimit,
+      generalLimitPeriod: data.voteLimitPeriod,
+      smsEnabled: !!sources.SMS,
+      textReply,
+      WEBTemplateName: WEB.selectedTemplate,
+      WEBBackgroundURI: WEB.selectedBackground,
+      WEBWidgetVoting: WEB.widgetVoting,
+      WEBStoryLinkURL: WEB.storyLinkURL,
+      WEBStoryLinkText: WEB.storyLinkText,
+      WEBStoryLinkImage: WEB.storyLinkImage,
+      WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
+      WEBHeaderImageURI: WEB.selectedHeaderImage,
+      WEBNextPollId: WEB.nextPollId,
+      WEBNextType: WEB.nextType,
+      fontId: WEB.fontId,
+      fontProvider: WEB.fontProvider,
+      questionTextColor: WEB.questionTextColor,
+      answerBackgroundColor: WEB.answerBackgroundColor,
+      answerTextColor: WEB.answerTextColor,
+      cornerStyle: WEB.cornerStyle,
+      WEBIsHorizontal: WEB.isHorizontal,
+      WEBMultiSelect: WEB.multiSelect,
+      WEBResultsEnabled: WEB.resultsEnabled,
+      WEBShowCorrectOption: WEB.showCorrectOption,
+      WEBCanSkip: WEB.canSkip,
+      WEBTimeLimit: WEB.timeLimit || -1,
+      WEBCorrectOptionId: WEB.correctOptionId,
+      WEBCorrectAnswerText: WEB.correctAnswerText,
+      WEBCorrectOptionPoints: WEB.correctOptionPoints,
+      WEBResultPageText: WEB.resultPageText,
+      WEBOnPollClosing: WEB.onPollClosing,
+      stayTunedTemplate: WEB.stayTunedTemplate,
+      stayTunedBackground: WEB.stayTunedBackground,
+      WEBCallToActionText: WEB.callToActionText,
+      WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
+      TWText: data.TW && data.TW.TWText,
+      TWImage: data.TW && data.TW.TWImage,
+      TWPollType: data.TW && data.TW.TWPollType,
+      TWPostId: data.TW && data.TW.TWPostId,
+      keywordsEnabled: data.keywordsEnabled,
+      product: data.product || 'engage'
+    })
+    .save();
   } catch (err) {
     throw new BallotError({ id: 'INSERT_POLL_SETTINGS', message: err });
   }

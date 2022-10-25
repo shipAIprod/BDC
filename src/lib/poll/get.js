@@ -59,6 +59,8 @@ import ddb from '../../modules/DDBConnection';
  * @property {string} WEBNextType
  * @property {bool} WEBResultsEnabled
  * @property {bool} WEBShowCorrectOption
+ * @property {bool} WEBCanSkip
+ * @property {bool} WEBTimeLimit
  * @property {number} WEBCorrectOptionId
  * @property {string} WEBCorrectAnswerText
  * @property {number} WEBCorrectOptionPoints
@@ -336,11 +338,14 @@ const getVotePercentages = async (pollId) => {
   }
 };
 
-export const paginatedList = async ({ userId, page, limit, filter, question }) => {
+export const paginatedList = async ({ userId, product, page, limit, filter, question }) => {
   try {
     const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
     limit = limit && parseInt(limit) || 10;
-    const pollSettingsWhere = { id: { [Op.gt]: 0 } };
+    const pollSettingsWhere = {
+      id: { [Op.gt]: 0 },
+      product
+    };
     if (filter) {
       const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
       for (let i = 0; i < filter.length; i++) {
@@ -559,18 +564,6 @@ export const byPollByQuestionAndUserId = async (question, userId) => {
     });
   } catch (err) {
     throw new BallotError({ id: 'BY_QUESTION_AND_USER_ID', message: err });
-  }
-};
-
-export const optionsByQuestionId = async (questionId) => {
-  try {
-    return await PollOption.findAll({
-      where: {
-        questionId
-      },
-    });
-  } catch (err) {
-    throw new BallotError({ id: 'POLL_OPTIONS_BY_QUESTION_ID', message: err });
   }
 };
 

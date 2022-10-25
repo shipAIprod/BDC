@@ -5,10 +5,11 @@ import * as Sentry from '@sentry/node';
 let server = null;
 let rooms = {};
 const supportedResourceTypes = {
+  '/pollGroup': ['change'],
   '/poll': ['newActive', 'change', 'results', 'feedback'],
   '/OATemplate': ['newActive'],
   '/ACEPoll': ['roomName', 'noAccount', 'newActive', 'stopped', 'activate', 'results'],
-  '/user': ['feedback', 'chatChannel', 'resetChatMessages', 'chatUser', 'chatSettings', 'stream']
+  '/user': ['feedback', 'chatChannel', 'resetChatMessages', 'chatUser', 'chatSettings', 'stream', 'pollGroup']
 };
 
 function logger(message) {

@@ -4,12 +4,16 @@
     'style-square': cornerStyle === 'square',
     fontLoaded
   }">
-    <button :style="{ fontFamily: fontFamilyCSS }" @click="followNextLink">{{WEBNextLinkButtonTitle}}</button>
+    <button :style="{ fontFamily: fontFamilyCSS }" 
+      @click="followNextLink"
+      v-if="!isNextPollLoading"
+    >{{buttonTitle}}
+    </button>
   </section>
 </template>
 
 <script>
-import { mapState, mapGetters } from 'vuex';
+import { mapState, mapGetters, mapActions } from 'vuex';
 
 export default {
   name: 'NextButton',
@@ -24,13 +28,30 @@ export default {
     ...mapGetters('poll', [
       'fontFamilyCSS',
       'nextLink'
-    ])
+    ]),
+    ...mapGetters('pollGroup', [
+      'hasNextPoll',
+      'pollGroupModeActive',
+      'isNextPollLoading'
+    ]),
+    buttonTitle() {
+      return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'Finish') || this.WEBNextLinkButtonTitle;
+    }
   },
   methods: {
+    ...mapActions('pollGroup', [
+      'nextPoll'
+    ]),
+    ...mapActions('voter', [
+      'switchView'
+    ]),
     followNextLink(e) {
       e.preventDefault();
-      console.log('this.nextLink', this.nextLink);
-      window.location.href = this.nextLink;
+      if (this.pollGroupModeActive) {
+        this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
+      } else {
+        window.location.href = this.nextLink;
+      }
     }
   }
 }

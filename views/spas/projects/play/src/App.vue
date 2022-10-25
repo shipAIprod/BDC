@@ -1,5 +1,6 @@
 <template>
-  <section :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
+  <section
+    :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
     <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
@@ -7,9 +8,12 @@
       <NavHeader v-if="headerEnabled" />
     </transition>
     <SignUp v-if="view === 'signup'" />
-    <Leaderboard v-if="view === 'leaderboard'" />
+    <Congratulations v-if="view === 'congratulations' && pollGroupModeActive" />
+    <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled && isGamificationEnabled" />
+    <Summary v-if="view === 'summary'" />
+    <PollGroups v-if="view === 'pollGroups'" />
     <Winner v-if="view === 'winner'" />
-    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view)">
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -19,7 +23,7 @@
         You have already voted!
       </div>
       <transition name="block-1">
-        <Timer v-if="loaded && showTimer || showThankYou" />
+        <Timer v-if="loaded && showTimer || showThankYou"  />
       </transition>
       <transition name="block-2">
         <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
@@ -27,15 +31,15 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll'" />
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
       </transition>
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
-      <StayTuned v-if="stayTunedVisible" />
     </div>
+    <StayTuned v-if="stayTunedVisible && loaded" />
     <notifications group="general" position="top right" />
   </section>
 </template>
@@ -60,10 +64,13 @@ import PoweredBy from './components/PoweredBy';
 import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
+import Summary from './components/Summary';
 import Winner from './components/Winner';
+import PollGroups from './components/PollGroups';
 import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
+import Congratulations from './components/Congratulations';
 
 export default {
   name: 'App',
@@ -80,8 +87,11 @@ export default {
     Feedback,
     AuthHeader,
     Leaderboard,
+    Summary,
+    PollGroups,
     Winner,
     OptionActionModal,
+    Congratulations,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
     SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp')
   },
@@ -90,7 +100,8 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
-      return (this.isVoteable && !this.loaded) || (!this.isVoteable && this.WEBOnPollClosing === 'tuned');
+      return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
+        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.isGamificationEnabled);
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -119,7 +130,9 @@ export default {
       'trustedDomains',
       'pollSettingsLink',
       'captchaEnabled',
-      'voteLimitReached'
+      'voteLimitReached',
+      'previewData',
+      'pollGroupId'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -128,7 +141,11 @@ export default {
       'showAuthHeader',
       'view',
       'showTimer',
-      'externalToken'
+      'externalToken',
+      'gamePollGroups',
+      'gamePollGroupIds',
+      'leaderboardEnabled',
+      'scoring'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -142,7 +159,8 @@ export default {
       'isDynamicLink',
       'headerEnabled',
       'pollType',
-      'isFeedbackPoll'
+      'isFeedbackPoll',
+      'isPollGroupMode'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -150,6 +168,10 @@ export default {
     ...mapGetters('voter', [
       'isGamificationEnabled',
       'checkAuthentication'
+    ]),
+    ...mapGetters('pollGroup', [
+      'pollGroupModeActive',
+      'isNextPollLoading'
     ])
   },
   watch: {
@@ -188,12 +210,31 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        window.location.href = `${process.env.VUE_APP_API_URL}/s/play${window.location.pathname}${searchParams}`;
+        if (this.isActive) {
+          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
+        }
+
       }
     },
     async checkAuthentication(isAuthenticated) {
       try {
-        isAuthenticated && (await this.init());
+        console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
+        if (isAuthenticated) {
+          if (this.isGamificationEnabled) {
+            if (this.pollGroupId) {
+              const group = await this.getPollGroup(this.pollGroupId);
+              this.setPollGroup(group);
+              await this.nextPoll();
+            } else if (this.gamePollGroupIds.length > 0) {
+              await this.getAllPollGroups();
+              if (this.isPollGroupMode) {
+                this.switchView('pollGroups');
+              }
+            }
+          } else {
+            await this.init();
+          }
+        }
       } catch (e) {
         this.$notify({
           group: 'general',
@@ -202,6 +243,8 @@ export default {
           text: 'Failed to load the poll',
           duration: -1
         });
+        this.logout();
+        this.switchView('signup');
       }
     }
   },
@@ -213,6 +256,7 @@ export default {
       'getGroup',
       'loadTrustedDomains',
       'loadTemplateVariables',
+      'getAccountParameters',
       'checkVoteLimit'
     ]),
     ...mapMutations('poll', [
@@ -224,15 +268,27 @@ export default {
       'loadHashSettings',
       'loadHashSettingsView',
       'getExternalToken',
+      'getQueryToken',
       'loginByToken',
-      'loginVeevUser'
+      'loginVeevUser',
+      'getGameSettings',
+      'getAllPollGroups',
+      'getPollGroup',
+      'logout'
+    ]),
+    ...mapActions('pollGroup', [
+      'nextPoll'
     ]),
     ...mapMutations('voter', [
       'setHashSettings',
       'setStartTime',
       'setAuthorizationToken',
       'setVoterId',
-      'setAuthType'
+      'setAuthType',
+      'setGamePollGroups'
+    ]),
+    ...mapMutations('pollGroup', [
+      'setPollGroup'
     ]),
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
@@ -319,9 +375,9 @@ export default {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
 
-    const splitAccountName = window.location.pathname.split('/');
-    this.setAccountName(splitAccountName[splitAccountName.length - 1]);
+    this.getAccountParameters();
     await this.loadTemplateVariables();
+    !(this.previewData || {}).poll_setting && await this.getGameSettings();
     this.captchaEnabled && Vue.use(VueReCaptcha, {
       siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
     });
@@ -331,7 +387,10 @@ export default {
       if (this.group === 'veev') {
         await this.loginVeevUser();
       } else {
-        this.getExternalToken();
+        if (await this.getQueryToken()) {
+          location.href = `${location.protocol}//${location.host}${location.pathname}`;
+        }
+        await this.getExternalToken();
         this.externalToken ?
         this.loginByToken() :
         this.switchView('signup');
@@ -339,6 +398,13 @@ export default {
       return;
     }
     if (this.isGamificationEnabled) {
+      if (this.gamePollGroupIds.length > 0) {
+        this.loadFont({
+          id: this.fontId,
+          provider: this.fontProvider
+        });
+        return;
+      }
       await this.loadTrustedDomains();
       addEventListener('message', (e) => this.postMessageListener(e), false);
     }

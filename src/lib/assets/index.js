@@ -5,6 +5,7 @@ import Asset from '../../models/asset';
 import UserAsset from '../../models/user_asset';
 import User from '../../models/user';
 import Group from '../../models/group';
+import * as userInfoLib from '../userInfo';
 import BallotError from '../errors/BallotError';
 
 const bucketsByType = {
@@ -13,7 +14,9 @@ const bucketsByType = {
   logo: 'ballot-upload',
   'stay-tuned': 'static.excitem.com',
   background: 'static.excitem.com',
-  headerImage: 'static.excitem.com'
+  headerImage: 'static.excitem.com',
+  gameLogo: 'static.excitem.com',
+  badgeImage: 'ballot-upload'
 };
 
 const s3 = new AWS.S3();
@@ -70,20 +73,6 @@ export const getGroupBackgrounds = (groupIds) =>
     }],
     raw: true
   });
-
-export const getUserStayTunedBackgrounds = (userId) =>
-  Asset.findAll({
-    where: { type: 'stay-tuned' },
-    include: [{
-      model: User,
-      where: { userId }
-    }],
-    raw: true
-  })
-    .then((list) => list.map((bg) => {
-      const { hidden, id, label, type, uri } = bg;
-      return { hidden, id, label, type, uri, owner: 'user', value: label };
-    }));
 
 /**
  * Get asset by id
@@ -161,23 +150,30 @@ export const removeAssetFromBucket = (key, assetType) =>
     Bucket: getBucketByAssetType(assetType)
   }).promise();
 
-export const getUserHeaderImages = async (userId) => {
+export const getUserImagesByType = async ({ userId, type }) => {
   try {
     const assets = await Asset.findAll({
-      where: { type: 'headerImage' },
+      where: {
+        type
+      },
       include: [{
         model: User,
-        where: { userId }
+        where: {
+          userId
+        }
       }],
       raw: true
     });
+    const {
+      [type]: assetUri
+    } = await userInfoLib.get(userId);
     return assets.map(({ hidden, id, label, type, uri }) =>
-      ({ hidden, id, label, type, uri, owner: 'user', value: label })
+      ({ hidden, id, label, type, uri, selected: uri === assetUri, owner: 'user', value: label })
     );
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_USER_HEADER_IMAGES',
+      id: `GET_USER_IMAGES_${type.toUpperCase()}`,
       statusCode: 500
     });
   }

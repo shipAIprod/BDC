@@ -25,6 +25,7 @@ import BallotError from '../../lib/errors/BallotError';
 export const checkInputParams = (req, res, next) => {
   try {
     const { firstParam, secondParam, thirdParam } = req.params;
+
     if (!Number.isNaN(Number(firstParam))) {
       // Static link -> /play/:pollId
       req.pollId = Number(firstParam);
@@ -63,6 +64,9 @@ export const checkInputParams = (req, res, next) => {
         ) {
           req.playState = 'custom';
           req.templateName = customTemplates.play[req.accountName][secondParam];
+        } else if (secondParam.toLowerCase().trim() === 'pollgroup') {
+          req.accountName = firstParam;
+          req.playState = 'dynamic';
         } else {
           return res.sendStatus(404);
         }
@@ -97,7 +101,7 @@ export const prepViewModel = (req, res, next) => {
       accountName: req.accountName,
       dynamicLink: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}play/${req.accountName}${introString}`,
       activeLinkParams: `${activeLinkParams}`,
-      gamify: req.gamify,
+      gamify: req.gamify.enabled,
       recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
       captchaEnabled: get(req, 'user.user_setting.captchaEnabled', false),
     });
@@ -109,11 +113,9 @@ export const prepViewModel = (req, res, next) => {
 
 export const loadPlayView = (req, res, next) => {
   try {
-    if (req.gamify.enabled) {
-      req.viewModel.gamificationLinks = templateLib.getGamificationLinks(
-        req.accountName
-      );
-    }
+    req.viewModel.gamificationLinks = templateLib.getGamificationLinks(
+      req.accountName
+    );
 
     switch (req.playState) {
       case 'preview':
@@ -161,6 +163,9 @@ export const loadData = async (req, res, next) => {
           : `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/${req.pollId}/templateName`,
       audienceQaEnabled: false,
       audienceQaLink: false,
+      gamificationLinks: templateLib.getGamificationLinks(
+        req.accountName
+      ),
       previewData: JSON.stringify({})
     });
 
@@ -175,7 +180,7 @@ export const loadData = async (req, res, next) => {
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
     req.viewModel.lastWebPollId = lastWebPollId;
-    res.json({ 
+    res.json({
       ...req.viewModel,
       templateLinks: JSON.parse(req.viewModel.templateLinks)
     });
@@ -228,6 +233,7 @@ export const routeByEventCode = async (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadForgotPasswordTemplate = (req, res, next) => {
   try {
     if (!req.gamify.enabled) {
@@ -243,6 +249,7 @@ const loadForgotPasswordTemplate = (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadResetPasswordTemplate = (req, res, next) => {
   try {
     if (!req.gamify.enabled) {
@@ -259,6 +266,7 @@ const loadResetPasswordTemplate = (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadLoginTemplate = (req, res, next) => {
   try {
     if (!req.gamify.enabled) {
@@ -286,6 +294,7 @@ const loadLoginTemplate = (req, res, next) => {
   }
 };
 
+// @todo: defunct
 const loadLeaderboardTemplate = (req, res, next) => {
   try {
     if (!req.gamify.leaderboardEnabled) {
@@ -436,7 +445,7 @@ const loadPlayTemplate = async (req, res, next) => {
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
     if (
-      templateName === 'nextGen' && 
+      templateName === 'nextGen' &&
       process.env.CDN_ORIGIN.includes(req.get('host'))
     ) {
       const queryIndex = req.originalUrl.indexOf('?');

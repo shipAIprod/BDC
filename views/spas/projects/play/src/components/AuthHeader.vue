@@ -1,23 +1,10 @@
 <template>
-  <div class="header play-user-name">
-    <div class="header-inner">
-      <span class="header-name">
-        Hi <span class="user-name">{{name}}</span>
-      </span>
-      <span class="header-score">
-        <a v-if="view === 'poll'" @click="switchView('leaderboard')">
-          <span>Show Leaderboard</span>
-        </a>
-        <a v-if="view === 'leaderboard'" @click="switchView('poll')">
-          <span>Show Poll</span>
-        </a>
-      </span>
-      <span class="header-logout">
-        <a href="#" @click="logout()">
-          <span>Logout</span>
-        </a>
-      </span>
-    </div>
+  <div class="swpoll-userbar">
+    <p>Hi, {{name || 'Anonymous'}}</p>
+<!--    <a v-if="view === 'poll' && leaderboardEnabled" @click="switchView('leaderboard')">-->
+<!--      <span>Show Leaderboard</span>-->
+<!--    </a>-->
+    <a href="#" @click.prevent="logout()">Logout</a>
   </div>
 </template>
 
@@ -34,7 +21,8 @@ export default {
   computed: {
     ...mapState('voter', [
       'name',
-      'view'
+      'view',
+      'leaderboardEnabled'
     ])
 
   },
@@ -48,24 +36,25 @@ export default {
 </script>
 
 <style scoped lang="scss">
- .header {
+ .swpoll-userbar {
    z-index: 10;
-   position: fixed;
-   right: 0;
-   .header-inner {
-     float: right;
-     padding: 15px;
-     .header-score,
-     .header-logout,
-     .header-name {
-       padding: 10px;
-     }
-     .user-name {
-       font-style: italic;
-     }
+   display: flex;
+   column-gap: 16px;
+   justify-content: space-between;
+   padding: 6px 8px;
+   p {
+     margin: 0;
+     opacity: .5;
    }
    a {
-     cursor: pointer;
+     color: var(--text-color);
+     opacity: .5;
+     transition: .2s;
+     text-decoration: underline;
+     &:hover {
+       opacity: 1;
+       text-decoration: none;
+     }
    }
  }
 </style>

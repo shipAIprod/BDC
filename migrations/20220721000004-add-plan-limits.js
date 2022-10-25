@@ -14,12 +14,6 @@ module.exports = {
       }
     });
 
-    const chatLitePlanLimits = await queryInterface.select('', 'plan_limits', {
-      where: {
-        tierId: chatLitePlanTier[0].id
-      }
-    });
-
     const chatLitePlan = await queryInterface.select('', 'plans', {
       where: {
         tierId: chatLitePlanTier[0].id
@@ -29,6 +23,12 @@ module.exports = {
     const chatPlusPlan = await queryInterface.select('', 'plans', {
       where: {
         tierId: chatPlusTier[0].id
+      }
+    });
+
+    const chatLitePlanLimits = await queryInterface.select('', 'plan_limits', {
+      where: {
+        planId: chatLitePlan[0].id
       }
     });
 

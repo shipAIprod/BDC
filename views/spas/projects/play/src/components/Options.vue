@@ -49,7 +49,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="votingComplete && WEBNextType === 'poll'" />
+      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip)" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -91,18 +91,26 @@ export default {
       'answerTextColor',
       'answerBackgroundColor',
       'WEBStoryLinkURL',
-      'voteLimitReached'
+      'voteLimitReached',
+      'WEBCanSkip'
     ]),
     ...mapState('voter', [
-      'authType',
-      'view'
+      'view',
+      'leaderboardEnabled'
     ]),
     ...mapGetters('poll', [
       'isVoteable',
       'showMultiVote',
       'selectedMaxOptions',
       'captchaEnabled'
-    ])
+    ]),
+    ...mapGetters('pollGroup', [
+      'pollGroupModeActive',
+      'hasNextPoll'
+    ]),
+    hasLeaderBoard() {
+      return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
+    }
   },
   methods: {
     ...mapMutations('poll', [
