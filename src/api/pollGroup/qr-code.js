@@ -1,7 +1,4 @@
-import { promisify } from 'util';
-import * as QRCode from 'qrcode';
-
-const getBase64QRCode = promisify(QRCode.toDataURL);
+import { urlToQRCode } from '../../lib/qr';
 
 export const getQRCode = async (req, res, next) => {
   try {
@@ -10,7 +7,7 @@ export const getQRCode = async (req, res, next) => {
         link
       }
     } = req;
-    const qrCode = await getBase64QRCode(link);
+    const qrCode = await urlToQRCode(link);
     res.send({ img: qrCode });
   } catch (err) {
     next(err);
