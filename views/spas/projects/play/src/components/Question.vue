@@ -1,7 +1,10 @@
 <template>
   <section :class="{ fontLoaded }">
     <h2 :style="{ color: questionTextColor }">{{ question }}</h2>
-    <h3 class="description" :style="{ color: questionTextColor }">{{ description }}</h3>
+    <h3 v-if="description"
+      class="description" :style="{ color: questionTextColor }">
+      {{ description }}
+    </h3>
   </section>
 </template>
 
