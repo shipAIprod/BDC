@@ -133,6 +133,395 @@
   <div class="loader-wrapper">
     <div class="loader"></div>
   </div>
+  <script>
+    var gamification = (function($) {
+      'use strict';
+      var links = <%- JSON.stringify(gamificationLinks) %>,
+          settings = true,
+          dynamicLink = '<%- dynamicLink %>',
+          accountName = '<%- accountName %>';
+      var samePageLogin = false;
+      var authState = null;
+
+      /*
+      @todo: Use SecureRequest instead of $.ajax
+    */
+      function initialize(authStep) {
+        samePageLogin = authStep || false;
+        setupListeners();
+        checkForValidSession();
+        getUserVoteLink();
+      }
+
+      function setupListeners() {
+        $(document).ajaxError(function(event, request, settings) {
+          if (request.status === 401) {
+            logout();
+          }
+        });
+      }
+
+      function checkForValidSession() {
+        $('body').trigger('initAuth');
+        var token = GameToken.get();
+        var skippedAccounts = BrowserStorage.get('skipped_registration');
+        try {
+          skippedAccounts = JSON.parse(skippedAccounts) || [];
+        } catch (e) {
+          skippedAccounts = [];
+        }
+
+        if (skippedAccounts.indexOf(accountName) === -1) {
+          if (!token) {
+            return logout();
+          }
+          // Check token validity
+          getVoterInfo(function(err, data) {
+            if(!err) {
+              $('body').trigger('authComplete');
+              authState = 'success';
+            }
+          });
+        } else {
+          $('body').trigger('authAborted');
+          authState = 'aborted';
+        }
+      }
+
+      function refreshToken(refreshToken, cb) {
+        if (!links.refreshToken) {
+          return cb(true);
+        }
+        $.ajax({
+          url: links.refreshToken + refreshToken,
+          type: 'GET',
+          success: function(data) {
+            cb(null, data);
+          },
+          error: function(err) {
+            cb(true);
+          }
+        });
+      }
+
+      function getUserName(userId, authType, callback) {
+        var token = BrowserStorage.get('authorization_token'),
+                path = '';
+
+        if (!token || !links.voterInfo || !accountName || !authType || ['email', 'facebook'].indexOf(authType) === -1) {
+          return callback(true);
+        }
+        if (authType === 'email') {
+          path = 'e/';
+        } else {
+          path = 's/';
+        }
+        $.ajax({
+          url: links.voterInfo,
+          type: 'GET',
+          headers: {
+            'Authorization': token
+          },
+          data: { accountName: accountName },
+          success: function(data) {
+            if (data && (data.errorMessage || !data.name)) {
+              return callback(true);
+            }
+            BrowserStorage.set('voterName', data.name);
+            $('body').trigger('authComplete');
+            authState = 'success';
+            callback(null);
+          },
+          error: function(err) {
+            callback(true);
+          }
+        });
+      }
+      function saveUserInfo(data, authType, cb) {
+        BrowserStorage.set('userId', data.id);
+        BrowserStorage.set('authorization_token', data.authorization_token);
+        BrowserStorage.set('authType', authType);
+        updateSkippedAccounts(false);
+        getUserName(data.id, authType, cb);
+      }
+
+      function signIn(data, cb) {
+        var response;
+        var error;
+        $.ajax({
+          url: links.voterSignIn,
+          type: 'POST',
+          data: {
+            email: data.email,
+            password: data.password
+          }
+        })
+                .done(function(data) {
+                  response = data;
+                })
+                .fail(function(err) {
+                  error = err;
+                })
+                .complete(function() {
+                  cb(error, response);
+                });
+      }
+
+      function signUp(data, cb) {
+        var response;
+        var error;
+        $.ajax({
+          url: links.voterSignUp,
+          type: 'POST',
+          data: Object.assign(data, { accountName: accountName })
+        })
+                .done(function(data) {
+                  response = data;
+                })
+                .fail(function(err) {
+                  error = err;
+                })
+                .complete(function() {
+                  cb(error, response);
+                });
+      }
+      function forgotPassword(email, cb) {
+        var response;
+        var error;
+        $.ajax({
+          url: links.forgotPassword,
+          type: 'POST',
+          data: {
+            email: email,
+            endPointName: accountName,
+          },
+          success: function(data) {
+            response = data;
+          },
+          error: function(err) {
+            error = err;
+          },
+          complete: function() {
+            cb(error, response);
+          }
+        });
+      }
+
+      function resetPassword(input, cb) {
+        var error;
+        var response;
+        $.ajax({
+          url: links.resetPassword,
+          type: 'PUT',
+          data: {
+            password: input.password,
+            resetCode: input.resetCode,
+          },
+          success: function(data) {
+            response = data;
+          },
+          error: function(err) {
+            error = err;
+          },
+          complete: function() {
+            cb(error, response);
+          }
+        });
+      }
+      function updateSkippedAccounts(add) {
+        if(typeof add === 'undefined') {
+          add = true;
+        }
+        var skippedAccounts = JSON.parse(BrowserStorage.get('skipped_registration')) || [];
+
+        if (add) {
+          BrowserStorage.remove('authorization_token');
+          skippedAccounts.indexOf(accountName) === -1 && skippedAccounts.push(accountName);
+        } else {
+          skippedAccounts.indexOf(accountName) !== -1 && skippedAccounts.splice(skippedAccounts.indexOf(accountName), 1);
+        }
+
+        BrowserStorage.set('skipped_registration', JSON.stringify(skippedAccounts));
+      }
+
+      function getUserVoteLink() {
+        var authType = BrowserStorage.get('authType');
+        if (!links.userVoteLinkGenerator || !authType) return;
+        $.get(links.userVoteLinkGenerator + authType)
+                .done(function(data) {
+                  links.userVote = data.userVoteLink;
+                })
+                .fail(function(err) {
+                  //
+                });
+      }
+
+      function getVoterName() {
+        return BrowserStorage.get('voterName');
+      }
+
+      function userVote(data, cb) {
+        var haveCallback = typeof cb === 'function';
+        var token = GameToken.get();
+        if (!links.userVote || !data || !token) {
+          haveCallback && cb();
+          return;
+        }
+        var response;
+        var error;
+        $.ajax({
+          url: links.userVote,
+          type: 'POST',
+          data: JSON.stringify(data),
+          headers: {
+            'Authorization': token
+          },
+          success: function(data) {
+            response = data;
+            console.log('successfuly registered', data);
+          },
+          error: function(err) {
+            error = err;
+            console.log('error', err, err.status);
+          },
+          complete: function() {
+            haveCallback && cb(error, response);
+          }
+        });
+      }
+
+
+      function getVoterPolls(cb) {
+        var userId = BrowserStorage.get('userId'),
+                authType = BrowserStorage.get('authType'),
+                path = '',
+                token = GameToken.get();
+        if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !pollId) return cb(true);
+        if (authType === 'email') {
+          path = 'e/';
+        } else {
+          path = 's/';
+        }
+        $.ajax({
+          url: links.voterInfo + 'polls',
+          type: 'GET',
+          headers: {
+            'Authorization': token
+          },
+          success: function(data) {
+            cb(null, data);
+          },
+          error: function(err) {
+            cb(err);
+          }
+        });
+      }
+
+      function getVoterVotes(pollId, cb) {
+        var userId = BrowserStorage.get('userId'),
+                authType = BrowserStorage.get('authType'),
+                path = '',
+                token = GameToken.get();
+        if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !pollId) return cb(true);
+        if (authType === 'email') {
+          path = 'e/';
+        } else {
+          path = 's/';
+        }
+        $.ajax({
+          url: links.voterInfo + '/votes',
+          type: 'GET',
+          data: { pollId: pollId },
+          headers: {
+            'Authorization': token
+          },
+          success: function(data) {
+            cb(null, data);
+          },
+          error: function(err) {
+            cb(err);
+          }
+        });
+      }
+
+      function getVoterInfo(cb) {
+        var userId = BrowserStorage.get('userId'),
+                authType = BrowserStorage.get('authType'),
+                path = '',
+                token = GameToken.get();
+        if (!userId || !authType || ['email', 'facebook'].indexOf(authType) === -1 || !token || !links.voterInfo || !accountName) return cb(true);
+        if (authType === 'email') {
+          path = '/e/';
+        } else {
+          path = 's/';
+        }
+        $.ajax({
+          url: links.voterInfo,
+          type: 'GET',
+          data: { accountName: accountName },
+          headers: {
+            'Authorization': token
+          },
+          success: function(data) {
+            cb(null, data);
+          },
+          error: function(err) {
+            cb(err);
+          }
+        });
+      }
+
+      function getRankings(cb) {
+        if (!links.rankings) return cb(true);
+        $.get(links.rankings)
+                .done(function(rankings) {
+                  cb(null, rankings);
+                })
+                .fail(function(err) {
+                  cb(err);
+                });
+      }
+
+      function getLink(name) {
+        return links[name] || null;
+      }
+
+      function getAuthState() {
+        return authState;
+      }
+      function logout() {
+        BrowserStorage.remove('authorization_token');
+        BrowserStorage.remove('authType');
+        BrowserStorage.remove('userId');
+        BrowserStorage.remove('voterName');
+        $('body').trigger('authFailed');
+        authState = 'failed';
+        if(!samePageLogin) {
+          window.location.href = links.login;
+        }
+      }
+
+      return {
+        init: initialize,
+        getAuthState: getAuthState,
+        signIn: signIn,
+        signUp: signUp,
+        resetPassword: resetPassword,
+        forgotPassword: forgotPassword,
+        refreshToken: refreshToken,
+        saveUserInfo: saveUserInfo,
+        voterName: getVoterName,
+        userVote: userVote,
+        getVotes: getVoterVotes,
+        getPolls: getVoterPolls,
+        getRankings: getRankings,
+        getVoterInfo: getVoterInfo,
+        getLink: getLink,
+        logout: logout,
+      };
+    })(jQuery);
+
+  </script>
   <%- include('play/common'); %>
   <script src="static/js/lib/noty.min.js" type="text/javascript"></script>
   <script type="text/javascript" src="static/js/lib/fakerator.min.js"></script>

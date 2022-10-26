@@ -102,13 +102,13 @@ const rave = (function() {
   const setupListeners = function() {
     onAuthStateChange();
 
-    if(!gamification) {
+    /*if(!gamification) {
       return new Noty({
         type: 'error',
         theme: 'metroui',
         text: 'Gamification must be enabled to use this template'
       }).show();
-    }
+    }*/
     const authState = gamification.getAuthState();
     if(authState === 'success') {
       hideLoader();
