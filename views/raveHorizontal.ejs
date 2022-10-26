@@ -133,6 +133,7 @@
   <div class="loader-wrapper">
     <div class="loader"></div>
   </div>
+  <%- include('play/common'); %>
   <script>
     var gamification = (function($) {
       'use strict';
@@ -522,7 +523,7 @@
     })(jQuery);
 
   </script>
-  <%- include('play/common'); %>
+
   <script src="static/js/lib/noty.min.js" type="text/javascript"></script>
   <script type="text/javascript" src="static/js/lib/fakerator.min.js"></script>
   <script type="text/javascript" src="static/js/custom/rave.js<%- versionSuffix %>"></script>
