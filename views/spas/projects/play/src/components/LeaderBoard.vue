@@ -123,9 +123,7 @@ export default {
     },
     ...mapState('poll', [
       'group',
-      'accountName',
-      'basePath',
-      'wsOrigin'
+      'accountName'
     ]),
     ...mapState('voter', [
       'points',
