@@ -270,6 +270,7 @@
         BrowserStorage.set('authType', authType);
         updateSkippedAccounts(false);
         getUserName(data.id, authType, cb);
+        getPollSettings(function() {});
       }
 
       function signIn(data, cb) {
