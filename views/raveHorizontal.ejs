@@ -238,6 +238,32 @@
           }
         });
       }
+
+      function getPollSettings(callback) {
+        var interval = setInterval(function () {
+          if (Poll.getPollInfo()) {
+            var pollId = Poll.getPollInfo().id;
+            $.ajax({
+              url: links.pollBase + pollId + '/settings',
+              type: 'GET',
+              headers: {
+                'Authorization': GameToken.get()
+              },
+              success: function(data) {
+                BrowserStorage.set('voteId', data.voteId);
+                if (data && (data.errorMessage || !data.name)) {
+                  return callback(true);
+                }
+              },
+              error: function(err) {
+                callback(true);
+              }
+            });
+            clearInterval(interval);
+          }
+        }, 100);
+      }
+
       function saveUserInfo(data, authType, cb) {
         BrowserStorage.set('userId', data.id);
         BrowserStorage.set('authorization_token', data.authorization_token);
@@ -391,6 +417,35 @@
         });
       }
 
+      function userVote(data, cb) {
+        var haveCallback = typeof cb === 'function';
+        var token = GameToken.get();
+        if (!links.userVote || !data || !token) {
+          haveCallback && cb();
+          return;
+        }
+        var response;
+        var error;
+        $.ajax({
+          url: links.userVote + BrowserStorage.get('voteId'),
+          type: 'POST',
+          data: JSON.stringify(data),
+          headers: {
+            'Authorization': token
+          },
+          success: function(data) {
+            response = data;
+            console.log('successfuly registered', data);
+          },
+          error: function(err) {
+            error = err;
+            console.log('error', err, err.status);
+          },
+          complete: function() {
+            haveCallback && cb(error, response);
+          }
+        });
+      }
 
       function getVoterPolls(cb) {
         var userId = BrowserStorage.get('userId'),
@@ -519,6 +574,7 @@
         getVoterInfo: getVoterInfo,
         getLink: getLink,
         logout: logout,
+        getPollSettings: getPollSettings
       };
     })(jQuery);
 

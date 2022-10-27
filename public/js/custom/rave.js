@@ -135,6 +135,7 @@ const rave = (function() {
     } else {
       $('.form-group .email').show();
       $('.auth-content .btn-enter').show();
+      gamification.getPollSettings(function() {});
     }
   };
 
