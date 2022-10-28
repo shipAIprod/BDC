@@ -64,7 +64,10 @@
 
         </div>
         <div class="swpoll-lboard-foot">
-          <button class="btn btn-small btn-outline">Retake Quiz</button>
+          <a :href="getRetakeQuizUrl()"
+            class="btn btn-small btn-outline">
+            Retake Quiz
+          </a>
           <button class="btn btn-small btn-outline btn-showsummary"
                   @click="switchView('summary')"
           >
@@ -79,7 +82,8 @@
 <script>
 import {
   mapActions,
-  mapState
+  mapState,
+  mapGetters
 } from 'vuex';
 
 export default {
@@ -126,7 +130,13 @@ export default {
       'rank',
       'voterId',
       'name'
-    ])
+    ]),
+    ...mapState('pollGroup', [
+      'pollGroupId'
+    ]),
+    ...mapGetters('poll', [
+      'playLink',
+    ]),
   },
   watch: {
     getLeaderboardList() {
@@ -152,6 +162,9 @@ export default {
     ]),
     setTab(tabName) {
       this.activeTab = tabName;
+    },
+    getRetakeQuizUrl() {
+      return `${this.playLink}/pollgroup/${this.pollGroupId}`;
     }
   },
   async mounted() {
