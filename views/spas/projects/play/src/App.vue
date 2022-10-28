@@ -178,10 +178,17 @@ export default {
           action: 'join',
           groupName: `/poll:${this.accountName}`
         });
-        this.pollId && this.$socket.sendObj({
-          action: 'join',
-          groupName: `/poll:${this.pollId}`
-        });
+        if (this.isPollGroupMode) {
+          this.$socket.sendObj({
+            action: 'join',
+            groupName: `/user:${this.accountName}`
+          });
+        } else {
+          this.pollId && this.$socket.sendObj({
+            action: 'join',
+            groupName: `/poll:${this.pollId}`
+          });
+        }
       }
     },
     pollId(newPollId) {
@@ -206,9 +213,9 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        if (this.isActive) {
-          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
-        }
+        // if (this.isActive) {
+        //   window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
+        // }
 
       }
     },
