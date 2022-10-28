@@ -79,9 +79,9 @@ export const pollPositions = async (userId) => {
 export const pollType = async (pollId, userId, pollType) =>
   updateByKeyValues(pollId, userId, ['type'], [pollType]);
 
-export const pollQuestion = async (questionId, question) => {
+export const pollQuestion = async (questionId, question, description) => {
   try {
-    return await PollQuestion.update({ question }, { where: { id: questionId } });
+    return await PollQuestion.update({ question, description }, { where: { id: questionId } });
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_QUESTION', message: err });
   }

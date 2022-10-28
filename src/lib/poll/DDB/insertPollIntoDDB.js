@@ -155,6 +155,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
   poll.poll_questions.forEach((rawQuestionData) => {
     let questionData = {
       text: rawQuestionData.question,
+      description: rawQuestionData.description,
       id: +rawQuestionData.id,
       order: +rawQuestionData.order || 1,
       options: []

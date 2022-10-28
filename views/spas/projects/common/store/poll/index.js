@@ -11,6 +11,7 @@ const state = {
   oldPollId: null,
   isActive: true,
   question: '',
+  description: '',
   options: [],
   feedback: '',
   totalVotes: 0,
@@ -321,6 +322,9 @@ export default {
     setQuestion(state, question) {
       state.question = question;
     },
+    setDescription(state, description) {
+      state.description = description;
+    },
     setPresentationBackground(state, background) {
       state.presentationBackground = background;
     },
@@ -583,6 +587,7 @@ export default {
           isActive,
           poll_questions: [{
             question,
+            description,
             poll_options: options
           }],
           poll_setting: settings,
@@ -592,6 +597,7 @@ export default {
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
+        commit('setDescription', description);
         commit('setPollType', type);
         commit('setPosition', position);
         if (getters.isFeedbackPoll) {
