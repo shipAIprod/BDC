@@ -729,7 +729,7 @@ export default {
                 timestamp: new Date().getTime()
               },
               headers: {
-                Authorization: (rootState.voter || {}).gamify ? `Bearer ${utils.token()}` : null
+                Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
               }
             });
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
@@ -791,9 +791,7 @@ export default {
       try {
         accountName && commit('setWordCloudListURL', accountName);
         const {
-          data: {
-            body
-          }
+          data: body
         } = await axios.get(state.wordCloudListURL, {
           params: {
             state: 'all',
@@ -801,7 +799,7 @@ export default {
             checkModeration: true
           }
         });
-        commit('setWordCloudData', { data: JSON.parse(body), init: true });
+        commit('setWordCloudData', { data: body, init: true });
       } catch (e) {
         Sentry.captureException(e);
       }
@@ -810,9 +808,7 @@ export default {
       try {
         accountName && commit('setQaListURL', accountName);
         const {
-          data: {
-            body
-          }
+          data: body
         } = await axios.get(state.qaListURL, {
           params: {
             state: 'all',
@@ -821,7 +817,7 @@ export default {
           }
         });
         commit('setQaData', {
-          data: JSON.parse(body),
+          data: body,
           init: true
         });
       } catch (e) {
