@@ -571,12 +571,12 @@ export default {
     getAccountParameters({ commit }) {
       const path = window.location.pathname;
       const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
-      const [accountName, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
+      const [identifier, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
       if (pollGroupId) {
         commit('setPollGroupId', pollGroupId);
       }
-      if (accountName && isNaN(+accountName)) {
-        commit('setAccountName', accountName);
+      if (identifier) {
+        isNaN(+identifier) ? commit('setAccountName', identifier) : commit('setPollId', identifier);
       }
     },
     savePollSettings({getters, commit, rootGetters, dispatch}, data) {
@@ -625,8 +625,7 @@ export default {
       }
     },
     async loadTemplateVariables({ state, commit, dispatch }) {
-      console.log('loadTemplateVariables');
-      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play/${state.accountName}/data${window.location.search}`);
+      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play/${state.accountName || state.pollId}/data${window.location.search}`);
       const params = new URLSearchParams(window.location.search);
       const templateInfo = JSON.parse(params.get('templateInfo'));
       data.previewData = (templateInfo || {}).pollInfo;
@@ -722,7 +721,7 @@ export default {
                 timestamp: new Date().getTime()
               },
               headers: {
-                Authorization: `Bearer ${utils.token()}`
+                Authorization: rootState.voter.gamify ? `Bearer ${utils.token()}` : null
               }
             });
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&

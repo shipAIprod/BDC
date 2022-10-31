@@ -157,6 +157,12 @@ const insertIntoRDS = async (req, res, next) => {
   req.body.questionId = questionId;
 
   await pollLib.create.bulkInsertOptions(req.body);
+
+
+  if ((req.body.WEB || {}).correctOptionId) {
+    await pollLib.update.correctOptionId(req.body);
+  }
+
   await insertPollSettings(req, res, next);
 };
 

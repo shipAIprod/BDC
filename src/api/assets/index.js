@@ -38,7 +38,7 @@ const bucketAssoc = {
   presentationBackground: 'poll'
 };
 
-const needThumbnail = ['presentationBackground', 'logo', 'gameLogo'];
+const needThumbnail = ['presentationBackground', 'logo', 'gameLogo', 'stay-tuned', 'background', 'headerImage'];
 
 const uploadFromBuffer = ({ imageData, fileName, type }) => new Promise((y, n) =>
   s3.upload({
@@ -168,7 +168,8 @@ const associate = async (req, res, next) => {
       assetId,
       userId
     });
-    req.uploadType === 'template' && await userInfoLib.update({
+
+    req.uploadType === 'template' && type === 'gameLogo' && await userInfoLib.update({
       userId,
       [type]: uri
     });
@@ -202,7 +203,7 @@ const replace = async (req, res, next) => {
       label,
       bucketKey
     });
-    req.uploadType === 'template' && await userInfoLib.update({
+    req.uploadType === 'template' && type === 'gameLogo' && await userInfoLib.update({
       userId,
       [type]: uri.replace(s3Path, '')
     });
@@ -260,7 +261,7 @@ const select = async (req, res, next) => {
       }
     } = req;
     const assetType = bucketAssoc[type];
-    assetType === 'template' && await userInfoLib.update({
+    req.uploadType === 'template' && type === 'gameLogo' && await userInfoLib.update({
       userId,
       [type]: uri
     });
@@ -282,7 +283,7 @@ const clearSelected = async (req, res, next) => {
       }
     } = req;
     const assetType = bucketAssoc[type];
-    assetType === 'template' && await userInfoLib.update({
+    req.uploadType === 'template' && type === 'gameLogo' && await userInfoLib.update({
       userId,
       [type]: ''
     });
