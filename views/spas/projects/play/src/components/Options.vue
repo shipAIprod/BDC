@@ -1,7 +1,7 @@
 <template>
   <section v-bind:class="[{
     fontLoaded,
-    'voting-disabled': !votingEnabled || !isVoteable,
+    'voting-disabled': !votingEnabled || !isVoteable || voteLimitReached,
     'has-voted': votingComplete || view === 'correctAnswer',
     'show-results': (view === 'correctAnswer' && WEBResultsEnabled === true) || (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
@@ -91,6 +91,7 @@ export default {
       'answerTextColor',
       'answerBackgroundColor',
       'WEBStoryLinkURL',
+      'voteLimitReached',
       'WEBCanSkip'
     ]),
     ...mapState('voter', [

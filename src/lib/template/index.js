@@ -100,6 +100,7 @@ export const getGamificationLinks = (accountName) => ({
   voterSignIn: `${process.env.AWS_API_GW_CTRL_API_URL}/user/signin`,
   voteLog: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter/log`,
   summaryInfo: `${process.env.AWS_API_GW_CTRL_API_URL}/api/voter/votessummary`,
+  pollBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/`
 });
 
 export const getPPTTemplateModel = () => ({
