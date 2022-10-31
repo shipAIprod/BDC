@@ -23,12 +23,13 @@ export const poll = async (userId, data) => {
   }
 };
 
-export const pollQuestion = async ({ pollId, question }) => {
+export const pollQuestion = async ({ pollId, question, description }) => {
   try {
     const data = await PollQuestion
       .build({
         pollId,
         question,
+        description,
         order: 2,
         isDeleted: false,
       })
