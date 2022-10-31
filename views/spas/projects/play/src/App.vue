@@ -377,7 +377,7 @@ export default {
 
     this.getAccountParameters();
     await this.loadTemplateVariables();
-    !(this.previewData || {}).poll_setting && await this.getGameSettings();
+    !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings();
     this.captchaEnabled && Vue.use(VueReCaptcha, {
       siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
     });
@@ -775,5 +775,6 @@ body {
   padding: 4px 16px;
   display: inline-block;
   color: var(--white);
+  z-index: 10;
 }
 </style>

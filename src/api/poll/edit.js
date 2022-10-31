@@ -29,6 +29,7 @@ const editPollInRDS = async (req, res, next) => {
       })
     ]);
 
+    await pollLib.update.correctOptionId(req.body);
     await pollLib.update.pollSettings(pollId, req.body);
 
     next();
