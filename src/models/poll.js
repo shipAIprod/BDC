@@ -13,6 +13,7 @@ let Poll = database.define('poll', {
     allowNull: false,
     defaultValue: 1
   },
+  revision: Sequelize.INTEGER,
 });
 
 User.hasMany(Poll, {foreignKey: 'userId'});

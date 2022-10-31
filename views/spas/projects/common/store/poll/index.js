@@ -78,6 +78,7 @@ const state = {
   basePath: window.basePath,
   viewType: window.viewType,
   lastWebPollId: window.lastWebPollId,
+  revision: window.revision || 0,
   audienceQaEnabled: window.audienceQaEnabled,
   audienceQaLink: window.audienceQaLink,
   templateLinks: window.templateLinks,
@@ -272,7 +273,8 @@ export default {
       previewData,
       permissions,
       captchaEnabled,
-      gamificationLinks
+      gamificationLinks,
+      revision
     }) {
       state.templateName = templateName;
       state.staticContentLink = staticContentLink;
@@ -285,6 +287,7 @@ export default {
       state.basePath = basePath;
       state.viewType = viewType;
       state.lastWebPollId = lastWebPollId;
+      state.revision = revision;
       state.audienceQaEnabled = audienceQaEnabled;
       state.audienceQaLink = audienceQaLink;
       state.templateLinks = templateLinks;
@@ -294,6 +297,11 @@ export default {
       state.permissions = permissions;
       state.captchaEnabled = captchaEnabled;
       state.gamificationLinks = gamificationLinks;
+
+      const userToken = new UserToken();
+      if (revision !== userToken.getRevision(lastWebPollId)) {
+        userToken.clearTokens(lastWebPollId);
+      }
     },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
@@ -858,7 +866,7 @@ export default {
             pollId: state.pollId,
             accountName: state.accountName,
             count: 1,
-            userCookie: new UserToken().getByPollId(state.pollId),
+            userCookie: new UserToken().getByPollId(state.pollId, state.revision),
             recaptchaToken
           };
           // @todo: Future, combine these two hits
@@ -875,7 +883,7 @@ export default {
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
         message: state.feedback,
-        voterId: new UserToken().getByPollId(state.pollId),
+        voterId: new UserToken().getByPollId(state.pollId, state.revision),
         recaptchaToken
       });
     },
