@@ -729,7 +729,7 @@ export default {
                 timestamp: new Date().getTime()
               },
               headers: {
-                Authorization: rootState.voter.gamify ? `Bearer ${utils.token()}` : null
+                Authorization: (rootState.voter || {}).gamify ? `Bearer ${utils.token()}` : null
               }
             });
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
