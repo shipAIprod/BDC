@@ -25,7 +25,8 @@ export const create = async ({ userId, badgeImage, label, pollIds, groupResults 
         pollsWithCustomStyling: [],
         groupResults,
         groupArticles,
-        timingContext
+        timingContext,
+        showCongrats
       }
     }).promise();
     return id;
