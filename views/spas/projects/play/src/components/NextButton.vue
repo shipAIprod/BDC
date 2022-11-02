@@ -35,7 +35,7 @@ export default {
       'isNextPollLoading'
     ]),
     buttonTitle() {
-      return this.pollGroupModeActive && (this.hasNextPoll && 'Next Question' || 'Finish') || this.WEBNextLinkButtonTitle;
+      return this.pollGroupModeActive && (this.hasNextPoll && 'Next' || 'Finish') || this.WEBNextLinkButtonTitle;
     }
   },
   methods: {
