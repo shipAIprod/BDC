@@ -86,7 +86,9 @@ export const correctOptionId = async (data) => {
   const options = await get.optionsByQuestionId(data.questionId);
 
   let setOptionId = false;
-  data.WEB.correctOptionId = data.WEB.correctOptionId.trim();
+  data.WEB.correctOptionId = typeof data.WEB.correctOptionId === 'string' ?
+    data.WEB.correctOptionId.trim() :
+    data.WEB.correctOptionId;
 
   options.forEach((option) => {
     if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
