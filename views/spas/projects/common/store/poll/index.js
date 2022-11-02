@@ -697,6 +697,7 @@ export default {
             },
             poll_questions: [{
               question: state.previewData.poll_questions[0].question,
+              description: state.previewData.poll_questions[0].description,
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
           });
