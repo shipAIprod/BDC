@@ -287,7 +287,7 @@ const clearSelected = async (req, res, next) => {
       }
     } = req;
     const assetType = bucketAssoc[type];
-    req.uploadType === 'template' && type === 'gameLogo' && await userInfoLib.update({
+    assetType === 'template' && type === 'gameLogo' && await userInfoLib.update({
       userId,
       [type]: ''
     });
