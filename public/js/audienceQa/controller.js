@@ -124,14 +124,14 @@ const AudienceController = (function($, noty, storage) {
     var inserted = false;
     $tab.find('.answer').each(function (i, el) {
       if ((item.feedback || {})[property] >= $(el).data(property)) {
-        addFeedbackRow(item.feedback, $(el), 'before', false);
+        addFeedbackRow(item.feedback, $(el), 'before', features.autoShowRepliesEnabled);
         inserted = true;
         return false;
       }
     });
     if (!inserted) {
       !$tab.find('.answer').length && uiActions.removeAnswerBlank($tab.parent('.tab-pane'));
-      addFeedbackRow(item.feedback, $tab, 'append', false);
+      addFeedbackRow(item.feedback, $tab, 'append', features.autoShowRepliesEnabled);
     }
   }
 
@@ -148,7 +148,7 @@ const AudienceController = (function($, noty, storage) {
     if (!data.length) return;
     $tab = $tab || $recentAnswers;
     data.forEach(function(item) {
-      addFeedbackRow(item, $tab, 'append', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
+      addFeedbackRow(item, $tab, 'append', features.autoShowRepliesEnabled || expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
   }
 
@@ -167,7 +167,7 @@ const AudienceController = (function($, noty, storage) {
     if (!data.length) return;
     $tab = $tab || $recentAnswers;
     data.reverse().forEach(function(item) {
-      addFeedbackRow(item, $tab, 'prepend', expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
+      addFeedbackRow(item, $tab, 'prepend', features.autoShowRepliesEnabled || expandedReplies[tabName].indexOf(item.feedbackId) !== -1);
     });
   }
 
@@ -182,7 +182,8 @@ const AudienceController = (function($, noty, storage) {
       type: 'audienceQa',
       checkModeration: true,
       sortBy: filter === 'popularity' ? filter : null,
-      limit: limit
+      limit: limit,
+      replies: features.autoShowRepliesEnabled
     }).then(function(data) {
       cb(null, data);
     }).catch(function(err) {
