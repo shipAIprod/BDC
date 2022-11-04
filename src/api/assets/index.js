@@ -239,6 +239,10 @@ const remove = async (req, res, next) => {
 
     await assetLib.remove(asset.id, user.id);
 
+    asset.type === 'gameLogo' && await userInfoLib.update({
+      userId: user.id,
+      [asset.type]: ''
+    });
     if (asset.type !== 'stay-tuned') return res.sendStatus(204);
 
     next();
@@ -261,7 +265,7 @@ const select = async (req, res, next) => {
       }
     } = req;
     const assetType = bucketAssoc[type];
-    req.uploadType === 'template' && type === 'gameLogo' && await userInfoLib.update({
+    assetType === 'template' && type === 'gameLogo' && await userInfoLib.update({
       userId,
       [type]: uri
     });
