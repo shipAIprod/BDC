@@ -38,6 +38,7 @@ export default {
     gamePollGroups: [],
     gamePollGroupIds: [],
     scoring: 'none',
+    gameLogo: '',
     gamificationLinks: {},
     hashSettings: {},
     startTime: null,
@@ -133,6 +134,9 @@ export default {
     },
     setScoring(state, scoring) {
       state.scoring = scoring;
+    },
+    setGameLogo(state, gameLogo) {
+      state.gameLogo = gameLogo;
     },
     setPoints(state, points) {
       state.points = points;
@@ -427,7 +431,8 @@ export default {
             gamingAuthMethods,
             gamingPollGroups,
             leaderboardEnabled,
-            scoring
+            scoring,
+            gameLogo
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
@@ -439,6 +444,7 @@ export default {
         commit('setGameAuthMethods', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
         commit('setScoring', scoring);
+        commit('setGameLogo', gameLogo);
       } catch (e) {
         throw new Error(e);
       }

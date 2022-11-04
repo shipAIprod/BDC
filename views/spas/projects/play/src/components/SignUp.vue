@@ -2,7 +2,7 @@
   <section>
     <div class="bg"></div>
     <div class="form">
-      <div class="img"></div>
+      <div class="img" v-if="gameLogo" :src="gameLogo"></div>
       <form ref="signUpForm">
         <div v-if="emailFormType === 'signUp'">
           <h2 v-if="group === 'bbl'">Welcome to Ford <span>Gameday Trivia</span>!</h2>
@@ -214,7 +214,8 @@ export default {
       'password',
       'confirmPassword',
       'birthday',
-      'resetToken'
+      'resetToken',
+      'gameLogo'
     ]),
     ...mapState('poll', [
       'group',
