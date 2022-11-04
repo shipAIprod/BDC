@@ -2,7 +2,8 @@
   <section>
     <div class="bg"></div>
     <div class="form">
-      <div class="img" v-if="gameLogo" :src="gameLogo"></div>
+      <div class="img"></div>
+      <img v-if="gameLogo" :src="gameLogo"></img>
       <form ref="signUpForm">
         <div v-if="emailFormType === 'signUp'">
           <h2 v-if="group === 'bbl'">Welcome to Ford <span>Gameday Trivia</span>!</h2>
