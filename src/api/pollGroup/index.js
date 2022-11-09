@@ -7,6 +7,7 @@ import * as userInfoLib from '../../lib/userInfo';
 import * as pollLib from '../../lib/poll';
 import clients from '../../api/event/clients';
 
+import * as qr from './qr-code';
 // @todo: Move these to SLS, especially findByLabel
 
 export const attachToRequest = async (req, res, next) => {
@@ -240,4 +241,8 @@ export const remove = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
+};
+
+export {
+  qr
 };
