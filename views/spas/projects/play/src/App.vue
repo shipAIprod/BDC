@@ -101,7 +101,7 @@ export default {
     },
     stayTunedVisible() {
       return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
-        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.isGamificationEnabled);
+        (this.isDynamicLink && (this.gamePollGroupIds || []).length === 0 && this.isGamificationEnabled);
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
