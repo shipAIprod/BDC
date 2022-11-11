@@ -211,6 +211,10 @@ export const byId = async (pollId, getLogo = true) => {
       ]
     });
 
+    if (!pollModel) {
+      return null;
+    }
+
     const poll = pollModel.toJSON();
 
     if (getLogo) {
