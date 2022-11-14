@@ -7,7 +7,6 @@ const router = Router();
 const validationSteps = [
   checkBody('badgeImage').optional({checkFalsy: true}).isURL(),
   checkBody('label').isString(),
-  checkBody('link').isString(),
   checkBody('pollIds').isArray({ min: 1 }),
   checkBody('groupResults').isBoolean().toBoolean(),
   checkBody('groupArticles').isBoolean().toBoolean(),
