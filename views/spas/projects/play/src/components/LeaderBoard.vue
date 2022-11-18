@@ -34,7 +34,7 @@
                     </div>
                   </div>
                   <div class="text">
-                    <p>You</p>
+                    <p>{{ranking.self ? 'You' : ranking.name}}</p>
                   </div>
                   <!--            <div class="you" v-if="ranking.self">You</div>-->
                 </li>
@@ -166,16 +166,14 @@ export default {
     },
     ...mapState('poll', [
       'group',
-      'accountName'
+      'accountName',
+      'pollGroupId'
     ]),
     ...mapState('voter', [
       'points',
       'rank',
       'voterId',
       'name'
-    ]),
-    ...mapState('pollGroup', [
-      'pollGroupId'
     ]),
     ...mapGetters('poll', [
       'playLink',
