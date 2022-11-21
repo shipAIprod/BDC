@@ -98,7 +98,8 @@ export default {
     },
     stayTunedVisible() {
       return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
-        (this.isDynamicLink && this.gamePollGroupIds.length === 0 && this.isGamificationEnabled);
+        (this.isDynamicLink && this.isGamificationEnabled &&
+        ((this.activePollGroupId && !this.gamePollGroupIds.includes(this.activePollGroupId)) || this.gamePollGroupIds.length === 0));
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -167,8 +168,9 @@ export default {
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
-      'isNextPollLoading'
-    ])
+      'isNextPollLoading',
+      { activePollGroupId: 'pollGroupId' }
+    ]),
   },
   watch: {
     websocketConnected(connected) {
@@ -202,6 +204,10 @@ export default {
         groupName: `/poll:${newPollId}`
       });
     },
+    async gamePollGroupIds() {
+      console.log(this.activePollGroupId);
+      await this.getAllPollGroups();
+    },
     templateName(name) {
       if (name !== 'nextGen') {
         let searchParams = window.location.search;
@@ -214,7 +220,7 @@ export default {
           searchParams = split.join('&');
         }
         if (this.isActive) {
-          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
+          //window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
         }
       }
     },

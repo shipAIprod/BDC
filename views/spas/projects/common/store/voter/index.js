@@ -457,7 +457,6 @@ export default {
       commit('setRank', rank);
     },
     async getAllPollGroups({ commit, state }) {
-      console.log('getAllPollGroups', state.authorizationToken);
       const {
         data
       } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active`, {
@@ -465,7 +464,6 @@ export default {
           Authorization: state.authorizationToken
         }
       });
-      console.log('getAllPollGroups', data);
       commit('setGamePollGroups', data);
     },
     async getPollGroup({ commit, state }, pollGroupId) {

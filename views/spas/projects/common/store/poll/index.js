@@ -565,7 +565,7 @@ export default {
     },
     getAccountParameters({ commit }) {
       const path = window.location.pathname;
-      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
+      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/static/nextgen/';
       const [accountName, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
       if (pollGroupId) {
         commit('setPollGroupId', pollGroupId);
