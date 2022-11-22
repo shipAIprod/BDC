@@ -178,6 +178,9 @@ export default {
     ...mapGetters('poll', [
       'playLink',
     ]),
+    ...mapState('pollGroup', {
+      pollGroupIdFromPollGroupStore: state => state.pollGroupId
+    })
   },
   watch: {
     getLeaderboardList() {
@@ -216,7 +219,7 @@ export default {
     try {
       [this.allTimeList, this.topScoresList] = await Promise.all([
         this.getLeaderboard({ group: this.group, limit: 10 }),
-        this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupId })
+        this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupIdFromPollGroupStore })
       ]);
 
       this.activeList = this.activeTab === 'topScorers' ? this.topScoresList : this.allTimeList; 
