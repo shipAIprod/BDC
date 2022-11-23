@@ -102,13 +102,13 @@ const rave = (function() {
   const setupListeners = function() {
     onAuthStateChange();
 
-    if(!gamification) {
+    /*if(!gamification) {
       return new Noty({
         type: 'error',
         theme: 'metroui',
         text: 'Gamification must be enabled to use this template'
       }).show();
-    }
+    }*/
     const authState = gamification.getAuthState();
     if(authState === 'success') {
       hideLoader();
@@ -135,6 +135,7 @@ const rave = (function() {
     } else {
       $('.form-group .email').show();
       $('.auth-content .btn-enter').show();
+      gamification.getPollSettings(function() {});
     }
   };
 

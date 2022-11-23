@@ -7,6 +7,7 @@ import * as userInfoLib from '../../lib/userInfo';
 import * as pollLib from '../../lib/poll';
 import clients from '../../api/event/clients';
 
+import * as qr from './qr-code';
 // @todo: Move these to SLS, especially findByLabel
 
 export const attachToRequest = async (req, res, next) => {
@@ -121,7 +122,8 @@ export const create = async (req, res, next) => {
         pollIds,
         groupResults,
         groupArticles,
-        timingContext
+        timingContext,
+        showCongrats
       }
     } = req;
     let {
@@ -134,7 +136,8 @@ export const create = async (req, res, next) => {
       pollIds,
       groupResults,
       groupArticles,
-      timingContext
+      timingContext,
+      showCongrats
     });
     await userInfoLib.update({
       userId,
@@ -160,7 +163,8 @@ export const update = async (req, res, next) => {
         pollIds,
         groupResults,
         groupArticles,
-        timingContext
+        timingContext,
+        showCongrats
       }
     } = req;
     const pollGroup = {
@@ -170,7 +174,8 @@ export const update = async (req, res, next) => {
       pollIds,
       groupResults,
       groupArticles,
-      timingContext
+      timingContext,
+      showCongrats
     };
     await pollGroupLib.update(pollGroup);
     clients.broadcast('/pollGroup', pollGroupId, 'change', {
@@ -236,4 +241,8 @@ export const remove = async (req, res, next) => {
   } catch (e) {
     next(e);
   }
+};
+
+export {
+  qr
 };

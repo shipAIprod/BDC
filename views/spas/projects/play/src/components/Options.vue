@@ -1,7 +1,7 @@
 <template>
   <section v-bind:class="[{
     fontLoaded,
-    'voting-disabled': !votingEnabled || !isVoteable,
+    'voting-disabled': !votingEnabled || !isVoteable || voteLimitReached || isTimerEnded,
     'has-voted': votingComplete || view === 'correctAnswer',
     'show-results': (view === 'correctAnswer' && WEBResultsEnabled === true) || (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
@@ -49,7 +49,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip)" />
+      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -91,6 +91,7 @@ export default {
       'answerTextColor',
       'answerBackgroundColor',
       'WEBStoryLinkURL',
+      'voteLimitReached',
       'WEBCanSkip'
     ]),
     ...mapState('voter', [
@@ -101,7 +102,8 @@ export default {
       'isVoteable',
       'showMultiVote',
       'selectedMaxOptions',
-      'captchaEnabled'
+      'captchaEnabled',
+      'isTimerEnded',
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',

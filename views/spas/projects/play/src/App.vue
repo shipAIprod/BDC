@@ -19,6 +19,9 @@
         <Preloader v-if="!loaded" />
       </transition>
       <Background />
+      <div v-if="voteLimitReached" class="vote-limit-reached">
+        You have already voted!
+      </div>
       <transition name="block-1">
         <Timer v-if="loaded && showTimer || showThankYou"  />
       </transition>
@@ -128,6 +131,7 @@ export default {
       'trustedDomains',
       'pollSettingsLink',
       'captchaEnabled',
+      'voteLimitReached',
       'previewData',
       'pollGroupId'
     ]),
@@ -263,8 +267,9 @@ export default {
       'loadPollResults',
       'getGroup',
       'loadTrustedDomains',
+      'loadTemplateVariables',
       'getAccountParameters',
-      'loadTemplateVariables'
+      'checkVoteLimit'
     ]),
     ...mapMutations('poll', [
       'setAccountName'
@@ -331,6 +336,7 @@ export default {
         }
         await this.loadPollResults();
         this.viewType === 'nextPoll' && this.setStartTime(Date.now());
+        this.checkVoteLimit();
       } catch (e) {
         Vue.notify({
           group: 'general',
@@ -383,7 +389,7 @@ export default {
 
     this.getAccountParameters();
     await this.loadTemplateVariables();
-    !(this.previewData || {}).poll_setting && await this.getGameSettings();
+    !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings();
     this.captchaEnabled && Vue.use(VueReCaptcha, {
       siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
     });
@@ -773,5 +779,14 @@ body {
 .page-end-marker {
   color: transparent;
   height: 1px;
+}
+
+.vote-limit-reached {
+  background-color: var(--danger-color);
+  border-radius: 25px;
+  padding: 4px 16px;
+  display: inline-block;
+  color: var(--white);
+  z-index: 10;
 }
 </style>

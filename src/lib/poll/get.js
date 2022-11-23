@@ -211,6 +211,10 @@ export const byId = async (pollId, getLogo = true) => {
       ]
     });
 
+    if (!pollModel) {
+      return null;
+    }
+
     const poll = pollModel.toJSON();
 
     if (getLogo) {
@@ -564,6 +568,18 @@ export const byPollByQuestionAndUserId = async (question, userId) => {
     });
   } catch (err) {
     throw new BallotError({ id: 'BY_QUESTION_AND_USER_ID', message: err });
+  }
+};
+
+export const optionsByQuestionId = async (questionId) => {
+  try {
+    return await PollOption.findAll({
+      where: {
+        questionId
+      },
+    });
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_OPTIONS_BY_QUESTION_ID', message: err });
   }
 };
 

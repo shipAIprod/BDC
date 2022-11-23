@@ -3,6 +3,7 @@
     <div class="bg"></div>
     <div class="form">
       <div class="img"></div>
+      <img v-if="gameLogo" :src="gameLogo" class="game-logo">
       <form ref="signUpForm">
         <div v-if="emailFormType === 'signUp'">
           <h2 v-if="group === 'bbl'">Welcome to Ford <span>Gameday Trivia</span>!</h2>
@@ -78,7 +79,7 @@
             v-if="formFields.includes('email')"
             type="text"
             autocomplete="email"
-            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
             title="Email address must be valid"
             id="signUpEmail"
             name="email"
@@ -107,7 +108,7 @@
             v-if="formFields.includes('email')"
             type="text"
             autocomplete="email"
-            pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
             title="Email address must be valid"
             id="signUpEmail"
             name="email"
@@ -153,7 +154,7 @@
         <span v-if="!gameAuthMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" >Register</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
         <hr v-if="haveMultipleAuthMethods" />
         <div>
-          <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length > 0" @click.prevent="facebookSignIn">
+          <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length > 0" @click.prevent="socialLogin('facebook')">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'facebook' ? 'spinner' : ['fab', 'facebook']"
@@ -163,7 +164,7 @@
             </span>
             Join with Facebook
           </button>
-          <button class="google" v-if="gameAuthMethods.google" :disabled="processing.length > 0" @click.prevent="googleSignIn">
+          <button class="google" v-if="gameAuthMethods.google" :disabled="processing.length > 0" @click.prevent="socialLogin('google')">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'google' ? 'spinner' : ['fab', 'google']"
@@ -173,7 +174,7 @@
             </span>
             Join with Google
           </button>
-          <button class="microsoft" v-if="gameAuthMethods.microsoft" :disabled="processing.length > 0" @click.prevent="microsoftSignIn">
+          <button class="microsoft" v-if="gameAuthMethods.microsoft" :disabled="processing.length > 0" @click.prevent="socialLogin('microsoft')">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'microsoft' ? 'spinner' : ['fab', 'microsoft']"
@@ -214,11 +215,13 @@ export default {
       'password',
       'confirmPassword',
       'birthday',
-      'resetToken'
+      'resetToken',
+      'gameLogo'
     ]),
     ...mapState('poll', [
       'group',
-      'accountName'
+      'accountName',
+      'pollGroupId'
     ]),
     ...mapGetters('voter', [
       'facebookSignInLink',
@@ -457,17 +460,19 @@ export default {
         });
       }
     },
-    facebookSignIn() {
-      this.processing = 'facebook';
-      window.location.href = `${this.facebookSignInLink}?accountName=${this.accountName}`;
+    getSocialLink(provider) {
+      const socialLinks = {
+        facebook: this.facebookSignInLink,
+        google: this.googleSignInLink,
+        microsoft: this.microsoftSignInLink,
+      };
+      return socialLinks[provider];
     },
-    googleSignIn() {
-      this.processing = 'google';
-      window.location.href = `${this.googleSignInLink}?accountName=${this.accountName}`;
-    },
-    microsoftSignIn() {
-      this.processing = 'microsoft';
-      window.location.href = `${this.microsoftSignInLink}?accountName=${this.accountName}`;
+    socialLogin(provider) {
+      this.processing = provider;
+      let redirectLink = `${this.getSocialLink(provider)}?accountName=${this.accountName}`;
+      if (this.pollGroupId) redirectLink += `&pollGroupId=${this.pollGroupId}`;
+      window.location.href = redirectLink;
     }
   },
   async mounted() {
@@ -775,6 +780,11 @@ button {
       font-size: 24px;
     }
   }
+}
+
+.game-logo {
+  max-height: 80px;
+  margin-bottom: 20px;
 }
 
 </style>

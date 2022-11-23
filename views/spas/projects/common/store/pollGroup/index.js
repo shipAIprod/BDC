@@ -11,7 +11,8 @@ export default {
     timingContext: null,
     userId: null,
     activePollIdIndex: -1,
-    nextPollLoading: false
+    nextPollLoading: false,
+    showCongrats: false
   },
   getters: {
     pollGroupModeActive: (state) => {
@@ -34,6 +35,7 @@ export default {
       pollIds,
       pollsWithCustomStyling,
       timingContext,
+      showCongrats,
       userId 
     }) {
       state.pollGroupId = pollGroupId;
@@ -44,6 +46,7 @@ export default {
       state.pollIds = pollIds;
       state.pollsWithCustomStyling = pollsWithCustomStyling;
       state.timingContext = timingContext;
+      state.showCongrats = showCongrats;
       state.userId = userId;
     },
     setActivePollIndex(state, index) {

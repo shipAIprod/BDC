@@ -6,16 +6,16 @@
           <h5>Leaderboard</h5>
         </div>
         <div class="swpoll-lboard-body">
-<!--          <div class="tabs">-->
-<!--            <button class="tabs-tab" data-id="tab1" @click="setTab('topScorers')" :class="activeTab === 'topScorers' ? 'active' : ''">-->
-<!--              Top Scorers-->
-<!--            </button>-->
-<!--            <button class="tabs-tab" data-id="tab2" @click="setTab('allTime')" :class="activeTab === 'allTime' ? 'active' : ''">-->
-<!--              All-Time-->
-<!--            </button>-->
-<!--          </div>-->
-<!--          <div class="tab-content">-->
-<!--            <div class="tab-panel" id="tab1" :class="activeTab === 'topScorers' ? 'active' : ''">-->
+          <div class="tabs">
+            <button class="tabs-tab" data-id="tab1" @click="setTab('topScorers')" :class="activeTab === 'topScorers' ? 'active' : ''">
+              Top Scorers
+            </button>
+            <button class="tabs-tab" data-id="tab2" @click="setTab('allTime')" :class="activeTab === 'allTime' ? 'active' : ''">
+              All-Time
+            </button>
+          </div>
+          <div class="tab-content">
+            <div class="tab-panel" id="tab1" :class="activeTab === 'topScorers' ? 'active' : ''">
               <transition-group appear name="option-list" tag="ul">
                 <li
                   class="option-list swpoll-vote showanswer"
@@ -57,14 +57,58 @@
                   </div>
                 </li>
               </transition-group>
-<!--            </div>-->
-<!--            <div class="tab-panel" id="tab2" :class="activeTab === 'allTime' ? 'active' : ''">-->
-<!--            </div>-->
-<!--          </div>-->
+            </div>
+            <div class="tab-panel" id="tab2" :class="activeTab === 'allTime' ? 'active' : ''">
+              <transition-group appear name="option-list" tag="ul">
+                <li
+                  class="option-list swpoll-vote showanswer"
+                  :class="[`item${index + 1}`, { self: ranking.self }]"
+                  v-for="(ranking, index) in getLeaderboardList" :key="ranking.voterId"
+                >
+                  <div class="swbar">
+                    <div class="swbar-bar" :style="{ width: `${ranking.points || 0}%` }"></div>
+                  </div>
+                  <p class="swperc">
+                    <span class="swvalue">{{ranking.points || 0}}</span>
+                  </p>
+                  <div class="swimg">
+                    <div class="v-align">
+                      <div class="inner">{{ranking.rank || index + 1}}</div>
+                    </div>
+                  </div>
+                  <div class="text">
+                    <p>{{ranking.self ? 'You' : ranking.name}}</p>
+                  </div>
+                  <!--            <div class="you" v-if="ranking.self">You</div>-->
+                </li>
+
+                <li v-if="loaded && rank > 10" class="option-list swpoll-vote showanswer separated self"
+                    :key="voterId">
+                  <div class="swbar">
+                    <div class="swbar-bar" :style="{ width: `${points || 0}%` }"></div>
+                  </div>
+                  <p class="swperc">
+                    <span class="swvalue">{{Math.round(points) || 0}}</span>
+                  </p>
+                  <div class="swimg">
+                    <div class="v-align">
+                      <div class="inner">{{rank}}</div>
+                    </div>
+                  </div>
+                  <div class="text">
+                    <p>You</p>
+                  </div>
+                </li>
+              </transition-group>
+            </div>
+          </div>
 
         </div>
         <div class="swpoll-lboard-foot">
-          <button class="btn btn-small btn-outline">Retake Quiz</button>
+          <a :href="getRetakeQuizUrl()"
+            class="btn btn-small btn-outline">
+            Retake Quiz
+          </a>
           <button class="btn btn-small btn-outline btn-showsummary"
                   @click="switchView('summary')"
           >
@@ -79,22 +123,25 @@
 <script>
 import {
   mapActions,
-  mapState
+  mapState,
+  mapGetters
 } from 'vuex';
 
 export default {
   name: 'Leaderboard',
   data() {
     return {
-      rankings: [],
       activeTab: 'topScorers',
       loaded: false,
-      inMainList: false
+      inMainList: false,
+      activeList: [],
+      topScoresList: [],
+      allTimeList: [],
     }
   },
   computed: {
     getLeaderboardList() {
-      const rankings = this.rankings;
+      const rankings = this.activeList;
       if (!rankings.length)  {
         return [];
       }
@@ -119,20 +166,27 @@ export default {
     },
     ...mapState('poll', [
       'group',
-      'accountName'
+      'accountName',
+      'pollGroupId'
     ]),
     ...mapState('voter', [
       'points',
       'rank',
       'voterId',
       'name'
-    ])
+    ]),
+    ...mapGetters('poll', [
+      'playLink',
+    ]),
   },
   watch: {
     getLeaderboardList() {
-      if (this.rankings.find(({ self }) => self)) {
+      if (this.activeList.find(({ self }) => self)) {
         this.inMainList = true;
       }
+    },
+    activeTab() {
+      this.activeList = this.activeTab === 'topScorers' ? this.topScoresList : this.allTimeList;
     }
   },
   methods: {
@@ -146,24 +200,32 @@ export default {
     },
     ...mapActions('voter', [
       'getLeaderboard',
+      'getLeaderBoardByPollGroup',
       'getVoterData',
       'getVoterRank',
       'switchView'
     ]),
     setTab(tabName) {
       this.activeTab = tabName;
+    },
+    getRetakeQuizUrl() {
+      return `${this.playLink}pollgroup/${this.pollGroupId}`;
     }
   },
   async mounted() {
     try {
-      [this.rankings] = await Promise.all([
-        await this.getLeaderboard({ group: this.group, limit: 10 })
+      [this.allTimeList, this.topScoresList] = await Promise.all([
+        this.getLeaderboard({ group: this.group, limit: 10 }),
+        this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupId })
       ]);
+
+      this.activeList = this.activeTab === 'topScorers' ? this.topScoresList : this.allTimeList; 
       await this.getVoterData(this.accountName);
       !this.inMainList && await this.getVoterRank();
       this.loaded = true;
     } catch (e) {
-      this.rankings = [];
+      console.error(e);
+      this.activeList = [];
     }
   }
 }

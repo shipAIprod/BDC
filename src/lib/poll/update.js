@@ -76,12 +76,34 @@ export const pollPositions = async (userId) => {
   }
 };
 
+export const correctOptionId = async (data) => {
+  if (!data.WEB.correctOptionId || data.WEB.correctOptionId === 'none') {
+    data.WEB.showCorrectOption = false;
+    data.WEB.correctOptionId = null;
+    return;
+  }
+
+  const options = await get.optionsByQuestionId(data.questionId);
+
+  let setOptionId = false;
+  data.WEB.correctOptionId = typeof data.WEB.correctOptionId === 'string' ?
+    data.WEB.correctOptionId.trim() :
+    data.WEB.correctOptionId;
+
+  options.forEach((option) => {
+    if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
+      data.WEB.correctOptionId = option.id;
+      setOptionId = true;
+    }
+  });
+};
+
 export const pollType = async (pollId, userId, pollType) =>
   updateByKeyValues(pollId, userId, ['type'], [pollType]);
 
-export const pollQuestion = async (questionId, question) => {
+export const pollQuestion = async (questionId, question, description) => {
   try {
-    return await PollQuestion.update({ question }, { where: { id: questionId } });
+    return await PollQuestion.update({ question, description }, { where: { id: questionId } });
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_QUESTION', message: err });
   }
@@ -470,4 +492,21 @@ export const updateStayTunedTemplates = ({
     updateStayTunedTemplatesInRDS({ ids: pollSettingIds, stayTunedTemplate, stayTunedBackground }),
     updatePoll.updateStayTunedTemplatesInDDB({ ids: pollIds, stayTunedTemplate, stayTunedBackground })
   ]);
+};
+
+export const incrementRevision = async (pollId) => {
+  try {
+    return await Poll.increment('revision', {
+      where: {
+        id: +pollId
+      }
+    })
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'INCREMENT_REVISION',
+      statusCode: 500
+    });
+  }
+
 };

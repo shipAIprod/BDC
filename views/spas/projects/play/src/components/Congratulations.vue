@@ -8,7 +8,7 @@
 
     <div class="swpoll-congrats-body">
 
-      <div class="swpoll-congrats-content">
+      <div class="swpoll-congrats-content" v-if="showCongrats">
         <div class="swpoll-congrats-picto">
           <img src="@/assets/img/completed-quiz.svg" alt="A cup pictogram">
         </div>
@@ -52,6 +52,9 @@
             Go To Leaderboard
           </button>
         </div>
+      </div>
+      <div class="swpoll-congrats-content" v-if="!showCongrats">
+        <h5>You have reached the end of this survey! Thank you</h5>
       </div>
     </div>
     <div class="swpoll-congrats-foot">
@@ -97,7 +100,8 @@ export default {
       'getTotalAnswersCount'
     ]),
     ...mapState('pollGroup', [
-      'groupResults'
+      'groupResults',
+      'showCongrats'
     ]),
     ...mapState('poll', {
       pollGroupIdFromPollStore: state => state.pollGroupId
@@ -120,17 +124,20 @@ export default {
 
     await this.loadVoterSummary(this.pollGroupIdFromPollStore || this.pollGroupIdFromPollGroupStore);
     this.loading = false;
-    this.$confetti.start({
-      canvasId: 'canvas-confetti',
-      particles: [
-        {
-          type: 'rect'
-        }
-      ]
-    });
-    setTimeout(() => {
-      this.$confetti.stop()
-    }, 3000);
+
+    if (this.showCongrats) {
+      this.$confetti.start({
+        canvasId: 'canvas-confetti',
+        particles: [
+          {
+            type: 'rect'
+          }
+        ]
+      });
+      setTimeout(() => {
+        this.$confetti.stop()
+      }, 3000);
+    }
   }
 }
 </script>

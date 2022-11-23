@@ -11,6 +11,7 @@ const state = {
   oldPollId: null,
   isActive: true,
   question: '',
+  description: '',
   options: [],
   feedback: '',
   totalVotes: 0,
@@ -65,6 +66,7 @@ const state = {
   resetEnabled: false,
   position: 0,
   hasNextPoll: true,
+  endedTimers: JSON.parse(localStorage.getItem('endedTimers') || '{}'),
 
   // FROM EJS
   staticContentLink: window.staticContentLink,
@@ -77,6 +79,7 @@ const state = {
   basePath: window.basePath,
   viewType: window.viewType,
   lastWebPollId: window.lastWebPollId,
+  revision: window.revision || 0,
   audienceQaEnabled: window.audienceQaEnabled,
   audienceQaLink: window.audienceQaLink,
   templateLinks: window.templateLinks,
@@ -96,6 +99,7 @@ const state = {
   features: {},
   showOptionModal: false,
   optionActionText: '',
+  voteLimitReached: false,
   pollGroupId: null
 };
 
@@ -236,6 +240,9 @@ export default {
     presentationBackground(state) {
       return state.presentationBackground;
     },
+    isTimerEnded(state) {
+      return !!state.endedTimers[state.pollId];
+    }
   },
   mutations: {
     toggleSetting(state, key, override) {
@@ -270,7 +277,8 @@ export default {
       previewData,
       permissions,
       captchaEnabled,
-      gamificationLinks
+      gamificationLinks,
+      revision
     }) {
       state.templateName = templateName;
       state.staticContentLink = staticContentLink;
@@ -283,6 +291,7 @@ export default {
       state.basePath = basePath;
       state.viewType = viewType;
       state.lastWebPollId = lastWebPollId;
+      state.revision = revision;
       state.audienceQaEnabled = audienceQaEnabled;
       state.audienceQaLink = audienceQaLink;
       state.templateLinks = templateLinks;
@@ -292,6 +301,11 @@ export default {
       state.permissions = permissions;
       state.captchaEnabled = captchaEnabled;
       state.gamificationLinks = gamificationLinks;
+
+      const userToken = new UserToken();
+      if (revision !== userToken.getRevision(lastWebPollId)) {
+        userToken.clearTokens(lastWebPollId);
+      }
     },
     setWebsocketSetup(state) {
       state.websocketSetup = true;
@@ -320,6 +334,9 @@ export default {
     },
     setQuestion(state, question) {
       state.question = question;
+    },
+    setDescription(state, description) {
+      state.description = description;
     },
     setPresentationBackground(state, background) {
       state.presentationBackground = background;
@@ -557,7 +574,11 @@ export default {
     },
     setVizualizationType(state, vizualizationType) {
       state.vizualizationType = vizualizationType;
-    }
+    },
+    endTimer(state) {
+      Vue.set(state.endedTimers, state.pollId, true);
+      localStorage.setItem('endedTimers', JSON.stringify(state.endedTimers));
+    },
   },
   actions: {
     reset({ state }) {
@@ -565,13 +586,13 @@ export default {
     },
     getAccountParameters({ commit }) {
       const path = window.location.pathname;
-      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/static/nextgen/';
-      const [accountName, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
+      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
+      const [identifier, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
       if (pollGroupId) {
         commit('setPollGroupId', pollGroupId);
       }
-      if (accountName && isNaN(+accountName)) {
-        commit('setAccountName', accountName);
+      if (identifier) {
+        isNaN(+identifier) ? commit('setAccountName', identifier) : commit('setPollId', identifier);
       }
     },
     savePollSettings({getters, commit, rootGetters, dispatch}, data) {
@@ -583,6 +604,7 @@ export default {
           isActive,
           poll_questions: [{
             question,
+            description,
             poll_options: options
           }],
           poll_setting: settings,
@@ -592,6 +614,7 @@ export default {
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
+        commit('setDescription', description);
         commit('setPollType', type);
         commit('setPosition', position);
         if (getters.isFeedbackPoll) {
@@ -618,8 +641,7 @@ export default {
       }
     },
     async loadTemplateVariables({ state, commit, dispatch }) {
-      console.log('loadTemplateVariables');
-      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play/${state.accountName}/data${window.location.search}`);
+      const { data } = await axios.get(`${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play/${state.accountName || state.pollId}/data${window.location.search}`);
       const params = new URLSearchParams(window.location.search);
       const templateInfo = JSON.parse(params.get('templateInfo'));
       data.previewData = (templateInfo || {}).pollInfo;
@@ -683,6 +705,7 @@ export default {
             },
             poll_questions: [{
               question: state.previewData.poll_questions[0].question,
+              description: state.previewData.poll_questions[0].description,
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
           });
@@ -715,7 +738,7 @@ export default {
                 timestamp: new Date().getTime()
               },
               headers: {
-                Authorization: `Bearer ${utils.token()}`
+                Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
               }
             });
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
@@ -777,9 +800,7 @@ export default {
       try {
         accountName && commit('setWordCloudListURL', accountName);
         const {
-          data: {
-            body
-          }
+          data: body
         } = await axios.get(state.wordCloudListURL, {
           params: {
             state: 'all',
@@ -787,7 +808,7 @@ export default {
             checkModeration: true
           }
         });
-        commit('setWordCloudData', { data: JSON.parse(body), init: true });
+        commit('setWordCloudData', { data: body, init: true });
       } catch (e) {
         Sentry.captureException(e);
       }
@@ -796,9 +817,7 @@ export default {
       try {
         accountName && commit('setQaListURL', accountName);
         const {
-          data: {
-            body
-          }
+          data: body
         } = await axios.get(state.qaListURL, {
           params: {
             state: 'all',
@@ -807,7 +826,7 @@ export default {
           }
         });
         commit('setQaData', {
-          data: JSON.parse(body),
+          data: body,
           init: true
         });
       } catch (e) {
@@ -832,7 +851,16 @@ export default {
     timeExpired({commit}) {
       commit('disableVoting');
     },
+    checkVoteLimit({dispatch, getters, state, commit}) {
+      const voterId = new UserToken().getByPollIdIfExists(state.pollId);
+      if (state.generalLimit === 1 && voterId) {
+        state.voteLimitReached = true;
+      }
+
+      console.log('state.generalLimit', state.generalLimit, voterId);
+    },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
+      console.log('vote!')
       dispatch('completeVoting');
       const options = getters.selectedOptions;
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
@@ -843,7 +871,7 @@ export default {
             pollId: state.pollId,
             accountName: state.accountName,
             count: 1,
-            userCookie: new UserToken().getByPollId(state.pollId),
+            userCookie: new UserToken().getByPollId(state.pollId, state.revision),
             recaptchaToken
           };
           // @todo: Future, combine these two hits
@@ -860,7 +888,7 @@ export default {
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
         message: state.feedback,
-        voterId: new UserToken().getByPollId(state.pollId),
+        voterId: new UserToken().getByPollId(state.pollId, state.revision),
         recaptchaToken
       });
     },

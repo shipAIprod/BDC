@@ -170,6 +170,10 @@ export const loadData = async (req, res, next) => {
     });
 
     const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
+    if (lastWebPollId) {
+      const poll = await pollLib.get.byId(lastWebPollId);
+      req.viewModel.revision = poll ? poll.revision : 1;
+    }
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
