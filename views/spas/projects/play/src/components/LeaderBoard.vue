@@ -209,7 +209,7 @@ export default {
       this.activeTab = tabName;
     },
     getRetakeQuizUrl() {
-      return `${this.playLink}/pollgroup/${this.pollGroupId}`;
+      return `${this.playLink}pollgroup/${this.pollGroupId}`;
     }
   },
   async mounted() {
