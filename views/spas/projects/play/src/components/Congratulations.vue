@@ -127,11 +127,11 @@ export default {
     canvas.height = window.innerHeight;
 
     await this.loadVoterSummary(this.pollGroupIdFromPollStore || this.pollGroupIdFromPollGroupStore);
-    var topScoresList = await this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupIdFromPollGroupStore });
-    var voterData = topScoresList.find(obj => {
-      return obj.voterId === this.voterId
-    })
-    if(voterData) {
+    const topScoresList = await this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupIdFromPollGroupStore });
+    const voterData = topScoresList.find(obj => {
+      return obj.voterId === this.voterId;
+    });
+    if (voterData) {
       this.minutes = Math.floor(voterData.time / 60);
       this.seconds = voterData.time % 60;
     }
