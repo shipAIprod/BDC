@@ -33,7 +33,7 @@
         <VoteButton v-if="loaded && !resetEnabled" />
       </transition>
       <ResetButton v-if="votingComplete && resetEnabled" />
-      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip)" />
+      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
@@ -79,7 +79,8 @@ export default {
     ]),
     ...mapGetters('poll', [
       'isVoteable',
-      'getFeedback'
+      'getFeedback',
+      'isTimerEnded',
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
