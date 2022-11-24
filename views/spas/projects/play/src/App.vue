@@ -102,7 +102,7 @@ export default {
     stayTunedVisible() {
       return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
         (this.isDynamicLink && this.isGamificationEnabled &&
-        ((this.activePollGroupId && !this.gamePollGroupIds.includes(this.activePollGroupId)) || this.gamePollGroupIds.length === 0));
+        ((this.activePollGroupId && !(this.gamePollGroupIds || []).includes(this.activePollGroupId)) || (this.gamePollGroupIds || []).length === 0));
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
