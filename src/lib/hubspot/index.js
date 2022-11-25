@@ -4,7 +4,7 @@ import * as Sentry from '@sentry/node';
 const { NODE_ENV, HUBSPOT_API_KEY } = process.env;
 
 const hubSpotClient = new Client({
-  apiKey: HUBSPOT_API_KEY,
+  accessToken: HUBSPOT_API_KEY
 });
 
 const toHubspotDate = (date) =>

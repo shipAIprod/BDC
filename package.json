@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "@amplitude/node": "^1.1.1",
-    "@hubspot/api-client": "^7.0.1",
+    "@hubspot/api-client": "^8.0.1",
     "@sendgrid/mail": "^6.4.0",
     "@sentry/node": "^5.29.2",
     "@sentry/tracing": "^5.29.2",
