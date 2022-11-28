@@ -52,7 +52,8 @@ export default {
       return state.gamify;
     },
     checkAuthentication: (state) => {
-      return !(state.gamify && !state.skipAuthentication && !state.isAuthenticated);
+      // return !(state.gamify && !state.skipAuthentication && !state.isAuthenticated);
+      return !(!state.skipAuthentication && !state.isAuthenticated);
     },
     facebookSignInLink(state) {
       return `${state.gamificationLinks.socialSignIn}facebook`;
@@ -195,6 +196,13 @@ export default {
     },
     setSummary(state, summary) {
       state.summary = summary;
+    },
+    setSkipAuthentication(state, authenticationMethods) {
+      state.skipAuthentication = !authenticationMethods.email &&
+                                 !authenticationMethods.facebook &&
+                                 !authenticationMethods.google &&
+                                 !authenticationMethods.microsoft &&
+                                 !authenticationMethods.passwordFree;
     }
   },
   actions: {
@@ -442,6 +450,7 @@ export default {
         commit('setGamify', gamify);
         commit('setLeaderboardEnabled', leaderboardEnabled);
         commit('setGameAuthMethods', gamingAuthMethods);
+        commit('setSkipAuthentication', gamingAuthMethods);     
         commit('setGamePollGroupIds', gamingPollGroups);
         commit('setScoring', scoring);
         commit('setGameLogo', gameLogo);
