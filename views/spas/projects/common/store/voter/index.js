@@ -52,7 +52,6 @@ export default {
       return state.gamify;
     },
     checkAuthentication: (state) => {
-      // return !(state.gamify && !state.skipAuthentication && !state.isAuthenticated);
       return !(!state.skipAuthentication && !state.isAuthenticated);
     },
     facebookSignInLink(state) {
