@@ -102,7 +102,7 @@ export default {
     stayTunedVisible() {
       return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
         (this.isDynamicLink && this.isGamificationEnabled &&
-        ((this.activePollGroupId && !(this.gamePollGroupIds || []).includes(this.activePollGroupId)) || (this.gamePollGroupIds || []).length === 0));
+        ((this.pollGroupId && !(this.gamePollGroupIds || []).includes(this.pollGroupId)) || (this.gamePollGroupIds || []).length === 0));
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -174,9 +174,6 @@ export default {
       'pollGroupModeActive',
       'isNextPollLoading'
     ]),
-    ...mapState('pollGroup', 
-      { activePollGroupId: 'pollGroupId' }
-    ),
   },
   watch: {
     websocketConnected(connected) {
