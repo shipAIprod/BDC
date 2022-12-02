@@ -119,6 +119,7 @@ export const create = async (req, res, next) => {
       body: {
         badgeImage,
         label,
+        brandingName,
         pollIds,
         groupResults,
         groupArticles,
@@ -133,6 +134,7 @@ export const create = async (req, res, next) => {
       userId,
       badgeImage,
       label,
+      brandingName,
       pollIds,
       groupResults,
       groupArticles,
@@ -160,6 +162,7 @@ export const update = async (req, res, next) => {
       body: {
         badgeImage,
         label,
+        brandingName,
         pollIds,
         groupResults,
         groupArticles,
@@ -171,6 +174,7 @@ export const update = async (req, res, next) => {
       pollGroupId,
       badgeImage,
       label,
+      brandingName,
       pollIds,
       groupResults,
       groupArticles,

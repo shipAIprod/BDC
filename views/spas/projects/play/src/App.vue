@@ -3,6 +3,7 @@
     :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
+    <BrandingHeader v-if="!stayTunedVisible"/>
     <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
@@ -54,6 +55,7 @@ import {
 
 import Admin from './components/Admin';
 import NavHeader from './components/NavHeader';
+import BrandingHeader from './components/BrandingHeader';
 import Preloader from './components/Preloader';
 import Background from './components/Background';
 import Timer from './components/Timer';
@@ -77,6 +79,7 @@ export default {
   components: {
     Admin,
     NavHeader,
+    BrandingHeader,
     Preloader,
     Background,
     Timer,
@@ -135,6 +138,9 @@ export default {
       'previewData',
       'pollGroupId'
     ]),
+    ...mapState('pollGroup', [
+      'brandingName'
+    ]),
     ...mapState('voter', [
       'skipAuthentication',
       'authType',
@@ -173,7 +179,7 @@ export default {
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
       'isNextPollLoading'
-    ]),
+    ])
   },
   watch: {
     websocketConnected(connected) {

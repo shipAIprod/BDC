@@ -6,6 +6,7 @@ export default {
     groupArticles: true,
     groupResults: false,
     label: null,
+    brandingName: null,
     pollIds: [],
     pollsWithCustomStyling: [],
     timingContext: null,
@@ -32,6 +33,7 @@ export default {
       groupArticles,
       groupResults,
       label,
+      brandingName,
       pollIds,
       pollsWithCustomStyling,
       timingContext,
@@ -43,6 +45,7 @@ export default {
       state.groupArticles = groupArticles;
       state.groupResults = groupResults;
       state.label = label;
+      state.brandingName = brandingName;
       state.pollIds = pollIds;
       state.pollsWithCustomStyling = pollsWithCustomStyling;
       state.timingContext = timingContext;
