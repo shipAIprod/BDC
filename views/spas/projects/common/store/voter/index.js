@@ -554,6 +554,17 @@ export default {
       });
       return data;
     },
+    async getLeaderBoardByPollGroup({ state }, { pollGroupId, limit = 10 }) {
+      const { data } = await axios.get(
+        `${process.env.VUE_APP_SLS_URL}/api/user/${state.accountName}/pollgroup/${pollGroupId}/leaderboard`,
+        {
+          params: {
+            limit
+          }
+        }
+      );
+      return data;
+    },
     async registerVote({ state, getters }, data) {
       if (!getters.isGamificationEnabled) return;
       // @todo: if we don't have a token, don't hit this endpoint

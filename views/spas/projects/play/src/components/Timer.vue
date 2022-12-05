@@ -3,7 +3,7 @@
     fontLoaded,
     hidden: !(showTimer || (showThankYou && votingComplete))
   }">
-    <svg v-if="showTimer && !showTimesUp && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <svg v-if="showTimer && !isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
         <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
         <path
@@ -19,8 +19,8 @@
         ></path>
       </g>
     </svg>
-    <span v-if="showTimer && !showTimesUp && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__label">{{ formattedTimeLeft }}</span>
-    <span v-if="showTimer && showTimesUp && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__times-up">Time's up!</span>
+    <span v-if="showTimer && !isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__label">{{ formattedTimeLeft }}</span>
+    <span v-if="showTimer && isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__times-up">Time's up!</span>
     <ThankYou v-if="showThankYou && votingComplete" />
   </section>
 </template>
@@ -28,7 +28,8 @@
 <script>
 import {
   mapState,
-  mapMutations
+  mapMutations,
+  mapGetters,
 } from 'vuex';
 
 import ThankYou from './ThankYou';
@@ -58,7 +59,6 @@ export default {
   },
   data() {
     return {
-      showTimesUp: false,
       timePassed: 0,
       timerInterval: null
     };
@@ -75,6 +75,9 @@ export default {
       'showTimer',
       'timerLimit',
       'scoring'
+    ]),
+    ...mapGetters('poll', [
+      'isTimerEnded',
     ]),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
@@ -132,15 +135,16 @@ export default {
   },
   methods: {
     ...mapMutations('poll', [
-      'disableVoting'
+      'disableVoting',
+      'endTimer',
     ]),
     abortTimer() {
       clearInterval(this.timerInterval);
     },
     onTimesUp() {
       this.abortTimer();
-      this.showTimesUp = true;
       this.disableVoting();
+      this.endTimer();
     },
     startTimer() {
       this.timerInterval = setInterval(() => (this.timePassed += 1), 1000);
@@ -150,7 +154,6 @@ export default {
       if (this.showTimer) {
         this.timePassed = 0;
         this.startTimer();
-        this.showTimesUp = false;
       }
     }
   }

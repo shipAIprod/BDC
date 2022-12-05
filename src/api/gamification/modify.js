@@ -139,10 +139,9 @@ const updateAttachedPollGroups = [
       });
       clients.broadcast('/user', accountName, 'pollGroup', {
         delta: true,
-        set: [{
-          action: 'attached',
+        set: {
           pollGroups
-        }]
+        }
       });
       res.send();
     } catch (e) {

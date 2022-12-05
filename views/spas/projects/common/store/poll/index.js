@@ -66,6 +66,7 @@ const state = {
   resetEnabled: false,
   position: 0,
   hasNextPoll: true,
+  endedTimers: JSON.parse(localStorage.getItem('endedTimers') || '{}'),
 
   // FROM EJS
   staticContentLink: window.staticContentLink,
@@ -239,6 +240,9 @@ export default {
     presentationBackground(state) {
       return state.presentationBackground;
     },
+    isTimerEnded(state) {
+      return !!state.endedTimers[state.pollId];
+    }
   },
   mutations: {
     toggleSetting(state, key, override) {
@@ -570,7 +574,11 @@ export default {
     },
     setVizualizationType(state, vizualizationType) {
       state.vizualizationType = vizualizationType;
-    }
+    },
+    endTimer(state) {
+      Vue.set(state.endedTimers, state.pollId, true);
+      localStorage.setItem('endedTimers', JSON.stringify(state.endedTimers));
+    },
   },
   actions: {
     reset({ state }) {
