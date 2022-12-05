@@ -8,8 +8,6 @@
 import { mapState } from 'vuex'
 export default {
   name: 'BrandingHeader',
-  props: {
-  },
   computed: {
     ...mapState('pollGroup', [
       'brandingName'

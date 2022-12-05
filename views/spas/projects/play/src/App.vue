@@ -3,7 +3,7 @@
     :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
     fontFamily: fontFamilyCSS
   }">
-    <BrandingHeader v-if="!stayTunedVisible"/>
+    <BrandingHeader v-if="showBranding"/>
     <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
@@ -179,7 +179,10 @@ export default {
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
       'isNextPollLoading'
-    ])
+    ]),
+    showBranding() {
+      return !this.stayTunedVisible && this.brandingName;
+    }
   },
   watch: {
     websocketConnected(connected) {
