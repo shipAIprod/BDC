@@ -101,7 +101,8 @@ export default {
     },
     stayTunedVisible() {
       return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
-        (this.isDynamicLink && (this.gamePollGroupIds || []).length === 0 && this.isGamificationEnabled);
+        (this.isDynamicLink && this.isGamificationEnabled &&
+        ((this.pollGroupId && !(this.gamePollGroupIds || []).includes(this.pollGroupId)) || (this.gamePollGroupIds || []).length === 0));
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -172,7 +173,7 @@ export default {
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
       'isNextPollLoading'
-    ])
+    ]),
   },
   watch: {
     websocketConnected(connected) {
@@ -205,6 +206,9 @@ export default {
         action: 'join',
         groupName: `/poll:${newPollId}`
       });
+    },
+    async gamePollGroupIds() {
+      await this.getAllPollGroups();
     },
     templateName(name) {
       if (name !== 'nextGen') {

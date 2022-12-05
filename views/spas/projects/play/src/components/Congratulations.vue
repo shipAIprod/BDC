@@ -3,7 +3,7 @@
     <canvas class="swpoll-confetti" id="canvas-confetti"></canvas>
 
     <div class="swpoll-congrats-head">
-      <h5>Congratulations!</h5>
+      <h5>{{showCongrats ? 'Congratulations!' : 'Completed.'}}</h5>
     </div>
 
     <div class="swpoll-congrats-body">
@@ -18,7 +18,7 @@
           <div class="swpoll-timer-nrs">
             <div class="swpoll-timer-nr">
               <span class="swpoll-timer-nrbg">
-                01
+                {{ minutes }}
               </span>
               <p>min</p>
             </div>
@@ -27,7 +27,7 @@
             </div>
             <div class="swpoll-timer-nr">
               <span class="swpoll-timer-nrbg">
-                12
+                {{ seconds }}
               </span>
               <p>sec</p>
             </div>
@@ -54,7 +54,7 @@
         </div>
       </div>
       <div class="swpoll-congrats-content" v-if="!showCongrats">
-        <h5>You have reached the end of this survey! Thank you</h5>
+        <h5>Thank you!</h5>
       </div>
     </div>
     <div class="swpoll-congrats-foot">
@@ -70,6 +70,7 @@ import {
   mapGetters
 } from 'vuex';
 import VueConfetti from 'vue-confetti'
+import { runInThisContext } from 'vm';
 
 Vue.use(VueConfetti);
 
@@ -78,6 +79,8 @@ export default {
   data() {
     return {
       loading: true,
+      minutes: 0,
+      seconds: 0
     }
   },
   computed: {
@@ -113,7 +116,8 @@ export default {
   methods: {
     ...mapActions('voter', [
       'switchView',
-      'loadVoterSummary'
+      'loadVoterSummary',
+      'getLeaderBoardByPollGroup',
     ])
   },
   async mounted() {
@@ -123,6 +127,14 @@ export default {
     canvas.height = window.innerHeight;
 
     await this.loadVoterSummary(this.pollGroupIdFromPollStore || this.pollGroupIdFromPollGroupStore);
+    const topScoresList = await this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupIdFromPollGroupStore });
+    const voterData = topScoresList.find(obj => {
+      return obj.voterId === this.voterId;
+    });
+    if (voterData) {
+      this.minutes = Math.floor(voterData.time / 60);
+      this.seconds = voterData.time % 60;
+    }
     this.loading = false;
 
     if (this.showCongrats) {
@@ -138,6 +150,7 @@ export default {
         this.$confetti.stop()
       }, 3000);
     }
+
   }
 }
 </script>
