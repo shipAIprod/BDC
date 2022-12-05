@@ -125,9 +125,10 @@ export default {
     const ctx = canvas.getContext("2d");
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    const pollGroupId = this.pollGroupIdFromPollStore || this.pollGroupIdFromPollGroupStore;
 
-    await this.loadVoterSummary(this.pollGroupIdFromPollStore || this.pollGroupIdFromPollGroupStore);
-    const topScoresList = await this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupIdFromPollGroupStore });
+    await this.loadVoterSummary(pollGroupId);
+    const topScoresList = await this.getLeaderBoardByPollGroup({ pollGroupId });
     const voterData = topScoresList.find(obj => {
       return obj.voterId === this.voterId;
     });

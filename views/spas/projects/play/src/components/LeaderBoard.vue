@@ -217,9 +217,10 @@ export default {
   },
   async mounted() {
     try {
+      const pollGroupId = this.pollGroupId || this.pollGroupIdFromPollGroupStore;
       [this.allTimeList, this.topScoresList] = await Promise.all([
         this.getLeaderboard({ group: this.group, limit: 10 }),
-        this.getLeaderBoardByPollGroup({ pollGroupId: this.pollGroupIdFromPollGroupStore })
+        this.getLeaderBoardByPollGroup({ pollGroupId })
       ]);
 
       this.activeList = this.activeTab === 'topScorers' ? this.topScoresList : this.allTimeList; 
