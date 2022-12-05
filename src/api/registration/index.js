@@ -472,7 +472,7 @@ const reCaptchaVerify = async (req, res, next) => {
       action,
       score
     } = await googleRecaptcha(extra.recaptchaToken);
-    if (!success || action !== 'signup' || score < 0.5) {
+    if (!success || action !== 'signup' || score < 0.3) { // @todo: increase in future or migrate to another service
       throw new BallotError({
         id: 'CAPTCHA_VERIFY',
         message: 'Possible BOT/FAKE request',
