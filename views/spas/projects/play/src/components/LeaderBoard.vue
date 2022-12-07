@@ -105,10 +105,10 @@
 
         </div>
         <div class="swpoll-lboard-foot">
-          <a :href="getRetakeQuizUrl()"
-            class="btn btn-small btn-outline">
-            Retake Quiz
-          </a>
+<!--          <a :href="getRetakeQuizUrl()"-->
+<!--            class="btn btn-small btn-outline">-->
+<!--            Retake Quiz-->
+<!--          </a>-->
           <button class="btn btn-small btn-outline btn-showsummary"
                   @click="switchView('summary')"
           >
