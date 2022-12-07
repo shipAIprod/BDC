@@ -24,7 +24,7 @@
         You have already voted!
       </div>
       <transition name="block-1">
-        <Timer v-if="loaded && showTimer || showThankYou"  />
+        <Timer v-if="loaded && pollLoaded && (showTimer || showThankYou)"  />
       </transition>
       <transition name="block-2">
         <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
@@ -32,8 +32,10 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading" />
-      <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll" />
+      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
+               @on-options-loaded="pollLoaded=true"/>
+      <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
+                @on-options-loaded="pollLoaded=true" />
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
       </transition>
@@ -76,6 +78,11 @@ import Congratulations from './components/Congratulations';
 
 export default {
   name: 'App',
+  data() {
+    return {
+      pollLoaded: false
+    };
+  },
   components: {
     Admin,
     NavHeader,

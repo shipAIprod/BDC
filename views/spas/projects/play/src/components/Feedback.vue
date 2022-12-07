@@ -107,6 +107,11 @@ export default {
       return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
     }
   },
+  mounted() {
+    setTimeout(() => {
+      this.$emit('on-options-loaded');
+    }, 333); // this is the transition time to display feedback field
+  },
   methods: {
     ...mapMutations('poll', [
       'setFeedback',

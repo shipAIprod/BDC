@@ -174,6 +174,11 @@ export default {
       }
     }
   },
+  mounted() {
+    setTimeout(() => {
+      this.$emit('on-options-loaded');
+    }, 333 * this.options.length); // this is the transition time for all options
+  },
   created() {
     this.submitVote = this.throttle(this._submitVote, 750);
   }
