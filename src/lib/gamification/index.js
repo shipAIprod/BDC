@@ -77,7 +77,7 @@ const removeAllVoters = async (accountName, ExclusiveStartKey) => {
 const removeVoteLogs = async (accountName, ExclusiveStartKey) => {
   try {
     const logs = await getGamificationDataByAccountName(accountName, 'vote-logs', ExclusiveStartKey);
-    logs.Items.length && await removeBulk(logs.Items, 'vote-logs', ['voterId', 'pollId']);
+    logs.Items.length && await removeBulk(logs.Items, 'vote-logs', ['voterId', 'voteId']);
     if (logs.LastEvaluatedKey) {
       return removeVoteLogs(accountName, logs.LastEvaluatedKey);
     }
@@ -93,7 +93,7 @@ const removeVoteLogs = async (accountName, ExclusiveStartKey) => {
 const removeVoterPoints = async (accountName, ExclusiveStartKey) => {
   try {
     const voterPoints = await getGamificationDataByAccountName(accountName, 'voter-points', ExclusiveStartKey);
-    voterPoints.Items.length && await removeBulk(voterPoints.Items, 'voter-points', ['voterId', 'accountName']);
+    voterPoints.Items.length && await removeBulk(voterPoints.Items, 'voter-points', ['voterId']);
     if (voterPoints.LastEvaluatedKey) {
       return removeVoterPoints(accountName, voterPoints.LastEvaluatedKey);
     }
