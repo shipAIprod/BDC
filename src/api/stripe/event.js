@@ -4,6 +4,7 @@ import Customer from './customer';
 import Plan from './plan';
 import * as userLib from '../../lib/users';
 import * as planLib from '../../lib/plans';
+import gamify from '../../controllers/gamification';
 
 /** @type {import('stripe').Stripe} */
 const stripe = Stripe(process.env.stripeSecretKey);
@@ -48,6 +49,8 @@ const injest = async (req, res, next) => {
         // PaymentLog.updatePaymentLog();
       break;
       case 'charge.failed':
+        const user = await userLib.getByStripeSubscriptionId(event.data.object.id);
+        await gamify.setCanGamify(user.id, false);
         // update entry in payment logs
       break;
       case 'invoice.upcoming':
