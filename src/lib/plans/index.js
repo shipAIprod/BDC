@@ -21,6 +21,7 @@ import * as pollLib from '../../lib/poll';
 import * as userLib from '../users';
 import * as userSettingsLib from '../userSettings';
 import * as userInfoLib from '../../lib/userInfo';
+import gamify from '../../controllers/gamification';
 
 const planResponseLimitId = 1;
 const planParticipantLimitId = 2;
@@ -424,6 +425,7 @@ export const switchToFreePlan = async (user, plan) => {
 
   await userLib.updatePlanId(user.id, plan.id);
   await updateLimitAndSendPlanChangedEmail({ user, plan });
+  await gamify.setCanGamify(user.id, false);
 };
 
 export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
