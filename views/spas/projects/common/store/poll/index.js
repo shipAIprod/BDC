@@ -56,7 +56,7 @@ const state = {
   WEBVotingEnabled: true,
   WEBResultsEnabled: true,
   submitButtonText: 'Vote',
-  thankYouMessage: 'Thank you for your vote',
+  thankYouMessage: 'Thank you',
   websocketSetup: false,
   loaded: false,
   votingEnabled: true,
@@ -618,7 +618,6 @@ export default {
         commit('setPollType', type);
         commit('setPosition', position);
         if (getters.isFeedbackPoll) {
-          commit('setThankYouMessage', 'Thank you for your feedback');
           commit('setSubmitButtonText', 'Submit');
         }
         commit('setOptions', {
