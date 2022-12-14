@@ -4,7 +4,7 @@
     'voting-disabled': !votingEnabled || !isVoteable,
     'has-voted': votingComplete
   }">
-    <transition appear name="feedback-block">
+    <transition appear name="feedback-block" @after-enter="onAfterEnter">
       <div class="form-ask-inner">
         <a href="#" class="form-ask-fake" @click="expandTextarea" v-show="!isShow">
           Click to start typing your answer...
@@ -107,11 +107,6 @@ export default {
       return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
     }
   },
-  mounted() {
-    setTimeout(() => {
-      this.$emit('on-options-loaded');
-    }, 333); // this is the transition time to display feedback field
-  },
   methods: {
     ...mapMutations('poll', [
       'setFeedback',
@@ -122,6 +117,9 @@ export default {
       e.preventDefault();
       this.isShow = !this.isShow;
       this.$refs.feedback.focus();
+    },
+    onAfterEnter() {
+      this.$emit('on-feedback-loaded');
     }
   }
 }

@@ -8,7 +8,7 @@
     'style-square': cornerStyle === 'square',
     'has-multi-select': showMultiVote
   }]">
-    <transition-group appear name="option-list" tag="ul">
+    <transition-group appear name="option-list" tag="ul" @after-enter="onAfterEnter">
       <li
         @click="submitVote(option, $event)"
         :class="[`option-list swpoll-vote item${index + 1} showanswer`, {
@@ -19,6 +19,7 @@
         }]"
         :disabled="(!option.selected && selectedMaxOptions) || view === 'correctAnswer'"
         :style="{ borderColor: answerBackgroundColor }"
+        :data-index="index"
         v-for="(option, index) in options" :key="option.id"
       >
         <div class="swbar">
@@ -172,12 +173,12 @@ export default {
       if (this.WEBNextType === 'storyLink' && !this.WEBResultsEnabled && this.WEBStoryLinkURL) {
         window.location.href = `${process.env.VUE_APP_API_URL}${this.WEBStoryLinkURL}`;
       }
+    },
+    onAfterEnter(el) {
+      if (+el.getAttribute('data-index') === this.options.length - 1) {
+        this.$emit('on-options-loaded');
+      }
     }
-  },
-  mounted() {
-    setTimeout(() => {
-      this.$emit('on-options-loaded');
-    }, 333 * this.options.length); // this is the transition time for all options
   },
   created() {
     this.submitVote = this.throttle(this._submitVote, 750);

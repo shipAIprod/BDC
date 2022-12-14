@@ -35,7 +35,7 @@
       <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
                @on-options-loaded="pollLoaded=true"/>
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
-                @on-options-loaded="pollLoaded=true" />
+                @on-feedback-loaded="pollLoaded=true" />
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
       </transition>
