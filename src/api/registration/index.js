@@ -26,6 +26,7 @@ import * as emailLib from '../../lib/email';
 import * as responseLimitLib from '../../lib/responseLimit';
 import * as chatLib from '../../lib/chat';
 import * as hubspotLib from '../../lib/hubspot';
+import gamify from '../../controllers/gamification';
 
 const DDBThroughput = {
   local: 1,
@@ -36,6 +37,7 @@ const DDBThroughput = {
 const unsubscribePlan = async (req, res, next) => {
   try {
     await Subscription.cancel(req.user.user_setting.stripeSubscriptionId);
+    await gamify.setCanGamify(req.user.id, false);
     await hubspotLib.updateContact(req.user.email, {
       accountStatus: 'Cancelled',
       cancellationDate: Date.now()
