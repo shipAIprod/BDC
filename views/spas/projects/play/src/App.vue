@@ -33,9 +33,9 @@
         <Question v-if="loaded" />
       </transition>
       <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
-               @on-options-loaded="pollLoaded=true"/>
+               @on-options-loaded="pollLoaded=true" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
-                @on-feedback-loaded="pollLoaded=true" />
+                @on-feedback-loaded="pollLoaded=true" :key="`feedback-${pollId}`"/>
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
       </transition>
@@ -213,6 +213,7 @@ export default {
       }
     },
     pollId(newPollId) {
+      this.pollLoaded = false;
       if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
         action: 'leave',
