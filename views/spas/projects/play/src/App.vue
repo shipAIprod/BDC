@@ -208,7 +208,13 @@ export default {
       });
     },
     async gamePollGroupIds() {
-      await this.getAllPollGroups();
+      if (this.isGamificationEnabled) {
+        try {
+          await this.getAllPollGroups();
+        } catch (e) {
+          console.log('e', e);
+        }
+      }
     },
     templateName(name) {
       if (name !== 'nextGen') {
