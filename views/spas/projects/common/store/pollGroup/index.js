@@ -57,7 +57,7 @@ export default {
     },
     setBrandingName(state, brandingName) {
       state.brandingName = brandingName;
-    },
+    }
   },
   actions: {
     async nextPoll({ state, commit, dispatch }) {
@@ -69,9 +69,9 @@ export default {
     reset({ commit }) {
       commit('setActivePollIndex', -1);
     },
-    setBrandingName({ state }, brandingName) {
-      state.brandingName = brandingName;
-    },
+    setBrandingName({ commit }, brandingName) {
+      commit('setBrandingName', brandingName);
+    }
   },
   modules: {
   }
