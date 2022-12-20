@@ -586,7 +586,7 @@ export default {
     },
     getAccountParameters({ commit }) {
       const path = window.location.pathname;
-      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
+      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/static/nextgen/';
       const [identifier, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
       if (pollGroupId) {
         commit('setPollGroupId', pollGroupId);
@@ -708,6 +708,7 @@ export default {
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
           });
+          dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
           commit('setIsFreeAccount', true);
         } else {
           console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
