@@ -4,7 +4,7 @@
       <div class="inner">
         <form ref="signUpForm" @submit="submit">
           <h4>{{visualSettings.signUpHeaderLabel}}</h4>
-          
+
           <transition name="fade" mode="out-in">
             <div v-if="!showingSignUpCode" key="1">
               <label for="signUpFullName">Full Name</label>
@@ -32,7 +32,7 @@
                 name="email"
                 placeholder="Email Address"
                 v-model="signUpEmail"
-                :disabled="showingSignUpCode"
+                :disabled="showingSignUpCode || !enableSignUpEmailField"
               />
             </div>
             <div v-if="showingSignUpCode" key="2">
@@ -70,7 +70,7 @@
           <button type="submit" :disabled="processing" aria-label="Sign in">
             <span class="spinner" v-if="processing">
               <fa-icon
-                icon="spinner" 
+                icon="spinner"
                 size="1x"
                 :spin="true"
               />
@@ -98,8 +98,9 @@ export default {
       name: '',
       email: '',
       code: '',
-      processing: false
-    }
+      processing: false,
+      enableSignUpEmailField: this.signUpEmail === undefined || this.signUpEmail.length === 0
+    };
   },
   computed: {
     ...mapGetters([
@@ -107,7 +108,8 @@ export default {
     ]),
     ...mapState([
       'showingSignUpCode',
-      'showingSignUpIncorrectCode'
+      'showingSignUpIncorrectCode',
+      'signUpEmail'
     ]),
     signUpName: {
       get() {
@@ -150,6 +152,7 @@ export default {
     }
   },
   mounted() {
+    this.enableSignUpEmailField = this.signUpEmail === undefined || this.signUpEmail.length === 0;
     this.$refs.signUpFullName && this.$refs.signUpFullName.focus();
     this.$refs.signUpCode && this.$refs.signUpCode.focus();
   }
@@ -216,7 +219,7 @@ input {
   padding: 12px 15px;
   height: 40px;
   box-sizing: border-box;
-  transition: box-shadow .25s ease-out, 
+  transition: box-shadow .25s ease-out,
     border-color .2s;
 
   @media only screen and (max-width: 768px) {
@@ -225,7 +228,7 @@ input {
   }
 
   &::placeholder,
-  &::-webkit-input-placeholder, 
+  &::-webkit-input-placeholder,
   :-ms-input-placeholder {
     color: rgb(47,49,56);
   }
