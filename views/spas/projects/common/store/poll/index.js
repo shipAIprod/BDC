@@ -59,6 +59,7 @@ const state = {
   thankYouMessage: 'Thank you',
   websocketSetup: false,
   loaded: false,
+  componentsLoaded: false,
   votingEnabled: true,
   votingComplete: false,
   type: 'poll',
@@ -504,6 +505,9 @@ export default {
       state.votingComplete = false;
       state.resetEnabled = false;
       state.feedback = '';
+    },
+    setComponentsLoaded(state, value) {
+      state.componentsLoaded = value;
     },
     updateOptionsResult(state, data) {
       state.options = state.options.map((option) => {
@@ -1056,6 +1060,12 @@ export default {
           text: e.message.replace(`${e.name}:`, ''),
           duration: 5000
         });
+      }
+    },
+    setComponentsLoaded({ state, commit, dispatch }, loaded) {
+      commit('setComponentsLoaded', loaded);
+      if (state.showTimer) {
+        dispatch('voter/setStartTimeStamp', {}, { root: true });
       }
     }
   }

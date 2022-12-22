@@ -24,7 +24,7 @@
         You have already voted!
       </div>
       <transition name="block-1">
-        <Timer v-if="loaded && pollLoaded && (showTimer || showThankYou)"  />
+        <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)"  />
       </transition>
       <transition name="block-2">
         <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
@@ -33,9 +33,9 @@
         <Question v-if="loaded" />
       </transition>
       <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
-               @on-options-loaded="pollLoaded=true" :key="`poll-${pollId}`" />
+               @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
-                @on-feedback-loaded="pollLoaded=true" :key="`feedback-${pollId}`"/>
+                @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`"/>
       <transition name="block-5">
         <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
       </transition>
@@ -78,11 +78,6 @@ import Congratulations from './components/Congratulations';
 
 export default {
   name: 'App',
-  data() {
-    return {
-      pollLoaded: false
-    };
-  },
   components: {
     Admin,
     NavHeader,
@@ -129,6 +124,7 @@ export default {
       'headerImage',
       'showThankYou',
       'loaded',
+      'componentsLoaded',
       'fontId',
       'fontProvider',
       'WEBIsHorizontal',
@@ -143,7 +139,8 @@ export default {
       'captchaEnabled',
       'voteLimitReached',
       'previewData',
-      'pollGroupId'
+      'pollGroupId',
+      'componentsLoaded'
     ]),
     ...mapState('pollGroup', [
       'brandingName'
@@ -213,7 +210,7 @@ export default {
       }
     },
     pollId(newPollId) {
-      this.pollLoaded = false;
+      this.setComponentsLoaded(false);
       if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
         action: 'leave',
@@ -293,7 +290,8 @@ export default {
       'checkVoteLimit'
     ]),
     ...mapMutations('poll', [
-      'setAccountName'
+      'setAccountName',
+      'setComponentsLoaded'
     ]),
     ...mapActions('voter', [
       'switchView',
@@ -307,7 +305,8 @@ export default {
       'getGameSettings',
       'getAllPollGroups',
       'getPollGroup',
-      'logout'
+      'logout',
+      'setStartTimeStamp'
     ]),
     ...mapActions('pollGroup', [
       'nextPoll'
@@ -392,6 +391,16 @@ export default {
         }
       } catch (error) {
         console.log('error', error);
+      }
+    },
+    async setPollLoaded(loaded) {
+      try {
+        this.setComponentsLoaded(loaded);
+        if (this.showTimer) {
+          await this.setStartTimeStamp();
+        }
+      } catch (e) {
+        console.error('setPollLoaded', e);
       }
     }
   },
