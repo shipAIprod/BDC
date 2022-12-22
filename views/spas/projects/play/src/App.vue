@@ -36,11 +36,13 @@
                @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
                 @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`"/>
-      <transition name="block-5">
-        <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
-      </transition>
+
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
+    </div>
+    <div class="digitaljoy-icon"
+      v-if="loaded">
+      <img src="./assets/digitaljoy-dark-theme.svg" width="110" alt="Digital Joy"/>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded" />
     <notifications group="general" position="top right" />
@@ -64,7 +66,6 @@ import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
-import PoweredBy from './components/PoweredBy';
 import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
@@ -88,7 +89,6 @@ export default {
     HeaderImage,
     Question,
     Options,
-    PoweredBy,
     Feedback,
     AuthHeader,
     Leaderboard,
@@ -829,5 +829,16 @@ body {
   display: inline-block;
   color: var(--white);
   z-index: 10;
+}
+
+.digitaljoy-icon {
+  display: flex;
+  z-index: 10;
+  flex-direction: row;
+  justify-content: flex-end;
+  padding: 10px;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
 }
 </style>
