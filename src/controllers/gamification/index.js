@@ -33,13 +33,7 @@ const enable = async ({ gamify, userId }) => {
 };
 
 const setCanGamify = (userId, canGamify) =>
-  endpointSetting.update({
-    canGamify,
-  }, {
-    where: {
-      userId,
-    }
-  });
+  endpointSetting.update({ canGamify }, { where: { userId } });
 
 const activate = (canGamify, userId, cb) => {
   endpointSetting.update({

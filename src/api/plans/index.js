@@ -139,7 +139,7 @@ export const changePlan = async (req, res, next) => {
       planExpiryDate: Date.now()
     });
 
-    await gamify.setCanGamify(userId, true);
+    plan.price !== 0 && await gamify.setCanGamify(userId, true);
 
     if (plan.price === 0) {
       await planLib.switchToFreePlan(user, plan);
