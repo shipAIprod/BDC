@@ -528,10 +528,10 @@ export default {
       });
       commit('setRank', rank);
     },
-    async getAllPollGroups({ commit, state }) {
+    async getAllPollGroups({ commit, state }, accountName) {
       const {
         data
-      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active`, {
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active/${accountName}`, {
         headers: {
           Authorization: state.authorizationToken
         }
