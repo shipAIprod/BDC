@@ -7,6 +7,8 @@ const router = express.Router();
 router.param('guestId', chatApi.attachGuest);
 router.param('channelId', chatApi.attachChannel);
 
+router.use(chatApi.isChatFreeExpired);
+
 router.post('/settings',
   chatApi.updateSettings
 );

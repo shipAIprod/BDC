@@ -16,6 +16,22 @@ const userQueue = new PQueue({
  });
 const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 
+export const isChatFreeExpired = async (req, res, next) => {
+  try {
+    const { user: { planId } } = req.data;
+    if (planId === 11) { // chat free expired
+      throw new BallotError({
+        id: 'FORBIDDEN',
+        message: 'Please upgrade your plan',
+        statusCode: 403
+      });
+    }
+    next();
+  } catch (err) {
+    next(err);
+  }
+};
+
 export const attachGuest = async (req, res, next, userId) => {
   try {
     const {
