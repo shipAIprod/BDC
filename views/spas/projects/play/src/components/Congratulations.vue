@@ -35,7 +35,7 @@
           <p v-if="!loading">and you had <strong>{{ getIncorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> incorrect answers</p>
         </div>
         <div class="swpoll-congrats-conclusion">
-<!--          <p>This qualifies you for the <strong>32nd place</strong> on the current quiz, and <strong>48th place</strong> all time.</p>-->
+          <p v-if="!loading && scoring !== 'none'">This qualifies you for the <strong>{{ getQuizPosition }}</strong> out of {{ getQuizParticipants }} participants on the current quiz, and <strong>{{ getTotalPosition }}</strong> out of {{ getTotlParticipants }} paticipants all time.</p>
         </div>
         <div class="swpoll-congrats-cta">
           <button class="btn btn-outline btn-block btn-showsummary"
@@ -97,10 +97,15 @@ export default {
       'countIncorrectAnswers',
       'countTotalAnswers',
       'leaderboardEnabled',
+      'scoring'
     ]),
     ...mapGetters('voter', [
       'getIncorrectAnswersCount',
-      'getTotalAnswersCount'
+      'getTotalAnswersCount',
+      'getQuizPosition',
+      'getQuizParticipants',
+      'getTotalPosition',
+      'getTotlParticipants'
     ]),
     ...mapState('pollGroup', [
       'groupResults',

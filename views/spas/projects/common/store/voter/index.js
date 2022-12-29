@@ -45,7 +45,13 @@ export default {
     accountName: null,
     voteId: null,
     leaderboardEnabled: false,
-    summary: []
+    summary: {
+      detial: [],
+      quizPosition: 0,
+      quizParticipants: 0,
+      totalPosition: 0,
+      totalParticipants: 0
+    }
   },
   getters: {
     isGamificationEnabled: (state) => {
@@ -64,13 +70,25 @@ export default {
       return `${state.gamificationLinks.socialSignIn}microsoft`;
     },
     getSummary(state) {
-      return state.summary;
+      return state.summary.detail;
     },
     getIncorrectAnswersCount(state) {
-      return state.summary.filter(x => !x.correct).length;
+      return state.summary.detail.filter(x => !x.correct).length;
     },
     getTotalAnswersCount(state) {
-      return state.summary.length;
+      return state.summary.detail.length;
+    },
+    getQuizPosition(state) {      
+      return state.summary.quizPosition;
+    },
+    getQuizParticipants(state) {
+      return state.summary.quizParticipants;
+    },
+    getTotalPosition(state) {
+      return state.summary.totalPosition;
+    },
+    getTotlParticipants(state) {
+      return state.summary.totalParticipants;
     }
   },
   mutations: {
@@ -539,7 +557,6 @@ export default {
         if ((e.response || {}).status === 401) {
           return dispatch('logout');
         }
-        commit('setSummary', []);
         throw new Error(e);
       }
     },
