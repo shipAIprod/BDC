@@ -4,6 +4,7 @@ const ddb = require('../helpers/DDBConnection');
 const BallotError = require('../lib/BallotError');
 
 const filter = new Filter();
+filter.removeWords('god');
 
 const isUserLevelFeatureEnabled = async (userId, featureName) => {
   try {
