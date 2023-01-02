@@ -509,6 +509,7 @@ export default {
           data: {
             points,
             name,
+            email,
             picture,
             voterId
           }
@@ -519,6 +520,7 @@ export default {
         });
         commit('setPoints', points);
         commit('setName', name);
+        commit('setEmail', email);
         commit('setAvatar', picture);
         commit('setVoterId', voterId);
         commit('setAuthState', !!voterId);
@@ -535,7 +537,7 @@ export default {
             !['email', 'social'].includes(state.authType) ||
             !state.authorizationToken ||
             !accountName)
-          return false;
+          return false; 
         await dispatch('getVoterData', accountName);
         return state.isAuthenticated;
       } catch (e) {
