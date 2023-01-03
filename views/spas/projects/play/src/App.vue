@@ -40,9 +40,8 @@
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
     </div>
-    <div class="digitaljoy-icon"
-      v-if="loaded">
-      <img src="./assets/digitaljoy-dark-theme.svg" width="110" alt="Digital Joy"/>
+    <div class="digitaljoy-icon">
+      <img :src="logo" width="110" alt="Digital Joy"/>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded" />
     <notifications group="general" position="top right" />
@@ -186,6 +185,12 @@ export default {
     ]),
     showBranding() {
       return !this.stayTunedVisible && this.brandingName;
+    },
+    logo() {
+      if (this.view === 'signup') {
+        return require('./assets/digitaljoy.svg');
+      }
+      return require('./assets/digitaljoy-dark-theme.svg');
     }
   },
   watch: {
