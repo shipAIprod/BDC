@@ -356,6 +356,9 @@ export default {
           voterId,
           name: ''
         });
+        //Clear votes from previus voter
+        localStorage.removeItem('playToken');
+        localStorage.removeItem('revisions'); 
         await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
@@ -448,6 +451,9 @@ export default {
           voterId,
           name
         });
+        //Clear votes from previus voter
+        localStorage.removeItem('playToken');
+        localStorage.removeItem('revisions'); 
       } catch (e) {
         Sentry.captureException(e);
         throw new Error(e);
@@ -462,7 +468,7 @@ export default {
       commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
-      dispatch('poll/resetStateData', {}, { root: true });
+      dispatch('poll/resetStateData', {}, { root: true }); 
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {
       try {
