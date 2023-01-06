@@ -5,6 +5,22 @@ module.exports = {
     await queryInterface.bulkInsert('plan_tiers', [{
       name: 'ChatFreeExpired'
     }], {});
+
+    const [chatFreeExpired] = await queryInterface.select('', 'plan_tiers', {
+      where: {
+        name: 'ChatFreeExpired'
+      }
+    });
+
+    await queryInterface.bulkInsert('plans', [{
+      price: 0,
+      tierId: chatFreeExpired.id,
+      locationId: 1,
+      userStatusId: 1,
+      lengthId: 1,
+      recurringPrice: 0,
+      mediumId: 2
+    }]);
   },
 
   async down(queryInterface, Sequelize) {

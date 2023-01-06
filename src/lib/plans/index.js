@@ -37,9 +37,24 @@ export const WEB_ONLY_PLAN_ID = 8;
 
 export const isFree = (price) => price === 0;
 
+export const isChatExpired = (plan) => plan && plan.plan_tier.name === 'ChatFreeExpired';
+
 export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 
 export const isWebOnly = ({ web, sms, twitter }) => web && !sms && !twitter;
+
+export const getChatFreeExpiredPlan = async () => {
+  Plan.findOne({
+    include: [
+      {
+        model: PlanTier,
+        where: {
+          name: 'ChatFreeExpired'
+        }
+      }
+    ]
+  });
+};
 
 const filterOutSpecialPlans = (planList, keepEnterprise = false) =>
   planList.filter(

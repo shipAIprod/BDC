@@ -1,5 +1,6 @@
 import { body as checkBody } from 'express-validator';
 import * as chatLib from '../../lib/chat';
+import * as planLib from '../../lib/plans';
 import * as chatSettingsLib from '../../lib/chatSettings';
 import clients from '../event/clients';
 import handleValidationErrors from '../../lib/handleValidationErrors';
@@ -19,7 +20,8 @@ const getAvatarURL = (avatar) => `${process.env.CHAT_S3_URL}${avatar}`;
 export const isChatFreeExpired = async (req, res, next) => {
   try {
     const { user: { planId } } = req.data;
-    if (planId === 11) { // chat free expired
+    const chatFreeExpiredPlan = await planLib.getChatFreeExpiredPlan();
+    if (planId === chatFreeExpiredPlan.id) {
       throw new BallotError({
         id: 'FORBIDDEN',
         message: 'Please upgrade your plan',

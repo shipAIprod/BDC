@@ -285,6 +285,7 @@ export const toJSON = (user) => {
   const copy = {
     ...user,
     isFreeAccount: isFreeAccount(user),
+    isChatExpired: planLib.isChatExpired(user),
     isAdmin: isAdmin(user),
     isWebOnly: isWebOnly(user),
     canGamify: +user.endpoint_settings[0].canGamify === 1,
