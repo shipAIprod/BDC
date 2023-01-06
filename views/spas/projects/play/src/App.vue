@@ -333,12 +333,22 @@ export default {
       return query;
     },
     async checkAuth() {
-      const auth = this.skipAuthentication || (this.isAuthenticated ||
-        (!this.skipAuthentication && (await this.checkForValidSession(this.accountName))));
-      window.parent.postMessage({
-        auth
-      }, '*');
-      return auth;
+      try {
+        const auth = this.isAuthenticated ||
+          !(!this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+        window.parent.postMessage({
+          auth
+        }, '*');
+        return auth;
+      } catch (e) {
+        Vue.notify({
+          group: 'general',
+          title: 'Invalid Session',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
     },
     async init() {
       try {
