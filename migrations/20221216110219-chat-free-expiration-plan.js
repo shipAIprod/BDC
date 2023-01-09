@@ -19,7 +19,9 @@ module.exports = {
       userStatusId: 1,
       lengthId: 1,
       recurringPrice: 0,
-      mediumId: 2
+      mediumId: 2,
+      createdAt: new Date(),
+      updatedAt: new Date()
     }]);
   },
 
