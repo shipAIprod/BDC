@@ -23,6 +23,14 @@ module.exports = {
       createdAt: new Date(),
       updatedAt: new Date()
     }]);
+
+    await queryInterface.bulkInsert('plan_limits', [{
+      planId: chatFreeExpired.id,
+      limitId: 1,
+      value: 0,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }]);
   },
 
   async down(queryInterface, Sequelize) {

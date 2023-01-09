@@ -44,7 +44,7 @@ export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 
 export const isWebOnly = ({ web, sms, twitter }) => web && !sms && !twitter;
 
-export const getChatFreeExpiredPlan = async () => {
+export const getChatFreeExpiredPlan = async () =>
   Plan.findOne({
     include: [
       {
@@ -55,7 +55,6 @@ export const getChatFreeExpiredPlan = async () => {
       }
     ]
   });
-};
 
 const filterOutSpecialPlans = (planList, keepEnterprise = false) =>
   planList.filter(
