@@ -16,10 +16,10 @@ module.exports = {
       price: 0,
       tierId: chatFreeExpired.id,
       locationId: 1,
-      userStatusId: 1,
+      userStatusId: 5,
       lengthId: 1,
       recurringPrice: 0,
-      mediumId: 2,
+      mediumId: 3,
       createdAt: new Date(),
       updatedAt: new Date()
     }]);
