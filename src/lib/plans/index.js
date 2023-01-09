@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import { get } from 'lodash';
 import BallotError from '../errors/BallotError';
 import User from '../../models/user';
 import Plan from '../../models/plan';
@@ -37,7 +38,7 @@ export const WEB_ONLY_PLAN_ID = 8;
 
 export const isFree = (price) => price === 0;
 
-export const isChatExpired = (plan) => plan && plan.plan_tier.name === 'ChatFreeExpired';
+export const isChatExpired = (user) => get(user, 'plan.plan_tier.name') === 'ChatFreeExpired';
 
 export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 
