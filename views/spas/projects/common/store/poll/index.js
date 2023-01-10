@@ -708,6 +708,7 @@ export default {
               poll_options: state.previewData.poll_questions[0].poll_options
             }]
           });
+          dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
           commit('setIsFreeAccount', true);
         } else {
           console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])

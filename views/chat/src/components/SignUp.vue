@@ -70,7 +70,7 @@
           <button type="submit" :disabled="processing" aria-label="Sign in">
             <span class="spinner" v-if="processing">
               <fa-icon
-                icon="spinner" 
+                icon="spinner"
                 size="1x"
                 :spin="true"
               />
@@ -99,7 +99,7 @@ export default {
       email: '',
       code: '',
       processing: false,
-      enableSignUpEmailField: this.signUpEmail.length === 0
+      enableSignUpEmailField: this.signUpEmail === undefined || this.signUpEmail.length === 0
     };
   },
   computed: {
@@ -152,6 +152,7 @@ export default {
     }
   },
   mounted() {
+    this.enableSignUpEmailField = this.signUpEmail === undefined || this.signUpEmail.length === 0;
     this.$refs.signUpFullName && this.$refs.signUpFullName.focus();
     this.$refs.signUpCode && this.$refs.signUpCode.focus();
   }
@@ -218,7 +219,7 @@ input {
   padding: 12px 15px;
   height: 40px;
   box-sizing: border-box;
-  transition: box-shadow .25s ease-out, 
+  transition: box-shadow .25s ease-out,
     border-color .2s;
 
   @media only screen and (max-width: 768px) {
