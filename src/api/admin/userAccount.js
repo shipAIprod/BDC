@@ -233,7 +233,7 @@ const updatePlan = async (req, res, next) => {
     if (planId > 2 && planId !== 8) {
       await plansLib.updatePollTextReplies(userId);
     }
-    await userInfoLib.update({ userId, planId });
+    await userInfoLib.update({ userId, planId, isChatExpired: false });
     next();
   } catch (err) {
     next(err);

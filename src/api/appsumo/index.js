@@ -69,7 +69,7 @@ export const applyAppSumoPlan = async (req, res, next) => {
     plan.responses = Math.round(plan.responses / users.length);
     for (const userId of users) {
       await plansLib.assignWebOnlyPlan(userId);
-      await userInfoLib.update({ userId, planId: plan.id });
+      await userInfoLib.update({ userId, planId: plan.id, isChatExpired: false });
       await responseLimitLib.updateLimit(
         {
           plan,

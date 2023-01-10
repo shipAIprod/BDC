@@ -458,7 +458,7 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
       plan.responses -= plan.previousPlan.responses;
       plan.clearUsedResponses = true;
     }
-    await userInfoLib.update({userId: user.id, planId: plan.id});
+    await userInfoLib.update({userId: user.id, planId: plan.id, isChatExpired: false });
     await responseLimitLib.updateLimit({plan, userId: user.id});
   }
 
