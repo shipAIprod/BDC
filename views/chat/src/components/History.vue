@@ -20,7 +20,7 @@
         <div class="banner" v-if="activeChannel.banner">
           <img ref="banner" :src="activeChannel.banner" />
         </div>
-        <div class="actions">
+        <div class="actions" v-if="chatCallsEnabled">
           <button class="error" v-if="callEnabled" @click="call({ audio: true });" :disabled="callLocalTrack">
             <fa-icon 
               :icon="['fas', 'phone']" 
@@ -255,7 +255,8 @@ export default {
       'visualSettings',
       'videoConnectOptions',
       'hasVideoOrAudioInput',
-      'hasCallParticipants'
+      'hasCallParticipants',
+      'chatCallsEnabled'
     ]),
     ...mapState([
       'activeChannel',
@@ -283,6 +284,16 @@ export default {
       'showVideo'
     ]),
     async call({ audio, video }) {
+      if (!this.chatCallsEnabled) {
+        this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Audio/Video Calls Are Disabled',
+          text: 'You cannot make audio or video calls as the features is currently disabled. Please contact the chat administrator.',
+          duration: 5000
+        });
+        return;
+      }
       await this.loadMediaDevices();
       if (this.hasVideoOrAudioInput) {
         this.muted = !audio;
