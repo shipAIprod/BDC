@@ -32,7 +32,7 @@
               <p>sec</p>
             </div>
           </div>
-          <p v-if="!loading">and you had <strong>{{ getIncorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> incorrect answers</p>
+          <p v-if="!loading">and you had <strong>{{ getCorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> correct answers</p>
         </div>
         <div class="swpoll-congrats-conclusion">
 <!--          <p>This qualifies you for the <strong>32nd place</strong> on the current quiz, and <strong>48th place</strong> all time.</p>-->
@@ -99,7 +99,7 @@ export default {
       'leaderboardEnabled',
     ]),
     ...mapGetters('voter', [
-      'getIncorrectAnswersCount',
+      'getCorrectAnswersCount',
       'getTotalAnswersCount'
     ]),
     ...mapState('pollGroup', [
