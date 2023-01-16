@@ -35,7 +35,7 @@ const DDBThroughput = {
 export const ENTERPRISE_PLAN_ID = 12;
 export const WEB_ONLY_PLAN_ID = 8;
 
-export const isFree = (price) => price === 0;
+export const isFree = (plan) => plan.price === 0 || plan.recurringPrice === 0;
 
 export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 
@@ -723,7 +723,7 @@ export const unlinkPlan = (externalId) =>
 export const toJSON = (plan) => {
   const copy = {
     ...plan,
-    isFree: isFree(plan.price),
+    isFree: isFree(plan),
     tierName: (plan.plan_tier && plan.plan_tier.name) || null,
     isEnterprise: isEnterprise(plan.id)
   };
