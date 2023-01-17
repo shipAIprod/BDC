@@ -100,7 +100,8 @@ const state = {
   showOptionModal: false,
   optionActionText: '',
   voteLimitReached: false,
-  pollGroupId: null
+  pollGroupId: null,
+  voteExists: false
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -343,6 +344,9 @@ export default {
     },
     setIsFreeAccount(state, value) {
       state.isFreeAccount = value;
+    },
+    setVoteExists(state, value) {
+      state.voteExists = value;
     },
     setOptions(state, {options, WEBCorrectOptionId, WEBShowCorrectOption, playLink}) {
       state.options = options.map(
@@ -716,7 +720,8 @@ export default {
             data: {
               pollInfo,
               isFreeAccount,
-              voteId
+              voteId,
+              voteExists
             }
           } = rootGetters['pollGroup/pollGroupModeActive'] ?
             await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
@@ -730,12 +735,14 @@ export default {
             utils.embedCode() ?
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
-                timestamp: new Date().getTime()
+                timestamp: new Date().getTime(),
+                ...(rootState.voter.voterId ? { voterId: rootState.voter.voterId } : {})            
               }
             }) :
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}`, {
               params: {
-                timestamp: new Date().getTime()
+                timestamp: new Date().getTime(),
+                ...(rootState.voter.voterId ? { voterId: rootState.voter.voterId } : {})
               },
               headers: {
                 Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
@@ -756,6 +763,9 @@ export default {
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
+          if (voteExists) {
+            commit('setVoteExists', voteExists);
+          }
         }
       } catch (e) {
         if ((e.response || {}).status === 404) {
@@ -853,7 +863,7 @@ export default {
     },
     checkVoteLimit({dispatch, getters, state, commit}) {
       const voterId = new UserToken().getByPollIdIfExists(state.pollId);
-      if (state.generalLimit === 1 && voterId) {
+      if (state.generalLimit === 1 && (voterId || state.voteExists)) {
         state.voteLimitReached = true;
       }
 
