@@ -638,6 +638,15 @@ export default {
         return true;
       }
       return false;
+    },
+    async setStartTimeStamp({ state }) {
+      await axios.put(`${process.env.VUE_APP_SLS_URL}/api/poll/start`, {
+        voteId: state.voteId
+      }, {
+        headers: {
+          Authorization: state.authorizationToken
+        }
+      });
     }
   }
 };
