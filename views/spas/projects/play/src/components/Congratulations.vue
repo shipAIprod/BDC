@@ -3,7 +3,7 @@
     <canvas class="swpoll-confetti" id="canvas-confetti"></canvas>
 
     <div class="swpoll-congrats-head">
-      <h5>Congratulations!</h5>
+      <h5>{{showCongrats ? 'Congratulations!' : 'Completed.'}}</h5>
     </div>
 
     <div class="swpoll-congrats-body">
@@ -54,7 +54,7 @@
         </div>
       </div>
       <div class="swpoll-congrats-content" v-if="!showCongrats">
-        <h5>You have reached the end of this survey! Thank you</h5>
+        <h5>Thank you</h5>
       </div>
     </div>
     <div class="swpoll-congrats-foot">
@@ -243,6 +243,7 @@ h5 {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
+  justify-content: center;
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;
