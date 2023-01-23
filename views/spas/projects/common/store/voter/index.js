@@ -67,7 +67,7 @@ export default {
       return state.summary;
     },
     getCorrectAnswersCount(state) {
-      return state.summary.filter(x => x.correct).length;
+      return state.summary.detail.filter(x => x.correct).length;
     },
     getTotalAnswersCount(state) {
       return state.summary.length;
