@@ -132,6 +132,14 @@ const changePhoneNumber = [
         }
       } = req;
 
+      if (usersLib.isFreeAccount(req.user)) {
+        throw new BallotError({
+          id: 'FORBIDDEN',
+          message: 'Please upgrade your account to use SMS polls',
+          statusCode: 403
+        });
+      }
+
       req.body.countryCode = countryCode.toUpperCase();
 
       const countryCodeNumeric = getGenericCallingCode({ countryCode, phoneNumber });

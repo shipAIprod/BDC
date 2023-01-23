@@ -271,7 +271,7 @@ export const getUserToken = async (token) => {
   }
 };
 
-export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan.price);
+export const isFreeAccount = (user) => user.plan && planLib.isFree(user.plan);
 
 export const isAdmin = (user) => user.groups && user.groups.some(({ name }) => groupLib.isAdmin(name));
 
