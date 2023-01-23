@@ -32,7 +32,7 @@
               <p>sec</p>
             </div>
           </div>
-          <p v-if="!loading">and you had <strong>{{ getIncorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> incorrect answers</p>
+          <p v-if="!loading">and you had <strong>{{ getCorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> correct answers</p>
         </div>
         <div class="swpoll-congrats-conclusion">
           <p v-if="!loading && scoring !== 'none'">This qualifies you for the <strong>{{ getQuizPosition }}</strong> out of {{ getQuizParticipants }} participants on the current quiz, and <strong>{{ getTotalPosition }}</strong> out of {{ getTotlParticipants }} paticipants all time.</p>
@@ -100,12 +100,12 @@ export default {
       'scoring'
     ]),
     ...mapGetters('voter', [
-      'getIncorrectAnswersCount',
       'getTotalAnswersCount',
       'getQuizPosition',
       'getQuizParticipants',
       'getTotalPosition',
-      'getTotlParticipants'
+      'getTotlParticipants',
+      'getCorrectAnswersCount'
     ]),
     ...mapState('pollGroup', [
       'groupResults',

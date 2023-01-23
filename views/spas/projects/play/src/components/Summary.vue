@@ -7,7 +7,7 @@
         </svg>
       </button>
       <h5>Answers Summary</h5>
-      <p>You had {{ getIncorrectAnswersCount }} of {{ getTotalAnswersCount }} incorrect answers</p>
+      <p>You had {{ getCorrectAnswersCount }} of {{ getTotalAnswersCount }} correct answers</p>
     </div>
 
     <div class="swpoll-summary-body">
@@ -54,7 +54,7 @@ export default {
   name: 'Summary',
   computed: {
     ...mapGetters('voter', [
-      'getIncorrectAnswersCount',
+      'getCorrectAnswersCount',
       'getTotalAnswersCount',
       'getSummary'
     ]),
