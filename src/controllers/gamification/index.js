@@ -32,6 +32,9 @@ const enable = async ({ gamify, userId }) => {
   }
 };
 
+const setCanGamify = (userId, canGamify) =>
+  endpointSetting.update({ canGamify }, { where: { userId } });
+
 const activate = (canGamify, userId, cb) => {
   endpointSetting.update({
     canGamify,
@@ -329,5 +332,6 @@ export default {
   updateScoringAlgorithm,
   updateAttachedPollGroups,
   updateLogo,
-  updateAdEmbed
+  updateAdEmbed,
+  setCanGamify
 };

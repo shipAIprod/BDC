@@ -6,6 +6,7 @@ import Subscription from '../../controllers/payment/subscription';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import track from '../../lib/providers/tracking';
 import * as hubspotLib from '../../lib/hubspot';
+import gamify from '../../controllers/gamification';
 
 export const getAll = async (req, res) => {
   const {
@@ -137,6 +138,8 @@ export const changePlan = async (req, res, next) => {
       planInterval: plan.length,
       planExpiryDate: Date.now()
     });
+
+    plan.price !== 0 && await gamify.setCanGamify(userId, true);
 
     if (plan.price === 0) {
       await planLib.switchToFreePlan(user, plan);
