@@ -41,6 +41,9 @@
       </transition>
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
+      <transition name="block-5">
+        <PoweredBy v-if="loaded" data-iframe-height="1" />
+      </transition>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded" />
     <notifications group="general" position="top right" />
