@@ -36,12 +36,11 @@
                @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
                 @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`"/>
-
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
-    </div>
-    <div class="digitaljoy-icon">
-      <img :src="logo" width="110" alt="Digital Joy"/>
+      <transition name="block-5">
+        <PoweredBy v-if="loaded" data-iframe-height="1" />
+      </transition>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded" />
     <notifications group="general" position="top right" />
@@ -75,6 +74,7 @@ import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
 import Congratulations from './components/Congratulations';
+import PoweredBy from './components/PoweredBy.vue';
 
 export default {
   name: 'App',
@@ -97,7 +97,8 @@ export default {
     OptionActionModal,
     Congratulations,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
-    SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp')
+    SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp'),
+    PoweredBy
   },
   computed: {
     shouldHide() {
@@ -185,12 +186,6 @@ export default {
     ]),
     showBranding() {
       return !this.stayTunedVisible && this.brandingName;
-    },
-    logo() {
-      if (this.view === 'signup') {
-        return require('./assets/digitaljoy.svg');
-      }
-      return require('./assets/digitaljoy-dark-theme.svg');
     }
   },
   watch: {
