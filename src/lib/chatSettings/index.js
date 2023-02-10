@@ -1,3 +1,4 @@
+import { isUndefined } from 'lodash';
 import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
 
@@ -32,8 +33,8 @@ export const DEFAULT_CHAT_SETTINGS = {
 export const updateSettings = async ({ accountName, settings }) => {
   try {
     const ExpressionAttributeValues = {};
-    for (const key in settings) {
-      ExpressionAttributeValues[`:${key}`] = settings[key];
+    for (const key in DEFAULT_CHAT_SETTINGS) {
+      ExpressionAttributeValues[`:${key}`] = isUndefined(settings[key]) ? DEFAULT_CHAT_SETTINGS[key] : settings[key];
     }
     const { Attributes: newSettings } = await ddb.update({
       TableName: 'chat-settings',
