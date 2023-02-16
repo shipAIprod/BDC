@@ -36,11 +36,11 @@
                @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
                 @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`"/>
-      <div class="page-end-marker" data-iframe-height="1">.</div>
-      <OptionActionModal></OptionActionModal>
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
+      <div class="page-end-marker" data-iframe-height="1">.</div>
+      <OptionActionModal></OptionActionModal>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded" />
     <notifications group="general" position="top right" />
@@ -242,7 +242,7 @@ export default {
           searchParams = split.join('&');
         }
         if (this.isActive) {
-          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
+          // window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
         }
       }
     },
