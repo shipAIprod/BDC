@@ -242,7 +242,7 @@ export default {
           searchParams = split.join('&');
         }
         if (this.isActive) {
-          // window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
+          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${window.location.pathname}${searchParams}`;
         }
       }
     },
