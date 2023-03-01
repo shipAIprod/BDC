@@ -51,14 +51,17 @@ export default {
       quizParticipants: 0,
       totalPosition: 0,
       totalParticipants: 0
-    }
+    },
+    isOptInEnabled: true,
+    optInText: '',
+    optIn: true
   },
   getters: {
     isGamificationEnabled: (state) => {
       return state.gamify;
     },
     checkAuthentication: (state) => {
-      return !(state.gamify && !state.skipAuthentication && !state.isAuthenticated);
+      return !(!state.skipAuthentication && !state.isAuthenticated);
     },
     facebookSignInLink(state) {
       return `${state.gamificationLinks.socialSignIn}facebook`;
@@ -128,6 +131,9 @@ export default {
     setBirthday(state, date) {
       state.birthday = date;
     },
+    setOptIn(state, optIn) {
+      state.optIn = optIn;
+    },    
     setAuthType(state, authType) {
       state.authType = authType;
       localStorage.setItem('authType', authType);
@@ -161,6 +167,12 @@ export default {
     },
     setAuthState(state, isAuthenticated) {
       state.isAuthenticated = isAuthenticated;
+    },
+    setIsOptInEnabled(state, isOptInEnabled) {
+      state.isOptInEnabled = isOptInEnabled;
+    },
+    setOptInText(state, optInText) {
+      state.optInText = optInText;
     },
     setRegistrationType(state, type) {
       // @todo: deprecated
@@ -213,6 +225,13 @@ export default {
     },
     setSummary(state, summary) {
       state.summary = summary;
+    },
+    setSkipAuthentication(state, authenticationMethods) {
+      state.skipAuthentication = !authenticationMethods.email &&
+                                 !authenticationMethods.facebook &&
+                                 !authenticationMethods.google &&
+                                 !authenticationMethods.microsoft &&
+                                 !authenticationMethods.passwordFree;
     }
   },
   actions: {
@@ -395,7 +414,8 @@ export default {
       phoneNumber,
       optIns,
       accountName,
-      loginWithoutPass
+      loginWithoutPass,
+      optIn
     }) {
       try {
         const {
@@ -414,7 +434,8 @@ export default {
           phoneNumber,
           optIns,
           accountName,
-          loginWithoutPass
+          loginWithoutPass,
+          ...(optIn && {optIn})
         });
         if (errorMessage) {
           commit('setError', errorMessage);
@@ -441,7 +462,7 @@ export default {
       dispatch('pollGroup/reset', {}, { root: true });
       dispatch('poll/resetStateData', {}, { root: true });
     },
-    async getGameSettings({ commit, state, dispatch }) {
+    async getGameSettings({ commit, state, dispatch }, pollGroupId) {
       try {
         const {
           data: {
@@ -450,19 +471,25 @@ export default {
             gamingPollGroups,
             leaderboardEnabled,
             scoring,
-            gameLogo
+            gameLogo,
+            isOptInEnabled,
+            optInText
           }
         } = await axios.get(`${state.gamificationLinks.gameSettings}`, {
           params: {
-            accountName: state.accountName
+            accountName: state.accountName,
+            ...(pollGroupId && {pollGroupId: pollGroupId})
           }
         });
         commit('setGamify', gamify);
         commit('setLeaderboardEnabled', leaderboardEnabled);
         commit('setGameAuthMethods', gamingAuthMethods);
+        commit('setSkipAuthentication', gamingAuthMethods);     
         commit('setGamePollGroupIds', gamingPollGroups);
         commit('setScoring', scoring);
         commit('setGameLogo', gameLogo);
+        commit('setIsOptInEnabled', isOptInEnabled);
+        commit('setOptInText', optInText);
       } catch (e) {
         throw new Error(e);
       }

@@ -71,6 +71,16 @@
               required
             />
           </div>
+          
+          <div v-if="isOptInEnabled" class="optIn">
+            <label for="signUpOptIn">{{ optInText }}</label>
+            <input              
+              type="checkbox"
+              id="signUpOptIn"
+              name="optIn"
+              v-model="signUpOptIn"
+            />
+          </div>
         </div>
 
         <div v-if="emailFormType === 'signIn'">
@@ -216,7 +226,10 @@ export default {
       'confirmPassword',
       'birthday',
       'resetToken',
-      'gameLogo'
+      'gameLogo',
+      'optIn',
+      'isOptInEnabled',
+      'optInText'
     ]),
     ...mapState('poll', [
       'group',
@@ -283,6 +296,14 @@ export default {
         this.setBirthday(value);
       }
     },
+    signUpOptIn: {
+      get() {
+        return this.optIn;
+      },
+      set(value) {
+        this.setOptIn(value);
+      }
+    },
     nameLabel: function () {
       return this.group === 'bbl' ? `Enter the username <br> you entered in the prior step.` : 'Name';
     },
@@ -308,7 +329,8 @@ export default {
       'setEmail',
       'setPassword',
       'setConfirmPassword',
-      'setBirthday'
+      'setBirthday',
+      'setOptIn'
     ]),
     ...mapActions('voter', [
       'signup',
@@ -381,7 +403,8 @@ export default {
           password: this.gameAuthMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
           birthday: this.gameAuthMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,
           accountName: this.accountName,
-          loginWithoutPass: this.gameAuthMethods.passwordFree
+          loginWithoutPass: this.gameAuthMethods.passwordFree,
+          ...(this.isOptInEnabled && {optIn: this.optIn})
         });
         this.processing = '';
         window.parent.postMessage({
@@ -787,4 +810,19 @@ button {
   margin-bottom: 20px;
 }
 
+.optIn {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  
+  label {
+    color: #c8cbd2;
+    font-size: 16px;
+    color: rgb(47,49,56);
+  }
+
+  input {
+    width: 10%;
+  }
+}
 </style>
