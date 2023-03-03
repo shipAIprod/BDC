@@ -73,13 +73,13 @@
           </div>
           
           <div v-if="isOptInEnabled" class="optIn">
-            <label for="signUpOptIn">{{ optInText }}</label>
             <input              
               type="checkbox"
               id="signUpOptIn"
               name="optIn"
               v-model="signUpOptIn"
             />
+            <label for="signUpOptIn">{{ optInText }}</label>
           </div>
         </div>
 
