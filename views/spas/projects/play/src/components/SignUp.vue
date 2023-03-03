@@ -111,6 +111,15 @@
             v-model="signUpPassword"
             required
           />
+          <div v-if="isOptInEnabled" class="optIn">
+            <input              
+              type="checkbox"
+              id="signUpOptIn"
+              name="optIn"
+              v-model="signUpOptIn"
+            />
+            <label for="signUpOptIn">{{ optInText }}</label>
+          </div>
         </div>
         <div v-if="emailFormType === 'passwordForgot'">
           <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
@@ -365,6 +374,7 @@ export default {
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.signUpPassword.length ? this.signUpPassword : undefined,
           accountName: this.accountName,
+          ...(this.isOptInEnabled && {optIn: this.optIn})
         });
         this.processing = '';
         window.parent.postMessage({
