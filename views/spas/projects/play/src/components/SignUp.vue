@@ -833,6 +833,8 @@ button {
 
   input {
     width: 10%;
+    height: 15px;
+    margin-top: 13px;
   }
 }
 </style>
