@@ -855,10 +855,12 @@ export default {
     timeExpired({commit}) {
       commit('disableVoting');
     },
-    checkVoteLimit({dispatch, getters, state, commit}) {
+    async checkVoteLimit({dispatch, getters, state, commit}) {
       const voterId = new UserToken().getByPollIdIfExists(state.pollId);
-      if (state.generalLimit === 1 && voterId) {
-        state.voteLimitReached = true;
+
+      if (voterId) {
+        const { data: { canVote } } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/voter/${voterId}/vote-allowed`);
+        state.voteLimitReached = !canVote;
       }
 
       console.log('state.generalLimit', state.generalLimit, voterId);
