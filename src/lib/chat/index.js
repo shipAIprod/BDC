@@ -173,14 +173,23 @@ export const getChannel = async ({ channelId }) => {
 
 export const getUsers = async (chatId) => {
   try {
-    const { Items: data } = await ddb.scan({
+    const result = [];
+
+    const params = {
       TableName: 'chat-guests',
       FilterExpression: 'chatId = :chatId',
       ExpressionAttributeValues: {
         ':chatId': chatId
-      },
-    }).promise();
-    return data;
+      }
+    };
+
+    do {
+      const { Items, LastEvaluatedKey } = await ddb.scan(params).promise();
+      result.push(...Items);
+      params.ExclusiveStartKey = LastEvaluatedKey;
+    } while (params.ExclusiveStartKey);
+
+    return result;
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -303,15 +312,22 @@ export const createChannelMessagesCsv = async ({ channel, messages, users }) => 
 
 export const getUserByEmail = async ({ chatId, email }) => {
   try {
-    const { Items: data } = await ddb.scan({
+    const params = {
       TableName: 'chat-guests',
       FilterExpression: 'chatId = :chatId and email = :email',
       ExpressionAttributeValues: {
         ':chatId': chatId,
         ':email': email
       }
-    }).promise();
-    return (data || [null])[0];
+    };
+    
+    do {
+      const { Items, LastEvaluatedKey } = await ddb.scan(params).promise();
+      if (Items && Items.length) return Items[0];
+      params.ExclusiveStartKey = LastEvaluatedKey;
+    } while (params.ExclusiveStartKey);
+    
+    return null;
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -323,15 +339,22 @@ export const getUserByEmail = async ({ chatId, email }) => {
 
 export const getUserByExternalId = async ({ chatId, externalId }) => {
   try {
-    const { Items: data } = await ddb.scan({
+    const params = {
       TableName: 'chat-guests',
       FilterExpression: 'chatId = :chatId and externalId = :externalId',
       ExpressionAttributeValues: {
         ':chatId': chatId,
         ':externalId': externalId
       }
-    }).promise();
-    return (data || [null])[0];
+    };
+
+    do {
+      const { Items, LastEvaluatedKey } = await ddb.scan(params).promise();
+      if (Items && Items.length) return Items[0];
+      params.ExclusiveStartKey = LastEvaluatedKey;
+    } while (params.ExclusiveStartKey);
+
+    return null;
   } catch (e) {
     throw new BallotError({
       message: e,
