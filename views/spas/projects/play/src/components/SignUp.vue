@@ -31,7 +31,7 @@
               v-if="formFields.includes('email')"
               type="text"
               autocomplete="email"
-              pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+              pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}$"
               title="Email address must be valid"
               id="signUpEmail"
               name="email"
