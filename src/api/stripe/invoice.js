@@ -20,7 +20,7 @@ const handle = async (event) => {
   if (plan.length === 'year') {
     plan.responses *= 12;
   }
-  await userInfoLib.update({ userId, planId: plan.id });
+  await userInfoLib.update({ userId, planId: plan.id, isChatExpired: false });
   await responseLimitLib.updateLimit({ plan, userId });
   await userSettingsLib.updateActivatingDate(userId, plan.length);
   await userSettingsLib.resetDeactivatingDate(userId);
