@@ -84,6 +84,8 @@ export const pollSettings = async (data) => {
       WEBVotingEnabled: !!sources.WEB,
       anonymousVoting: data.anonymousVoting,
       profanityFilterEnabled: data.profanityFilterEnabled,
+      isOptInEnabled: data.isOptInEnabled,
+      optInText: data.optInText,
       generalLimit: data.voteLimit,
       generalLimitPeriod: data.voteLimitPeriod,
       smsEnabled: !!sources.SMS,
