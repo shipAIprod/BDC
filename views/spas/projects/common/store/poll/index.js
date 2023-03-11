@@ -859,7 +859,11 @@ export default {
       const voterId = new UserToken().getByPollIdIfExists(state.pollId);
 
       if (voterId) {
-        const { data: { canVote } } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/voter/${voterId}/vote-allowed`);
+        const { data: { canVote } } = await axios.post(`${process.env.VUE_APP_SLS_URL}/api/vote-allowed`, {
+          accountName: state.accountName,
+          pollId: state.pollId,
+          voterId
+        });
         state.voteLimitReached = !canVote;
       }
 
