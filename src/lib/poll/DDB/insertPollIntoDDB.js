@@ -41,8 +41,7 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       options: [],
       schedule: {},
       type: poll.type,
-      isOptInEnabled: !!poll.poll_setting.isOptInEnabled,
-      optInText: poll.poll_setting.optInText || '',
+      isPrivate: !!poll.poll_setting.isPrivate
     },
     TableName: 'poll'
   };

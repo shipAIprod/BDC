@@ -127,8 +127,7 @@ export const create = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        isOptInEnabled,
-        optInText
+        privatePoll
       }
     } = req;
     let {
@@ -146,8 +145,7 @@ export const create = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      isOptInEnabled,
-      optInText
+      privatePoll
     });
     await userInfoLib.update({
       userId,
@@ -178,8 +176,7 @@ export const update = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        isOptInEnabled = false,
-        optInText = ''
+        privatePoll
       }
     } = req;
     const pollGroup = {
@@ -194,8 +191,7 @@ export const update = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      isOptInEnabled,
-      optInText
+      privatePoll
     };
     await pollGroupLib.update(pollGroup);
     clients.broadcast('/pollGroup', pollGroupId, 'change', {

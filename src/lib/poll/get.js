@@ -80,8 +80,7 @@ import ddb from '../../modules/DDBConnection';
  * @property {bool} profanityFilterEnabled
  * @property {string} fontId
  * @property {string} fontProvider
- * @property {bool} isOptInEnabled
- * @property {string} optInText
+ * @property {bool} isPrivate
  */
 
 export const activePollIdByAccountName = async (accountName) => {
