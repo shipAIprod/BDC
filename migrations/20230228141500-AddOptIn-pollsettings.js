@@ -1,15 +1,16 @@
 'use strict';
+
 module.exports = {
-  up: (queryInterface, Sequelize) => {
-    return [
-      queryInterface.addColumn(
+  up: async (queryInterface, Sequelize) => {
+    try {
+      await queryInterface.addColumn(
         'poll_settings',
         'isOptInEnabled',
         {
           type: Sequelize.BOOLEAN,
           defaultValue: false,
         }
-      ),
+      );
       queryInterface.addColumn(
         'poll_settings',
         'optInText',
@@ -18,7 +19,9 @@ module.exports = {
           defaultValue: '',
         }
       )
-    ]
-  },
-  down: (queryInterface, Sequelize) => {}
+      return Promise.resolve();
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
 };
