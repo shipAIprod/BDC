@@ -334,7 +334,7 @@ export default {
     },
     async checkAuth() {
       const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
-        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));        
       window.parent.postMessage({
         auth
       }, '*');
