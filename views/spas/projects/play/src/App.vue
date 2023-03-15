@@ -333,8 +333,8 @@ export default {
       return query;
     },
     async checkAuth() {
-      const auth = (await this.checkForValidSession(this.accountName) && this.isAuthenticated) ||
-        this.skipAuthentication;
+      const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
+        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));        
       window.parent.postMessage({
         auth
       }, '*');
