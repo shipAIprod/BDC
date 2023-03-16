@@ -1,6 +1,7 @@
 <template>
   <div class="swpoll-brandingbar">
-    <p>{{ brandingName }}</p>
+    <div class="banner"><a :href="brandingLink" target="_blank"><img :src="brandingImage"/></a></div>
+    <div><a :href="brandingLink" target="_blank">{{ brandingName }}</a></div>
   </div>
 </template>
 
@@ -10,29 +11,41 @@ export default {
   name: 'BrandingHeader',
   computed: {
     ...mapState('pollGroup', [
-      'brandingName'
+      'brandingName',
+      'brandingImage',
+      'brandingLink'
     ])
   }
 }
 </script>
 
 <style scoped lang="scss">
- .swpoll-brandingbar {
-   z-index: 10;
-   display: flex;
-   column-gap: 16px;
-   justify-content: space-between;
-   min-height: 32px;
-   p {
-    font-style: normal;
-    margin: 0;
-    width: 100%;
-    background-color: #fff;
-    color: #3274C9;
-    padding: 6px;
-    font-weight: 700;
-    font-size: 15px;
-    line-height: 20px;
-   }
- }
+.swpoll-brandingbar {
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  font-style: normal;
+  margin: 0;
+  width: 100%;
+  background-color: #fff;
+  color: #3274C9;
+  padding: 6px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 20px;
+
+  .banner {
+    display: inline-block;
+
+    img {
+      max-width: 728px;
+      width: 100%;
+      height: auto;
+    }
+  }
+}
 </style>

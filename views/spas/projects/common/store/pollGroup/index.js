@@ -7,6 +7,8 @@ export default {
     groupResults: false,
     label: null,
     brandingName: null,
+    brandingImage: null,
+    brandingLink: null,
     pollIds: [],
     pollsWithCustomStyling: [],
     timingContext: null,
@@ -34,6 +36,8 @@ export default {
       groupResults,
       label,
       brandingName,
+      brandingImage,
+      brandingLink,
       pollIds,
       pollsWithCustomStyling,
       timingContext,
@@ -46,6 +50,8 @@ export default {
       state.groupResults = groupResults;
       state.label = label;
       state.brandingName = brandingName;
+      state.brandingImage = brandingImage;
+      state.brandingLink = brandingLink;
       state.pollIds = pollIds;
       state.pollsWithCustomStyling = pollsWithCustomStyling;
       state.timingContext = timingContext;
@@ -57,6 +63,12 @@ export default {
     },
     setBrandingName(state, brandingName) {
       state.brandingName = brandingName;
+    },
+    setBrandingImage(state, brandingImage) {
+      state.brandingImage = brandingImage;
+    },
+    setBrandingLink(state, brandingLink) {
+      state.brandingLink = brandingLink;
     }
   },
   actions: {
@@ -71,6 +83,12 @@ export default {
     },
     setBrandingName({ commit }, brandingName) {
       commit('setBrandingName', brandingName);
+    },
+    setBrandingImage({ commit }, brandingImage) {
+      commit('setBrandingImage', brandingImage);
+    },
+    setBrandingLink({ commit }, brandingLink) {
+      commit('setBrandingLink', brandingLink);
     }
   },
   modules: {

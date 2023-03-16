@@ -35,7 +35,8 @@ const bucketAssoc = {
   headerImage: 'template',
   gameLogo: 'template',
   badgeImage: 'poll',
-  presentationBackground: 'poll'
+  presentationBackground: 'poll',
+  brandingImage: 'poll'
 };
 
 const needThumbnail = ['presentationBackground', 'logo', 'gameLogo', 'stay-tuned', 'background', 'headerImage'];
