@@ -251,6 +251,7 @@ export default {
         console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
         if (isAuthenticated) {
           if (this.isGamificationEnabled) {
+            this.getAccountParameters();
             if (this.pollGroupId) {
               const group = await this.getPollGroup(this.pollGroupId);
               this.setPollGroup(group);
