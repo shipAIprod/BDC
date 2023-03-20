@@ -6,13 +6,13 @@ import axios from 'axios';
 import * as pollLib from '../../lib/poll';
 const TableName = 'polls-whitelist';
 
-export const getByPoll = async ({ pollId }) => {
+export const getById = async ({ id }) => {
   try {
     const params = {
       TableName,
       KeyConditionExpression: 'pollId = :pollId',
       ExpressionAttributeValues: {
-        ':pollId': +pollId
+        ':pollId': +id
       }
     };
     const result = [];
@@ -34,10 +34,10 @@ export const getByPoll = async ({ pollId }) => {
   }
 };
 
-export const save = async ({ pollId, whitelist }) => {
+export const save = async ({ id, whitelist }) => {
   try {
     const itemsArray = [];
-    if (!whitelist.length) return res.json({ pollId });
+    if (!whitelist.length) return res.json({ id });
     const toDelete = whitelist.filter(item => item.status == 'deleted');
     while (toDelete.length) {
       const batch = toDelete.splice(0,25);
@@ -47,7 +47,7 @@ export const save = async ({ pollId, whitelist }) => {
             return {
               DeleteRequest: {
                 Key: {
-                  pollId: +pollId,
+                  pollId: +id,
                   name: item.name
                 }
               }
@@ -65,7 +65,7 @@ export const save = async ({ pollId, whitelist }) => {
             return {
               PutRequest: {
                 Item: {
-                  pollId: +pollId,
+                  pollId: +id,
                   name: item.name,
                   email: item.email,
                   phone: item.phone,
@@ -85,17 +85,17 @@ export const save = async ({ pollId, whitelist }) => {
   }
 };
 
-export const sendLink = async ({ pollId, accountName }) => {
+export const sendLink = async ({ id, accountName }) => {
   try {
     const poll = await pollLib.get.byId(
-      pollId
+      id
     );
     
     const params = {
       TableName,
       KeyConditionExpression: 'pollId = :pollId',
       ExpressionAttributeValues: {
-        ':pollId': pollId
+        ':pollId': id
       }
     };
     const result = [];

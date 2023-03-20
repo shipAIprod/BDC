@@ -2,18 +2,17 @@ import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
 import utils from '../../helpers/utils';
 import { sendEmail } from '../../api/email/email.controller';
-import { getRequest } from '../utils';
 import axios from 'axios';
 import * as pollGroupLib from '../pollGroup';
 const TableName = 'poll-groups-whitelist';
 
-export const getByPollGroup = async ({ pollGroupId }) => {
+export const getById = async ({ id }) => {
   try {
     const params = {
       TableName,
       KeyConditionExpression: 'pollGroupId = :pollGroupId',
       ExpressionAttributeValues: {
-        ':pollGroupId': pollGroupId
+        ':pollGroupId': id
       }
     };
     const result = [];
@@ -35,10 +34,10 @@ export const getByPollGroup = async ({ pollGroupId }) => {
   }
 };
 
-export const save = async ({ pollGroupId, whitelist }) => {
+export const save = async ({ id, whitelist }) => {
   try {
     const itemsArray = [];
-    if (!whitelist.length) return res.json({ pollGroupId });
+    if (!whitelist.length) return res.json({ id });
     const toDelete = whitelist.filter(item => item.status == 'deleted');
     while(toDelete.length) {
       const batch = toDelete.splice(0,25);
@@ -48,7 +47,7 @@ export const save = async ({ pollGroupId, whitelist }) => {
             return {
               DeleteRequest: {
                 Key: {
-                  pollGroupId: pollGroupId,
+                  pollGroupId: id,
                   name: item.name
                 }
               }
@@ -66,7 +65,7 @@ export const save = async ({ pollGroupId, whitelist }) => {
             return {
               PutRequest: {
                 Item: {
-                  pollGroupId: pollGroupId,
+                  pollGroupId: id,
                   name: item.name,
                   email: item.email,
                   phone: item.phone,
@@ -86,14 +85,14 @@ export const save = async ({ pollGroupId, whitelist }) => {
   }
 };
 
-export const sendLink = async ({ pollGroupId, accountName }) => {
+export const sendLink = async ({ id, accountName }) => {
   try {
-    const pollGroup = await pollGroupLib.getOne(pollGroupId);
+    const pollGroup = await pollGroupLib.getOne(id);
     const params = {
       TableName,
       KeyConditionExpression: 'pollGroupId = :pollGroupId',
       ExpressionAttributeValues: {
-        ':pollGroupId': pollGroupId
+        ':pollGroupId': id
       }
     };
     const result = [];
@@ -111,7 +110,7 @@ export const sendLink = async ({ pollGroupId, accountName }) => {
         name
       } = result.shift();
       if (!email) continue;
-      const link = await getPersonalLink(email, name, accountName, pollGroupId);
+      const link = await getPersonalLink(email, name, accountName, id);
       if (!link) continue;
       const body = `Hello ${name},<br/>You have been invited to take part in the ${pollGroup.label}.<br/>Please click <a href="${link}">here</a> to participate. <br/><br/>Thank you, <br/>Digital Joy Team`;
   
@@ -131,7 +130,7 @@ export const sendLink = async ({ pollGroupId, accountName }) => {
   }
 };
 
-const getPersonalLink = async (email, name, accountName, pollGroupId) => {
+const getPersonalLink = async (email, name, accountName, id) => {
   try {
     const {
       data: {
@@ -149,7 +148,7 @@ const getPersonalLink = async (email, name, accountName, pollGroupId) => {
       console.error('Failed to create an account - ', email);
       return null;
     }
-    return `${process.env.NEXTGEN_CDN_ORIGIN}${accountName}/pollgroup/${pollGroupId}?extToken=${token}`;
+    return `${process.env.NEXTGEN_CDN_ORIGIN}${accountName}/pollgroup/${id}?extToken=${token}`;
   } catch (e) {
     console.log(e);
     console.error('Failed to create an account - ', email);

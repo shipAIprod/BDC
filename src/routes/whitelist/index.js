@@ -1,10 +1,8 @@
 import { Router } from 'express';
 import * as api from '../../api/whitelist';
 const router = Router();
-router.get('/pollgroup/:id', api.getByPollGroup);
-router.get('/poll/:id', api.getByPoll);
-router.put('/pollgroup/:id', api.saveByPollGroup);
-router.put('/poll/:id', api.saveByPoll);
-router.post('/pollgroup', api.sendLinkByPollGroup);
-router.post('/poll', api.sendLinkByPoll);
+
+router.get('/:type/:id', api.get);
+router.put('/:type/:id', api.save);
+router.post('/:type/:id', api.sendLink);
 module.exports = router;
