@@ -4,5 +4,5 @@ const router = Router();
 
 router.get('/:type/:id', api.get);
 router.put('/:type/:id', api.save);
-router.post('/:type/:id', api.sendLink);
+router.post('/:type', api.sendLink);
 module.exports = router;

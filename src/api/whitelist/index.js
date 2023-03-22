@@ -1,5 +1,4 @@
-import * as whitelistPollGroupsLib from '../../lib/whitelist/pollGroups';
-import * as whitelistPollsLib from '../../lib/whitelist/polls';
+import * as whitelistLib from '../../lib/whitelist';
 
 export const get = async (req, res, next) => {
   try {
@@ -9,9 +8,9 @@ export const get = async (req, res, next) => {
         type: type
       }
     } = req;
-
-    const resource = type === 'pollgroup' ? whitelistPollGroupsLib : whitelistPollsLib; 
-    res.send(await resource.getById({
+ 
+    res.send(await whitelistLib.get({
+      type,
       id
     }));
     next();
@@ -32,12 +31,12 @@ export const save = async (req, res, next) => {
       }
     } = req;
 
-    const resource = type === 'pollgroup' ? whitelistPollGroupsLib : whitelistPollsLib; 
     const data = {
+      type,
       id,
       whitelist
     };   
-    await resource.save(data);
+    await whitelistLib.save(data);
     res.sendStatus(200);
   } catch (e) {
     next(e);
@@ -47,14 +46,16 @@ export const save = async (req, res, next) => {
 export const sendLink = async (req, res, next) => {
   try {
     const {
+      params: {
+        type: type
+      },      
       body: {
         id,
         accountName
       }
     } = req;
-
-    const resource = type === 'pollgroup' ? whitelistPollGroupsLib : whitelistPollsLib; 
-    await resource.sendLink({ id, accountName });
+ 
+    await whitelistLib.sendLink({ type, id, accountName });
     res.sendStatus(200);
 } catch (e) {
     next(e);
