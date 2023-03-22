@@ -38,7 +38,7 @@ export default {
       dispatch('poll/setNewActivePoll', data);
     },
     pollGroup({ dispatch }, data) {
-      dispatch('voter/getGameSettings', data);
+      dispatch('voter/getGameSettings');
     }
   }
 };

@@ -518,6 +518,7 @@ export default {
         }
       });
       commit('setGamePollGroups', data);
+      commit('setGamePollGroupIds', data.map(({ pollGroupId }) => pollGroupId))
     },
     async getPollGroup({ commit, state }, pollGroupId) {
       const {
