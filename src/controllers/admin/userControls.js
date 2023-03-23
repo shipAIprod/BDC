@@ -290,7 +290,7 @@ export const updatePlan = async (planId, userId) => {
     const responses = (plan.length === 'year' ? 12 : 1) * +plan.responses;
     await userSettingsLib.updateActivatingDate(userId, plan.length, true);
     await userSettingsLib.resetDeactivatingDate(userId);
-    await userInfoLib.update({ userId, planId: plan.id });
+    await userInfoLib.update({ userId, planId: plan.id, isChatExpired: false });
 
     return await updateResponses(responses, userId);
   } catch (err) {

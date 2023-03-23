@@ -7,7 +7,7 @@ import {
 } from '../userInfo';
 const TableName = 'poll-groups';
 
-export const create = async ({ userId, badgeImage, label, brandingName, pollIds, groupResults = false, groupArticles = false, timingContext, showCongrats }) => {
+export const create = async ({ userId, badgeImage, label, brandingName, pollIds, groupResults = false, groupArticles = false, timingContext, showCongrats, isOptInEnabled, optInText }) => {
   try {
     const id = uuidv4();
     await ddb.put({
@@ -27,7 +27,9 @@ export const create = async ({ userId, badgeImage, label, brandingName, pollIds,
         groupResults,
         groupArticles,
         timingContext,
-        showCongrats
+        showCongrats,
+        isOptInEnabled,
+        optInText
       }
     }).promise();
     return id;

@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import { get } from 'lodash';
 import BallotError from '../errors/BallotError';
 import User from '../../models/user';
 import Plan from '../../models/plan';
@@ -38,9 +39,23 @@ export const WEB_ONLY_PLAN_ID = 8;
 
 export const isFree = (plan) => plan.price === 0 || plan.recurringPrice === 0;
 
+export const isChatExpired = (user) => get(user, 'plan.plan_tier.name') === 'ChatFreeExpired';
+
 export const isEnterprise = (id) => id === ENTERPRISE_PLAN_ID;
 
 export const isWebOnly = ({ web, sms, twitter }) => web && !sms && !twitter;
+
+export const getChatFreeExpiredPlan = async () =>
+  Plan.findOne({
+    include: [
+      {
+        model: PlanTier,
+        where: {
+          name: 'ChatFreeExpired'
+        }
+      }
+    ]
+  });
 
 const filterOutSpecialPlans = (planList, keepEnterprise = false) =>
   planList.filter(
@@ -52,7 +67,9 @@ const normalizePlanInfo = (plansInfo) =>
     if (plan) {
       plan = plan.dataValues;
       Object.assign(plan, {
-        name: plan.plan_tier.name.replace('Chat', ''),
+        name: plan.plan_tier.name
+          .replace('Chat', '')
+          .replace(/([a-z])([A-Z])/g, '$1 $2'), // split camel case text
         location: plan.plan_location.name,
         userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
@@ -445,7 +462,7 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
       plan.responses -= plan.previousPlan.responses;
       plan.clearUsedResponses = true;
     }
-    await userInfoLib.update({userId: user.id, planId: plan.id});
+    await userInfoLib.update({userId: user.id, planId: plan.id, isChatExpired: false });
     await responseLimitLib.updateLimit({plan, userId: user.id});
   }
 

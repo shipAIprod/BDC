@@ -124,7 +124,9 @@ export const pollSettings = async (pollId, data) => {
       sources,
       TW,
       FB,
-      WEB = {}
+      WEB = {},
+      isOptInEnabled,
+      optInText
     } = data;
 
     const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
@@ -181,7 +183,9 @@ export const pollSettings = async (pollId, data) => {
       fbPollingType: FB && FB.type,
       fbPage: FB && FB.page,
       fbPostId: FB && FB.postId,
-      keywordsEnabled
+      keywordsEnabled,
+      isOptInEnabled,
+      optInText
     }, { where: { pollId } });
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTINGS', message: err });

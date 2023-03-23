@@ -40,7 +40,9 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       profanityFilterEnabled: !!poll.poll_setting.profanityFilterEnabled,
       options: [],
       schedule: {},
-      type: poll.type
+      type: poll.type,
+      isOptInEnabled: !!poll.poll_setting.isOptInEnabled,
+      optInText: poll.poll_setting.optInText || '',
     },
     TableName: 'poll'
   };

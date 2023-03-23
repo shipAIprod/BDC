@@ -334,7 +334,7 @@ export default {
     },
     async checkAuth() {
       const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
-        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));        
       window.parent.postMessage({
         auth
       }, '*');
@@ -419,7 +419,7 @@ export default {
 
     this.getAccountParameters();
     await this.loadTemplateVariables();
-    !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings();
+    !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings(this.pollGroupId);
     this.captchaEnabled && Vue.use(VueReCaptcha, {
       siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
     });
