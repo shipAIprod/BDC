@@ -7,13 +7,13 @@ import * as pollGroupLib from '../pollGroup';
 import * as pollLib from '../poll';
 import { v4 as uuidv4 } from 'uuid';
 
-const TableName = 'poll-whitelist';
+const TableName = 'whitelist';
 
 export const get = async ({ type, id }) => {
   try {
     const params = {
       TableName,
-      IndexName: "poll-whitelist-type-id-index",
+      IndexName: "whitelist-type-id-index",
       KeyConditionExpression: 'itemType = :itemType and itemId = :itemId',
       ExpressionAttributeValues: {
         ':itemType': type,
@@ -65,7 +65,7 @@ export const save = async ({ type, id, whitelist }) => {
       const batch = toInsertUpdate.splice(0,25);
       await ddb.batchWrite({
         RequestItems: {
-          'poll-whitelist': batch.map(( item ) => {
+          'whitelist': batch.map(( item ) => {
             return {
               PutRequest: {
                 Item: {
@@ -98,7 +98,7 @@ export const sendLink = async ({ type, id, accountName }) => {
 
     const params = {
       TableName,
-      IndexName: "poll-whitelist-type-id-index",
+      IndexName: "whitelist-type-id-index",
       KeyConditionExpression: 'itemType = :itemType and itemId = :itemId',
       ExpressionAttributeValues: {
         ':itemType': type,
