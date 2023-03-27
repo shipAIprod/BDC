@@ -196,7 +196,9 @@ const resetPoll = async (poll, sequenceHolder) => {
     optionsToResetVotes: 'all'
   });
 
-  pollLib.ddb.resetPollVoters(poll.id, (err) => err);
+  poll.type === 'poll'
+    ? await pollLib.ddb.deletePollVoters(poll.id)
+    : await pollLib.ddb.deleteFeedbackVoters(poll.id);
 };
 
 export const reset = async (req, res, next) => {
