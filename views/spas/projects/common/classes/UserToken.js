@@ -4,6 +4,7 @@ export default class UserToken {
     this.tokens = JSON.parse(localStorage.getItem('playToken') || '{}');
     this.revisions = JSON.parse(localStorage.getItem('revisions') || '{}');
     this.accountTokens = JSON.parse(localStorage.getItem('audienceQAToken') || '{}');
+    this.voterId = localStorage.getItem('voterId');
   }
 
   uuidv4() {
@@ -31,7 +32,7 @@ export default class UserToken {
 
   getByPollId(pollId, revision = 0) {
     if (!this.tokens[pollId]) {
-      this.tokens[pollId] = this.uuidv4();
+      this.tokens[pollId] = this.voterId || this.uuidv4();
       localStorage.setItem('playToken', JSON.stringify(this.tokens));
       this.setRevision(pollId, revision);
     }
