@@ -54,7 +54,8 @@ export default {
     },
     isOptInEnabled: true,
     optInText: '',
-    optIn: true
+    optIn: true,
+    isPreview: false,
   },
   getters: {
     isGamificationEnabled: (state) => {
@@ -98,7 +99,7 @@ export default {
     setView(state, name) {
       const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations'];
       state.previousView = state.view;
-      state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
+      !state.isPreview && (state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll');
     },
     setAuthorizationToken(state, token) {
       state.authorizationToken = token;
@@ -226,12 +227,15 @@ export default {
     setSummary(state, summary) {
       state.summary = summary;
     },
+    setIsPreview(state, isPreview) {
+      state.isPreview = !!isPreview;
+    },
     setSkipAuthentication(state, authenticationMethods) {
-      state.skipAuthentication = !authenticationMethods.email &&
+      state.skipAuthentication = state.isPreview || (!authenticationMethods.email &&
                                  !authenticationMethods.facebook &&
                                  !authenticationMethods.google &&
                                  !authenticationMethods.microsoft &&
-                                 !authenticationMethods.passwordFree;
+                                 !authenticationMethods.passwordFree);
     }
   },
   actions: {
@@ -242,6 +246,7 @@ export default {
       console.log('setEJSVariables', data);
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
+      commit('setIsPreview', data.isPreview);
     },
     setTimeLimit({ commit }, period) {
       commit('setTimer', period);

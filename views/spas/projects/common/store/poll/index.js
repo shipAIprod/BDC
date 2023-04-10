@@ -652,8 +652,13 @@ export default {
       const params = new URLSearchParams(window.location.search);
       const templateInfo = JSON.parse(params.get('templateInfo'));
       data.previewData = (templateInfo || {}).pollInfo;
+      data.isPreview = (state.accountName || state.pollId) === 'preview';
       commit('setEJSVariables', data);
       dispatch('voter/setEJSVariables', data, { root: true });
+
+      if (data.isPreview) {
+        await dispatch('loadPollSettings');
+      }
     },
     async toggleActive({ state }) {
       if (!state.permissions.canStartStopPolls) return;
