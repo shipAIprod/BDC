@@ -745,13 +745,13 @@ export default {
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
                 timestamp: new Date().getTime(),
-                ...(rootState.voter.voterId ? { voterId: rootState.voter.voterId } : {})            
+                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})            
               }
             }) :
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}`, {
               params: {
                 timestamp: new Date().getTime(),
-                ...(rootState.voter.voterId ? { voterId: rootState.voter.voterId } : {})
+                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               },
               headers: {
                 Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
@@ -777,6 +777,7 @@ export default {
           }
         }
       } catch (e) {
+        console.error(e);
         if ((e.response || {}).status === 404) {
           commit('setPollId', null);
           commit('setNextPoll', false);
