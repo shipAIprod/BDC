@@ -235,7 +235,7 @@ const getVotersInfo = async (userId) => {
 
 const updateAuthenticationMethods = async ({
   userId,
-  email = true,
+  email = false,
   passwordFree = false,
   facebook = false,
   google = false,
