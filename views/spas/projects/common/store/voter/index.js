@@ -242,6 +242,8 @@ export default {
       console.log('setEJSVariables', data);
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
+      commit('setSkipAuthentication', data.authenticationMethods);
+      commit('setGameAuthMethods', data.authenticationMethods);
     },
     setTimeLimit({ commit }, period) {
       commit('setTimer', period);
