@@ -247,6 +247,8 @@ export default {
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
       commit('setIsPreview', data.isPreview);
+      commit('setSkipAuthentication', data.authenticationMethods);
+      commit('setGameAuthMethods', data.authenticationMethods);
     },
     setTimeLimit({ commit }, period) {
       commit('setTimer', period);
