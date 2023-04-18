@@ -24,21 +24,22 @@ export const getByAccountName = async (req, res, next) => {
     req.gamify = false;
     if (req.accountName) {
       user = await userLib.getUserByAccountNameAsync(req.accountName);
-      req.user = user.dataValues;
     } else if (req.playState === 'static') {
       const poll = await pollLib.get.byId(req.pollId);
       user = await userLib.getOne(poll.userId);
-      req.user = user.dataValues;
+      req.accountName = user.dataValues.accountName;
     }
-    const {
-      gamingAuthMethods = {
-        email: false,
-        passwordFree: false,
-        facebook: false,
-        google: false,
-        microsoft: false
-      }
-    } = (user || {}).dataValues && await userInfoLib.get(user.dataValues.userId);
+    req.user = (user || {}).dataValues;
+    let gamingAuthMethods = {
+      email: false,
+      passwordFree: false,
+      facebook: false,
+      google: false,
+      microsoft: false
+    };
+    if ((user || {}).dataValues) {
+      gamingAuthMethods = await userInfoLib.get(user.dataValues.userId);
+    }
     req.authenticationMethods = gamingAuthMethods;
     next();
   } catch (err) {
