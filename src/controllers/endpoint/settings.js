@@ -28,15 +28,16 @@ export const getByAccountName = async (req, res, next) => {
       req.accountName = user.dataValues.accountName;
     }
     req.user = (user || {}).dataValues;
-    const {
-      gamingAuthMethods = {
-        email: false,
-        passwordFree: false,
-        facebook: false,
-        google: false,
-        microsoft: false
-      }
-    } = (user || {}).dataValues && await userInfoLib.get(user.dataValues.userId);
+    let gamingAuthMethods = {
+      email: false,
+      passwordFree: false,
+      facebook: false,
+      google: false,
+      microsoft: false
+    }
+    if ((user || {}).dataValues) {
+      gamingAuthMethods = await userInfoLib.get(user.dataValues.userId);
+    }
     req.authenticationMethods = gamingAuthMethods;
     next();
   } catch (err) {
