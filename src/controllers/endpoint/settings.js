@@ -21,13 +21,23 @@ export const getByAccountName = async (req, res, next) => {
   try {
     req.gamify = false;
     if (req.accountName) {
-      const user = await userLib.getUserByAccountNameAsync(req.accountName);
-      req.user = user.dataValues;
+      user = await userLib.getUserByAccountNameAsync(req.accountName);
     } else if (req.playState === 'static') {
       const poll = await pollLib.get.byId(req.pollId);
-      const user = await userLib.getOne(poll.userId);
-      req.user = user.dataValues;
+      user = await userLib.getOne(poll.userId);
+      req.accountName = user.dataValues.accountName;
     }
+    req.user = (user || {}).dataValues;
+    const {
+      gamingAuthMethods = {
+        email: false,
+        passwordFree: false,
+        facebook: false,
+        google: false,
+        microsoft: false
+      }
+    } = (user || {}).dataValues && await userInfoLib.get(user.dataValues.userId);
+    req.authenticationMethods = gamingAuthMethods;
     next();
   } catch (err) {
     next(err);
