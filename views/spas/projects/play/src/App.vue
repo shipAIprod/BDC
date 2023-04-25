@@ -251,6 +251,7 @@ export default {
         console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
         if (isAuthenticated) {
           if (this.isGamificationEnabled) {
+            this.getAccountParameters();
             if (this.pollGroupId) {
               const group = await this.getPollGroup(this.pollGroupId);
               this.setPollGroup(group);
@@ -333,12 +334,22 @@ export default {
       return query;
     },
     async checkAuth() {
-      const auth = (this.isGamificationEnabled && this.isAuthenticated) ||
-        !(this.isGamificationEnabled && !this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));        
-      window.parent.postMessage({
-        auth
-      }, '*');
-      return auth;
+      try {
+        const auth = this.isAuthenticated ||
+          !(!this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
+        window.parent.postMessage({
+          auth
+        }, '*');
+        return auth;
+      } catch (e) {
+        Vue.notify({
+          group: 'general',
+          title: 'Invalid Session',
+          type: 'error',
+          text: e.message.replace(`${e.name}:`, ''),
+          duration: 5000
+        });
+      }
     },
     async init() {
       try {

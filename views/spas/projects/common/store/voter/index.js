@@ -54,7 +54,8 @@ export default {
     },
     isOptInEnabled: true,
     optInText: '',
-    optIn: true
+    optIn: true,
+    isPreview: false,
   },
   getters: {
     isGamificationEnabled: (state) => {
@@ -98,7 +99,7 @@ export default {
     setView(state, name) {
       const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations'];
       state.previousView = state.view;
-      state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll';
+      !state.isPreview && (state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll');
     },
     setAuthorizationToken(state, token) {
       state.authorizationToken = token;
@@ -226,12 +227,15 @@ export default {
     setSummary(state, summary) {
       state.summary = summary;
     },
+    setIsPreview(state, isPreview) {
+      state.isPreview = !!isPreview;
+    },
     setSkipAuthentication(state, authenticationMethods) {
-      state.skipAuthentication = !authenticationMethods.email &&
+      state.skipAuthentication = state.isPreview || (!authenticationMethods.email &&
                                  !authenticationMethods.facebook &&
                                  !authenticationMethods.google &&
                                  !authenticationMethods.microsoft &&
-                                 !authenticationMethods.passwordFree;
+                                 !authenticationMethods.passwordFree);
     }
   },
   actions: {
@@ -242,6 +246,9 @@ export default {
       console.log('setEJSVariables', data);
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
+      commit('setIsPreview', data.isPreview);
+      commit('setSkipAuthentication', data.authenticationMethods);
+      commit('setGameAuthMethods', data.authenticationMethods);
     },
     setTimeLimit({ commit }, period) {
       commit('setTimer', period);
@@ -356,6 +363,9 @@ export default {
           voterId,
           name: ''
         });
+        //Clear votes from previus voter
+        localStorage.removeItem('playToken');
+        localStorage.removeItem('revisions'); 
         await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
@@ -448,6 +458,9 @@ export default {
           voterId,
           name
         });
+        //Clear votes from previus voter
+        localStorage.removeItem('playToken');
+        localStorage.removeItem('revisions'); 
       } catch (e) {
         Sentry.captureException(e);
         throw new Error(e);
@@ -462,7 +475,7 @@ export default {
       commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
-      dispatch('poll/resetStateData', {}, { root: true });
+      dispatch('poll/resetStateData', {}, { root: true }); 
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {
       try {
@@ -613,7 +626,7 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      if (!getters.isGamificationEnabled) return;
+      if (!getters.checkAuthentication) return;
       // @todo: if we don't have a token, don't hit this endpoint
       await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
         startTime: state.startTime,

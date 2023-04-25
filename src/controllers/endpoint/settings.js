@@ -2,6 +2,7 @@ import EndpointSetting from '../../models/endpoint_setting';
 import User from '../../models/user';
 import * as pollLib from '../../lib/poll';
 import * as userLib from '../../lib/users';
+import * as userInfoLib from '../../lib/userInfo';
 
 function getGamificationSetting(settings) {
   let response = {
@@ -19,15 +20,27 @@ function getGamificationSetting(settings) {
 /** @type {import('express').RequestHandler} */
 export const getByAccountName = async (req, res, next) => {
   try {
+    let user = null;
     req.gamify = false;
     if (req.accountName) {
-      const user = await userLib.getUserByAccountNameAsync(req.accountName);
-      req.user = user.dataValues;
+      user = await userLib.getUserByAccountNameAsync(req.accountName);
     } else if (req.playState === 'static') {
       const poll = await pollLib.get.byId(req.pollId);
-      const user = await userLib.getOne(poll.userId);
-      req.user = user.dataValues;
+      user = await userLib.getOne(poll.userId);
+      req.accountName = user.dataValues.accountName;
     }
+    req.user = (user || {}).dataValues;
+    let gamingAuthMethods = {
+      email: false,
+      passwordFree: false,
+      facebook: false,
+      google: false,
+      microsoft: false
+    };
+    if ((user || {}).dataValues) {
+      gamingAuthMethods = await userInfoLib.get(user.dataValues.userId);
+    }
+    req.authenticationMethods = gamingAuthMethods;
     next();
   } catch (err) {
     next(err);
