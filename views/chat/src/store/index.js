@@ -1186,10 +1186,17 @@ export default new Vuex.Store({
       try {
         const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
         const ancestorOrigin = window.location.ancestorOrigins && window.location.ancestorOrigins[0];
-        if (ancestorOrigin && settings.enableProtectedDomains) {
+        if (settings.enableProtectedDomains) {
+          
+          if(!ancestorOrigin) {
+            commit('setDomainEnabled', false);
+            return;
+          }
+
           const isProtectedDomain = settings.protectedDomains.some((domain) => {
             return ancestorOrigin.includes(domain);
           });
+          
           if (!isProtectedDomain) {
             commit('setDomainEnabled', false);
             return;
