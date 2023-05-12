@@ -9,31 +9,55 @@ let client = new twilio(accountSid, authToken);
 
 export default async (req, res) => {
   try {
-    let csvData = ["PhoneNumber", "PhoneSID", "Friendly Name", "UserId", "Email" ].join(",") + "\r\n";
+    const headers = [
+      'PhoneNumber', 
+      'PhoneSID', 
+      'Friendly Name', 
+      'UserId', 
+      'Email'
+    ];
+    const builder = getCSVBuilder(headers);
 
     let listNumbers = await client.incomingPhoneNumbers.list();
     let users = await User.findAll({where: {phoneNumber: { [Op.ne]: null }}});
     console.log('users', users);
     listNumbers.forEach(
       (element) => {
-        const result = users.filter(obj => {
+        const csvData = [element.phoneNumber, element.sid, element.friendlyName];
+        const user = users.find(obj => {
           return obj.phoneNumber === +element.phoneNumber.substring(1)
         });
-        console.log(result);
-        if (result.length > 0) {
-          result.forEach(e => {
-            csvData += [element.phoneNumber, element.sid, element.friendlyName, e.userId, e.email].join(",") + "\r\n";
-          });  
-        } else {
-          csvData += [element.phoneNumber, element.sid, element.friendlyName, "", ""].join(",") + "\r\n";
-        }        
+
+        if (user) {
+          csvData.push(user.userId, user.email);
+        } 
+        builder.addLine(csvData);        
       }
     );  
     res.set({
       "Content-Type": "text/csv",
       "Content-Disposition": `attachment; filename="PhoneNumbers.csv"`,
-    }).send(csvData)    
+    }).send(builder.getCSV())    
   } catch (error) {
     res.status(400).json({ error: 'Failed to get List of Twilio'});
   }
+};
+
+const getCSVBuilder = (headers = [], splitter = ',') => {
+  const wrapString = (str = '') => `"${str}"`;
+  let csv = headers.join(splitter);
+
+  return {
+    addLine(values = []) {
+      if (headers.length > values.length) {
+        values.push(...new Array(headers.length - values.length).fill(''));
+      }
+      const textLine = values.map(wrapString).join(splitter);
+      csv += `\n${textLine}`;
+      return this;
+    },
+    getCSV() {
+      return csv.trim();
+    }
+  };
 };
