@@ -1,5 +1,7 @@
 import connection from '../../modules/DDBConnection';
-import { isFree, getByUserId } from '../../lib/plans';
+import database from '../../lib/database';
+import Sequelize from 'sequelize';
+import { isFree } from '../../lib/plans';
 
 let submittedJobs = false;
 const userUpdates = [];
@@ -27,6 +29,13 @@ const processUpdates = () => {
   }
 };
 
+const getUserPlan = async (userId) => {
+  const userPlan = await database.query(`
+    SELECT planId, price, recurringPrice FROM auth_user au JOIN plans p ON au.planId = p.id WHERE userId = ${userId}
+  `, { type: Sequelize.QueryTypes.SELECT });
+  return userPlan[0];
+};
+
 export default async (req, res, next) => {
   try {
     let ExclusiveStartKey;
@@ -49,12 +58,15 @@ export default async (req, res, next) => {
     processerHandle = setInterval(processUpdates, 200);
     res.sendStatus(200);
     for (const user of users) {
+      if (isNaN(+user.userId)) {
+        console.log(`user.userId is NaN for user ${user.userId}`);
+        continue;
+      }
+
       let hasChatEnabled = false;
-      if (user.planId) {
-        const userPlan = await getByUserId(user.planId);
-        if (userPlan && user.chat && !isFree(userPlan)) {
-          hasChatEnabled = true;
-        }
+      const userPlan = await getUserPlan(+user.userId);
+      if (userPlan && user.chat && !isFree(userPlan)) {
+        hasChatEnabled = true;
       }
 
       const params = {
