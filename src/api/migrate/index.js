@@ -15,6 +15,7 @@ import fillChatFeature from './fillChatFeature';
 import fillChatFeatureDDB from './fillChatFeatureDDB';
 import * as pollLib from '../../lib/poll';
 import fillShowRepliesFeature from './fillShowRepliesFeature';
+import getListPhoneNumbers from '../../controllers/twilio/getListPhoneNumbers';
 
 const router = express.Router();
 
@@ -46,5 +47,6 @@ router.get('/addKeywordsEnabled', pollService.setKeywordEnabled);
 
 router.get('/fillChatFeature', fillChatFeature, fillChatFeatureDDB);
 router.get('/fillShowRepliesFeature', fillShowRepliesFeature);
+router.get('/listPhoneNumbers', getListPhoneNumbers);
 
 module.exports = router;
