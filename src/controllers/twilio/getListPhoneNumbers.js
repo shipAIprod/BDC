@@ -2,7 +2,7 @@ let accountSid = process.env.TWILIO_ACCOUNT_SID;
 let authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 import User from '../../models/user';
-import UserSettings from '../../models/user_settings';
+import Plan from '../../models/plan';
 const { Op } = require("sequelize");
 
 let client = new twilio(accountSid, authToken);
@@ -14,13 +14,22 @@ export default async (req, res) => {
       'PhoneSID', 
       'Friendly Name', 
       'UserId', 
-      'Email'
+      'Email',
+      'Plan',
+      'Tier',
+      'Price'
     ];
     const builder = getCSVBuilder(headers);
 
     let listNumbers = await client.incomingPhoneNumbers.list();
-    let users = await User.findAll({where: {phoneNumber: { [Op.ne]: null }}});
-    console.log('users', users);
+    let users = await User.findAll({
+      where: {phoneNumber: { [Op.ne]: null }},
+      include: [
+        {
+          model: Plan
+        }
+      ]
+    });
     listNumbers.forEach(
       (element) => {
         const csvData = [element.phoneNumber, element.sid, element.friendlyName];
@@ -29,7 +38,7 @@ export default async (req, res) => {
         });
 
         if (user) {
-          csvData.push(user.userId, user.email);
+          csvData.push(user.userId, user.email, user.planId, user.plan.tierId, user.plan.price);
         } 
         builder.addLine(csvData);        
       }
