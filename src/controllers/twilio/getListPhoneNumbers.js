@@ -27,9 +27,6 @@ export default async (req, res) => {
       where: {phoneNumber: { [Op.ne]: null }},
       include: [
         {
-          model: UserSettings
-        },
-        {
           model: Plan
         }
       ]
@@ -38,7 +35,7 @@ export default async (req, res) => {
       (element) => {
         const csvData = [element.phoneNumber, element.sid, element.friendlyName];
         const user = users.find(obj => {
-          return (obj.user_settings || {}).phoneSID  === element.sid
+          return ((obj.phoneNumber.toString().length == 10 ? '1' : '' ) + obj.phoneNumber.toString()) === element.phoneNumber.substring(1)
         });
 
         if (user) {
