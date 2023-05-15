@@ -23,7 +23,6 @@ export default async (req, res) => {
     const builder = getCSVBuilder(headers);
 
     let listNumbers = await client.incomingPhoneNumbers.list();
-    console.log(listNumbers);
     let users = await User.findAll({
       where: {phoneNumber: { [Op.ne]: null }},
       include: [
@@ -35,7 +34,6 @@ export default async (req, res) => {
         }
       ]
     });
-    console.log(users);
     listNumbers.forEach(
       (element) => {
         const csvData = [element.phoneNumber, element.sid, element.friendlyName];
