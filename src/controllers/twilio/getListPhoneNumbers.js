@@ -3,12 +3,13 @@ let authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 import User from '../../models/user';
 import Plan from '../../models/plan';
+import UserSettings from '../../models/user_settings';
 const { Op } = require("sequelize");
 
 let client = new twilio(accountSid, authToken);
 
 export default async (req, res) => {
-  try {
+  // try {
     const headers = [
       'PhoneNumber', 
       'PhoneSID', 
@@ -22,19 +23,24 @@ export default async (req, res) => {
     const builder = getCSVBuilder(headers);
 
     let listNumbers = await client.incomingPhoneNumbers.list();
+    console.log(listNumbers);
     let users = await User.findAll({
       where: {phoneNumber: { [Op.ne]: null }},
       include: [
+        {
+          model: UserSettings
+        },
         {
           model: Plan
         }
       ]
     });
+    console.log(users);
     listNumbers.forEach(
       (element) => {
         const csvData = [element.phoneNumber, element.sid, element.friendlyName];
         const user = users.find(obj => {
-          return obj.phoneNumber === +element.phoneNumber.substring(1)
+          return (obj.user_settings || {}).phoneSID  === element.sid
         });
 
         if (user) {
@@ -47,9 +53,9 @@ export default async (req, res) => {
       "Content-Type": "text/csv",
       "Content-Disposition": `attachment; filename="PhoneNumbers.csv"`,
     }).send(builder.getCSV())    
-  } catch (error) {
-    res.status(400).json({ error: 'Failed to get List of Twilio'});
-  }
+  // } catch (error) {
+  //   res.status(400).json({ error: 'Failed to get List of Twilio'});
+  // }
 };
 
 const getCSVBuilder = (headers = [], splitter = ',') => {
