@@ -172,8 +172,8 @@ export const update = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        isOptInEnabled,
-        optInText
+        isOptInEnabled = false,
+        optInText = ''
       }
     } = req;
     const pollGroup = {
