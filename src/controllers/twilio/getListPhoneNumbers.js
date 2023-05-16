@@ -3,7 +3,7 @@ let authToken = process.env.TWILIO_AUTH_TOKEN;
 import twilio from 'twilio';
 import User from '../../models/user';
 import Plan from '../../models/plan';
-import UserSettings from '../../models/user_settings';
+import PlanTier from '../../models/plan_tier'
 const { Op } = require("sequelize");
 
 let client = new twilio(accountSid, authToken);
@@ -27,7 +27,8 @@ export default async (req, res) => {
       where: {phoneNumber: { [Op.ne]: null }},
       include: [
         {
-          model: Plan
+          model: Plan,
+          include: [{ model: PlanTier }]
         }
       ]
     });
@@ -39,7 +40,7 @@ export default async (req, res) => {
         });
 
         if (user) {
-          csvData.push(user.userId, user.email, user.planId, user.plan.tierId, user.plan.price);
+          csvData.push(user.userId, user.email, user.planId, user.plan.plan_tier.name, user.plan.price);
         } 
         builder.addLine(csvData);        
       }
