@@ -49,6 +49,10 @@ const addFeaturesForUser = async ({ group, userId }) => {
       (feature === 'chat' && group === 'chat') ? true : featureEnabledSetting[feature]
     );
   }
+
+  // by default, all users cannot make any chat calls
+  await FeaturesController.setUserFeature(userId, 'chatAudioEnabled', false);
+  await FeaturesController.setUserFeature(userId, 'chatVideoEnabled', false);
 };
 
 export default {

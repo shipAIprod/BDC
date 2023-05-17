@@ -20,6 +20,7 @@ export default new Vuex.Store({
     isAdmin: false,
     chatEnabled: true,
     domainEnabled: true,
+    chatCallsEnabled: false,
     demoMode: false,
     adminTools: false,
     showingSignUp: false,
@@ -159,6 +160,9 @@ export default new Vuex.Store({
         return [...channel.actions].filter((action) => action.messageId === messageId);
       }
       return (channel || {}).actions || [];
+    },
+    chatCallsEnabled: ({ chatCallsEnabled }) => {
+      return chatCallsEnabled;
     }
   },
   mutations: {
@@ -213,6 +217,9 @@ export default new Vuex.Store({
     },
     setDomainEnabled(state, enabled) {
       state.domainEnabled = enabled;
+    },
+    setChatCallsEnabled(state, enabled) {
+      state.chatCallsEnabled = enabled;
     },
     setDemoMode(state, enabled) {
       state.demoMode = enabled;
@@ -769,8 +776,12 @@ export default new Vuex.Store({
       // dispatch('stopTyping');
     },
     async initVideo({ commit, state }) {
-      const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
-      commit('setVideoToken', token);
+      try {
+        const { data: token } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/video/token?identity=${(state.activeUser || {}).uuid}`);
+        commit('setVideoToken', token);
+      } catch (error) {
+        console.log("Unable to get video token or user doesn't have this feature enabled");
+      }
     },
     getTracks(obj, participant) {
       return Array.from(participant.tracks.values()).filter((publication) => {
@@ -869,7 +880,7 @@ export default new Vuex.Store({
     },
     async initCall({ commit, state, dispatch, getters }, { video }) {
       try {
-        if (state.callLocalTrack) {
+        if (state.callLocalTrack || !state.chatCallsEnabled || !state.videoToken) {
           return;
         }
         commit('setCallLocalTrack', true);
@@ -1177,9 +1188,11 @@ export default new Vuex.Store({
       try {
         const { data: features } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/features`);
         commit('setChatEnabled', features.chat);
+        commit('setChatCallsEnabled', features.chatCallsEnabled);
       } catch (e) {
         Sentry.captureException(e);
         commit('setChatEnabled', false);
+        commit('setChatCallsEnabled', false);
       }
     },
     async loadSettings({ commit, state, dispatch }) {
