@@ -93,6 +93,7 @@ export default {
     ...mapState([
       'chatEnabled',
       'demoMode',
+      'domainEnabled',
       'channelsInit',
       'showingSignUp',
       'showingLogin',
@@ -177,6 +178,16 @@ export default {
         this.loadUsers(),
         this.loadChannels()
       ]);
+
+      if (!this.domainEnabled) {
+        return this.$notify({
+          group: 'app',
+          type: 'error',
+          title: 'Domain Disabled',
+          text: 'Chat has not been enabled for this domain. Please contact support.',
+          duration: -1
+        }); 
+      }
     } catch (e) {
       this.$notify({
         group: 'app',

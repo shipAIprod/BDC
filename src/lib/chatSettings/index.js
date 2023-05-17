@@ -27,11 +27,18 @@ export const DEFAULT_CHAT_SETTINGS = {
   messageEmojis: true,
   messageQuickReactions: ['👍', '😀', '❤️', '🎉'],
   publicMode: true,
-  chatProfanityFilter: true
+  chatProfanityFilter: true,
+  enableProtectedDomains: false,
+  protectedDomains: []
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
   try {
+    if (settings.protectedDomains) {
+      settings.protectedDomains = settings.protectedDomains.map((domain) => domain.trim());
+      // remove empty strings and duplicates
+      settings.protectedDomains = settings.protectedDomains.filter((domain, index, self) => domain && self.indexOf(domain) === index);
+    }
     const ExpressionAttributeValues = {};
     for (const key in DEFAULT_CHAT_SETTINGS) {
       ExpressionAttributeValues[`:${key}`] = isUndefined(settings[key]) ? DEFAULT_CHAT_SETTINGS[key] : settings[key];

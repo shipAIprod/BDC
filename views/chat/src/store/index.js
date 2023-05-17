@@ -19,6 +19,7 @@ export default new Vuex.Store({
     apiFailures: 0,
     isAdmin: false,
     chatEnabled: true,
+    domainEnabled: true,
     demoMode: false,
     adminTools: false,
     showingSignUp: false,
@@ -209,6 +210,9 @@ export default new Vuex.Store({
     },
     setChatEnabled(state, enabled) {
       state.chatEnabled = enabled;
+    },
+    setDomainEnabled(state, enabled) {
+      state.domainEnabled = enabled;
     },
     setDemoMode(state, enabled) {
       state.demoMode = enabled;
@@ -1181,6 +1185,24 @@ export default new Vuex.Store({
     async loadSettings({ commit, state, dispatch }) {
       try {
         const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
+        const ancestorOrigin = window.location.ancestorOrigins && window.location.ancestorOrigins[0];
+        if (settings.enableProtectedDomains) {
+          
+          if(!ancestorOrigin) {
+            commit('setDomainEnabled', false);
+            return;
+          }
+
+          const isProtectedDomain = settings.protectedDomains.some((domain) => {
+            return ancestorOrigin.includes(domain);
+          });
+          
+          if (!isProtectedDomain) {
+            commit('setDomainEnabled', false);
+            return;
+          }
+        }
+
         commit('setVisualSettings', settings);
       } catch (e) {
         Sentry.captureException(e);
