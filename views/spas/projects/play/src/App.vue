@@ -143,7 +143,8 @@ export default {
       'componentsLoaded'
     ]),
     ...mapState('pollGroup', [
-      'brandingName'
+      'brandingName',
+      'brandingImage'
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -185,7 +186,7 @@ export default {
       'isNextPollLoading'
     ]),
     showBranding() {
-      return !this.stayTunedVisible && this.brandingName;
+      return !this.stayTunedVisible && (this.brandingName || this.brandingImage);
     }
   },
   watch: {

@@ -7,7 +7,21 @@ import {
 } from '../userInfo';
 const TableName = 'poll-groups';
 
-export const create = async ({ userId, badgeImage, label, brandingName, pollIds, groupResults = false, groupArticles = false, timingContext, showCongrats, isOptInEnabled, optInText }) => {
+export const create = async ({
+  userId,
+  badgeImage,
+  label,
+  brandingName,
+  brandingImage,
+  brandingLink,
+  pollIds,
+  groupResults = false,
+  groupArticles = false,
+  timingContext,
+  showCongrats,
+  optInText = '',
+  isOptInEnabled = false
+}) => {
   try {
     const id = uuidv4();
     await ddb.put({
@@ -21,6 +35,8 @@ export const create = async ({ userId, badgeImage, label, brandingName, pollIds,
         badgeImage,
         label,
         brandingName,
+        brandingImage,
+        brandingLink,
         labelLowerCase: label.toLowerCase(),
         pollIds,
         pollsWithCustomStyling: [],
