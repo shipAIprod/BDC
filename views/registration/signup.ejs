@@ -21,21 +21,6 @@
     />
     <link rel="stylesheet" href="static/css/noty.css" />
     <link rel="icon" href="static/img/favicon.ico" type="image/x-icon" />
-    <script type="text/javascript">
-      var basePath = '<%- basePath %>';
-      var serverOrigin = '<%- serverOrigin %>'
-      var socialAuthLinks = JSON.parse('<%- socialAuthLinks %>');
-      var urls = JSON.parse('<%- PPTLinks %>');
-      var recaptchaKey = '<%- recaptchaClientKey %>';
-      var grecaptchaClientId = null;
-      var UiNotification = {
-        new: function() {}
-      };
-
-      if (window.location.host.includes('chat')) {
-        return window.location.replace(serverOrigin + window.location.pathname);
-      }
-    </script>
     <!-- Google Tag Manager -->
     <script>
       (function (w, d, s, l, i) {
@@ -259,6 +244,21 @@
     </main>
     <div id="recaptcha-container"></div>
     <!-- End Content Block -->
+    <script type="text/javascript">
+      var basePath = '<%- basePath %>';
+      var serverOrigin = '<%- serverOrigin %>';
+      var socialAuthLinks = JSON.parse('<%- socialAuthLinks %>');
+      var urls = JSON.parse('<%- PPTLinks %>');
+      var recaptchaKey = '<%- recaptchaClientKey %>';
+      var grecaptchaClientId = null;
+      var UiNotification = {
+        new: function() {}
+      };
+
+      if (window.location.host.includes('chat')) {
+        window.location.replace(serverOrigin + window.location.pathname)
+      }
+    </script>
     <script src="https://www.google.com/recaptcha/api.js?render=explicit&onload=onRecaptchaLoadCb"></script>
     <script src="https://unpkg.com/core-js-bundle@3.0.0/minified.js"></script>
     <script src="https://polyfill.io/v3/polyfill.min.js?features=Promise%2CObject.assign%2CString.prototype.includes%2CNumber.isNaN"></script>
