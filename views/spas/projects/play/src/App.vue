@@ -37,7 +37,7 @@
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
                 @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`"/>
       <transition name="block-5">
-        <PoweredBy v-if="loaded && isFreeAccount" data-iframe-height="1" />
+        <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
@@ -64,7 +64,6 @@ import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
-import PoweredBy from './components/PoweredBy';
 import Feedback from './components/Feedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
@@ -75,6 +74,7 @@ import OptionActionModal from './components/OptionActionModal';
 import Vue from 'vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
 import Congratulations from './components/Congratulations';
+import PoweredBy from './components/PoweredBy.vue';
 
 export default {
   name: 'App',
@@ -88,7 +88,6 @@ export default {
     HeaderImage,
     Question,
     Options,
-    PoweredBy,
     Feedback,
     AuthHeader,
     Leaderboard,
@@ -98,7 +97,8 @@ export default {
     OptionActionModal,
     Congratulations,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
-    SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp')
+    SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp'),
+    PoweredBy
   },
   computed: {
     shouldHide() {
@@ -830,5 +830,16 @@ body {
   display: inline-block;
   color: var(--white);
   z-index: 10;
+}
+
+.digitaljoy-icon {
+  display: flex;
+  z-index: 10;
+  flex-direction: row;
+  justify-content: flex-end;
+  padding: 10px;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
 }
 </style>

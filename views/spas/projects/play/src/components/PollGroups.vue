@@ -28,6 +28,9 @@
     <transition name="preloader">
       <Preloader v-if="loading" />
     </transition>
+    <transition name="block-5">
+      <PoweredBy v-if="!loading" data-iframe-height="1" />
+    </transition>
   </section>
 </template>
 
@@ -39,11 +42,13 @@ import {
 } from 'vuex';
 
 import Preloader from './Preloader';
+import PoweredBy from './PoweredBy.vue';
 
 export default {
   name: 'PollGroups',
   components: {
-    Preloader
+    Preloader,
+    PoweredBy
   },
   data() {
     return {
@@ -83,15 +88,17 @@ export default {
 
 <style scoped lang="scss">
 section {
-  position: absolute;
-  top: 40px;
-  left: 40px;
-  right: 40px;
-  bottom: 40px;
-  margin: 0 auto;
   min-width: 140px;
   z-index: 100;
   text-align: center;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  flex: 1 1 auto;
+  width: 100%;
 
   > .v-align {
     display: table;
