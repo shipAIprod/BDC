@@ -8,7 +8,6 @@ var $passwordInput = $('input[name="password"]');
 var $formGroup = $emailInput.closest('.form-group');
 var env = 'web';
 var reRouting = false;
-var isChat = window.location.host.split('.')[0].indexOf('chat') !== -1;
 const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
 
 function addErrorMessage($formGroup, message) {
@@ -167,7 +166,7 @@ function requestCreateUser($form, recaptchaToken) {
       },
       inviteCode: inviteCode,
       appsumoCode: appsumoCode,
-      group: isChat ? 'chat' : undefined
+      group: undefined
     }),
     dataType: "json",
     contentType: "application/json; charset=utf-8",

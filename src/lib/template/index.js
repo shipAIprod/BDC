@@ -25,6 +25,7 @@ export const getGeneralTemplateModel = () => ({
   templateName: '',
   basePath: process.env.API_ROOT,
   environment: process.env.NODE_ENV,
+  serverOrigin: process.env.SERVER_ORIGIN,
   wsOrigin:
     process.env.NODE_ENV === 'local'
       ? process.env.API_ROOT
