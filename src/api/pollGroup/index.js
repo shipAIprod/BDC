@@ -120,6 +120,8 @@ export const create = async (req, res, next) => {
         badgeImage,
         label,
         brandingName,
+        brandingImage,
+        brandingLink,
         pollIds,
         groupResults,
         groupArticles,
@@ -137,6 +139,8 @@ export const create = async (req, res, next) => {
       badgeImage,
       label,
       brandingName,
+      brandingImage,
+      brandingLink,
       pollIds,
       groupResults,
       groupArticles,
@@ -167,13 +171,15 @@ export const update = async (req, res, next) => {
         badgeImage,
         label,
         brandingName,
+        brandingImage,
+        brandingLink,
         pollIds,
         groupResults,
         groupArticles,
         timingContext,
         showCongrats,
-        isOptInEnabled,
-        optInText
+        isOptInEnabled = false,
+        optInText = ''
       }
     } = req;
     const pollGroup = {
@@ -181,6 +187,8 @@ export const update = async (req, res, next) => {
       badgeImage,
       label,
       brandingName,
+      brandingImage,
+      brandingLink,
       pollIds,
       groupResults,
       groupArticles,

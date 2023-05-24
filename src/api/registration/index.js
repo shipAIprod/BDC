@@ -294,7 +294,7 @@ const insertDefaultFeatures = async (req, res, next) => {
       }
     } = req;
     await Feature.addFeaturesForUser({
-      group: req.get('host').includes('chat') ? 'chat' : undefined,
+      group: undefined,
       userId
     }); // @todo: Feature -> featureLib
     next();
@@ -391,12 +391,11 @@ const giveInitialPlan = async (req, res, next) => {
         userId
       }
     } = req;
-    const isChat = req.get('host').includes('chat');
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
-      userStatus: isChat ? 'chat' : 's',
+      userStatus: 's',
       length: 'month',
-      mediums: isChat ? ['chat'] : ['web', 'sms', 'twitter']
+      mediums: ['web', 'sms', 'twitter']
     });
     if (!plans || !plans.length) {
       throw new BallotError({
@@ -405,9 +404,7 @@ const giveInitialPlan = async (req, res, next) => {
         statusCode: 400
       });
     }
-    const freePlan = isChat
-      ? plans.find((plan) => plan.name.includes('Free'))
-      : plans.find((plan) => plan.name === 'Engage');
+    const freePlan = plans.find((plan) => plan.name === 'Engage');
     if (!freePlan) {
       throw new BallotError({
         id: 'GET_INITIAL_PLAN_FREE',

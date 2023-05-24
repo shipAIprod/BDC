@@ -722,6 +722,7 @@ export default {
             }]
           });
           dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
+          dispatch('pollGroup/setBrandingImage', state.previewData.brandingImage, { root: true });
           commit('setIsFreeAccount', true);
         } else {
           console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
@@ -871,10 +872,16 @@ export default {
     timeExpired({commit}) {
       commit('disableVoting');
     },
-    checkVoteLimit({dispatch, getters, state, commit}) {
+    async checkVoteLimit({dispatch, getters, state, commit}) {
       const voterId = new UserToken().getByPollIdIfExists(state.pollId);
-      if (state.generalLimit === 1 && (voterId || state.voteExists)) {
-        state.voteLimitReached = true;
+
+      if (voterId) {
+        const { data: { canVote } } = await axios.post(`${process.env.VUE_APP_SLS_URL}/api/vote-allowed`, {
+          accountName: state.accountName,
+          pollId: state.pollId,
+          voterId
+        });
+        state.voteLimitReached = !canVote;
       }
 
       console.log('state.generalLimit', state.generalLimit, voterId);

@@ -90,24 +90,12 @@
       deviceId: deviceId
     } : null);
   </script>
-  <script>
-    function loadLogo() {
-      if (window.location.href.indexOf('chat') !== -1) {
-        document.getElementById('logo').src = 'static/img/digitaljoy-chat-light.png';
-        document.getElementById('tagline').innerHTML = '';
-        document.querySelector("link[rel~='icon']").href = '/static/img/favicon-chat.ico?v=1';
-      }
-      setTimeout(function() {
-        document.getElementById('header').style.opacity = 1;
-      }, 250);
-    }
-  </script>
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tooltipster/3.3.0/css/tooltipster.min.css" />
   <link rel="stylesheet" href="static/css/style-landing-new.css<%- versionSuffix %>" />
   <link rel="stylesheet" href="static/css/registration-new.css<%- versionSuffix %>" />
 </head>
-  <body onload="loadLogo()" class="signup-page">
+  <body class="signup-page">
     <!-- Google Tag Manager (noscript) -->
     <!--<noscript>
     <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KDFKF87" height="0" width="0" style="display:none;visibility:hidden"></iframe>
@@ -258,6 +246,7 @@
     <!-- End Content Block -->
     <script type="text/javascript">
       var basePath = '<%- basePath %>';
+      var serverOrigin = '<%- serverOrigin %>';
       var socialAuthLinks = JSON.parse('<%- socialAuthLinks %>');
       var urls = JSON.parse('<%- PPTLinks %>');
       var recaptchaKey = '<%- recaptchaClientKey %>';
@@ -265,6 +254,10 @@
       var UiNotification = {
         new: function() {}
       };
+
+      if (window.location.host.includes('chat')) {
+        window.location.replace(serverOrigin + window.location.pathname)
+      }
     </script>
     <script src="https://www.google.com/recaptcha/api.js?render=explicit&onload=onRecaptchaLoadCb"></script>
     <script src="https://unpkg.com/core-js-bundle@3.0.0/minified.js"></script>
