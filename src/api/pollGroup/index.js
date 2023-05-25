@@ -170,9 +170,9 @@ export const update = async (req, res, next) => {
       body: {
         badgeImage,
         label,
-        brandingName,
-        brandingImage,
-        brandingLink,
+        brandingName = '',
+        brandingImage = '',
+        brandingLink = '',
         pollIds,
         groupResults,
         groupArticles,
