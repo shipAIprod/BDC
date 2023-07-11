@@ -106,13 +106,21 @@ const removeVoterPoints = async (accountName, ExclusiveStartKey) => {
   }
 };
 
-export const resetData = (accountName) => {
+export const resetData = (accountName, resetOnlyVotes = false ) => {
   try {
-    return Promise.all([
-      removeAllVoters(accountName),
-      removeVoteLogs(accountName),
-      removeVoterPoints(accountName)
-    ]);
+    if(resetOnlyVotes) {
+      return Promise.all([
+        removeVoteLogs(accountName),
+        removeVoterPoints(accountName)
+      ]);
+    }
+    else {
+      return Promise.all([
+        removeAllVoters(accountName),
+        removeVoteLogs(accountName),
+        removeVoterPoints(accountName)
+      ]);
+    }
   } catch (e) {
     throw new BallotError({ message: e, id: 'RESET_GAMIFICATION_DATA', statusCode: 500 });
   }
