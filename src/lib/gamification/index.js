@@ -113,8 +113,7 @@ export const resetData = (accountName, resetOnlyVotes = false ) => {
         removeVoteLogs(accountName),
         removeVoterPoints(accountName)
       ]);
-    }
-    else {
+    } else {
       return Promise.all([
         removeAllVoters(accountName),
         removeVoteLogs(accountName),

@@ -798,6 +798,7 @@ export const removeGamificationData = async (req, res, next) => {
     next(e);
   }
 };
+
 export const resetVotesData = async (req, res, next) => {
   try {
     const { accountName } = req.data.user;
