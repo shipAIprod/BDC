@@ -1,6 +1,7 @@
 import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
 import { wait } from '../../lib/utils';
+import controls from '../../controllers/gamification';
 
 const batchItemLimit = 25;
 
@@ -115,5 +116,17 @@ export const resetData = (accountName) => {
     ]);
   } catch (e) {
     throw new BallotError({ message: e, id: 'RESET_GAMIFICATION_DATA', statusCode: 500 });
+  }
+};
+
+export const updateGamificationState = async (userId, state) => {
+  try {
+    await controls.enable({
+      gamify: state,
+      userId: +userId
+    });
+    return;
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'CHANGE_GAMIFICATION_STATE', statusCode: 500 });
   }
 };
