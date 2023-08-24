@@ -4,6 +4,8 @@ import { isUUID } from 'validator';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as userInfoLib from '../../lib/userInfo';
+import * as whitelistLib from '../../lib/whitelist';
+
 import * as pollLib from '../../lib/poll';
 import clients from '../../api/event/clients';
 
@@ -127,13 +129,13 @@ export const create = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        privatePoll
+        whitelistId
       }
     } = req;
     let {
       numPollGroups = 0
     } = await userInfoLib.get(userId);
-    const pollGroup = await pollGroupLib.create({
+    const pollGroupId = await pollGroupLib.create({
       userId,
       badgeImage,
       label,
@@ -145,13 +147,20 @@ export const create = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      privatePoll
+      whitelistId
     });
     await userInfoLib.update({
       userId,
       numPollGroups: ++numPollGroups
     });
-    res.json(pollGroup);
+    if(whitelistId){
+      await whitelistLib.sendLink({ 
+        type: 'pollgroup', 
+        id: pollGroupId, 
+        whitelistId 
+      });
+    }
+    res.json(pollGroupId);
   } catch (e) {
     next(e);
   }
@@ -176,7 +185,7 @@ export const update = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        privatePoll
+        whitelistId
       }
     } = req;
     const pollGroup = {
@@ -191,13 +200,20 @@ export const update = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      privatePoll
+      whitelistId
     };
     await pollGroupLib.update(pollGroup);
     clients.broadcast('/pollGroup', pollGroupId, 'change', {
       delta: false,
       set: pollGroup
     });
+    if(whitelistId){
+      await whitelistLib.sendLink({ 
+        type: 'pollgroup', 
+        id: pollGroupId, 
+        whitelistId 
+      });
+    }
     res.sendStatus(200);
   } catch (e) {
     next(e);

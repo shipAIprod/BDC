@@ -11,6 +11,7 @@ import updatePoll from './DDB/updatePoll';
 import ddb from '../../modules/DDBConnection';
 import * as remove from './remove';
 import * as create from './create';
+import * as whitelistLib from '../../lib/whitelist';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
@@ -125,14 +126,14 @@ export const pollSettings = async (pollId, data) => {
       TW,
       FB,
       WEB = {},
-      isPrivate
+      whitelistId
     } = data;
 
     const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
       ? 'Continue'
       : WEB.storyLinkText;
 
-    return await PollSettings.update({
+    const pollSettings =  await PollSettings.update({
       pollId,
       anonymousVoting,
       profanityFilterEnabled,
@@ -183,8 +184,17 @@ export const pollSettings = async (pollId, data) => {
       fbPage: FB && FB.page,
       fbPostId: FB && FB.postId,
       keywordsEnabled,
-      isPrivate
+      whitelistId
     }, { where: { pollId } });
+
+    if(whitelistId){
+      await whitelistLib.sendLink({ 
+        type: 'poll', 
+        id: pollId,
+        whitelistId
+      });
+    }
+    return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTINGS', message: err });
   }

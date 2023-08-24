@@ -41,7 +41,7 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       options: [],
       schedule: {},
       type: poll.type,
-      isPrivate: !!poll.poll_setting.isPrivate
+      whitelistId: poll.poll_setting.whitelistId
     },
     TableName: 'poll'
   };

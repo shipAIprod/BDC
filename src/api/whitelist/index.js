@@ -4,13 +4,26 @@ export const get = async (req, res, next) => {
   try {
     const {
       params: {
-        id: id,
-        type: type
+        id: userId
       }
     } = req;
- 
     res.send(await whitelistLib.get({
-      type,
+      userId
+    }));
+    next();
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const getById = async (req, res, next) => {
+  try {
+    const {
+      params: {
+        id: id
+      }
+    } = req;
+    res.send(await whitelistLib.getById({
       id
     }));
     next();
@@ -19,24 +32,34 @@ export const get = async (req, res, next) => {
   }
 };
 
-export const save = async (req, res, next) => {
+export const create = async (req, res, next) => {
   try {
     const {
-      params: {
-        id: id,
-        type: type
-      },
       body: {
         whitelist
       }
     } = req;
-
     const data = {
-      type,
-      id,
       whitelist
     };   
-    await whitelistLib.save(data);
+    const id = await whitelistLib.create(data);
+    res.send({id: id});
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const remove = async (req, res, next) => {
+  try {
+    const {
+      user: {
+        id: userId
+      },
+      params: {
+        id: id
+      }
+    } = req;
+    await whitelistLib.remove({ id, userId });
     res.sendStatus(200);
   } catch (e) {
     next(e);

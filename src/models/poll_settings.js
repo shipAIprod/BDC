@@ -126,9 +126,9 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.ENUM('engage', 'pollGroup'),
     defaultValue: 'engage'
   },
-  isPrivate: {
-    type: Sequelize.BOOLEAN,
-    defaultValue: false
+  whitelistId: {
+    type: Sequelize.STRING,
+    allowNull: true,
   }
 }, {
   timestamps: false

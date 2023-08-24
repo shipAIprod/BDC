@@ -3,6 +3,7 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
+import * as whitelistLib from '../../lib/whitelist';
 
 export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
 
@@ -70,7 +71,7 @@ export const pollSettings = async (data) => {
       }
     }
 
-    return await PollSetting.build({
+    const pollSettings =  await PollSetting.build({
       pollId,
       cmsEnabled: !!sources.CMS,
       scheduled: data.scheduled,
@@ -84,7 +85,7 @@ export const pollSettings = async (data) => {
       WEBVotingEnabled: !!sources.WEB,
       anonymousVoting: data.anonymousVoting,
       profanityFilterEnabled: data.profanityFilterEnabled,
-      isPrivate: data.isPrivate,
+      whitelistId: data.whitelist,
       generalLimit: data.voteLimit,
       generalLimitPeriod: data.voteLimitPeriod,
       smsEnabled: !!sources.SMS,
@@ -128,6 +129,15 @@ export const pollSettings = async (data) => {
       product: data.product || 'engage'
     })
     .save();
+
+    if(whitelistId){
+      await whitelistLib.sendLink({ 
+        type: 'poll', 
+        id: pollId, 
+        whitelistId 
+      });
+    }
+    return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'INSERT_POLL_SETTINGS', message: err });
   }
