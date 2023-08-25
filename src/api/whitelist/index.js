@@ -53,10 +53,10 @@ export const remove = async (req, res, next) => {
   try {
     const {
       user: {
-        id: userId
+        accountName: userId
       },
       params: {
-        id: id
+        id: id,
       }
     } = req;
     await whitelistLib.remove({ id, userId });
