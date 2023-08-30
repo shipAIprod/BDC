@@ -49,6 +49,23 @@ export const create = async (req, res, next) => {
   }
 };
 
+export const update = async (req, res, next) => {
+  try {
+    const {
+      body: {
+        whitelist
+      }
+    } = req;
+    const data = {
+      whitelist
+    };   
+    const id = await whitelistLib.update(data);
+    res.send({id: id});
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const remove = async (req, res, next) => {
   try {
     const {

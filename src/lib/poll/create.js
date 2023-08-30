@@ -70,7 +70,6 @@ export const pollSettings = async (data) => {
         WEB.correctOptionId = correctOption.id;
       }
     }
-
     const pollSettings =  await PollSetting.build({
       pollId,
       cmsEnabled: !!sources.CMS,
@@ -85,7 +84,7 @@ export const pollSettings = async (data) => {
       WEBVotingEnabled: !!sources.WEB,
       anonymousVoting: data.anonymousVoting,
       profanityFilterEnabled: data.profanityFilterEnabled,
-      whitelistId: data.whitelist,
+      whitelistId: data.whitelistId,
       generalLimit: data.voteLimit,
       generalLimitPeriod: data.voteLimitPeriod,
       smsEnabled: !!sources.SMS,
@@ -130,11 +129,11 @@ export const pollSettings = async (data) => {
     })
     .save();
 
-    if(whitelistId){
+    if(data.whitelistId){
       await whitelistLib.sendLink({ 
         type: 'poll', 
         id: pollId, 
-        whitelistId 
+        whitelistId: data.whitelistId
       });
     }
     return pollSettings;

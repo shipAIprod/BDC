@@ -64,6 +64,29 @@ export const create = async ({ whitelist }) => {
   }
 };
 
+export const update = async ({ whitelist }) => {
+  try {
+    await ddb.update({
+      TableName,
+      Item: {
+        id: whitelist.id,
+        userId: whitelist.userId.toString(),
+        dateCreated: new Date().toUTCString(),
+        dateModified: new Date().toUTCString(),
+        name: whitelist.name,
+        participants: JSON.stringify(whitelist.participants)
+      }
+    }).promise();
+    return id;
+  } catch (err) {
+    throw new BallotError({
+      id: 'UPDATE_WHITELIST',
+      message: err,
+      statusCode: 500
+    });
+  }
+};
+
 export const remove = async ({ id , userId }) => {
   try {
     await ddb.delete({
