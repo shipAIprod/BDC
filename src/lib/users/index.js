@@ -169,6 +169,7 @@ export const getBasicInfoByUserId = async (userId) => {
         userId,
       },
       attributes: ['accountName', 'eventCode', 'phoneNumber', 'countryCode', 'logo', 'formattedPhoneNumber'],
+      include: [UserSettings]
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'USER_GET_BASIC_INFO_BY_USER_ID_NOT_FOUND', statusCode: 500 });
