@@ -452,9 +452,9 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
     await updatePollTextReplies(user.id);
   }
 
+  await userSettingsLib.resetDeactivatingDate(user.id);
   if (!plan.recurring) {
     await userSettingsLib.updateActivatingDate(user.id, plan.length);
-    await userSettingsLib.resetDeactivatingDate(user.id);
     if (plan.length === 'year') {
       plan.responses *= 12;
     }
@@ -463,8 +463,8 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
       plan.clearUsedResponses = true;
     }
     await responseLimitLib.updateLimit({plan, userId: user.id});
-  } 
-  
+  }
+
   const chatCallsEnabled = !isFree(plan);
   await userInfoLib.update({userId: user.id, planId: plan.id, isChatExpired: false, chatAudioEnabled: chatCallsEnabled, chatVideoEnabled: chatCallsEnabled });
 
