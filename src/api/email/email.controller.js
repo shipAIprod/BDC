@@ -1,7 +1,5 @@
 const sgMail = require('@sendgrid/mail');
-import { get, flow, toLower, includes } from 'lodash';
 import config from '../../config/environment';
-import * as planLib from '../../lib/plans';
 
 sgMail.setApiKey(config.SENDGRID_API_KEY);
 
@@ -64,14 +62,7 @@ export const forgotPassword = async (req, res, next) => {
   try {
     const name = ''; // don't give away their name
     const subject = 'Password Reset Request';
-    const plan = await planLib.getByUserId(req.user.id);
-    const userPlan = plan.get({ plain: true });
-    const isChat = flow(
-      (plan) => get(plan, 'plan_tier.name', ''),
-      toLower,
-      (planName) => includes(planName, 'chat'),
-    );
-    const passwordResetLink = isChat(userPlan) ? config.passwordResetLinkChat : config.passwordResetLink;
+    const passwordResetLink = config.passwordResetLink;
     const URL = passwordResetLink + req.data.resetCode;
     const body = `Hi ${name} <br><br>
                 Click the button below to reset your password <br><br>
