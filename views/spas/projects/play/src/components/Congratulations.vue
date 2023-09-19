@@ -35,7 +35,7 @@
           <p v-if="!loading">and you had <strong>{{ getCorrectAnswersCount }}/{{ getTotalAnswersCount }}</strong> correct answers</p>
         </div>
         <div class="swpoll-congrats-conclusion">
-          <p v-if="!loading && scoring !== 'none'">This qualifies you for the <strong>{{ getQuizPosition }}</strong> out of {{ getQuizParticipants }} participants on the current quiz, and <strong>{{ getTotalPosition }}</strong> out of {{ getTotlParticipants }} paticipants all time.</p>
+          <p v-if="!loading && scoring !== 'none'">This qualifies you for the <strong>{{ getQuizPosition }}</strong> out of {{ getQuizParticipants }} participants on the current quiz, and <strong>{{ getTotalPosition }}</strong> out of {{ getTotlParticipants }} participants all time.</p>
         </div>
         <div class="swpoll-congrats-cta">
           <button class="btn btn-outline btn-block btn-showsummary"
