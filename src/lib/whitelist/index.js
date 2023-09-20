@@ -8,7 +8,7 @@ const jwt = require("jsonwebtoken");
 
 const TableName = 'whitelist';
 
-export const get = async ({ userId }) => {
+export const getAll = async ({ userId }) => {
   try {
     const { Items:  whitelistItems  }  = await ddb.query({
       TableName,
@@ -65,11 +65,16 @@ export const create = async ({ whitelist }) => {
 };
 
 export const update = async ({ whitelist }) => {
+  const id = whitelist.id;
   try {
     await ddb.update({
+      Key: {
+        id: id.toString(),
+        userId: whitelist.userId.toString()
+      },
       TableName,
       Item: {
-        id: whitelist.id,
+        id: id,
         userId: whitelist.userId.toString(),
         dateCreated: new Date().toUTCString(),
         dateModified: new Date().toUTCString(),
@@ -143,7 +148,7 @@ const GenerateToken = (email, whitelistId , accountName, pollType, pollId ) => {
         pollType,
         pollId
       },
-      "RANDOM-TOKEN",
+      'secret',
     );
     return token;
   } catch (e) {

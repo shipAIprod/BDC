@@ -1,13 +1,13 @@
 import * as whitelistLib from '../../lib/whitelist';
 
-export const get = async (req, res, next) => {
+export const getAll = async (req, res, next) => {
   try {
     const {
       params: {
         id: userId
       }
     } = req;
-    res.send(await whitelistLib.get({
+    res.send(await whitelistLib.getAll({
       userId
     }));
     next();
@@ -86,16 +86,14 @@ export const remove = async (req, res, next) => {
 export const sendLink = async (req, res, next) => {
   try {
     const {
-      params: {
-        type: type
-      },      
       body: {
-        id,
-        accountName
+        pollId,
+        whitelistId,
+        type
       }
     } = req;
- 
-    await whitelistLib.sendLink({ type, id, accountName });
+    console.log('ENTRE A SEND EMAIL', req.body);
+    await whitelistLib.sendLink({ type, id: pollId, whitelistId });
     res.sendStatus(200);
 } catch (e) {
     next(e);
