@@ -91,13 +91,8 @@ export default {
     websocketConnected(connected) {
       console.log('websocketConnected', connected, this.pollId, this.accountName);
       if (!connected) return;
-      while (this.connectionQueue.length) {
-        this.$socket.sendObj(this.connectionQueue.pop());
-      }
-      if (!this.websocketSetup) {
-        return this.setWebsocketSetup();
-      }
-      for (const request of [...this.accountNameWebsocketRequests, ...this.pollWebsocketRequests]) {
+
+      for (const request of this.accountNameWebsocketRequests) {
         this.$socket.sendObj(request);
       }
     },
