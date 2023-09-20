@@ -65,22 +65,24 @@ export const create = async ({ whitelist }) => {
 };
 
 export const update = async ({ whitelist }) => {
-  const id = whitelist.id;
   try {
+    const id = whitelist.id;
     await ddb.update({
       Key: {
         id: id.toString(),
         userId: whitelist.userId.toString()
       },
       TableName,
-      Item: {
-        id: id,
-        userId: whitelist.userId.toString(),
-        dateCreated: new Date().toUTCString(),
-        dateModified: new Date().toUTCString(),
-        name: whitelist.name,
-        participants: JSON.stringify(whitelist.participants)
-      }
+      UpdateExpression: 'set dateModified = :newDate, #name = :whitelistName, participants = :participants',
+      ExpressionAttributeValues: {
+        ':newDate': new Date().toUTCString(),
+        ':whitelistName': whitelist.name,
+        ':participants': JSON.stringify(whitelist.participants)
+      },
+      ExpressionAttributeNames: {
+        "#name": "name"
+      },
+      ReturnValues: 'ALL_NEW',
     }).promise();
     return id;
   } catch (err) {
@@ -119,7 +121,7 @@ export const sendLink = async ({ type, id, whitelistId }) => {
     participants.forEach(p => {
       const email = p.email;
       const token = GenerateToken(email, whitelistId, whitelist.userId, type, pollId);
-      const link = `${process.env.NEXTGEN_CDN_ORIGIN}${whitelist.userId}${type === 'pollgroup' ? `/pollgroup/${id}` : ``}?extToken=${token}`;
+      const link = `${process.env.NEXTGEN_CDN_ORIGIN}/${whitelist.userId}${type === 'pollgroup' ? `/pollgroup/${id}` : ``}?extToken=${token}`;
       const body = `Hello ${p.name},<br/>You have been invited to take part in the ${label}.<br/>Please click <a href="${link}">here</a> to participate. <br/><br/>Thank you, <br/>Digital Joy Team`; 
       sendEmail({
         subject: `Invitation to participate in the ${label}`,

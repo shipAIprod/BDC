@@ -92,7 +92,6 @@ export const sendLink = async (req, res, next) => {
         type
       }
     } = req;
-    console.log('ENTRE A SEND EMAIL', req.body);
     await whitelistLib.sendLink({ type, id: pollId, whitelistId });
     res.sendStatus(200);
 } catch (e) {
