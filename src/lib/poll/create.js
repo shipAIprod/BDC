@@ -3,7 +3,7 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
-import * as whitelistLib from '../../lib/whitelist';
+import controls from '../../controllers/gamification';
 
 export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
 
@@ -57,7 +57,7 @@ const getOptionsByQuestionId = async (questionId) => {
   }
 };
 
-export const pollSettings = async (data) => {
+export const pollSettings = async (data, userId) => {
   try {
     const { pollId, type, questionId, sources, textReply, WEB = {}} = data;
 
@@ -129,11 +129,15 @@ export const pollSettings = async (data) => {
     })
     .save();
 
+    //TODO: Remove this section when merge Feature BAL-4977
     if(data.whitelistId){
-      await whitelistLib.sendLink({ 
-        type: 'poll', 
-        id: pollId, 
-        whitelistId: data.whitelistId
+      await controls.updateAuthenticationMethods({
+        userId,
+        email: true,
+        passwordFree: false,
+        facebook: false,
+        google: false,
+        microsoft: false
       });
     }
     return pollSettings;

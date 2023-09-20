@@ -11,7 +11,7 @@ import updatePoll from './DDB/updatePoll';
 import ddb from '../../modules/DDBConnection';
 import * as remove from './remove';
 import * as create from './create';
-import * as whitelistLib from '../../lib/whitelist';
+import controls from '../../controllers/gamification';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
@@ -110,7 +110,7 @@ export const pollQuestion = async (questionId, question, description) => {
   }
 };
 
-export const pollSettings = async (pollId, data) => {
+export const pollSettings = async (pollId, data, userId) => {
   try {
     const {
       textReply,
@@ -187,11 +187,15 @@ export const pollSettings = async (pollId, data) => {
       whitelistId
     }, { where: { pollId } });
 
+    //TODO: Remove this section when merge Feature BAL-4977
     if(whitelistId){
-      await whitelistLib.sendLink({ 
-        type: 'poll', 
-        id: pollId,
-        whitelistId
+      await controls.updateAuthenticationMethods({
+        userId,
+        email: true,
+        passwordFree: false,
+        facebook: false,
+        google: false,
+        microsoft: false
       });
     }
     return pollSettings;

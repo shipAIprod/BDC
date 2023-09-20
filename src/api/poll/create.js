@@ -168,7 +168,7 @@ const insertIntoRDS = async (req, res, next) => {
 
 export const insertPollSettings = async (req, res, next) => {
   try {
-    await pollLib.create.pollSettings(req.body);
+    await pollLib.create.pollSettings(req.body, req.userId);
     next();
   } catch (err) {
     next(err);

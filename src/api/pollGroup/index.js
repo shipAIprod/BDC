@@ -4,8 +4,6 @@ import { isUUID } from 'validator';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as userInfoLib from '../../lib/userInfo';
-import * as whitelistLib from '../../lib/whitelist';
-
 import * as pollLib from '../../lib/poll';
 import clients from '../../api/event/clients';
 
@@ -153,13 +151,6 @@ export const create = async (req, res, next) => {
       userId,
       numPollGroups: ++numPollGroups
     });
-    if(whitelistId){
-      await whitelistLib.sendLink({ 
-        type: 'pollgroup', 
-        id: pollGroupId, 
-        whitelistId 
-      });
-    }
     res.json(pollGroupId);
   } catch (e) {
     next(e);
@@ -207,13 +198,6 @@ export const update = async (req, res, next) => {
       delta: false,
       set: pollGroup
     });
-    if(whitelistId){
-      await whitelistLib.sendLink({ 
-        type: 'pollgroup', 
-        id: pollGroupId, 
-        whitelistId 
-      });
-    }
     res.sendStatus(200);
   } catch (e) {
     next(e);
