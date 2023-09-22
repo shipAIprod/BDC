@@ -92,7 +92,7 @@ export default {
       console.log('websocketConnected', connected, this.pollId, this.accountName);
       if (!connected) return;
 
-      for (const request of [...this.accountNameWebsocketRequests, { action: 'join', groupName: `/poll:${state.pollId}` }]) {
+      for (const request of [...this.accountNameWebsocketRequests, { action: 'join', groupName: `/poll:${this.pollId}` }]) {
         this.$socket.sendObj(request);
       }
     },
