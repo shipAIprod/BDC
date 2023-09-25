@@ -497,7 +497,7 @@ export default {
   --answer-bottommargin: 10px;
   --answer-bordercolor: #fff;
   --answer-borderactivecolor: #aee5f3;
-  --answer-bg-active: #fff;
+  --answer-bg-active: #ffffff81;
   --answer-bg-activeRGB: 255,255,255;
   --answer-active: #222222;
   --answer-borderwidth: 1px;
