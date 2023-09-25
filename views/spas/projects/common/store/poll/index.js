@@ -918,7 +918,7 @@ export default {
           };
           // @todo: Future, combine these two hits
           await axios.post(state.templateLinks.submitVote, data);
-          await registerVote(data);
+          // await registerVote(data);
         }
       } catch (e) {
         Sentry.captureException(e);
