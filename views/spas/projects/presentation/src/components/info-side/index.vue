@@ -2,7 +2,7 @@
   <!-- Side info -->
   <div class="ex-info">
     <h3 v-if="smsEnabled">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
-    <h5 v-if="smsEnabled">By participating in our SMS voting opts you in to receive SMS messages, allowing us to communicate via texts.</h5>
+    <h5 v-if="smsEnabled">Participating in our SMS voting opts you into receiving SMS messages, allowing us to communicate via texts.</h5>
     <div class="ex-code" v-if="WEBVotingEnabled">
       <img v-if="qrCode" :src="qrCode" alt="QR">
     </div>
