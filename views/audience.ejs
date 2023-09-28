@@ -44,6 +44,18 @@
     </div>
   </div>
   <div class="grid-body">
+    <div class="language_block">
+      <div class="language-selector__container">
+        <label>
+        <select id="language-selector" class="language_selector">
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
     <div class="grid-inner">
 
       <form class="form form-ask">
@@ -259,9 +271,13 @@
   var DEFAULT_LOCALE = 'en';
   var ALLOWED_LOCALES = [DEFAULT_LOCALE, 'es', 'fr'];
 
+  function getBrowserLanguage() {
+    return (navigator.language || '').split('-')[0];
+  }
+
   function getLocaleFromQuery() {
     var urlParams = new URLSearchParams(window.location.search);
-    var locale = urlParams.get('locale');
+    var locale = urlParams.get('locale') || getBrowserLanguage();
 
     return getValidLocale(locale);
   }
@@ -316,7 +332,12 @@
         break;
     }
 
+    $('#language-selector').on('change', (e) => {
+      changeLocale(e.target.value);
+    });
+
     changeLocale(locale);
+    $('#language-selector').val(locale);
   });
 </script>
 </body>
