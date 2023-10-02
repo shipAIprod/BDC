@@ -105,16 +105,16 @@ export default new Vuex.Store({
           codec: 'VP8',
           simulcast: true
         }],
-        video: (videoInput && videoInput.deviceId) ? { 
+        video: (videoInput && videoInput.deviceId) ? {
           height: 720,
           frameRate: 24,
           width: 1280,
-          deviceId: { 
+          deviceId: {
             exact: videoInput.deviceId
           }
         } : false,
         audio: (audioInput && audioInput.deviceId) ? {
-          deviceId: { 
+          deviceId: {
             exact: audioInput.deviceId
           }
         } : false,
@@ -457,11 +457,11 @@ export default new Vuex.Store({
       const channel = state.channels.find(({ id }) => id === channelId);
       if (
         (
-          channelId !== state.activeChannel.id 
+          channelId !== state.activeChannel.id
           && senderUuid !== state.activeUser.uuid
         )
         || (
-          channelId === state.activeChannel.id 
+          channelId === state.activeChannel.id
           && !state.activeChannel.sticky
         )
       ) {
@@ -654,7 +654,7 @@ export default new Vuex.Store({
               facebookUrl: payload.facebookUrl
             });
           }
-          
+
           const channel = new Channel({
             id: getters.directChannelId(payload.uuid),
             name: payload.name,
@@ -766,7 +766,7 @@ export default new Vuex.Store({
         }
       });
 
-      commit('setChannelSticky', { 
+      commit('setChannelSticky', {
         channelId: state.activeChannel.id,
         isSticky: true
       });
@@ -807,7 +807,7 @@ export default new Vuex.Store({
           detachedElement.remove();
         });
       });
-    },  
+    },
     attachParticipantTracks({ dispatch }, participant) {
       participant.tracks.forEach(publication => {
         dispatch('attachTracks', publication);
@@ -841,7 +841,7 @@ export default new Vuex.Store({
     },
     async loadMediaDevices({ commit }) {
       try {
-        await navigator.mediaDevices.getUserMedia({ audio: true, video: true });   
+        await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
         commit('setMediaDevices', await navigator.mediaDevices.enumerateDevices());
       } catch (e) {
         Vue.prototype.$notify({
@@ -890,7 +890,7 @@ export default new Vuex.Store({
         window.room = state.callRoom;
 
         dispatch('attachParticipantTracks', window.room.localParticipant);
-        
+
         state.callRoom.participants.forEach((participant) => {
           console.log('participantPreconnected', participant);
           commit('setCallParticipants', [...state.callParticipants, participant]);
@@ -901,14 +901,14 @@ export default new Vuex.Store({
         window.room.on('participantConnected', (participant) => {
           console.log('participantConnected', participant);
           commit('setCallParticipants', [...state.callParticipants, participant]);
-          dispatch('attachParticipantTracks', participant);    
+          dispatch('attachParticipantTracks', participant);
         });
 
         // When a Participant leaves the Room, detach its Tracks.
         window.room.on('participantDisconnected', (participant) => {
           console.log('participantDisconnected', participant);
           commit('setCallParticipants', []);
-          dispatch('detachParticipantTracks', participant);    
+          dispatch('detachParticipantTracks', participant);
           dispatch('hangUp', { otherHungUp: true });
         });
 
@@ -991,7 +991,7 @@ export default new Vuex.Store({
               }
             })
           });
-          
+
           if (actions.length > 0 && actions.length < 100) {
             await dispatch('addChannelMessageActionsPage', channelId);
           }
@@ -1015,7 +1015,7 @@ export default new Vuex.Store({
             start: channel.nextTimeToken,
             count: HISTORY_PAGE_SIZE
           })
-          
+
           commit('addChannelMessageHistory', {
             channelId,
             nextTimeToken,
@@ -1112,7 +1112,7 @@ export default new Vuex.Store({
           return dispatch('initChat');
         }
       }
-      
+
       if (name) {
         return dispatch('signUpUser', { name, email, avatar, bio, phone, facebookUrl, title });
       } else if (!state.visualSettings.publicMode) {
@@ -1198,9 +1198,9 @@ export default new Vuex.Store({
     async loadSettings({ commit, state, dispatch }) {
       try {
         const { data: settings } = await axios.get(`${process.env.VUE_APP_AWS_SERVERLESS_URL}/api/user/${state.channelGroup}/chat/settings`);
-        const ancestorOrigin = window.location.ancestorOrigins && window.location.ancestorOrigins[0];
+        const ancestorOrigin = window.location.ancestorOrigins && window.location.ancestorOrigins.length === 1 && window.location.ancestorOrigins[0];
         if (settings.enableProtectedDomains) {
-          
+
           if(!ancestorOrigin) {
             commit('setDomainEnabled', false);
             return;
@@ -1209,7 +1209,7 @@ export default new Vuex.Store({
           const isProtectedDomain = settings.protectedDomains.some((domain) => {
             return ancestorOrigin.includes(domain);
           });
-          
+
           if (!isProtectedDomain) {
             commit('setDomainEnabled', false);
             return;
