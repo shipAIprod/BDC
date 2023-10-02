@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html class=" -webkit-">
+<base href="<%- basePath %>">
+<head>
+  <meta charset="utf-8">
+  <meta content="IE=edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900" rel="stylesheet" type="text/css">
+  <link href="static/img/favicon.ico" rel="shortcut icon" type="img/ico">
+  <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+  <link href="static/css/style-staytuned.css" rel="stylesheet">
+  <script src="https://ajax.googleapis.com/ajax/libs/webfont/1.5.10/webfont.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
+  <script>
+    $(document).ready(function() {
+      var urlParams = new URLSearchParams(window.location.search);
+      var group = urlParams.get('group');
+      switch (group) {
+        case 'cryms':
+          WebFont.load({
+            google: {
+              families: ['Oswald:300,500']
+            }
+          });
+          $('body').addClass("oswald");
+          break;
+      }
+    });
+  </script>
+  <style rel="stylesheet" type="text/css">
+    body.oswald {
+      font-family: 'Oswald';
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body class="ustom-tuned-template">
+  <div class="custom enable-blur" id="custom">
+  </div>
+  <section class="staytuned staytuned-3">
+    <div class="staytuned-msg">
+      <h2>Unauthorized</h2>
+    </div>
+  </section>
+
+  <script>
+    var backgroundUrl = '<%- backgroundUrl %>';
+    document.getElementById('custom').style['background-image'] = 'url(' + backgroundUrl + ')';
+  </script>
+</body>
+</html>

@@ -43,6 +43,7 @@
       <OptionActionModal></OptionActionModal>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded" />
+    <Unauthorized v-if="view === 'unauthorized'"/>
     <notifications group="general" position="top right" />
   </section>
 </template>
@@ -98,7 +99,9 @@ export default {
     Congratulations,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
     SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp'),
-    PoweredBy
+    PoweredBy,
+    Unauthorized: () => import(/* webpackPrefetch: true */ './components/Unauthorized'),
+
   },
   computed: {
     shouldHide() {
@@ -289,7 +292,8 @@ export default {
       'loadTrustedDomains',
       'loadTemplateVariables',
       'getAccountParameters',
-      'checkVoteLimit'
+      'checkVoteLimit',
+      'checkActivePollWhitelist'
     ]),
     ...mapMutations('poll', [
       'setAccountName',
@@ -351,6 +355,11 @@ export default {
           duration: 5000
         });
       }
+    },
+    async checkWhitelistAccess() {
+      const hasWhitelist = await this.checkActivePollWhitelist();
+      hasWhitelist ?  this.switchView('unauthorized'):
+      this.switchView('signup');
     },
     async init() {
       try {
@@ -447,7 +456,7 @@ export default {
         await this.getExternalToken();
         this.externalToken ?
         this.loginByToken() :
-        this.switchView('signup');
+        this.checkWhitelistAccess();
       }
       return;
     }

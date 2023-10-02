@@ -1,4 +1,5 @@
 import * as whitelistLib from '../../lib/whitelist';
+import * as userLib from '../../lib/users';
 import inboundVotersLib from '../../lib/inboundVoters';
 
 export const getAll = async (req, res, next) => {
@@ -46,8 +47,8 @@ export const create = async (req, res, next) => {
     const id = await whitelistLib.create(data);
     //For Twilio Add PhoneNumbers
     const phoneNumbers = data.whitelist.participants.map(p => parseInt(p.phone));
-    const userId = parseInt(data.whitelist.userId);
-    await inboundVotersLib.batchAdd(userId, phoneNumbers);
+    const user = await userLib.getUserByAccountNameAsync(data.whitelist.userId);
+    await inboundVotersLib.batchAdd(parseInt(user.dataValues.userId), phoneNumbers);
     res.send({id: id});
   } catch (e) {
     next(e);
@@ -67,8 +68,8 @@ export const update = async (req, res, next) => {
     const id = await whitelistLib.update(data);
     //For Twilio Add PhoneNumbers
     const phoneNumbers = data.whitelist.participants.map(p => parseInt(p.phone));
-    const userId = parseInt(data.whitelist.userId);
-    await inboundVotersLib.batchAdd(userId, phoneNumbers);
+    const user = await userLib.getUserByAccountNameAsync(data.whitelist.userId);
+    await inboundVotersLib.batchAdd(parseInt(user.dataValues.userId), phoneNumbers);
     res.send({id: id});
   } catch (e) {
     next(e);
