@@ -126,13 +126,9 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.ENUM('engage', 'pollGroup'),
     defaultValue: 'engage'
   },
-  isOptInEnabled: {
-    type: Sequelize.BOOLEAN,
-    defaultValue: false
-  },
-  optInText: {
+  whitelistId: {
     type: Sequelize.STRING,
-    defaultValue: ''
+    allowNull: true,
   }
 }, {
   timestamps: false

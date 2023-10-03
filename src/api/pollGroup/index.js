@@ -127,14 +127,13 @@ export const create = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        isOptInEnabled,
-        optInText
+        whitelistId
       }
     } = req;
     let {
       numPollGroups = 0
     } = await userInfoLib.get(userId);
-    const pollGroup = await pollGroupLib.create({
+    const pollGroupId = await pollGroupLib.create({
       userId,
       badgeImage,
       label,
@@ -146,14 +145,13 @@ export const create = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      isOptInEnabled,
-      optInText
+      whitelistId
     });
     await userInfoLib.update({
       userId,
       numPollGroups: ++numPollGroups
     });
-    res.json(pollGroup);
+    res.json(pollGroupId);
   } catch (e) {
     next(e);
   }
@@ -178,8 +176,7 @@ export const update = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        isOptInEnabled = false,
-        optInText = ''
+        whitelistId
       }
     } = req;
     const pollGroup = {
@@ -194,8 +191,7 @@ export const update = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      isOptInEnabled,
-      optInText
+      whitelistId
     };
     await pollGroupLib.update(pollGroup);
     clients.broadcast('/pollGroup', pollGroupId, 'change', {

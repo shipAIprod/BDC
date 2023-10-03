@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html class=" -webkit-">
+<base href="<%- basePath %>">
+<head>
+  <meta charset="utf-8">
+  <meta content="IE=edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900" rel="stylesheet" type="text/css">
+  <link href="static/img/favicon.ico" rel="shortcut icon" type="img/ico">
+  <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+  <link href="static/css/style-staytuned.css" rel="stylesheet">
+</head>
+	
+<body class="staytuned-party">
+  <section class="staytuned staytuned-2">
+    <div class="staytuned-msg">
+      <h2>Unauthorized</h2>
+      <p></p>
+    </div>
+  </section>
+  <div class="bubbles"></div>
+  <script>
+    const colors = [
+      '#FF616D', 
+      '#5A5FE8', 
+      '#35E8DD', 
+      '#63C6FF', 
+      '#A747FF'
+    ];
+
+    const getBubbleElement = () => {
+      const bubbleElement = document.createElement('div');
+      bubbleElement.className = 'bubble';
+
+      const randomColorIndex = ~~(Math.random()*colors.length);
+
+      bubbleElement.style.backgroundColor = colors[randomColorIndex];
+
+      return bubbleElement;
+    };
+
+    const [bubblesBlock] = document.getElementsByClassName('bubbles');
+    const bubblesCount = 15;
+    const randomColors = [];
+
+    for (let i = 0; i < bubblesCount; i++) {
+      const bubble = getBubbleElement();
+      bubblesBlock.append(bubble);
+    }
+  </script>
+</body>
+</html>
