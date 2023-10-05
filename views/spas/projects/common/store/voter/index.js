@@ -301,7 +301,7 @@ export default {
     async loginByToken({ state, commit, dispatch, rootState }) {
       try {
         if (!state.externalToken) {
-          return commit('setView', 'signup');
+          return commit('setView', 'unauthorized');
         }
         const {
           data: {
@@ -323,7 +323,7 @@ export default {
           throw new Error(state.errorMessage);
         }
         if (!authorizationToken) {
-          return commit('setView', 'signup');
+          return commit('setView', 'unauthorized');
         }
 
         dispatch('initAuthorizedState', {
