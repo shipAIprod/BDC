@@ -47,8 +47,12 @@ export const create = async (req, res, next) => {
     const id = await whitelistLib.create(data);
     //For Twilio Add PhoneNumbers
     const phoneNumbers = data.whitelist.participants.map(p => parseInt(p.phone));
-    const user = await userLib.getUserByAccountNameAsync(data.whitelist.userId);
-    await inboundVotersLib.batchAdd(parseInt(user.dataValues.userId), phoneNumbers);
+    
+    if (phoneNumbers.lenght) {
+      const user = await userLib.getUserByAccountNameAsync(data.whitelist.userId);
+      await inboundVotersLib.batchAdd(parseInt(user.dataValues.userId), phoneNumbers);
+    }
+    
     res.send({id: id});
   } catch (e) {
     next(e);
