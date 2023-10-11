@@ -97,7 +97,7 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations'];
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations', 'unauthorized'];
       state.previousView = state.view;
       !state.isPreview && (state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll');
     },
@@ -301,7 +301,7 @@ export default {
     async loginByToken({ state, commit, dispatch, rootState }) {
       try {
         if (!state.externalToken) {
-          return commit('setView', 'signup');
+          return commit('setView', 'unauthorized');
         }
         const {
           data: {
@@ -323,7 +323,7 @@ export default {
           throw new Error(state.errorMessage);
         }
         if (!authorizationToken) {
-          return commit('setView', 'signup');
+          return commit('setView', 'unauthorized');
         }
 
         dispatch('initAuthorizedState', {

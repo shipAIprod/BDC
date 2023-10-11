@@ -10,17 +10,12 @@ const cache = Redis.createClient({
  * @param pollId
  * @param callback
  */
-export default (pollId, callback) => {
-  cache.smembers(pollId + '|voters', function(err, replies) {
-    if(err) {
-      return callback(err);
-    }
-    replies.push(pollId + '|voters');
-    cache.del(replies, function(err) {
-      if(err) {
-        return callback(err);
-      }
-      callback(null);
+export default (pollId) => {
+  return new Promise((resolve, reject) => {
+    cache.smembers(pollId + '|voters', (err, replies) => {
+      err && reject(err);
+      replies.push(pollId + '|voters');
+      cache.del(replies, (err) => err ? reject(err) : resolve(null));
     });
   });
 };

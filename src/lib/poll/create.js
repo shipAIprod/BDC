@@ -3,6 +3,7 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
+import controls from '../../controllers/gamification';
 
 export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
 
@@ -56,7 +57,7 @@ const getOptionsByQuestionId = async (questionId) => {
   }
 };
 
-export const pollSettings = async (data) => {
+export const pollSettings = async (data, userId) => {
   try {
     const { pollId, type, questionId, sources, textReply, WEB = {}} = data;
 
@@ -69,8 +70,7 @@ export const pollSettings = async (data) => {
         WEB.correctOptionId = correctOption.id;
       }
     }
-
-    return await PollSetting.build({
+    const pollSettings =  await PollSetting.build({
       pollId,
       cmsEnabled: !!sources.CMS,
       scheduled: data.scheduled,
@@ -84,8 +84,7 @@ export const pollSettings = async (data) => {
       WEBVotingEnabled: !!sources.WEB,
       anonymousVoting: data.anonymousVoting,
       profanityFilterEnabled: data.profanityFilterEnabled,
-      isOptInEnabled: data.isOptInEnabled,
-      optInText: data.optInText,
+      whitelistId: data.whitelistId,
       generalLimit: data.voteLimit,
       generalLimitPeriod: data.voteLimitPeriod,
       smsEnabled: !!sources.SMS,
@@ -129,6 +128,19 @@ export const pollSettings = async (data) => {
       product: data.product || 'engage'
     })
     .save();
+
+    //TODO: Remove this section when merge Feature BAL-4977
+    if(data.whitelistId){
+      await controls.updateAuthenticationMethods({
+        userId,
+        email: true,
+        passwordFree: false,
+        facebook: false,
+        google: false,
+        microsoft: false
+      });
+    }
+    return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'INSERT_POLL_SETTINGS', message: err });
   }
