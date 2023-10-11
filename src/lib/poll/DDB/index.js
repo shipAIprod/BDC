@@ -6,7 +6,7 @@ import addWebPolls from './addWebPolls';
 import getAnalyticsForPoll from './getAnalyticsForPoll';
 import getKeyLetter from './getKeyLetter';
 import removePollKeyword from './removePollKeyword';
-import resetPollVoters, { deletePollVoters } from './resetPollVoters';
+import resetPollVoters, { deletePollVoters, deleteFeedbackVoters } from './resetPollVoters';
 
 export {
   addGeneralLimits,
@@ -19,4 +19,5 @@ export {
   removePollKeyword,
   resetPollVoters,
   deletePollVoters,
+  deleteFeedbackVoters
 };
