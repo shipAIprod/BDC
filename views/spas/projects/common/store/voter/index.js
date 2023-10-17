@@ -3,7 +3,6 @@ import axios from 'axios';
 import UserToken from '../../classes/UserToken';
 import * as Sentry from '@sentry/vue';
 import { getLocalStorage } from '../../utils/storage';
-
 const localStorage = getLocalStorage();
 // @todo: update urls here
 export default {
@@ -16,6 +15,7 @@ export default {
     birthday: '',
     avatar: '',
     authType: localStorage.getItem('authType'),
+    loginType: null,
     points: 0,
     rank: '',
     voterId: localStorage.getItem('voterId'),
@@ -139,6 +139,9 @@ export default {
       state.authType = authType;
       localStorage.setItem('authType', authType);
     },
+    setLoginType(state, loginType) {
+      state.loginType = loginType;
+    },
     setRank(state, rank) {
       state.rank = rank;
     },
@@ -257,12 +260,14 @@ export default {
     initAuthorizedState({state, commit}, {
       authorizationToken,
       voterId,
+      loginType,
       name
     }) {
       commit('setView', state.hashSettings.view || 'poll');
       commit('setAuthorizationToken', authorizationToken);
       commit('setVoterId', voterId);
       commit('setAuthType', 'email');
+      commit('setLoginType', loginType);
       commit('setName', name);
       commit('setAuthState', !!voterId);
     },
@@ -312,10 +317,10 @@ export default {
             Authorization: `Bearer ${state.externalToken}`
           }
         });
-
         const {
           authorization_token: authorizationToken,
           id: voterId,
+          loginType,
           errorMessage
         } = JSON.parse(body);
         if (errorMessage) {
@@ -329,6 +334,7 @@ export default {
         dispatch('initAuthorizedState', {
           authorizationToken,
           voterId,
+          loginType,
           name: ''
         });
       } catch (e) {
@@ -466,13 +472,13 @@ export default {
         throw new Error(e);
       }
     },
-    logout({ commit, dispatch }) {
+    logout({ commit, state, dispatch }) {
       commit('setAuthorizationToken', null);
       commit('setAuthType', null);
       commit('setVoterId', null);
       commit('setName', '');
       commit('setAvatar', '');
-      commit('setView', 'signup');
+      state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
       dispatch('poll/resetStateData', {}, { root: true }); 
