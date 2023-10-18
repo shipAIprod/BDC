@@ -357,9 +357,12 @@ export default {
       }
     },
     async checkWhitelistAccess() {
-      const hasWhitelist = await this.checkActivePollWhitelist();
-      hasWhitelist ?  this.switchView('unauthorized'):
-      this.switchView('signup');
+      this.pollGroupId && this.switchView('signup');
+      if(!this.pollGroupId){
+        const hasWhitelist = await this.checkActivePollWhitelist();
+        hasWhitelist ?  this.switchView('unauthorized'):
+        this.switchView('signup');
+      }
     },
     async init() {
       try {
