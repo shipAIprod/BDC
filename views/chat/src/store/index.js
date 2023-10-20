@@ -20,6 +20,7 @@ export default new Vuex.Store({
     isAdmin: false,
     chatEnabled: true,
     domainEnabled: true,
+    digitalJoyDomains: ['engage.digitaljoy.media', 'chat.digitaljoy.media'],
     chatCallsEnabled: false,
     demoMode: false,
     adminTools: false,
@@ -1203,6 +1204,15 @@ export default new Vuex.Store({
 
           if(!ancestorOrigin) {
             commit('setDomainEnabled', false);
+            return;
+          }
+
+          const isDigitalJoyDomain = state.digitalJoyDomains.some((domain) => {
+            return ancestorOrigin.includes(domain);
+          });
+
+          if (isDigitalJoyDomain) {
+            commit('setDomainEnabled', true);
             return;
           }
 
