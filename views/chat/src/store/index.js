@@ -20,7 +20,7 @@ export default new Vuex.Store({
     isAdmin: false,
     chatEnabled: true,
     domainEnabled: true,
-    digitalJoyDomains: ['engage.digitaljoy.media', 'chat.digitaljoy.media'],
+    digitalJoyDomains: ['engage.digitaljoy.media', 'chat.digitaljoy.media', 'engageqa.digitaljoy.media', 'chatqa.digitaljoy.media', 'engagepre.digitaljoy.media', 'chatpre.digitaljoy.media'],
     chatCallsEnabled: false,
     demoMode: false,
     adminTools: false,
