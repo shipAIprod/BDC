@@ -2,6 +2,7 @@
   <!-- Side info -->
   <div class="ex-info">
     <h3 v-if="smsEnabled">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
+    <h5 v-if="smsEnabled">Participating in our SMS voting opts you into receiving SMS messages, allowing us to communicate via texts.</h5>
     <div class="ex-code" v-if="WEBVotingEnabled">
       <img v-if="qrCode" :src="qrCode" alt="QR">
     </div>
@@ -47,12 +48,17 @@ export default {
 <style scoped lang="scss">
 .ex-info {
   text-align: center;
+
   strong {
     font-weight: 600;
   }
   h3 {
     font-size: 1.5rem;
     line-height: 1.3em;
+  }
+  h5 {
+    font-size: 0.7rem;
+    font-style: italic;
   }
   .badge {
     background-color: $main;

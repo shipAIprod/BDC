@@ -228,7 +228,7 @@ export default {
     async gamePollGroupIds() {
       if (this.isGamificationEnabled) {
         try {
-          await this.getAllPollGroups();
+          await this.getAllPollGroups(this.accountName);
         } catch (e) {
           console.log('e', e);
         }
@@ -261,7 +261,7 @@ export default {
               this.setPollGroup(group);
               await this.nextPoll();
             } else if (this.gamePollGroupIds.length > 0) {
-              await this.getAllPollGroups();
+              await this.getAllPollGroups(this.accountName);
               if (this.isPollGroupMode) {
                 this.switchView('pollGroups');
               }
@@ -354,6 +354,7 @@ export default {
           text: e.message.replace(`${e.name}:`, ''),
           duration: 5000
         });
+        this.switchView('signup');  
       }
     },
     async checkWhitelistAccess() {
@@ -509,7 +510,7 @@ export default {
   --answer-bottommargin: 10px;
   --answer-bordercolor: #fff;
   --answer-borderactivecolor: #aee5f3;
-  --answer-bg-active: #fff;
+  --answer-bg-active: #ffffff81;
   --answer-bg-activeRGB: 255,255,255;
   --answer-active: #222222;
   --answer-borderwidth: 1px;

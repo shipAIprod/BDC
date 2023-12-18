@@ -82,7 +82,7 @@ export default {
     getTotalAnswersCount(state) {
       return state.summary.detail.length;
     },
-    getQuizPosition(state) {      
+    getQuizPosition(state) {
       return state.summary.quizPosition;
     },
     getQuizParticipants(state) {
@@ -134,7 +134,7 @@ export default {
     },
     setOptIn(state, optIn) {
       state.optIn = optIn;
-    },    
+    },
     setAuthType(state, authType) {
       state.authType = authType;
       localStorage.setItem('authType', authType);
@@ -371,7 +371,7 @@ export default {
         });
         //Clear votes from previus voter
         localStorage.removeItem('playToken');
-        localStorage.removeItem('revisions'); 
+        localStorage.removeItem('revisions');
         await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
@@ -466,7 +466,7 @@ export default {
         });
         //Clear votes from previus voter
         localStorage.removeItem('playToken');
-        localStorage.removeItem('revisions'); 
+        localStorage.removeItem('revisions');
       } catch (e) {
         Sentry.captureException(e);
         throw new Error(e);
@@ -481,7 +481,7 @@ export default {
       state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
-      dispatch('poll/resetStateData', {}, { root: true }); 
+      dispatch('poll/resetStateData', {}, { root: true });
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {
       try {
@@ -505,7 +505,7 @@ export default {
         commit('setGamify', gamify);
         commit('setLeaderboardEnabled', leaderboardEnabled);
         commit('setGameAuthMethods', gamingAuthMethods);
-        commit('setSkipAuthentication', gamingAuthMethods);     
+        commit('setSkipAuthentication', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
         commit('setScoring', scoring);
         commit('setGameLogo', gameLogo);
@@ -528,10 +528,10 @@ export default {
       });
       commit('setRank', rank);
     },
-    async getAllPollGroups({ commit, state }) {
+    async getAllPollGroups({ commit, state }, accountName) {
       const {
         data
-      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active`, {
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active/${accountName}`, {
         headers: {
           Authorization: state.authorizationToken
         }
@@ -560,13 +560,17 @@ export default {
             name,
             email,
             picture,
-            voterId
+            voterId,
+            accountName: accountNameLoggedInTo
           }
         } = await axios.get(state.gamificationLinks.voterInfo, {
           headers: {
             Authorization: state.authorizationToken
           }
         });
+        if (accountName !== accountNameLoggedInTo) {
+          throw new Error('This email can not access this account');
+        }
         commit('setPoints', points);
         commit('setName', name);
         commit('setEmail', email);
@@ -586,7 +590,7 @@ export default {
             !['email', 'social'].includes(state.authType) ||
             !state.authorizationToken ||
             !accountName)
-          return false; 
+          return false;
         await dispatch('getVoterData', accountName);
         return state.isAuthenticated;
       } catch (e) {
