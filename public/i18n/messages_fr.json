@@ -1,10 +1,10 @@
 {
-  "excitem.audience_qa.ask_presenter": "Demander au présentateur",
+  "excitem.audience_qa.ask_presenter": "Demander à l’orateur",
   "excitem.audience_qa.recent": "Récent",
   "excitem.audience_qa.popular": "Populaire",
-  "excitem.audience_qa.my_thread": "Mon histoire",
+  "excitem.audience_qa.my_thread": "Mon fil",
   "excitem.audience_qa.questions": "Questions",
-  "excitem.audience_qa.enter_your_question": "Entrez vos questions",
+  "excitem.audience_qa.enter_your_question": "Saisir votre question",
   "excitem.audience_qa.ask": "Demander",
   "excitem.audience_qa.no_questions": "Pas encore de questions",
   "excitem.audience_qa.view_reply": "Voir la réponse",

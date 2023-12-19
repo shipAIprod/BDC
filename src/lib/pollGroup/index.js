@@ -20,7 +20,8 @@ export const create = async ({
   timingContext,
   showCongrats,
   optInText = '',
-  isOptInEnabled = false
+  isOptInEnabled = false,
+  whitelistId
 }) => {
   try {
     const id = uuidv4();
@@ -45,7 +46,8 @@ export const create = async ({
         timingContext,
         showCongrats,
         isOptInEnabled,
-        optInText
+        optInText,
+        whitelistId
       }
     }).promise();
     return id;

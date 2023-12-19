@@ -170,7 +170,7 @@
           </span>
           {{formSubmitButtonText}}
         </button>
-        <span v-if="!gameAuthMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" >Register</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
+        <span v-if="!gameAuthMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" v-if="!externalToken" >Register</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
         <hr v-if="haveMultipleAuthMethods" />
         <div>
           <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length > 0" @click.prevent="socialLogin('facebook')">
@@ -238,7 +238,8 @@ export default {
       'gameLogo',
       'optIn',
       'isOptInEnabled',
-      'optInText'
+      'optInText',
+      'externalToken'
     ]),
     ...mapState('poll', [
       'group',

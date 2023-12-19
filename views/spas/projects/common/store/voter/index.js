@@ -3,7 +3,6 @@ import axios from 'axios';
 import UserToken from '../../classes/UserToken';
 import * as Sentry from '@sentry/vue';
 import { getLocalStorage } from '../../utils/storage';
-
 const localStorage = getLocalStorage();
 // @todo: update urls here
 export default {
@@ -16,6 +15,7 @@ export default {
     birthday: '',
     avatar: '',
     authType: localStorage.getItem('authType'),
+    loginType: null,
     points: 0,
     rank: '',
     voterId: localStorage.getItem('voterId'),
@@ -82,7 +82,7 @@ export default {
     getTotalAnswersCount(state) {
       return state.summary.detail.length;
     },
-    getQuizPosition(state) {      
+    getQuizPosition(state) {
       return state.summary.quizPosition;
     },
     getQuizParticipants(state) {
@@ -97,7 +97,7 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations'];
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations', 'unauthorized'];
       state.previousView = state.view;
       !state.isPreview && (state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll');
     },
@@ -134,10 +134,13 @@ export default {
     },
     setOptIn(state, optIn) {
       state.optIn = optIn;
-    },    
+    },
     setAuthType(state, authType) {
       state.authType = authType;
       localStorage.setItem('authType', authType);
+    },
+    setLoginType(state, loginType) {
+      state.loginType = loginType;
     },
     setRank(state, rank) {
       state.rank = rank;
@@ -257,12 +260,14 @@ export default {
     initAuthorizedState({state, commit}, {
       authorizationToken,
       voterId,
+      loginType,
       name
     }) {
       commit('setView', state.hashSettings.view || 'poll');
       commit('setAuthorizationToken', authorizationToken);
       commit('setVoterId', voterId);
       commit('setAuthType', 'email');
+      commit('setLoginType', loginType);
       commit('setName', name);
       commit('setAuthState', !!voterId);
     },
@@ -301,7 +306,7 @@ export default {
     async loginByToken({ state, commit, dispatch, rootState }) {
       try {
         if (!state.externalToken) {
-          return commit('setView', 'signup');
+          return commit('setView', 'unauthorized');
         }
         const {
           data: {
@@ -312,10 +317,10 @@ export default {
             Authorization: `Bearer ${state.externalToken}`
           }
         });
-
         const {
           authorization_token: authorizationToken,
           id: voterId,
+          loginType,
           errorMessage
         } = JSON.parse(body);
         if (errorMessage) {
@@ -323,12 +328,13 @@ export default {
           throw new Error(state.errorMessage);
         }
         if (!authorizationToken) {
-          return commit('setView', 'signup');
+          return commit('setView', 'unauthorized');
         }
 
         dispatch('initAuthorizedState', {
           authorizationToken,
           voterId,
+          loginType,
           name: ''
         });
       } catch (e) {
@@ -365,7 +371,7 @@ export default {
         });
         //Clear votes from previus voter
         localStorage.removeItem('playToken');
-        localStorage.removeItem('revisions'); 
+        localStorage.removeItem('revisions');
         await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
@@ -460,22 +466,22 @@ export default {
         });
         //Clear votes from previus voter
         localStorage.removeItem('playToken');
-        localStorage.removeItem('revisions'); 
+        localStorage.removeItem('revisions');
       } catch (e) {
         Sentry.captureException(e);
         throw new Error(e);
       }
     },
-    logout({ commit, dispatch }) {
+    logout({ commit, state, dispatch }) {
       commit('setAuthorizationToken', null);
       commit('setAuthType', null);
       commit('setVoterId', null);
       commit('setName', '');
       commit('setAvatar', '');
-      commit('setView', 'signup');
+      state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
-      dispatch('poll/resetStateData', {}, { root: true }); 
+      dispatch('poll/resetStateData', {}, { root: true });
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {
       try {
@@ -499,7 +505,7 @@ export default {
         commit('setGamify', gamify);
         commit('setLeaderboardEnabled', leaderboardEnabled);
         commit('setGameAuthMethods', gamingAuthMethods);
-        commit('setSkipAuthentication', gamingAuthMethods);     
+        commit('setSkipAuthentication', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
         commit('setScoring', scoring);
         commit('setGameLogo', gameLogo);
@@ -522,10 +528,10 @@ export default {
       });
       commit('setRank', rank);
     },
-    async getAllPollGroups({ commit, state }) {
+    async getAllPollGroups({ commit, state }, accountName) {
       const {
         data
-      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active`, {
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active/${accountName}`, {
         headers: {
           Authorization: state.authorizationToken
         }
@@ -554,13 +560,17 @@ export default {
             name,
             email,
             picture,
-            voterId
+            voterId,
+            accountName: accountNameLoggedInTo
           }
         } = await axios.get(state.gamificationLinks.voterInfo, {
           headers: {
             Authorization: state.authorizationToken
           }
         });
+        if (accountName !== accountNameLoggedInTo) {
+          throw new Error('This email can not access this account');
+        }
         commit('setPoints', points);
         commit('setName', name);
         commit('setEmail', email);
@@ -580,7 +590,7 @@ export default {
             !['email', 'social'].includes(state.authType) ||
             !state.authorizationToken ||
             !accountName)
-          return false; 
+          return false;
         await dispatch('getVoterData', accountName);
         return state.isAuthenticated;
       } catch (e) {

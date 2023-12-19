@@ -174,6 +174,13 @@ export default {
       };
       return `https://vote${domainNameSuffix[state.environment]}.digitaljoy.media/api/poll/${state.pollId}/results`;
     },
+    unauthorizedLink(state) {
+      const template = (state.stayTunedTemplate === 'custom')
+        ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
+        : state.stayTunedTemplate || 'spectrum';
+      const group = (state.stayTunedTemplate === 'custom') ? `&group=${state.group}` : `?group=${state.group}`;
+      return `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play/unauthorized-template/${template}${group}`;
+    },
     stayTunedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
@@ -601,6 +608,14 @@ export default {
       }
       if (identifier) {
         isNaN(+identifier) ? commit('setAccountName', identifier) : commit('setPollId', identifier);
+      }
+    },
+    async checkActivePollWhitelist({ state, commit }) {
+      try {
+        const { data: user } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/active/${state.accountName}`);
+        return user.whitelistId;
+      } catch (e) {
+        throw new Error(e);
       }
     },
     savePollSettings({getters, commit, rootGetters, dispatch}, data) {

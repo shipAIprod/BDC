@@ -11,6 +11,7 @@ import updatePoll from './DDB/updatePoll';
 import ddb from '../../modules/DDBConnection';
 import * as remove from './remove';
 import * as create from './create';
+import controls from '../../controllers/gamification';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
@@ -109,7 +110,7 @@ export const pollQuestion = async (questionId, question, description) => {
   }
 };
 
-export const pollSettings = async (pollId, data) => {
+export const pollSettings = async (pollId, data, userId) => {
   try {
     const {
       textReply,
@@ -125,15 +126,14 @@ export const pollSettings = async (pollId, data) => {
       TW,
       FB,
       WEB = {},
-      isOptInEnabled,
-      optInText
+      whitelistId
     } = data;
 
     const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
       ? 'Continue'
       : WEB.storyLinkText;
 
-    return await PollSettings.update({
+    const pollSettings =  await PollSettings.update({
       pollId,
       anonymousVoting,
       profanityFilterEnabled,
@@ -184,9 +184,21 @@ export const pollSettings = async (pollId, data) => {
       fbPage: FB && FB.page,
       fbPostId: FB && FB.postId,
       keywordsEnabled,
-      isOptInEnabled,
-      optInText
+      whitelistId
     }, { where: { pollId } });
+
+    //TODO: Remove this section when merge Feature BAL-4977
+    if(whitelistId){
+      await controls.updateAuthenticationMethods({
+        userId,
+        email: true,
+        passwordFree: false,
+        facebook: false,
+        google: false,
+        microsoft: false
+      });
+    }
+    return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTINGS', message: err });
   }

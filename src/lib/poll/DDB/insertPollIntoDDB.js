@@ -41,8 +41,7 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       options: [],
       schedule: {},
       type: poll.type,
-      isOptInEnabled: !!poll.poll_setting.isOptInEnabled,
-      optInText: poll.poll_setting.optInText || '',
+      whitelistId: poll.poll_setting.whitelistId
     },
     TableName: 'poll'
   };
@@ -219,11 +218,13 @@ const editPollAttributes = async (poll) =>
     Key: {
       pollId: poll.id
     },
-    UpdateExpression: 'set generalLimit = :generalLimit, generalLimitPeriod = :generalLimitPeriod, textReply = :textReply',
+    UpdateExpression: 'set generalLimit = :generalLimit, generalLimitPeriod = :generalLimitPeriod, textReply = :textReply, whitelistId = :whitelistId, SMS_ON = :smsON', 
     ExpressionAttributeValues: {
       ':generalLimit': poll.poll_setting.generalLimit,
       ':generalLimitPeriod': poll.poll_setting.generalLimitPeriod,
-      ':textReply': poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com'
+      ':textReply': poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com',
+      ':whitelistId': poll.poll_setting.whitelistId,
+      ':smsON': poll.poll_setting.whitelistId ? true : false
     },
     ReturnValues: 'ALL_NEW'
   }).promise();

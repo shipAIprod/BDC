@@ -43,6 +43,7 @@
       <OptionActionModal></OptionActionModal>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded" />
+    <Unauthorized v-if="view === 'unauthorized'"/>
     <notifications group="general" position="top right" />
   </section>
 </template>
@@ -98,7 +99,9 @@ export default {
     Congratulations,
     StayTuned: () => import(/* webpackPrefetch: true */ './components/StayTuned'),
     SignUp: () => import(/* webpackPrefetch: true */ './components/SignUp'),
-    PoweredBy
+    PoweredBy,
+    Unauthorized: () => import(/* webpackPrefetch: true */ './components/Unauthorized'),
+
   },
   computed: {
     shouldHide() {
@@ -225,7 +228,7 @@ export default {
     async gamePollGroupIds() {
       if (this.isGamificationEnabled) {
         try {
-          await this.getAllPollGroups();
+          await this.getAllPollGroups(this.accountName);
         } catch (e) {
           console.log('e', e);
         }
@@ -258,7 +261,7 @@ export default {
               this.setPollGroup(group);
               await this.nextPoll();
             } else if (this.gamePollGroupIds.length > 0) {
-              await this.getAllPollGroups();
+              await this.getAllPollGroups(this.accountName);
               if (this.isPollGroupMode) {
                 this.switchView('pollGroups');
               }
@@ -289,7 +292,8 @@ export default {
       'loadTrustedDomains',
       'loadTemplateVariables',
       'getAccountParameters',
-      'checkVoteLimit'
+      'checkVoteLimit',
+      'checkActivePollWhitelist'
     ]),
     ...mapMutations('poll', [
       'setAccountName',
@@ -350,6 +354,15 @@ export default {
           text: e.message.replace(`${e.name}:`, ''),
           duration: 5000
         });
+        this.switchView('signup');  
+      }
+    },
+    async checkWhitelistAccess() {
+      this.pollGroupId && this.switchView('signup');
+      if(!this.pollGroupId){
+        const hasWhitelist = await this.checkActivePollWhitelist();
+        hasWhitelist ?  this.switchView('unauthorized'):
+        this.switchView('signup');
       }
     },
     async init() {
@@ -447,7 +460,7 @@ export default {
         await this.getExternalToken();
         this.externalToken ?
         this.loginByToken() :
-        this.switchView('signup');
+        this.checkWhitelistAccess();
       }
       return;
     }
@@ -497,7 +510,7 @@ export default {
   --answer-bottommargin: 10px;
   --answer-bordercolor: #fff;
   --answer-borderactivecolor: #aee5f3;
-  --answer-bg-active: #fff;
+  --answer-bg-active: #ffffff81;
   --answer-bg-activeRGB: 255,255,255;
   --answer-active: #222222;
   --answer-borderwidth: 1px;
