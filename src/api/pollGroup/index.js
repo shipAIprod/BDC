@@ -127,7 +127,8 @@ export const create = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        whitelistId
+        whitelistId,
+        gameLogo
       }
     } = req;
     let {
@@ -145,7 +146,8 @@ export const create = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      whitelistId
+      whitelistId,
+      gameLogo
     });
     await userInfoLib.update({
       userId,
@@ -176,7 +178,8 @@ export const update = async (req, res, next) => {
         groupArticles,
         timingContext,
         showCongrats,
-        whitelistId
+        whitelistId,
+        gameLogo
       }
     } = req;
     const pollGroup = {
@@ -191,7 +194,8 @@ export const update = async (req, res, next) => {
       groupArticles,
       timingContext,
       showCongrats,
-      whitelistId
+      whitelistId,
+      gameLogo
     };
     await pollGroupLib.update(pollGroup);
     clients.broadcast('/pollGroup', pollGroupId, 'change', {
