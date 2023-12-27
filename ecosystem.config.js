@@ -71,7 +71,8 @@ module.exports = {
       CHAT_S3_URL: 'https://ballot-chat.s3.amazonaws.com/',
       AMPLITUDE_API_KEY: '4e53dda41835343e966a197ddaf31ebb',
       RELEASE_DATE: now,
-      HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5'
+      HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
+      TWILIO_MESSAGING_SID: 'MG07fe2bcffdaae502b12dfd0e74bd4930'
     },
     env_staging: {
       NODE_ENV: 'staging',
@@ -105,7 +106,8 @@ module.exports = {
       PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',
       RELEASE_DATE: now,
-      HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5'
+      HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
+      TWILIO_MESSAGING_SID: 'MG7acdba56301aad3d5b8ab5ef17674c0a'
     },
     env_preprod: {
       NODE_ENV: 'preprod',
@@ -138,7 +140,8 @@ module.exports = {
       PUBNUB_PUBLISH_KEY: 'pub-c-32411b0e-39eb-4e41-b9bf-6a2d0ff8151a',
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-ed78acce-33fd-11eb-bb60-1afa7ba42f78',
       RELEASE_DATE: now,
-      HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5'
+      HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
+      TWILIO_MESSAGING_SID: 'MGbe5cb26f456917413f8ec105aaf333c4'
     },
     env_prod: {
       NODE_ENV: 'prod',
@@ -180,7 +183,8 @@ module.exports = {
       PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
       AMPLITUDE_API_KEY: '2aeab0cda59159192ad5ee119f8e2a25',
       RELEASE_DATE: now,
-      HUBSPOT_API_KEY: 'pat-na1-8062c879-9f45-4b60-bf6a-44993c16a339'
+      HUBSPOT_API_KEY: 'pat-na1-8062c879-9f45-4b60-bf6a-44993c16a339',
+      TWILIO_MESSAGING_SID: 'MG04d655a630101e9e6c56055c36eea8b2'
     },
     instances: 1,
     exec_mode: 'cluster'

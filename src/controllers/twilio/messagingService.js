@@ -5,6 +5,7 @@ import Plan from '../../models/plan';
 
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
+const mainMessagingServiceSID = process.env.TWILIO_MESSAGING_SID;
 const client = new twilio(accountSid, authToken);
 
 const buyPhoneNumber = async (phoneNumber, email, isTest = false) => {
@@ -57,6 +58,7 @@ const addPhoneNumbersToService = async (data) => {
   return Promise.all(randomPhoneNumbers.map(async (randomPhoneNumber, i) => {
     const phoneSid = await buyPhoneNumber(randomPhoneNumber.number, `${email} - ${i + 1}`);
     await addPhoneNumber(serviceSid, phoneSid);
+    await addPhoneNumber(mainMessagingServiceSID, phoneSid);
   }));
 };
 
@@ -80,11 +82,11 @@ const getPhoneNumberCountForPlan = async (planId) =>
     }
   })).phoneNumberCount;
 
-const removePhoneNumber = (serviceSid, phoneSid) =>
+const removePhoneNumber = (serviceSid, phoneSid, releaseNumber = true) =>
   client.messaging.services(serviceSid)
     .phoneNumbers(phoneSid)
     .remove()
-    .then((phoneNumber) => twilioController.removePhoneNumber(phoneSid));
+    .then((phoneNumber) => releaseNumber && twilioController.removePhoneNumber(phoneSid));
 
 const removeServicePhoneNumbers = async (serviceSid, mainPhoneSid) => {
   const phoneNumbers = await getMessagingServicePhoneNumbers(serviceSid);
@@ -110,5 +112,6 @@ export default {
   removePhoneNumber,
   removeServicePhoneNumbers,
   removeService,
-  deleteUserPhoneNumbers
+  deleteUserPhoneNumbers,
+  addPhoneNumber
 };
