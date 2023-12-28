@@ -225,15 +225,6 @@ export default {
         groupName: `/poll:${newPollId}`
       });
     },
-    async gamePollGroupIds() {
-      if (this.isGamificationEnabled) {
-        try {
-          await this.getAllPollGroups(this.accountName);
-        } catch (e) {
-          console.log('e', e);
-        }
-      }
-    },
     templateName(name) {
       if (name !== 'nextGen') {
         let searchParams = window.location.search;

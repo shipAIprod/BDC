@@ -12,6 +12,7 @@ import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollLib from '../../lib/poll';
 import * as responseLimitApi from '../responseLimit';
+import {updateGamificationState} from '../../lib/gamification/index';
 
 /**
  * 1. update RDS set is Active to false
@@ -32,6 +33,7 @@ export const stop = async (req, res, next) => {
     }
 
     await pollLib.update.stop(pollId, userId);
+    await updateGamificationState(userId, true);
     res.send({});
   } catch (err) {
     next(err);
@@ -98,6 +100,7 @@ export const remove = async (req, res, next) => {
     });
     await webPollLib.stopPoll(pollId);
     await pollLib.update.positionsOnPollDeletion(pollId, userId);
+    await updateGamificationState(userId, true);
     res.sendStatus(200);
   } catch (err) {
     next(err);
@@ -130,6 +133,7 @@ const activate = async (req, res, next) => {
 
     const stoppedPollId = await pollLib.update.activatePoll(req.user, pollToActivate);
     req.returnData = { stoppedPollId };
+    await updateGamificationState(userId, false);
     next();
   } catch (err) {
     next(err);
@@ -158,7 +162,7 @@ export const activateWeb = async (req, res, next) => {
         }
       }
     });
-
+    // await updateGamificationState(userId, false);
     res.sendStatus(200);
   } catch (err) {
     next(err);
