@@ -89,6 +89,9 @@ router.delete('/:userId/medium/sms',
 router.delete('/:userId/gamification',
   userApi.removeGamificationData
 );
+router.delete('/:userId/resetVotes',
+  userApi.resetVotesData
+);
 // Features
 router.get('/:userId/features',
   userApi.getFeatures,
