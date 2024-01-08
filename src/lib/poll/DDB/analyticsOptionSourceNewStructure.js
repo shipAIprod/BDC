@@ -1,5 +1,4 @@
 import connection from '../../../modules/DDBConnection';
-const async = require('async');
 
 const DDBBatchLimit = 25;
 const tableName = 'analytics-option-source';
@@ -89,13 +88,9 @@ function executePut(batches, table) {
           return cb(err);
         }
         cb(false);
-      });
+      }).promise();
     });
   }
-
-  async.parallel(executions, (err, results) => {
-    console.log('Saving analytics error status', err);
-  });
 }
 
 function batchPut() {
