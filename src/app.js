@@ -1,6 +1,5 @@
 import http from 'http';
 import express from 'express';
-import winston from 'winston';
 import * as Sentry from '@sentry/node';
 
 import config from './config/environment';
@@ -45,7 +44,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 database.sync().then(() => {
   app.mainServer = server.listen(
     config.port, config.ip, () => {
-      winston.info(
+      console.log(
         'Server listening on %d, in %s mode',
         config.port,
         app.get('env'),

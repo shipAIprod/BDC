@@ -1,4 +1,4 @@
-const request = require('request-promise-native');
+import axios from 'axios';
 
 export function ExtendableBuiltin(cls) {
   function ExtendableBuiltin(...args) { // eslint-disable-line no-shadow
@@ -12,12 +12,7 @@ export function ExtendableBuiltin(cls) {
 
 export function noop() {}
 
-export const getRequest = (URL) =>
-  request({
-    method: 'GET',
-    uri: URL,
-    json: true
-  });
+export const getRequest = (URL) => axios.get(URL);
 
 export const hashCode = (text = '') => {
   var hash = 0, i, chr;

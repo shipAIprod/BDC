@@ -1,6 +1,5 @@
 import { body as checkBody } from 'express-validator';
 import controls from '../../controllers/gamification';
-import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import clients from '../event/clients';
 const scoringAlgorithmOptions = ['none', 'points', 'pointsAndTiming'];
