@@ -458,10 +458,14 @@ const setInitialTours = async (req, res, next) => {
 };
 
 const googleRecaptcha = (token) =>
-  axios.post('https://www.google.com/recaptcha/api/siteverify', {
-    secret: process.env.GRECAPTCHA_SECRET_KEY,
-    response: token
-  });
+  axios
+    .post('https://www.google.com/recaptcha/api/siteverify', {}, {
+      params: {
+        secret: process.env.GRECAPTCHA_SECRET_KEY,
+        response: token
+      }
+    })
+    .then(({ data }) => data);
 
 const reCaptchaVerify = async (req, res, next) => {
   const {
