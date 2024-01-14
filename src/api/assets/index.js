@@ -1,7 +1,7 @@
 import AWS from 'aws-sdk';
 import multer from 'multer';
 import multerS3 from 'multer-s3';
-import md5 from '../../lib/crypto';
+import { md5 } from '../../lib/crypto';
 import Request from 'request';
 import sharp from 'sharp';
 import csv from 'csvtojson';
