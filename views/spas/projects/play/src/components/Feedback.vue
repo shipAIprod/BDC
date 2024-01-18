@@ -33,7 +33,6 @@
         <VoteButton v-if="loaded && !resetEnabled" />
       </transition>
       <ResetButton v-if="votingComplete && resetEnabled" />
-      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
@@ -47,7 +46,6 @@ import {
 } from 'vuex';
 
 import VoteButton from './VoteButton';
-import NextButton from './NextButton';
 import StoryButton from './StoryButton';
 import ResetButton from './ResetButton';
 
@@ -56,7 +54,6 @@ export default {
   components: {
     ResetButton,
     VoteButton,
-    NextButton,
     StoryButton
   },
   data() {

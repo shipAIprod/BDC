@@ -1,4 +1,4 @@
-import request from 'request-promise-native';
+import axios from 'axios';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import { body as checkBody, validationResult } from 'express-validator';
 
@@ -458,15 +458,14 @@ const setInitialTours = async (req, res, next) => {
 };
 
 const googleRecaptcha = (token) =>
-  request({
-    method: 'POST',
-    uri: 'https://www.google.com/recaptcha/api/siteverify',
-    form: {
-      secret: process.env.GRECAPTCHA_SECRET_KEY,
-      response: token
-    },
-    json: true
-  });
+  axios
+    .post('https://www.google.com/recaptcha/api/siteverify', {}, {
+      params: {
+        secret: process.env.GRECAPTCHA_SECRET_KEY,
+        response: token
+      }
+    })
+    .then(({ data }) => data);
 
 const reCaptchaVerify = async (req, res, next) => {
   const {
