@@ -47,22 +47,7 @@ export default {
       'pollId',
       'getFeedback',
       'accountName'
-    ]),
-    ...mapGetters({
-      isTimerEnded: 'poll/isTimerEnded',
-      nextLink: 'poll/nextLink'
-    }),
-    ...mapGetters('pollGroup', [
-      'hasNextPoll',
-      'pollGroupModeActive',
-      'isNextPollLoading'
-    ]),
-    votingComplete() {
-      return this.$store.state.poll.votingComplete
-    },
-    WEBCanSkip() {
-      return this.$store.state.poll.WEBCanSkip
-    }
+    ])
   },
   methods: {
     ...mapActions('poll', [
@@ -71,12 +56,6 @@ export default {
     ]),
     ...mapActions('voter', [
       'registerVote'
-    ]),
-    ...mapActions('pollGroup', [
-      'nextPoll'
-    ]),
-    ...mapActions('voter', [
-      'switchView'
     ]),
     async _submit(event) {
       event.preventDefault();
@@ -101,18 +80,10 @@ export default {
           pollId: this.pollId
         });
       }
-      if(this.pollGroupModeActive && (this.votingComplete || this.WEBCanSkip || this.isTimerEnded)){
-        this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
-      }
     }
   },
   created() {
     this.submit = debounce(this._submit, 1000);
-  },
-  mounted() {
-    if(this.pollGroupModeActive && (this.votingComplete || this.WEBCanSkip || this.isTimerEnded)){
-      this.$store.commit('setSubmitButtonText', 'Next');
-    }
   }
 }
 </script>
