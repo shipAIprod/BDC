@@ -6,7 +6,7 @@
   }">
     <button :style="{ fontFamily: fontFamilyCSS }" 
       @click="followNextLink"
-      v-if="!isNextPollLoading"
+      v-if="(!isNextPollLoading && !votingEnabled) || next"
     >{{buttonTitle}}
     </button>
   </section>
@@ -23,7 +23,9 @@ export default {
     ...mapState('poll', [
       'WEBNextLinkButtonTitle',
       'cornerStyle',
-      'fontLoaded'
+      'fontLoaded',
+      'votingEnabled',
+      'next'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',

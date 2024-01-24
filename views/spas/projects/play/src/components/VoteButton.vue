@@ -9,7 +9,7 @@
       :class="{ multivote: showMultiVote }"
       id="btn-multivote"
       v-on:click="submit($event)"
-      :disabled="!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length)"
+      v-if="!(!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || next)"
     >
       {{submitButtonText}}
     </button>
@@ -17,7 +17,7 @@
 </template>
 
 <script>
-import { mapState, mapActions, mapGetters } from 'vuex';
+import { mapState, mapActions, mapGetters, mapMutations } from 'vuex';
 import debounce from 'lodash/debounce';
 
 export default {
@@ -30,11 +30,15 @@ export default {
   props: {
   },
   computed: {
+    ...mapMutations('poll', [
+      'showNext'
+    ]),
     ...mapState('poll', [
       'votingEnabled',
       'votingComplete',
       'cornerStyle',
-      'fontLoaded'
+      'fontLoaded',
+      'next'
     ]),
     ...mapGetters('poll', [
       'selectedOptions',
@@ -47,22 +51,7 @@ export default {
       'pollId',
       'getFeedback',
       'accountName'
-    ]),
-    ...mapGetters({
-      isTimerEnded: 'poll/isTimerEnded',
-      nextLink: 'poll/nextLink'
-    }),
-    ...mapGetters('pollGroup', [
-      'hasNextPoll',
-      'pollGroupModeActive',
-      'isNextPollLoading'
-    ]),
-    votingComplete() {
-      return this.$store.state.poll.votingComplete
-    },
-    WEBCanSkip() {
-      return this.$store.state.poll.WEBCanSkip
-    }
+    ])
   },
   methods: {
     ...mapActions('poll', [
@@ -72,16 +61,9 @@ export default {
     ...mapActions('voter', [
       'registerVote'
     ]),
-    ...mapActions('pollGroup', [
-      'nextPoll'
-    ]),
-    ...mapActions('voter', [
-      'switchView'
-    ]),
     async _submit(event) {
       event.preventDefault();
       let recaptchaToken = null;
-
       if (this.captchaEnabled) {
         await this.$recaptchaLoaded();
         recaptchaToken = await this.$recaptcha('vote');
@@ -101,18 +83,12 @@ export default {
           pollId: this.pollId
         });
       }
-      if(this.pollGroupModeActive && (this.votingComplete || this.WEBCanSkip || this.isTimerEnded)){
-        this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
-      }
+      
+      this.showNext(true);
     }
   },
   created() {
     this.submit = debounce(this._submit, 1000);
-  },
-  mounted() {
-    if(this.pollGroupModeActive && (this.votingComplete || this.WEBCanSkip || this.isTimerEnded)){
-      this.$store.commit('setSubmitButtonText', 'Next');
-    }
   }
 }
 </script>
