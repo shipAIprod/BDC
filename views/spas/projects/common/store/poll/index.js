@@ -68,6 +68,7 @@ const state = {
   position: 0,
   hasNextPoll: true,
   endedTimers: JSON.parse(localStorage.getItem('endedTimers') || '{}'),
+  next: false,
 
   // FROM EJS
   staticContentLink: window.staticContentLink,
@@ -259,6 +260,12 @@ export default {
     },
     disableVoting(state) {
       state.votingEnabled = false;
+    },
+    showNext(state) {
+      state.next = true;
+    },
+    disableNext(state) {
+      state.next = false
     },
     setAccountName(state, accountName) {
       state.accountName = accountName;
@@ -512,6 +519,7 @@ export default {
     },
     setLoaded(state, { isFeedbackType }) {
       state.loaded = true;
+      state.next = false;
       state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
       state.resetEnabled = false;
@@ -906,6 +914,7 @@ export default {
       dispatch('completeVoting');
       const options = getters.selectedOptions;
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
+
       try {
         for (const {id: optionId} of options) {
           const data = {
@@ -918,7 +927,7 @@ export default {
           };
           // @todo: Future, combine these two hits
           await axios.post(state.templateLinks.submitVote, data);
-          // await registerVote(data);
+          await registerVote(data);
         }
       } catch (e) {
         Sentry.captureException(e);
