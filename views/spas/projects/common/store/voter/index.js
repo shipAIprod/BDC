@@ -636,17 +636,21 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      if (!getters.checkAuthentication) return;
+      if (!getters.checkAuthentication || !state.authorizationToken) return;
       // @todo: if we don't have a token, don't hit this endpoint
-      await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
-        startTime: state.startTime,
-        endTime: Date.now(),
-        period: state.showTimer ? state.period : undefined
-      }}, {
-        headers: {
-          Authorization: state.authorizationToken
-        }
-      });
+      try {
+        await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
+          startTime: state.startTime,
+          endTime: Date.now(),
+          period: state.showTimer ? state.period : undefined
+        }}, {
+          headers: {
+            Authorization: state.authorizationToken
+          }
+        });
+      } catch (err) {
+        console.error(err);
+      }
     },
     loadHashSettingsView({ commit, state}) {
       commit('setHashSettings');
