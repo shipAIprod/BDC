@@ -1,6 +1,6 @@
 <template>
   <div class="swpoll-brandingbar">
-    <div class="banner"><a :href="brandingLink" target="_blank"><img :src="brandingImage"/></a></div>
+    <div class="banner" :href="brandingLink"><img :src="brandingImage"/></div>
     <div><a :href="brandingLink" target="_blank">{{ brandingName }}</a></div>
   </div>
 </template>
@@ -33,18 +33,19 @@ export default {
   width: 100%;
   background-color: #fff;
   color: #3274C9;
-  padding: 6px;
   font-weight: 700;
   font-size: 15px;
   line-height: 20px;
 
   .banner {
     display: inline-block;
+    width: 100%;
+    height: 90px;
 
     img {
-      max-width: 728px;
       width: 100%;
-      height: auto;
+      object-fit: cover;
+      height: 100%;
     }
   }
 }

@@ -1,4 +1,4 @@
-import request from 'request-promise-native';
+import axios from 'axios';
 import getAccessToken from '../user/getAccessToken';
 const fbId = 1;
 
@@ -18,5 +18,5 @@ export default async (userId, data) => {
 
   const FBHashTagPostURL = `https://graph.facebook.com/v3.2/${fbPageId}/feed?message=${message}&method=post&access_token=${token}`;
 
-  return await request(FBHashTagPostURL).then((res) => JSON.parse(res.body));
+  return await axios.get(FBHashTagPostURL).then((res) => JSON.parse(res.body));
 };

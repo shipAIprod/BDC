@@ -1,4 +1,4 @@
-import request from 'request-promise-native';
+import axios from 'axios';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import { body as checkBody, validationResult } from 'express-validator';
 
@@ -6,6 +6,7 @@ import utils from '../../helpers/utils';
 import Tour from '../../controllers/model/tour';
 import UserUpdate from '../../controllers/user/update';
 import twilioController from '../../controllers/twilio/controller';
+import MessagingService from '../../controllers/twilio/messagingService';
 import Customer from '../../controllers/payment/customer';
 import Subscription from '../../controllers/payment/subscription';
 import Feature from '../../controllers/feature';
@@ -27,6 +28,9 @@ import * as responseLimitLib from '../../lib/responseLimit';
 import * as chatLib from '../../lib/chat';
 import * as hubspotLib from '../../lib/hubspot';
 import gamify from '../../controllers/gamification';
+
+
+const mainMessagingServiceSID = process.env.TWILIO_MESSAGING_SID;
 
 const DDBThroughput = {
   local: 1,
@@ -149,6 +153,8 @@ const changePhoneNumber = [
         email,
         isTest
       });
+
+      await MessagingService.addPhoneNumber(mainMessagingServiceSID, phoneSID);
 
       req.body.phoneNumber = phoneNumber.replace(`+${countryCodeNumeric}`, '');
 
@@ -452,15 +458,14 @@ const setInitialTours = async (req, res, next) => {
 };
 
 const googleRecaptcha = (token) =>
-  request({
-    method: 'POST',
-    uri: 'https://www.google.com/recaptcha/api/siteverify',
-    form: {
-      secret: process.env.GRECAPTCHA_SECRET_KEY,
-      response: token
-    },
-    json: true
-  });
+  axios
+    .post('https://www.google.com/recaptcha/api/siteverify', {}, {
+      params: {
+        secret: process.env.GRECAPTCHA_SECRET_KEY,
+        response: token
+      }
+    })
+    .then(({ data }) => data);
 
 const reCaptchaVerify = async (req, res, next) => {
   const {

@@ -9,7 +9,7 @@
       :class="{ multivote: showMultiVote }"
       id="btn-multivote"
       v-on:click="submit($event)"
-      :disabled="!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length)"
+      v-if="!(!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || next)"
     >
       {{submitButtonText}}
     </button>
@@ -17,7 +17,7 @@
 </template>
 
 <script>
-import { mapState, mapActions, mapGetters } from 'vuex';
+import { mapState, mapActions, mapGetters, mapMutations } from 'vuex';
 import debounce from 'lodash/debounce';
 
 export default {
@@ -30,11 +30,15 @@ export default {
   props: {
   },
   computed: {
+    ...mapMutations('poll', [
+      'showNext'
+    ]),
     ...mapState('poll', [
       'votingEnabled',
       'votingComplete',
       'cornerStyle',
-      'fontLoaded'
+      'fontLoaded',
+      'next'
     ]),
     ...mapGetters('poll', [
       'selectedOptions',
@@ -60,7 +64,6 @@ export default {
     async _submit(event) {
       event.preventDefault();
       let recaptchaToken = null;
-
       if (this.captchaEnabled) {
         await this.$recaptchaLoaded();
         recaptchaToken = await this.$recaptcha('vote');
@@ -80,6 +83,8 @@ export default {
           pollId: this.pollId
         });
       }
+      
+      this.showNext(true);
     }
   },
   created() {

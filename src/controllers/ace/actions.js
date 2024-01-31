@@ -1,4 +1,4 @@
-const request = require('request-promise-native');
+import axios from 'axios';
 import getUser from '../user/get';
 
 const groupName = 'Ace';
@@ -13,36 +13,22 @@ export const reserveAccount = async (rooms, transaction) => {
 };
 
 export const activatePoll = (roomName, resourceType, pollId) =>
-  request({
-    method: 'PUT',
-    uri: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/activateS`,
-    body: {
-      roomName,
-      resourceType,
-      pollId
-    },
-    json: true
+  axios.put(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/activateS`, {
+    roomName,
+    resourceType,
+    pollId
   });
 
+
 export const resetAccountVotes = (roomName, resourceType) =>
-  request({
-    method: 'PUT',
-    uri: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/resetS`,
-    body: {
-      roomName,
-      resourceType
-    },
-    json: true
+  axios.put(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/resetS`, {
+    roomName,
+    resourceType
   });
 
 export const stopPoll = (roomName, resourceType, pollId) =>
-  request({
-    method: 'PUT',
-    uri: `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/stopS`,
-    body: {
-      roomName,
-      resourceType,
-      pollId
-    },
-    json: true
+  axios.put(`${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/stopS`, {
+    roomName,
+    resourceType,
+    pollId
   });

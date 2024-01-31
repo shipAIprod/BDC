@@ -799,6 +799,16 @@ export const removeGamificationData = async (req, res, next) => {
   }
 };
 
+export const resetVotesData = async (req, res, next) => {
+  try {
+    const { accountName } = req.data.user;
+    await gamificationLib.resetData(accountName, true);
+    res.sendStatus(200);
+  } catch (e) {
+    next(e);
+  }
+};
+
 export const remove = async (req, res, next) => {
   try {
     const {
