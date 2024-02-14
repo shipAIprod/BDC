@@ -621,7 +621,7 @@ export default {
     async checkActivePollWhitelist({ state, commit }) {
       try {
         const { data: user } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/active/${state.accountName}`);
-        return user.whitelistId;
+        return user && user.whitelistId;
       } catch (e) {
         throw new Error(e);
       }
