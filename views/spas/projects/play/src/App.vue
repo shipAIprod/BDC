@@ -151,6 +151,7 @@ export default {
     ]),
     ...mapState('voter', [
       'skipAuthentication',
+      'gameAuthMethods',
       'authType',
       'isAuthenticated',
       'showAuthHeader',
@@ -465,6 +466,31 @@ export default {
       return;
     }
     if (this.isGamificationEnabled) {
+      const queryParams = new URLSearchParams(window.location.search);
+      const email = queryParams.get('email');
+      const isValidEmail = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}$/.test(email);
+
+      if (email && !isValidEmail) {
+        // remove email from query params
+        const url = new URL(window.location.href);
+        url.searchParams.delete('email');
+        window.history.replaceState({}, '', url);
+      }
+
+      if (!this.gameAuthMethods.passwordFree && email && isValidEmail) {
+        Vue.notify({
+            group: 'general',
+            title: 'Failed to login',
+            type: 'error',
+            text: `Failed to log in with ${email} account due password free login is not enabled`,
+            duration: 5000
+        });
+      }
+
+      if (this.gameAuthMethods.passwordFree && email && isValidEmail) {
+        this.logout();
+      }
+
       if (this.gamePollGroupIds.length > 0) {
         this.loadFont({
           id: this.fontId,
