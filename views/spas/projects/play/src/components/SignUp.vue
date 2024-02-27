@@ -29,9 +29,8 @@
             <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
             <input
               v-if="formFields.includes('email')"
-              type="text"
+              type="email"
               autocomplete="email"
-              pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}$"
               title="Email address must be valid"
               id="signUpEmail"
               name="email"
@@ -87,9 +86,8 @@
           <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
           <input
             v-if="formFields.includes('email')"
-            type="text"
+            type="email"
             autocomplete="email"
-            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
             title="Email address must be valid"
             id="signUpEmail"
             name="email"
@@ -125,9 +123,8 @@
           <label for="signUpEmail" v-if="formFields.includes('email')">Email Address</label>
           <input
             v-if="formFields.includes('email')"
-            type="text"
+            type="email"
             autocomplete="email"
-            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
             title="Email address must be valid"
             id="signUpEmail"
             name="email"
@@ -222,7 +219,8 @@ export default {
   data() {
     return {
       processing: '',
-      emailFormType: 'signIn'
+      emailFormType: 'signIn',
+      autoLogin: false,
     }
   },
   computed: {
@@ -330,6 +328,12 @@ export default {
       if (token) {
         this.emailFormType = 'passwordReset';
       }
+    },
+    autoLogin(autoLogin) {
+      if (autoLogin) {
+        this.emailSignUp()
+        // todo: clean query params
+      }
     }
   },
   methods: {
@@ -402,7 +406,7 @@ export default {
       return result;
     },
     async emailSignUp() {
-      const isValidForm = this.$refs.signUpForm.reportValidity();
+      const isValidForm = this.$refs.signUpForm.reportValidity() || this.autoLogin;
       if (this.processing.length || (this.gameAuthMethods.passwordFree && !this.signUpEmail.length) || !isValidForm) {
         return;
       }
@@ -512,6 +516,36 @@ export default {
   async mounted() {
     this.$refs.signUpName && this.$refs.signUpName.focus();
     await this.getResetToken();
+    const queryParams = new URLSearchParams(window.location.search);
+    const email = queryParams.get('email');
+    const isValidEmail = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}$/.test(email);
+
+    if (email && !isValidEmail) {
+      // remove email from query params
+      const url = new URL(window.location.href);
+      url.searchParams.delete('email');
+      window.history.replaceState({}, '', url);
+    }
+
+    if (!this.gameAuthMethods.passwordFree && email && isValidEmail) {
+      Vue.notify({
+          group: 'general',
+          title: 'Failed to login',
+          type: 'error',
+          text: `Failed to log in with ${email} account due password free login is not enabled`,
+          duration: 5000
+      });
+    }
+
+    if (this.gameAuthMethods.passwordFree && email && isValidEmail) {
+      this.signUpEmail = email;
+      this.autoLogin = true;
+
+      // remove email from query params
+      const url = new URL(window.location.href);
+      url.searchParams.delete('email');
+      window.history.replaceState({}, '', url);
+    }
   }
 }
 </script>
