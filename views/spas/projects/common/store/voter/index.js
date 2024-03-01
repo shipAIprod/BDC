@@ -8,7 +8,7 @@ const localStorage = getLocalStorage();
 export default {
   namespaced: true,
   state: {
-    email: '',
+    email: localStorage.getItem('email'),
     name: localStorage.getItem('name'),
     password: '',
     confirmPassword: '',
@@ -111,6 +111,7 @@ export default {
     setVoterId(state, voterId) {
       state.voterId = voterId;
       localStorage.setItem('voterId', voterId);
+      localStorage.removeItem
     },
     setName(state, name) {
       state.name = name;
@@ -122,6 +123,7 @@ export default {
     },
     setEmail(state, email) {
       state.email = email;
+      email ? localStorage.setItem('email', email) : localStorage.removeItem('email', email)
     },
     setPassword(state, password) {
       state.password = password;
@@ -474,6 +476,7 @@ export default {
     },
     logout({ commit, state, dispatch }) {
       commit('setAuthorizationToken', null);
+      commit('setEmail', null);
       commit('setAuthType', null);
       commit('setVoterId', null);
       commit('setName', '');

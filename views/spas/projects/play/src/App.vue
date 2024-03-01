@@ -161,7 +161,8 @@ export default {
       'gamePollGroups',
       'gamePollGroupIds',
       'leaderboardEnabled',
-      'scoring'
+      'scoring',
+      'email'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -293,11 +294,13 @@ export default {
         const email = queryParams.get('email');
         const isValidEmail = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}$/.test(email);
 
-        if (email && !isValidEmail) {
+        if (email && !isValidEmail || (email === this.email)) {
           // remove email from query params
           const url = new URL(window.location.href);
           url.searchParams.delete('email');
           window.history.replaceState({}, '', url);
+
+          return;
         }
 
         if (!this.gameAuthMethods.passwordFree && email && isValidEmail) {
