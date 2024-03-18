@@ -161,8 +161,8 @@ export default {
       'gamePollGroups',
       'gamePollGroupIds',
       'leaderboardEnabled',
-      'scoring',
-      'email'
+      'email',
+      'scoring'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -478,6 +478,18 @@ export default {
     window.addEventListener('hashchange', async () => {
       this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
     });
+
+    const path = window.location.pathname.replace('/play', '/');
+    let [, view, identifier] = path.split('/');
+
+    // support old link format
+    if (!['poll', 'pollGroups'].includes(view)) {
+      identifier = view;
+      view = 'pollGroups'
+    }
+
+    this.switchView(view);
+    this.setAccountName(identifier);
 
     this.getAccountParameters();
     await this.loadTemplateVariables();
