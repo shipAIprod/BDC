@@ -5,6 +5,7 @@ import * as analytics from './analytics';
 import * as list from './list';
 import * as listPublic from './listPublic';
 import * as pagePublic from './pagePublic';
+import * as engagements from './engagements';
 
 import * as totalCount from './totalCount';
 import * as pageLength from './pollsPageLength';
@@ -24,6 +25,7 @@ export {
   edit,
   details,
   analytics,
+  engagements,
   list,
   listPublic,
   pagePublic,
