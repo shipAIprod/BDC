@@ -516,6 +516,48 @@ export const pollAnalytics = async (pollId) => {
     throw new BallotError({ id: 'POLL_ANALYTICS', message: err });
   }
 };
+export const pollVotesDataByStartTime = async (pollId, startTime = '2017-01-01') => {
+  try {
+    const params = {
+      TableName: 'poll-voters',
+      IndexName: 'pollId-index',
+      KeyConditionExpression: 'pollId = :pollId',
+      ExpressionAttributeValues: {
+        ':pollId': +pollId,
+      }
+    };
+
+    const items = [];
+    do {
+      const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
+      const filteredItems = Items.filter((item) => new Date(item.dateTime).getTime() > new Date(startTime).getTime());
+      items.push(...filteredItems);
+      params.ExclusiveStartKey = LastEvaluatedKey;
+    } while (params.ExclusiveStartKey);
+
+    const countBySubperiod = new Array(8).fill(0);
+    const countBySource = { CMS: 0, FB: 0, SMS: 0, TW: 0, WEB: 0 };
+    const subPeriod = (Date.now() - new Date(startTime).getTime()) / 8;
+    items.forEach((item) => {
+      const timeDiff = new Date(item.dateTime).getTime() - new Date(startTime).getTime();
+      const index = Math.floor(timeDiff / subPeriod);
+      if (index < 8) {
+        countBySubperiod[index]++;
+      }
+      if (countBySource.hasOwnProperty(item.source)) {
+        countBySource[item.source]++;
+      }
+    });
+
+    return {
+      total: items.length,
+      graphData: countBySubperiod,
+      sourceData: countBySource
+    };
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_VOTES_COUNT_BY_STARTTIME', message: err });
+  }
+};
 
 export const pollOwner = async (pollId) => {
   try {
