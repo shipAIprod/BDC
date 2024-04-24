@@ -1,22 +1,22 @@
 <template>
   <div class="swpoll-brandingbar">
-    <div class="banner" :href="brandingLink"><img :src="brandingImage"/></div>
-    <div><a :href="brandingLink" target="_blank">{{ brandingName }}</a></div>
+    <div class="banner" v-if="brandingImage" :href="brandingLink">
+      <img :src="brandingImage" />
+    </div>
+    <div>
+      <a :href="brandingLink" target="_blank">{{ brandingName }}</a>
+    </div>
   </div>
 </template>
 
 <script>
-import { mapState } from 'vuex'
+import { mapState } from 'vuex';
 export default {
   name: 'BrandingHeader',
   computed: {
-    ...mapState('pollGroup', [
-      'brandingName',
-      'brandingImage',
-      'brandingLink'
-    ])
+    ...mapState('pollGroup', ['brandingName', 'brandingImage', 'brandingLink'])
   }
-}
+};
 </script>
 
 <style scoped lang="scss">
@@ -32,7 +32,7 @@ export default {
   margin: 0;
   width: 100%;
   background-color: #fff;
-  color: #3274C9;
+  color: #3274c9;
   font-weight: 700;
   font-size: 15px;
   line-height: 20px;
