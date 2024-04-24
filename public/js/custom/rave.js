@@ -76,7 +76,7 @@ const rave = (function() {
       if (err) {
         showErrorMessage('We were unable to enter you at this time, please try again.');
       } else if (data && data.errorMessage) {
-        if(data.errorMessage === 'User already exists') {
+        if(data.errorMessage === '[500] User already exists') {
           gamification.signIn(params, function(err, data) {
             if(err) {
               showErrorMessage('We were unable to retrieve your information, please try again.');
