@@ -749,14 +749,7 @@ export default {
           commit('setIsFreeAccount', true);
         } else {
           console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
-          const {
-            data: {
-              pollInfo,
-              isFreeAccount,
-              voteId,
-              voteExists
-            }
-          } = rootGetters['pollGroup/pollGroupModeActive'] ?
+          const response = rootGetters['pollGroup/pollGroupModeActive'] ?
             await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
               headers: {
                 Authorization: rootState.voter.authorizationToken
@@ -781,6 +774,14 @@ export default {
                 Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
               }
             });
+
+          const {
+            pollInfo,
+            isFreeAccount,
+            voteId,
+            voteExists,
+          } = response.data || { pollInfo: {} };
+
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
             (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId))
           ) {
