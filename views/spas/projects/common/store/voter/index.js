@@ -98,8 +98,13 @@ export default {
   mutations: {
     setView(state, name) {
       const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations', 'unauthorized'];
+
+      if (!POSSIBLE_VIEWS.includes(name)) {
+        return;
+      }
+
       state.previousView = state.view;
-      !state.isPreview && (state.view = POSSIBLE_VIEWS.includes(name) ? name : 'poll');
+      !state.isPreviev && (state.view = name);
     },
     setAuthorizationToken(state, token) {
       state.authorizationToken = token;
@@ -259,12 +264,13 @@ export default {
       commit('setTimer', period);
       commit('setPeriod', period);
     },
-    initAuthorizedState({state, commit}, {
+    initAuthorizedState({state, commit, dispatch}, {
       authorizationToken,
       voterId,
       loginType,
       name
     }) {
+      state.view !== 'unauthorized' && commit('setView', state.hashSettings.view || 'poll');
       commit('setView', state.hashSettings.view || 'poll');
       commit('setAuthorizationToken', authorizationToken);
       commit('setVoterId', voterId);
@@ -310,6 +316,7 @@ export default {
         if (!state.externalToken) {
           return commit('setView', 'unauthorized');
         }
+
         const {
           data: {
             body
@@ -385,16 +392,12 @@ export default {
       accountName
     }) {
       try {
-        const {
-          data: {
-            errorMessage
-          }
-        } = await axios.post(state.gamificationLinks.forgotPassword, {
+        const { data } = await axios.post(state.gamificationLinks.forgotPassword, {
           email,
           accountName
         });
-        if (errorMessage) {
-          commit('setError', errorMessage);
+        if (data && data.errorMessage) {
+          commit('setError', data.errorMessage);
           throw new Error(state.errorMessage);
         }
       } catch (e) {
@@ -423,6 +426,19 @@ export default {
         Sentry.captureException(e);
         throw new Error(e);
       }
+    },
+    async checkWhitelistAccess({ state }, pollId) {
+      const {
+        data: {
+          voteAllowed
+        }
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${pollId}/whitelist-access`, {
+        headers: {
+          Authorization: `Bearer ${state.authorizationToken}`
+        }
+      });
+
+      return voteAllowed;
     },
     async signup({ state, commit, rootState, dispatch }, {
       email,
@@ -481,7 +497,8 @@ export default {
       commit('setVoterId', null);
       commit('setName', '');
       commit('setAvatar', '');
-      state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
+      commit('setView', 'signup');
+      // state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
       dispatch('poll/resetStateData', {}, { root: true });
