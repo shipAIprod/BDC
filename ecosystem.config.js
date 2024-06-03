@@ -39,7 +39,7 @@ module.exports = {
       AWS_SERVERLESS_STAGE: 'local',
       AWS_ACCOUNT_ID: '882163635758',
       WSS_BROADCAST_SNS_TOPIC: 'ballotWebsocketEvent',
-      WSS_URL: 'wss://ha1bxt8783.execute-api.us-west-1.amazonaws.com/local/',
+      WSS_URL: 'wss://cnlks0yt69.execute-api.us-west-1.amazonaws.com/local',
       API_ROOT: 'http://localhost:9000/',
       NEXTGEN_CDN_ORIGIN: 'https://playl.digitaljoy.media',
       stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',

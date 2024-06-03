@@ -607,10 +607,20 @@ export default {
     reset({ state }) {
 
     },
-    getAccountParameters({ commit }) {
+    getAccountParameters({ commit, dispatch }) {
       const path = window.location.pathname.replace('/play', '/');
+
+      console.log('store.poll: path', path);
+
       const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
-      const [,identifier, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
+
+      console.log('store.poll: templatePathBase', templatePathBase);
+
+      const [, identifier, , pollGroupId] = path.replace(templatePathBase, '').split('/');
+
+      console.log('store.poll: identifier', identifier);
+      console.log('store.poll: pollGroupId', pollGroupId);
+
       if (pollGroupId) {
         commit('setPollGroupId', pollGroupId);
       }
@@ -778,7 +788,7 @@ export default {
                 ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               },
               headers: {
-                Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
+                Authorization: state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
               }
             });
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
