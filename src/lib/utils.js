@@ -12,7 +12,7 @@ export function ExtendableBuiltin(cls) {
 
 export function noop() {}
 
-export const getRequest = (URL) => axios.get(URL);
+export const getRequest = (URL) => axios.get(URL).then((res) => res.data);
 
 export const hashCode = (text = '') => {
   var hash = 0, i, chr;
