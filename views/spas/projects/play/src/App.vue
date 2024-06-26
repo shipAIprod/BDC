@@ -522,17 +522,12 @@ export default {
 
       const path = window.location.pathname.replace('/play', '/');
 
-      console.log('App: path', path);
-
       let [, view, identifier, , pollGroupId] = path.split('/');
-
-      console.log('App: view', view);
-      console.log('App: identifier', identifier);
 
       // support old link format
       if (!['poll', 'pollGroups'].includes(view)) {
         identifier = view;
-        view = view === 'preview' ? 'poll' : 'pollGroups'
+        view = 'poll';
       }
 
       this.switchView(view);
