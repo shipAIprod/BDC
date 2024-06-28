@@ -231,18 +231,7 @@ export default {
         groupName: `/poll:${newPollId}`
       });
     },
-    // async pollGroupId(newPollGroupId) {
-    //   if (newPollGroupId) {
-    //     const group = await this.getPollGroup(this.pollGroupId);
-    //     this.setPollGroup(group);
-    //     await this.nextPoll();
-    //   }
-    // },
     async pollIdOrPollGroupIdOrIsAuthenticated() {
-      // if (this.isAuthenticated) {
-      //   await this.checkAuthentication(this.isAuthenticated);
-      // }
-
       if (this.isAuthenticated && !this.pollGroupId && !this.pollId) {
         await this.checkAuthentication(this.isAuthenticated);
       }
@@ -257,18 +246,8 @@ export default {
         }
 
         await this.checkAuthentication(this.isAuthenticated);
-        // await this.init();
       }
     },
-    // async gamePollGroupIds() {
-    //   if (this.isGamificationEnabled) {
-    //     try {
-    //       await this.getAllPollGroups(this.accountName);
-    //     } catch (e) {
-    //       console.log('e', e);
-    //     }
-    //   }
-    // },
     templateName(name) {
       if (name !== 'nextGen') {
         let searchParams = window.location.search;

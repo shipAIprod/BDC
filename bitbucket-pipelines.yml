@@ -32,6 +32,21 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PREPROD
                 VERSION_LABEL: $VERSION_LABEL_PREPROD
                 WAIT: 'true'
+    production:
+      - step:
+          name: "[PrePROD] Deploy"
+          script:
+            - pipe: atlassian/aws-code-deploy:0.2.10
+              variables:
+                AWS_DEFAULT_REGION: 'us-west-2'
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                COMMAND: 'deploy'
+                APPLICATION_NAME: $APPLICATION_NAME_PREPROD
+                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PREPROD
+                S3_BUCKET: $S3_BUCKET_PREPROD
+                VERSION_LABEL: $VERSION_LABEL_PREPROD
+                WAIT: 'true'
   custom:
       manual-production-deploy:
         - variables:

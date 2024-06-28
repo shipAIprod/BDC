@@ -1,7 +1,9 @@
 <template>
   <div class="swpoll-brandingbar">
-    <div class="banner">
-      <a :href="brandingLink" target="_blank"><img :src="brandingImage"/></a>
+    <div class="banner" v-if="brandingImage">
+      <a :href="brandingLink" target="_blank">
+        <img :src="brandingImage" />
+      </a>
     </div>
     <div>
       <a :href="brandingLink" target="_blank">{{ brandingName }}</a>
