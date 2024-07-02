@@ -562,7 +562,7 @@ export default {
     async getAllPollGroups({ commit, state }, accountName) {
       const {
         data
-      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/user/${state.accountName}/pollGroup/active`, {
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active/${accountName}`, {
         headers: {
           Authorization: state.authorizationToken
         }
