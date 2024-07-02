@@ -616,7 +616,7 @@ export default {
 
       console.log('store.poll: templatePathBase', templatePathBase);
 
-      const [, , identifier, , pollGroupId] = path.replace(templatePathBase, '').split('/');
+      const [, identifier, , pollGroupId] = path.replace(templatePathBase, '').split('/');
 
       console.log('store.poll: identifier', identifier);
       console.log('store.poll: pollGroupId', pollGroupId);
