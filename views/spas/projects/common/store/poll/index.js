@@ -746,6 +746,8 @@ export default {
           });
           dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
           dispatch('pollGroup/setBrandingImage', state.previewData.brandingImage, { root: true });
+          dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
+          dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
         } else {
           console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])

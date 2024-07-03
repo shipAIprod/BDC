@@ -15,7 +15,9 @@ export default {
     userId: null,
     activePollIdIndex: -1,
     nextPollLoading: false,
-    showCongrats: false
+    showCongrats: false,
+    leaderboardEnabled: false,
+    scoring: 'none',
   },
   getters: {
     pollGroupModeActive: (state) => {
@@ -42,7 +44,9 @@ export default {
       pollsWithCustomStyling,
       timingContext,
       showCongrats,
-      userId 
+      userId,
+      leaderboardEnabled,
+      scoring,
     }) {
       state.pollGroupId = pollGroupId;
       state.badgeImage = badgeImage;
@@ -57,6 +61,8 @@ export default {
       state.timingContext = timingContext;
       state.showCongrats = showCongrats;
       state.userId = userId;
+      state.leaderboardEnabled = leaderboardEnabled;
+      state.scoring = scoring;
     },
     setActivePollIndex(state, index) {
       state.activePollIdIndex = index;
@@ -69,6 +75,12 @@ export default {
     },
     setBrandingLink(state, brandingLink) {
       state.brandingLink = brandingLink;
+    },
+    setLeaderboardEnabled(state, leaderboardEnabled) {
+      state.leaderboardEnabled = leaderboardEnabled;
+    },
+    setScoring(state, scoring) {
+      state.scoring = scoring;
     }
   },
   actions: {
@@ -89,6 +101,12 @@ export default {
     },
     setBrandingLink({ commit }, brandingLink) {
       commit('setBrandingLink', brandingLink);
+    },
+    setLeaderboardEnabled({ commit }, brandingLink) {
+      commit('setLeaderboardEnabled', brandingLink);
+    },
+    setScoring({ commit }, brandingLink) {
+      commit('setScoring', brandingLink);
     }
   },
   modules: {
