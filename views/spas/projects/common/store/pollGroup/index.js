@@ -46,7 +46,7 @@ export default {
       showCongrats,
       userId,
       leaderboardEnabled,
-      scoring,
+      scoring
     }) {
       state.pollGroupId = pollGroupId;
       state.badgeImage = badgeImage;
@@ -60,6 +60,8 @@ export default {
       state.pollsWithCustomStyling = pollsWithCustomStyling;
       state.timingContext = timingContext;
       state.showCongrats = showCongrats;
+      state.leaderboardEnabled = leaderboardEnabled;
+      state.scoring = scoring;
       state.userId = userId;
       state.leaderboardEnabled = leaderboardEnabled;
       state.scoring = scoring;

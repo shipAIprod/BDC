@@ -37,14 +37,12 @@ export default {
     gameAuthMethods: {},
     gamePollGroups: [],
     gamePollGroupIds: [],
-    scoring: 'none',
     gameLogo: '',
     gamificationLinks: {},
     hashSettings: {},
     startTime: null,
     accountName: null,
     voteId: null,
-    leaderboardEnabled: false,
     summary: {
       detial: [],
       quizPosition: 0,
@@ -155,9 +153,6 @@ export default {
     setGamify(state, gamify) {
       state.gamify = gamify;
     },
-    setLeaderboardEnabled(state, leaderboardEnabled) {
-      state.leaderboardEnabled = leaderboardEnabled;
-    },
     setGameAuthMethods(state, authMethods) {
       state.gameAuthMethods = authMethods;
     },
@@ -166,9 +161,6 @@ export default {
     },
     setGamePollGroupIds(state, pollGroupIds) {
       state.gamePollGroupIds = pollGroupIds;
-    },
-    setScoring(state, scoring) {
-      state.scoring = scoring;
     },
     setGameLogo(state, gameLogo) {
       state.gameLogo = gameLogo;
@@ -523,11 +515,9 @@ export default {
           }
         });
         commit('setGamify', gamify);
-        commit('setLeaderboardEnabled', leaderboardEnabled);
         commit('setGameAuthMethods', gamingAuthMethods);
         commit('setSkipAuthentication', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
-        commit('setScoring', scoring);
         commit('setGameLogo', gameLogo);
         commit('setIsOptInEnabled', isOptInEnabled);
         commit('setOptInText', optInText);

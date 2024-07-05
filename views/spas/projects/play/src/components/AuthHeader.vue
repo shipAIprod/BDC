@@ -23,8 +23,10 @@ export default {
       'name',
       'email',
       'view',
-      'leaderboardEnabled',
       'gameAuthMethods'
+    ]),
+    ...mapState('pollGroup', [
+      'leaderboardEnabled',
     ])
   },
   methods: {
