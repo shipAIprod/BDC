@@ -62,11 +62,13 @@ export default {
       'answerBackgroundColor',
     ]),
     ...mapState('voter', [
-      'gamePollGroups'
+      'gamePollGroups',
     ])
   },
   methods: {
+    ...mapActions('voter', ['switchView']),
     startPollGroup(group) {
+      this.switchView('poll');
       this.loading = true;
       this.setPollGroup(group);
       this.nextPoll();
