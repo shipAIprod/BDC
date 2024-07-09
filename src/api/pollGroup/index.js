@@ -128,7 +128,9 @@ export const create = async (req, res, next) => {
         timingContext,
         showCongrats,
         whitelistId,
-        gameLogo
+        gameLogo,
+        leaderboardEnabled = false,
+        scoring = 'none',
       }
     } = req;
     let {
@@ -147,7 +149,9 @@ export const create = async (req, res, next) => {
       timingContext,
       showCongrats,
       whitelistId,
-      gameLogo
+      gameLogo,
+      leaderboardEnabled,
+      scoring,
     });
     await userInfoLib.update({
       userId,
@@ -179,7 +183,9 @@ export const update = async (req, res, next) => {
         timingContext,
         showCongrats,
         whitelistId,
-        gameLogo
+        gameLogo,
+        leaderboardEnabled = false,
+        scoring = 'none',
       }
     } = req;
     const pollGroup = {
@@ -195,7 +201,9 @@ export const update = async (req, res, next) => {
       timingContext,
       showCongrats,
       whitelistId,
-      gameLogo
+      gameLogo,
+      leaderboardEnabled,
+      scoring,
     };
     await pollGroupLib.update(pollGroup);
     clients.broadcast('/pollGroup', pollGroupId, 'change', {

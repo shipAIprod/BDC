@@ -22,7 +22,9 @@ export const create = async ({
   optInText = '',
   isOptInEnabled = false,
   whitelistId,
-  gameLogo
+  gameLogo,
+  leaderboardEnabled = false,
+  scoring = 'none',
 }) => {
   try {
     const id = uuidv4();
@@ -49,7 +51,9 @@ export const create = async ({
         isOptInEnabled,
         optInText,
         whitelistId,
-        gameLogo
+        gameLogo,
+        leaderboardEnabled,
+        scoring,
       }
     }).promise();
     return id;

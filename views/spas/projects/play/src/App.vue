@@ -156,7 +156,9 @@ export default {
     ]),
     ...mapState('pollGroup', [
       'brandingName',
-      'brandingImage'
+      'brandingImage',
+      'leaderboardEnabled',
+      'scoring',
     ]),
     ...mapState('voter', [
       'skipAuthentication',
@@ -169,7 +171,6 @@ export default {
       'externalToken',
       'gamePollGroups',
       'gamePollGroupIds',
-      'leaderboardEnabled',
       'email',
       'scoring'
     ]),

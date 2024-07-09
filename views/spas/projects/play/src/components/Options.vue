@@ -97,7 +97,6 @@ export default {
     ]),
     ...mapState('voter', [
       'view',
-      'leaderboardEnabled'
     ]),
     ...mapGetters('poll', [
       'isVoteable',
@@ -108,7 +107,8 @@ export default {
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
-      'hasNextPoll'
+      'hasNextPoll',
+      'leaderboardEnabled',
     ]),
     hasLeaderBoard() {
       return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));

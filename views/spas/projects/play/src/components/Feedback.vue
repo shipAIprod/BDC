@@ -84,9 +84,7 @@ export default {
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
-      'hasNextPoll'
-    ]),
-    ...mapState('voter', [
+      'hasNextPoll',
       'leaderboardEnabled'
     ]),
     feedback: {
