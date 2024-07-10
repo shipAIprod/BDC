@@ -529,7 +529,7 @@ export default {
             ...(pollGroupId && {pollGroupId: pollGroupId})
           }
         });
-        commit('setGamify', gamify);
+        // commit('setGamify', gamify);
         commit('setGameAuthMethods', gamingAuthMethods);
         commit('setSkipAuthentication', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
