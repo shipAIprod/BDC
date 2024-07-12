@@ -1,10 +1,11 @@
 <template>
   <section
-    :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]" :style="{
-    fontFamily: fontFamilyCSS
-  }">
-    <BrandingHeader v-if="showBranding"/>
-    <AuthHeader v-if="showAuthHeader && isAuthenticated"/>
+    :class="['poll-wrap', brandClass, { loaded, hide: shouldHide, isHorizontal: WEBIsHorizontal, headerEnabled }]"
+    :style="{
+      fontFamily: fontFamilyCSS
+    }">
+    <BrandingHeader v-if="showBranding" />
+    <AuthHeader v-if="showAuthHeader && isAuthenticated" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
@@ -24,7 +25,7 @@
         You have already voted!
       </div>
       <transition name="block-1">
-        <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)"  />
+        <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
       <transition name="block-2">
         <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
@@ -32,10 +33,11 @@
       <transition name="block-3">
         <Question v-if="loaded" />
       </transition>
-      <Options v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
-               @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
+      <Options
+        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
+        @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
-                @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`"/>
+        @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
@@ -43,7 +45,7 @@
       <OptionActionModal></OptionActionModal>
     </div>
     <StayTuned v-if="stayTunedVisible && loaded && !isLoading" />
-    <Unauthorized v-if="view === 'unauthorized'"/>
+    <Unauthorized v-if="view === 'unauthorized'" />
     <notifications group="general" position="top right" />
   </section>
 </template>
@@ -105,7 +107,7 @@ export default {
   },
   data() {
     return {
-      isLoading: false,
+      isLoading: false
     };
   },
   computed: {
@@ -119,7 +121,7 @@ export default {
       console.log('stayTunedVisible');
       return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
         (this.isDynamicLink &&
-        ((this.pollGroupId && !(this.gamePollGroupIds || []).includes(this.pollGroupId)) || (this.gamePollGroupIds || []).length === 0));
+          ((this.pollGroupId && !(this.gamePollGroupIds || []).includes(this.pollGroupId)) || (this.gamePollGroupIds || []).length === 0));
     },
     brandClass() {
       const queryParams = this.parseQueryParams();
@@ -205,12 +207,12 @@ export default {
   },
   watch: {
     websocketConnected(connected) {
-      if(connected) {
+      if (connected) {
         ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
-        this.$socket.sendObj({
-          action: 'join',
-          groupName: `/poll:${this.accountName}`
-        });
+          this.$socket.sendObj({
+            action: 'join',
+            groupName: `/poll:${this.accountName}`
+          });
         if (this.isPollGroupMode) {
           this.$socket.sendObj({
             action: 'join',
@@ -225,6 +227,7 @@ export default {
       }
     },
     pollId(newPollId) {
+      console.log(`Old:${this.oldPollId} New:${newPollId}`)
       this.setComponentsLoaded(false);
       if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
@@ -239,42 +242,31 @@ export default {
     async pollGroupId(pollGroupId) {
       if (pollGroupId) {
         const group = await this.getPollGroup(pollGroupId);
-        this.switchView('poll');
         this.setPollGroup(group);
         await this.nextPoll();
       }
     },
-    view(newView, oldView) {
-      if (['signup', 'login'].includes(newView)) {
-        return;
-      }
+    // view(newView, oldView) {
+    //   if (['signup', 'login'].includes(newView)) {
+    //     return;
+    //   }
 
-      console.log(`View updated. Old view: [${oldView}]. New view: [${newView}]`);
-      if (['signup', 'login'].includes(oldView)) {
-        const path = window.location.pathname.replace('/play', '/');
-        let [, view, identifier, , pollGroupId] = path.split('/');
+    //   console.log(`View updated. Old view: [${oldView}]. New view: [${newView}]`);
+    //   if (['signup', 'login'].includes(oldView)) {
+    //     const path = window.location.pathname.replace('/play', '/');
+    //     let [, view, identifier, , pollGroupId] = path.split('/');
 
-        // support old link format
-        if (!['poll', 'pollGroups'].includes(view)) {
-          identifier = view;
-          view = 'pollGroups'
-        }
+    //     // support old link format
+    //     if (!['poll', 'pollGroups'].includes(view)) {
+    //       identifier = view;
+    //       view = 'pollGroups'
+    //     }
 
-        this.switchView(view);
-        this.setAccountName(identifier);
+    //     this.switchView(view);
+    //     this.setAccountName(identifier);
 
-        if (pollGroupId) {
-          this.setPollGroupId(pollGroupId);
-        }
-      }
-    },
-    // async gamePollGroupIds() {
-    //   console.log('gamePollGroupIds.getAllPollGroups');
-    //   if (this.view === 'pollGroups') {
-    //     try {
-    //       await this.getAllPollGroups(this.accountName);
-    //     } catch (e) {
-    //       console.log('e', e);
+    //     if (pollGroupId) {
+    //       this.setPollGroupId(pollGroupId);
     //     }
     //   }
     // },
@@ -294,38 +286,6 @@ export default {
         }
       }
     },
-    // async checkAuthentication(isAuthenticated) {
-    //   try {
-    //     console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
-    //     if (isAuthenticated) {
-    //       if (this.view === 'pollGroups') {
-    //         this.getAccountParameters();
-    //         if (this.pollGroupId) {
-    //           const group = await this.getPollGroup(this.pollGroupId);
-    //           this.setPollGroup(group);
-    //           await this.nextPoll();
-    //         } else if (this.gamePollGroupIds.length > 0) {
-    //           await this.getAllPollGroups(this.accountName);
-    //           if (this.isPollGroupMode) {
-    //             this.switchView('pollGroups');
-    //           }
-    //         }
-    //       } else {
-    //         await this.init();
-    //       }
-    //     }
-    //   } catch (e) {
-    //     this.$notify({
-    //       group: 'general',
-    //       title: 'Loading failed',
-    //       type: 'error',
-    //       text: 'Failed to load the poll',
-    //       duration: -1
-    //     });
-    //     this.logout();
-    //     this.switchView('signup');
-    //   }
-    // },
     gameAuthMethods: {
       handler() {
         if (this.gameAuthMethods.passwordFree === undefined) {
@@ -347,11 +307,11 @@ export default {
 
         if (!this.gameAuthMethods.passwordFree && email && isValidEmail) {
           Vue.notify({
-              group: 'general',
-              title: 'Failed to login',
-              type: 'error',
-              text: `Failed to log in with ${email} account due password free login is not enabled`,
-              duration: 5000
+            group: 'general',
+            title: 'Failed to login',
+            type: 'error',
+            text: `Failed to log in with ${email} account due password free login is not enabled`,
+            duration: 5000
           });
         }
 
@@ -360,6 +320,36 @@ export default {
         }
       },
       deep: true,
+    },
+    async checkAuthentication(isAuthenticated) {
+      try {
+        console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
+        console.log(this.pollGroupId);
+        if (isAuthenticated) {
+          if (this.view === 'pollGroups') {
+            if (this.pollGroupId) {
+              this.switchView('poll');
+              const group = await this.getPollGroup(this.pollGroupId);
+              this.setPollGroup(group);
+            } else if (this.gamePollGroupIds.length > 0) {
+              await this.getAllPollGroups(this.accountName);
+              this.switchView('pollGroups');
+            }
+          } else {
+            await this.init();
+          }
+        }
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Loading failed',
+          type: 'error',
+          text: 'Failed to load the poll',
+          duration: -1
+        });
+        this.logout();
+        this.switchView('signup');
+      }
     }
   },
   methods: {
@@ -409,38 +399,6 @@ export default {
     ...mapMutations('pollGroup', [
       'setPollGroup'
     ]),
-    async checkAuthentication(isAuthenticated) {
-      try {
-        console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
-        if (isAuthenticated) {
-          if (this.isGamificationEnabled) {
-            this.getAccountParameters();
-            if (this.pollGroupId) {
-              const group = await this.getPollGroup(this.pollGroupId);
-              this.setPollGroup(group);
-              await this.nextPoll();
-            } else if (this.gamePollGroupIds.length > 0) {
-              await this.getAllPollGroups(this.accountName);
-              if (this.isPollGroupMode) {
-                this.switchView('pollGroups');
-              }
-            }
-          } else {
-            await this.init();
-          }
-        }
-      } catch (e) {
-        this.$notify({
-          group: 'general',
-          title: 'Loading failed',
-          type: 'error',
-          text: 'Failed to load the poll',
-          duration: -1
-        });
-        this.logout();
-        this.switchView('signup');
-      }
-    },
     parseQueryParams() {
       var queryString = window.location.href.split('?')[1] || '';
       var query = {};
@@ -476,26 +434,23 @@ export default {
           text: e.message.replace(`${e.name}:`, ''),
           duration: 5000
         });
-        this.switchView('signup');  
+        this.switchView('signup');
       }
     },
-    // async checkWhitelistAccess() {
-    //   // this.pollGroupId && this.switchView('signup');
-    //   // if(!this.pollGroupId){
-    //     const hasWhitelist = await this.checkActivePollWhitelist();
-    //     hasWhitelist ?  this.switchView('unauthorized'):
-    //     this.switchView('signup');
-    //   // }
-    // },
     async init() {
       try {
+        const path = window.location.pathname.replace('/play', '/');
+        let [, view, identifier, , pollGroupId] = path.split('/');
+
         await this.getGroup();
         this.loadFont({
           id: this.fontId,
           provider: this.fontProvider
         });
-        await this.loadPollSettings();
-        this.loadHashSettings();
+        if (view !== 'pollGroups') {
+          await this.loadPollSettings();
+          this.loadHashSettings();
+        }
         if (this.view === 'poll') {
           window.parent.postMessage({
             pollSettingsReady: true
@@ -567,7 +522,6 @@ export default {
       });
 
       const path = window.location.pathname.replace('/play', '/');
-
       let [, view, identifier, , pollGroupId] = path.split('/');
 
       // support old link format
@@ -576,16 +530,11 @@ export default {
         view = 'poll';
       }
 
-      this.switchView(view);
       this.setAccountName(identifier);
-      
       this.getAccountParameters();
       await this.loadTemplateVariables();
 
-      if (pollGroupId) {
-        this.setPollGroupId(pollGroupId);
-      }
-      !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings(this.pollGroupId);
+      !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings();
       this.captchaEnabled && Vue.use(VueReCaptcha, {
         siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
       });
@@ -599,27 +548,35 @@ export default {
             location.href = `${location.protocol}//${location.host}${location.pathname}`;
           }
           await this.getExternalToken();
-          this.externalToken ?
-          this.loginByToken() :
-          this.checkWhitelistAccess();
+          if (this.externalToken) {
+            this.loginByToken();
+          } else {
+            const hasWhitelist = await this.checkActivePollWhitelist();
+            hasWhitelist ? this.switchView('unauthorized') : this.switchView('signup');
+          }
         }
         return;
       }
 
-      if (this.view === 'pollGroups') {
-        await this.getAllPollGroups(this.accountName);
+      if (view === 'pollGroups') {
+        if (!pollGroupId) {
+          await this.getAllPollGroups(this.accountName);
 
-        if (this.gamePollGroupIds.length > 0) {
-          this.loadFont({
-            id: this.fontId,
-            provider: this.fontProvider
-          });
-          return;
+          if (this.gamePollGroupIds.length > 0) {
+            this.loadFont({
+              id: this.fontId,
+              provider: this.fontProvider
+            });
+          }
+          await this.loadTrustedDomains();
+          addEventListener('message', (e) => this.postMessageListener(e), false);
+        } else {
+          await this.setPollGroupId(pollGroupId);
+          view = 'poll';
         }
-        await this.loadTrustedDomains();
-        addEventListener('message', (e) => this.postMessageListener(e), false);
       }
       await this.init();
+      this.switchView(view);
     } catch (err) {
       console.error(err);
     } finally {
@@ -660,7 +617,7 @@ export default {
   --answer-bordercolor: #fff;
   --answer-borderactivecolor: #aee5f3;
   --answer-bg-active: #ffffff81;
-  --answer-bg-activeRGB: 255,255,255;
+  --answer-bg-activeRGB: 255, 255, 255;
   --answer-active: #222222;
   --answer-borderwidth: 1px;
   --answer-borderactivewidth: 3px;
@@ -679,7 +636,7 @@ export default {
   --answer-img-height: 40px;
   --answer-img-radius: 50%;
 
-  --result-bar-bg: rgba(255,255,255,.3);
+  --result-bar-bg: rgba(255, 255, 255, .3);
   --result-bar-color: #fff;
   --result-bar-fontsize: 80px;
   --result-bar-correct-bg: #3ad67f;
@@ -687,7 +644,7 @@ export default {
   --result-bar-correct-color: #fff;
 
   --form-bg: transparent;
-  --form-color: rgba(0,0,0,.8);
+  --form-color: rgba(0, 0, 0, .8);
   --form-placeholder-color: rgba(0, 0, 0, 0.25);
   --form-height: 50px;
 
@@ -727,7 +684,7 @@ export default {
     --answer-bordercolor: #fff;
     --answer-borderactivecolor: #aee5f3;
     --answer-bg-active: #FF8200;
-    --answer-bg-activeRGB: 7,43,49;
+    --answer-bg-activeRGB: 7, 43, 49;
     --answer-active: #fff;
     --answer-borderwidth: 0;
     --answer-borderactivewidth: 0;
@@ -744,7 +701,7 @@ export default {
   .style-aeip {
     --background-img: none;
     --background-color: transparent;
-    --text-color: rgba(0,0,0,.3);
+    --text-color: rgba(0, 0, 0, .3);
     --preloader-bg: var(--background-color);
     --question-color: #1B233A;
     --answer-color: #fff;
@@ -753,7 +710,7 @@ export default {
     --answer-bordercolor: #2B57A5;
     --answer-borderactivecolor: #aee5f3;
     --answer-bg-active: #2B57A5;
-    --answer-bg-activeRGB: 43,87,165;
+    --answer-bg-activeRGB: 43, 87, 165;
     --answer-active: #fff;
     --answer-radius: 6px;
     --answer-show-bg: rgba(43, 87, 165, 0.55);
@@ -780,10 +737,10 @@ export default {
     --answer-bordercolor: #0082C9;
     --answer-borderactivecolor: #aee5f3;
     --answer-bg-active: #2B57A5;
-    --answer-bg-activeRGB: 43,87,165;
+    --answer-bg-activeRGB: 43, 87, 165;
     --answer-active: #fff;
     --answer-radius: 3px;
-    --answer-show-bg: rgba(0,0,0,.15);
+    --answer-show-bg: rgba(0, 0, 0, .15);
     --result-bar-bg: #a1b9e4;
     --result-bar-color: #2B57A5;
     --question-fontweight: 700;
@@ -797,7 +754,7 @@ export default {
     --font-head: Oswald, Helvetica Neue, Helvetica, Arial, sans-serif;
     --background-img: none;
     --background-color: #E30615;
-    --text-color: rgba(255,255,255,.6);
+    --text-color: rgba(255, 255, 255, .6);
     --preloader-bg: var(--background-color);
     --question-color: #fff;
     --question-fontweight: 500;
@@ -808,7 +765,7 @@ export default {
     --answer-bordercolor: #fff;
     --answer-borderactivecolor: #fff;
     --answer-bg-active: #000;
-    --answer-bg-activeRGB: 0,0,0;
+    --answer-bg-activeRGB: 0, 0, 0;
     --answer-bg-active-opacity: 0.7;
     --answer-active: #fff;
     --answer-radius: 0;
@@ -816,7 +773,7 @@ export default {
     --answer-borderhoverwidth: 3px;
     --answer-borderselectedwidth: 2px;
     --answer-borderactivewidth: 2px;
-    --result-bar-bg: rgba(255,255,255,.5);
+    --result-bar-bg: rgba(255, 255, 255, .5);
     --result-bar-color: #2B57A5;
     --answer-fontweight: 300;
   }
@@ -824,22 +781,24 @@ export default {
 
 @keyframes pop {
   0% {
-    opacity:0;
+    opacity: 0;
     transform: translate(-50%, -50%) scale(.2);
   }
+
   100% {
-    opacity:1.00;
+    opacity: 1.00;
     transform: translate(-50%, -50%) scale(1);
   }
 }
 
 @keyframes fadepop {
   0% {
-    opacity:0;
+    opacity: 0;
     transform: scale(.2);
   }
+
   100% {
-    opacity:1.00;
+    opacity: 1.00;
     transform: scale(1);
   }
 }
@@ -884,48 +843,69 @@ body {
   }
 }
 
-* + .swpoll-content {
+*+.swpoll-content {
   padding: 60px 0;
 }
 
-.preloader-enter-active, .preloader-leave-active {
+.preloader-enter-active,
+.preloader-leave-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: 250ms;
 }
-.preloader-enter, .preloader-leave-to {
+
+.preloader-enter,
+.preloader-leave-to {
   opacity: 0;
   transform: scale(0.8);
 }
 
-.navheader-enter-active, .navheader-leave-active {
+.navheader-enter-active,
+.navheader-leave-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: 250ms;
 }
-.navheader-enter, .navheader-leave-to {
+
+.navheader-enter,
+.navheader-leave-to {
   opacity: 0;
   transform: scale(0.8);
 }
 
-.block-1-enter-active, .block-1-leave-active,
-.block-2-enter-active, .block-2-leave-active,
-.block-3-enter-active, .block-3-leave-active,
-.block-4-enter-active, .block-4-leave-active,
-.block-5-enter-active, .block-5-leave-active {
+.block-1-enter-active,
+.block-1-leave-active,
+.block-2-enter-active,
+.block-2-leave-active,
+.block-3-enter-active,
+.block-3-leave-active,
+.block-4-enter-active,
+.block-4-leave-active,
+.block-5-enter-active,
+.block-5-leave-active {
   transition: all 750ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.block-1-enter-active, .block-1-leave-active {
+
+.block-1-enter-active,
+.block-1-leave-active {
   transition-delay: 500ms;
 }
-.block-2-enter-active, .block-2-leave-active {
+
+.block-2-enter-active,
+.block-2-leave-active {
   transition-delay: 600ms;
 }
-.block-3-enter-active, .block-3-leave-active {
+
+.block-3-enter-active,
+.block-3-leave-active {
   transition-delay: 700ms;
 }
-.block-4-enter-active, .block-4-leave-active {
+
+.block-4-enter-active,
+.block-4-leave-active {
   transition-delay: 800ms;
 }
-.block-5-enter-active, .block-5-leave-active {
+
+.block-5-enter-active,
+.block-5-leave-active {
   transition-delay: 1200ms;
 }
 
@@ -956,6 +936,7 @@ body {
     max-width: inherit;
     padding: 0 5px;
   }
+
   &.headerEnabled {
     margin-top: 60px;
   }
