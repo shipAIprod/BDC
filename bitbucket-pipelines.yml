@@ -44,7 +44,7 @@ pipelines:
                 COMMAND: 'deploy'
                 APPLICATION_NAME: $APPLICATION_NAME_PROD
                 DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PROD
-                S3_BUCKET: $S3_BUCKET_PREPROD
+                S3_BUCKET: $S3_BUCKET_PROD
                 VERSION_LABEL: $VERSION_LABEL_PROD
                 WAIT: 'true'
   custom:
