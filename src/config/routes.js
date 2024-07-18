@@ -35,6 +35,8 @@ export default function (app) {
   router.use('/csv', require('../routes/csv'));
   router.use('/pollGroup', require('../routes/pollGroup'));
   router.use('/whitelist', require('../routes/whitelist'));
+  router.use('/engagement', require('../routes/engagement'));
+
   // set the view engine to ejs
   app.set('view engine', 'ejs');
   app.use('/api/v1', router);
