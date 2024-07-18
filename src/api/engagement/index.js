@@ -62,15 +62,16 @@ export const getAll = [
             });
           }
         });
-        pollGroups = pollGroups.filter((engagement) => activePollGroups.find((activePollGroup) => activePollGroup === engagement.id));
+        pollGroups = pollGroups.filter((engagement) => activePollGroups
+          .find((activePollGroup) => activePollGroup === engagement.id));
         polls = polls.filter((item) => item.data.isActive);
       }
 
       const result  = [...pollGroups, ...polls].sort((a, b) => (order === 'des' ? new Date(b.dateModified) - new Date(a.dateModified) : new Date(a.dateModified) - new Date(b.dateModified)));
-      const startIndex = (pageNumber -1) * limit;
+      const startIndex = ((+pageNumber) - 1) * (+limit);
       res.send({
         itemTotal: result.length,
-        data: result.slice(startIndex, startIndex + limit)
+        data: result.slice(startIndex, startIndex + (+limit))
       });
     } catch (e) {
       next(e);
@@ -78,41 +79,3 @@ export const getAll = [
   }
 ];
 
-// export const getOne = async (req, res, next) => {
-//   try {
-//     const {
-//       data: {
-//         pollGroup
-//       }
-//     } = req;
-//     res.send(pollGroup);
-//   } catch (e) {
-//     next(e);
-//   }
-// };
-
-// export const findByLabel = [
-//   checkQuery('label').isString().notEmpty(),
-//   handleValidationErrors,
-//   async (req, res, next) => {
-//     try {
-//       const {
-//         user: {
-//           id: userId
-//         },
-//         query: {
-//           label
-//         }
-//       } = req;
-
-//       res.json(
-//         await pollGroupLib.findByLabel({
-//           userId,
-//           label
-//         })
-//       );
-//     } catch (e) {
-//       next(e);
-//     }
-//   }
-// ];
