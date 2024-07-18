@@ -4,6 +4,7 @@ import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
 import { totalCount } from '../poll';
+import controls from '../../controllers/gamification';
 
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
@@ -19,10 +20,11 @@ export const getAll = [
           pageNumber,
           limit,
           order = 'des',
+          filter = ''
         }
       } = req;
 
-      const pollGroups = (await pollGroupLib.getAll({
+      let pollGroups = (await pollGroupLib.getAll({
         userId,
         pageNumber : 1,
         limit : 999999
@@ -34,7 +36,7 @@ export const getAll = [
         data: item
       }));
 
-      const polls = (await pollLib.get.paginatedList({
+      let polls = (await pollLib.get.paginatedList({
         userId,
         product: 'engage',
         page: 1,
@@ -45,6 +47,24 @@ export const getAll = [
         type: 'poll',
         data: item
       }));
+
+      if (filter === 'active') {
+        const {
+            dataValues: {
+              pollGroups: activePollGroups
+            }
+          } = await controls.getSettings(userId, (err, data) => {
+          if (err) {
+            throw new BallotError({
+              message: err && err.message || err,
+              id: 'GET_SETTINGS',
+              statusCode: 500
+            });
+          }
+        });
+        pollGroups = pollGroups.filter((engagement) => activePollGroups.find((activePollGroup) => activePollGroup === engagement.id));
+        polls = polls.filter((item) => item.data.isActive);
+      }
 
       const result  = [...pollGroups, ...polls].sort((a, b) => (order === 'des' ? new Date(b.dateModified) - new Date(a.dateModified) : new Date(a.dateModified) - new Date(b.dateModified)));
       const startIndex = (pageNumber -1) * limit;
