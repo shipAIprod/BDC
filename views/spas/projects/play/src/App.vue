@@ -128,7 +128,7 @@ export default {
       'showTimer',
       'WEBHeaderImageURI',
       'headerImage',
-      'showThankYou',
+      // 'showThankYou',
       'loaded',
       'componentsLoaded',
       'fontId',
@@ -146,7 +146,9 @@ export default {
       'voteLimitReached',
       'previewData',
       'pollGroupId',
-      'componentsLoaded'
+      'componentsLoaded',
+      'votingComplete',
+      'WEBShowCorrectOption'
     ]),
     ...mapState('pollGroup', [
       'brandingName',
@@ -181,7 +183,9 @@ export default {
       'headerEnabled',
       'pollType',
       'isFeedbackPoll',
-      'isPollGroupMode'
+      'isPollGroupMode',
+      'isTimerEnded',
+      'showMultiVote'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -196,6 +200,19 @@ export default {
     ]),
     showBranding() {
       return !this.stayTunedVisible && (this.brandingName || this.brandingImage);
+    },
+    showThankYou() {
+      return !this.pollGroupModeActive || (
+        (
+          this.votingComplete
+          || this.isTimerEnded
+        ) && (
+          this.showMultiVote
+          || this.showTimer
+          || this.view === 'correctAnswer'
+          || this.WEBShowCorrectOption
+        )
+      );
     }
   },
   watch: {
