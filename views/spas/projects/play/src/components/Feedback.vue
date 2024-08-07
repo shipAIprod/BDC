@@ -30,10 +30,10 @@
     </transition>
     <div class="button-wrap">
       <transition appear :name="'button'">
-        <VoteButton v-if="loaded && !resetEnabled" />
+        <VoteButton v-if="loaded && (pollGroupModeActive || !resetEnabled)" :onVote="onVote" />
       </transition>
-      <ResetButton v-if="votingComplete && resetEnabled" />
-      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
+      <ResetButton v-if="!pollGroupModeActive && votingComplete && resetEnabled" />
+      <NextButton v-if="pollGroupModeActive && displayNext" />
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
@@ -43,7 +43,8 @@
 import {
   mapState,
   mapGetters,
-  mapMutations
+  mapMutations,
+  mapActions
 } from 'vuex';
 
 import VoteButton from './VoteButton';
@@ -70,6 +71,7 @@ export default {
       'votingEnabled',
       'votingComplete',
       'showMultiVote',
+      'WEBResultsEnabled',
       'loaded',
       'fontLoaded',
       'WEBNextType',
@@ -81,13 +83,15 @@ export default {
       'isVoteable',
       'getFeedback',
       'isTimerEnded',
+      'nextLink'
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
       'hasNextPoll'
     ]),
     ...mapState('voter', [
-      'leaderboardEnabled'
+      'leaderboardEnabled',
+      'showTimer'
     ]),
     feedback: {
       get() {
@@ -105,6 +109,9 @@ export default {
     },
     hasLeaderBoard() {
       return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
+    },
+    displayNext() {
+      return (this.votingComplete || this.isTimerEnded) && this.showTimer;
     }
   },
   methods: {
@@ -113,6 +120,12 @@ export default {
       'disableVoting',
       'enableVoting'
     ]),
+    ...mapActions('pollGroup', [
+      'nextPoll'
+    ]),
+    ...mapActions('voter', [
+      'switchView'
+    ]),
     expandTextarea(e) {
       e.preventDefault();
       this.isShow = !this.isShow;
@@ -120,6 +133,17 @@ export default {
     },
     onAfterEnter() {
       this.$emit('on-feedback-loaded');
+    },
+    onVote() {
+      if (this.displayNext) {
+        return;
+      }
+
+      if (this.pollGroupModeActive) {
+        this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
+      } else if (this.nextLink) {
+        window.location.href = this.nextLink;
+      }
     }
   }
 }
