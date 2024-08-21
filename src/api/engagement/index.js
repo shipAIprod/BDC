@@ -36,16 +36,22 @@ export const getAll = [
         data: item
       }));
 
+      if (filter) {
+        pollGroups = pollGroups.filter((pg) => pg.label.toLowerCase().includes(filter.toLowerCase()));
+      }
+
       let polls = (await pollLib.get.paginatedList({
         userId,
         product: 'engage',
+        question: filter,
         page: 1,
-        limit: 999999})).map((item) => ({
+        limit: 999999
+      })).map((item) => ({
         label: item.poll_questions[0].question,
         id: item.id,
         dateModified: item.updatedAt,
         type: 'poll',
-        data: item
+        data: item,
       }));
 
       if (filter === 'active') {
