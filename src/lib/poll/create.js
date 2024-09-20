@@ -125,7 +125,12 @@ export const pollSettings = async (data, userId) => {
       TWPollType: data.TW && data.TW.TWPollType,
       TWPostId: data.TW && data.TW.TWPostId,
       keywordsEnabled: data.keywordsEnabled,
-      product: data.product || 'engage'
+      product: data.product || 'engage',
+      authenticationEmail: (data.authenticationMethods || {}).email,
+      authenticationPasswordFree: (data.authenticationMethods || {}).passwordFree,
+      authenticationFacebook: (data.authenticationMethods || {}).facebook,
+      authenticationGoogle: (data.authenticationMethods || {}).google,
+      authenticationMicrosoft: (data.authenticationMethods || {}).microsoft
     })
     .save();
 

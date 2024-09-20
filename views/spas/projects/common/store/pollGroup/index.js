@@ -83,6 +83,10 @@ export default {
     },
     setScoring(state, scoring) {
       state.scoring = scoring;
+    },
+    setPollGroupId(state, value) {
+      state.pollGroupId = value;
+
     }
   },
   actions: {
@@ -108,7 +112,10 @@ export default {
       commit('setLeaderboardEnabled', brandingLink);
     },
     setScoring({ commit }, brandingLink) {
-      commit('setScoring', brandingLink);
+      commit('setScoring', brandingLink); 
+    },
+    clearPollGroupId({ commit }) {
+      commit('setPollGroupId', null);
     }
   },
   modules: {

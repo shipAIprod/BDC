@@ -672,6 +672,9 @@ export default {
         if (state.WEBTimeLimit !== -1) {
           dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
         }
+        if (!rootGetters['pollGroup/pollGroupModeActive']) {
+          commit('voter/setAuthenticationMethods', settings.authenticationMethods, { root: true });
+        }
       } catch (e) {
         Sentry.captureException(e);
       }

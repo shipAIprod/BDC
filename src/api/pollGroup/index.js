@@ -131,6 +131,7 @@ export const create = async (req, res, next) => {
         gameLogo,
         leaderboardEnabled = false,
         scoring = 'none',
+        authenticationMethods
       }
     } = req;
     let {
@@ -152,6 +153,7 @@ export const create = async (req, res, next) => {
       gameLogo,
       leaderboardEnabled,
       scoring,
+      authenticationMethods
     });
     await userInfoLib.update({
       userId,
@@ -186,6 +188,7 @@ export const update = async (req, res, next) => {
         gameLogo,
         leaderboardEnabled = false,
         scoring = 'none',
+        authenticationMethods
       }
     } = req;
     const pollGroup = {
@@ -204,6 +207,7 @@ export const update = async (req, res, next) => {
       gameLogo,
       leaderboardEnabled,
       scoring,
+      authenticationMethods
     };
     await pollGroupLib.update(pollGroup);
     clients.broadcast('/pollGroup', pollGroupId, 'change', {

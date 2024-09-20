@@ -6,9 +6,6 @@ const router = express.Router();
 router.get('/settings', modify.getSettings);
 router.put('/enable', modify.enable);
 
-router.put('/auth',
-  modify.updateAuthSettings
-);
 router.put('/logo',
   modify.updateLogo
 );

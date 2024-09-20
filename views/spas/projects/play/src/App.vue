@@ -9,13 +9,13 @@
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
-    <SignUp v-if="view === 'signup'" />
+    <SignUp v-if="showSignup && !isLoading" />
     <Congratulations v-if="view === 'congratulations' && pollGroupModeActive" />
     <Leaderboard v-if="view === 'leaderboard' && leaderboardEnabled" />
     <Summary v-if="view === 'summary'" />
-    <PollGroups v-if="view === 'pollGroups' && !isLoading" />
+    <PollGroups v-if="view === 'pollGroups' && !showSignup" />
     <Winner v-if="view === 'winner'" />
-    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible">
+    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible && !showSignup">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -127,6 +127,9 @@ export default {
       const queryParams = this.parseQueryParams();
       return queryParams.group ? `style-${this.group}` : '';
     },
+    showSignup() {
+      return this.isAuthenticationEnabled && !this.isAuthenticated;
+    },
     ...mapState([
       'cdnOrigin'
     ]),
@@ -163,7 +166,6 @@ export default {
       'scoring',
     ]),
     ...mapState('voter', [
-      'skipAuthentication',
       'gameAuthMethods',
       'authType',
       'isAuthenticated',
@@ -184,7 +186,6 @@ export default {
       'templateName',
       'viewType',
       'isVoteable',
-      // 'websocketConnected',
       'isDynamicLink',
       'headerEnabled',
       'pollType',
@@ -195,7 +196,7 @@ export default {
       'websocketConnected'
     ]),
     ...mapGetters('voter', [
-      'checkAuthentication'
+      'isAuthenticationEnabled'
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
@@ -243,33 +244,10 @@ export default {
       if (pollGroupId) {
         const group = await this.getPollGroup(pollGroupId);
         this.setPollGroup(group);
+        this.setAuthenticationMethods(group.authenticationMethods || {});
         await this.nextPoll();
       }
     },
-    // view(newView, oldView) {
-    //   if (['signup', 'login'].includes(newView)) {
-    //     return;
-    //   }
-
-    //   console.log(`View updated. Old view: [${oldView}]. New view: [${newView}]`);
-    //   if (['signup', 'login'].includes(oldView)) {
-    //     const path = window.location.pathname.replace('/play', '/');
-    //     let [, view, identifier, , pollGroupId] = path.split('/');
-
-    //     // support old link format
-    //     if (!['poll', 'pollGroups'].includes(view)) {
-    //       identifier = view;
-    //       view = 'pollGroups'
-    //     }
-
-    //     this.switchView(view);
-    //     this.setAccountName(identifier);
-
-    //     if (pollGroupId) {
-    //       this.setPollGroupId(pollGroupId);
-    //     }
-    //   }
-    // },
     templateName(name) {
       if (name !== 'nextGen') {
         let searchParams = window.location.search;
@@ -321,34 +299,9 @@ export default {
       },
       deep: true,
     },
-    async checkAuthentication(isAuthenticated) {
-      try {
-        console.log('checkAuthentication', isAuthenticated, this.gamePollGroups.length, this.isPollGroupMode);
-        console.log(this.pollGroupId);
-        if (isAuthenticated) {
-          if (this.view === 'pollGroups') {
-            if (this.pollGroupId) {
-              this.switchView('poll');
-              const group = await this.getPollGroup(this.pollGroupId);
-              this.setPollGroup(group);
-            } else if (this.gamePollGroupIds.length > 0) {
-              await this.getAllPollGroups(this.accountName);
-              this.switchView('pollGroups');
-            }
-          } else {
-            await this.init();
-          }
-        }
-      } catch (e) {
-        this.$notify({
-          group: 'general',
-          title: 'Loading failed',
-          type: 'error',
-          text: 'Failed to load the poll',
-          duration: -1
-        });
-        this.logout();
-        this.switchView('signup');
+    isAuthenticationEnabled(value) {
+      if (value) {
+        this.checkAuth();
       }
     }
   },
@@ -394,7 +347,8 @@ export default {
       'setAuthorizationToken',
       'setVoterId',
       'setAuthType',
-      'setGamePollGroups'
+      'setGamePollGroups',
+      'setAuthenticationMethods'
     ]),
     ...mapMutations('pollGroup', [
       'setPollGroup'
@@ -410,32 +364,11 @@ export default {
       return query;
     },
     async checkAuth() {
-      try {
-        if (this.isAuthenticated && this.pollId && !this.externalToken) {
-          const voteAllowed = await this.checkWhitelistAccess(this.pollId);
-
-          if (!voteAllowed) {
-            this.switchView('unauthorized');
-            return;
-          }
-        }
-
-        const auth = this.isAuthenticated ||
-          !(!this.skipAuthentication && !(await this.checkForValidSession(this.accountName)));
-        window.parent.postMessage({
-          auth
-        }, '*');
-        return auth;
-      } catch (e) {
-        Vue.notify({
-          group: 'general',
-          title: 'Invalid Session',
-          type: 'error',
-          text: e.message.replace(`${e.name}:`, ''),
-          duration: 5000
-        });
-        this.switchView('signup');
-      }
+      const auth = await this.checkForValidSession(this.accountName);
+      window.parent.postMessage({
+        auth
+      }, '*');
+      return auth;
     },
     async init() {
       try {
@@ -518,7 +451,7 @@ export default {
         duration: -1
       });
       window.addEventListener('hashchange', async () => {
-        this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
+        this.loadHashSettings();
       });
 
       const path = window.location.pathname.replace('/play', '/');
@@ -534,29 +467,10 @@ export default {
       this.getAccountParameters();
       await this.loadTemplateVariables();
 
-      !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings();
+      !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings(pollGroupId);
       this.captchaEnabled && Vue.use(VueReCaptcha, {
         siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
       });
-
-      if (!await this.checkAuth()) {
-        this.getGroup();
-        if (this.group === 'veev') {
-          await this.loginVeevUser();
-        } else {
-          if (await this.getQueryToken()) {
-            location.href = `${location.protocol}//${location.host}${location.pathname}`;
-          }
-          await this.getExternalToken();
-          if (this.externalToken) {
-            this.loginByToken();
-          } else {
-            const hasWhitelist = await this.checkActivePollWhitelist();
-            hasWhitelist ? this.switchView('unauthorized') : this.switchView('signup');
-          }
-        }
-        return;
-      }
 
       if (view === 'pollGroups') {
         if (!pollGroupId) {
@@ -571,8 +485,12 @@ export default {
           await this.loadTrustedDomains();
           addEventListener('message', (e) => this.postMessageListener(e), false);
         } else {
-          await this.setPollGroupId(pollGroupId);
           view = 'poll';
+          await this.setPollGroupId(pollGroupId);
+          const group = await this.getPollGroup(pollGroupId);
+          this.setPollGroup(group);
+          this.setAuthenticationMethods(group.authenticationMethods || {});
+          await this.nextPoll();
         }
       }
       await this.init();

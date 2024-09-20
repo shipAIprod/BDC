@@ -36,41 +36,6 @@ const getSettings = async (req, res, next) => {
   }
 };
 
-const updateAuthSettings = [
-  checkBody('email').isBoolean().toBoolean(),
-  checkBody('passwordFree').isBoolean().toBoolean(),
-  checkBody('facebook').isBoolean().toBoolean(),
-  checkBody('google').isBoolean().toBoolean(),
-  checkBody('microsoft').isBoolean().toBoolean(),
-  handleValidationErrors,
-  async (req, res, next) => {
-    try {
-      const {
-        body: {
-          email,
-          passwordFree,
-          facebook,
-          google,
-          microsoft
-        },
-        user: {
-          id: userId
-        }
-      } = req;
-      res.send(await controls.updateAuthenticationMethods({
-        userId,
-        email,
-        passwordFree,
-        facebook,
-        google,
-        microsoft
-      }));
-    } catch (err) {
-      next(err);
-    }
-  }
-];
-
 const updateAttachedPollGroups = [
   checkBody('pollGroups').isArray(),
   handleValidationErrors,
@@ -152,7 +117,6 @@ const updateAdEmbed = [
 export default {
   enable,
   getSettings,
-  updateAuthSettings,
   updateAttachedPollGroups,
   updateLogo,
   updateAdEmbed

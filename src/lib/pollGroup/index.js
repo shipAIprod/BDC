@@ -25,6 +25,7 @@ export const create = async ({
   gameLogo,
   leaderboardEnabled = false,
   scoring = 'none',
+  authenticationMethods
 }) => {
   try {
     const id = uuidv4();
@@ -54,6 +55,7 @@ export const create = async ({
         gameLogo,
         leaderboardEnabled,
         scoring,
+        authenticationMethods
       }
     }).promise();
     return id;

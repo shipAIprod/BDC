@@ -27,13 +27,11 @@ export default {
     view: 'poll',
     previousView: 'poll',
     formFields: ['name', 'email', 'birthday', 'password'], // @hack: should populate these based on whether email/password is enabled + custom-defined fields
-    skipAuthentication: false,
     errorMessage: '',
     showTimer: false,
     timerLimit: 30,
     period: 30,
     pageLoadTime: 0,
-    gameAuthMethods: {},
     gamePollGroups: [],
     gamePollGroupIds: [],
     gameLogo: '',
@@ -53,10 +51,11 @@ export default {
     optInText: '',
     optIn: true,
     isPreview: false,
+    authenticationMethods: {}
   },
   getters: {
-    checkAuthentication: (state) => {
-      return !(!state.skipAuthentication && !state.isAuthenticated);
+    isAuthenticationEnabled: (state) => {
+      return Object.values(state.authenticationMethods).some(am => am);
     },
     facebookSignInLink(state) {
       return `${state.gamificationLinks.socialSignIn}facebook`;
@@ -152,8 +151,8 @@ export default {
     setGamify(state, gamify) {
       state.gamify = gamify;
     },
-    setGameAuthMethods(state, authMethods) {
-      state.gameAuthMethods = authMethods;
+    setAuthenticationMethods(state, authMethods) {
+      state.authenticationMethods = authMethods;
     },
     setGamePollGroups(state, pollGroups) {
       state.gamePollGroups = pollGroups;
@@ -230,13 +229,6 @@ export default {
     },
     setIsPreview(state, isPreview) {
       state.isPreview = !!isPreview;
-    },
-    setSkipAuthentication(state, authenticationMethods) {
-      state.skipAuthentication = state.isPreview || (!authenticationMethods.email &&
-                                 !authenticationMethods.facebook &&
-                                 !authenticationMethods.google &&
-                                 !authenticationMethods.microsoft &&
-                                 !authenticationMethods.passwordFree);
     }
   },
   actions: {
@@ -249,7 +241,7 @@ export default {
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
       commit('setIsPreview', data.isPreview);
-      commit('setSkipAuthentication', data.authenticationMethods);
+      //commit('setSkipAuthentication', data.authenticationMethods);
       commit('setGameAuthMethods', data.authenticationMethods);
     },
     setTimeLimit({ commit }, period) {
@@ -265,13 +257,6 @@ export default {
       const path = window.location.pathname.replace('/play', '/');
       let [, view, identifier, , pollGroupId] = path.split('/');
   
-      // support old link format
-      if (!['poll', 'pollGroups'].includes(view)) {
-        identifier = view;
-        view = 'pollGroups'
-      }
-  
-      commit('setView', view);
       commit('setAccountName', identifier);
   
       if (pollGroupId) {
@@ -508,6 +493,7 @@ export default {
       state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
+      dispatch('pollGroup/clearPollGroupId', {}, { root: true });
       dispatch('poll/resetStateData', {}, { root: true });
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {
@@ -515,7 +501,6 @@ export default {
         console.trace('getGameSettings');
         const {
           data: {
-            gamingAuthMethods,
             gamingPollGroups,
             leaderboardEnabled,
             scoring,
@@ -529,9 +514,6 @@ export default {
             ...(pollGroupId && {pollGroupId: pollGroupId})
           }
         });
-        // commit('setGamify', gamify);
-        commit('setGameAuthMethods', gamingAuthMethods);
-        commit('setSkipAuthentication', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
         commit('setGameLogo', gameLogo);
         commit('setIsOptInEnabled', isOptInEnabled);
@@ -556,11 +538,7 @@ export default {
     async getAllPollGroups({ commit, state }, accountName) {
       const {
         data
-      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active/${accountName}`, {
-        headers: {
-          Authorization: state.authorizationToken
-        }
-      });
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active/${state.accountName}`);
       commit('setGamePollGroups', data);
       commit('setGamePollGroupIds', data.map(({ pollGroupId }) => pollGroupId))
     },
@@ -609,7 +587,7 @@ export default {
         throw new Error(e);
       }
     },
-    async checkForValidSession({ state, getters, dispatch }, accountName) {
+    async checkForValidSession({ state, dispatch }, accountName) {
       try {
         if (!state.authType ||
             !['email', 'social'].includes(state.authType) ||

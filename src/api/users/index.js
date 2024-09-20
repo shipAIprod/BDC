@@ -661,7 +661,6 @@ export const saveUserInfo = async (req, res, next) => {
       userId
     } = req.data;
     await userInfoDDBLib.add(req.data);
-    await gameController.updateAuthenticationMethods({ userId });
     next();
   } catch (e) {
     next(e);

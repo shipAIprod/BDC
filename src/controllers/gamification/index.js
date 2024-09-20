@@ -59,13 +59,6 @@ const getSettings = async (userId) => {
       }
     });
     const {
-      gamingAuthMethods = {
-        email: true,
-        passwordFree: false,
-        facebook: false,
-        google: false,
-        microsoft: false
-      },
       gamingPollGroups = [],
       gamingLogoUrl = '',
       gamingAdEmbed = '',
@@ -73,7 +66,6 @@ const getSettings = async (userId) => {
     } = await userInfoLib.get(userId);
     settings.dataValues = {
       ...settings.dataValues,
-      auth: gamingAuthMethods,
       pollGroups: gamingPollGroups,
       logoUrl: gamingLogoUrl,
       hasAdEmbed: gamingAdEmbed.length > 0,
@@ -214,34 +206,6 @@ const getVotersInfo = async (userId) => {
   });
 };
 
-const updateAuthenticationMethods = async ({
-  userId,
-  email = false,
-  passwordFree = false,
-  facebook = false,
-  google = false,
-  microsoft = false
-}) => {
-  try {
-    await userInfoLib.update({
-      userId,
-      gamingAuthMethods: {
-        email,
-        passwordFree,
-        facebook,
-        google,
-        microsoft
-      }
-    });
-  } catch (e) {
-    throw new BallotError({
-      message: e,
-      id: 'GAME_UPDATE_AUTH_METHODS',
-      statusCode: 500
-    });
-  }
-};
-
 const updateScoringAlgorithm = async ({ userId, algorithm = 'points' }) => {
   try {
     await userInfoLib.update({
@@ -308,7 +272,6 @@ export default {
   enable,
   getVotersInfo,
   getSettings,
-  updateAuthenticationMethods,
   updateAttachedPollGroups,
   updateLogo,
   updateAdEmbed,
