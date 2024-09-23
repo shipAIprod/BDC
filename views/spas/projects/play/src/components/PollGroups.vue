@@ -38,7 +38,8 @@
 import {
   mapActions,
   mapMutations,
-  mapState
+  mapState,
+  mapGetters
 } from 'vuex';
 
 import Preloader from './Preloader';
@@ -63,7 +64,11 @@ export default {
     ]),
     ...mapState('voter', [
       'gamePollGroups',
-    ])
+      'isAuthenticated'
+    ]),
+    ...mapGetters('voter', [
+      'isAuthenticationEnabled'
+    ]),
   },
   methods: {
     ...mapActions('voter', ['switchView']),
@@ -71,6 +76,8 @@ export default {
       this.switchView('poll');
       this.loading = true;
       this.setPollGroup(group);
+      this.setPollGroupId(group.pollGroupId);
+      this.setAuthenticationMethods(group.authenticationMethods || {});
       this.nextPoll();
     },
     ...mapActions('pollGroup', [
@@ -78,6 +85,12 @@ export default {
     ]),
     ...mapMutations('pollGroup', [
       'setPollGroup'
+      ]),
+    ...mapMutations('poll', [
+      'setPollGroupId'
+    ]),
+    ...mapMutations('voter', [
+      'setAuthenticationMethods'
     ])
   },
   async mounted() {
