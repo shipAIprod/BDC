@@ -128,7 +128,7 @@ export default {
       return queryParams.group ? `style-${this.group}` : '';
     },
     showSignup() {
-      return this.isAuthenticationEnabled && !this.isAuthenticated;
+      return !this.previewData && this.isAuthenticationEnabled && !this.isAuthenticated;
     },
     ...mapState([
       'cdnOrigin'
