@@ -118,10 +118,10 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
-      console.log('stayTunedVisible');
       return (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
         (this.isDynamicLink &&
-          ((this.pollGroupId && !(this.gamePollGroupIds || []).includes(this.pollGroupId)) || (this.gamePollGroupIds || []).length === 0));
+          ((this.pollGroupId && !(this.gamePollGroupIds || []).includes(this.pollGroupId)) || (this.gamePollGroupIds || []).length === 0) &&
+          (!this.pollId));
     },
     brandClass() {
       const queryParams = this.parseQueryParams();

@@ -152,7 +152,7 @@ export default {
       state.gamify = gamify;
     },
     setAuthenticationMethods(state, authMethods) {
-      state.authenticationMethods = authMethods;
+      state.authenticationMethods = authMethods || {};
     },
     setGamePollGroups(state, pollGroups) {
       state.gamePollGroups = pollGroups;
