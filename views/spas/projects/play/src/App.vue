@@ -491,7 +491,7 @@ export default {
           const group = await this.getPollGroup(pollGroupId);
           this.setPollGroup(group);
           this.setAuthenticationMethods(group.authenticationMethods || {});
-          await this.nextPoll();
+          // await this.nextPoll();
         }
       }
       await this.init();
