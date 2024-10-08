@@ -55,7 +55,9 @@ export default {
   },
   getters: {
     isAuthenticationEnabled: (state) => {
-      return Object.values(state.authenticationMethods).some(am => am);
+      return Object.entries(state.authenticationMethods)
+        .filter(([key, value]) => key !== 'none')
+        .some(([key, value]) => value);
     },
     facebookSignInLink(state) {
       return `${state.gamificationLinks.socialSignIn}facebook`;
