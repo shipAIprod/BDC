@@ -641,7 +641,8 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      if (!getters.checkAuthentication || !state.authorizationToken) return;
+      if (!state.authorizationToken) return;
+
       // @todo: if we don't have a token, don't hit this endpoint
       try {
         await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
