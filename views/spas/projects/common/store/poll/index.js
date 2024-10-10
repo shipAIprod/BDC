@@ -923,7 +923,7 @@ export default {
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
       console.log('vote!')
-      dispatch('completeVoting');
+      // dispatch('completeVoting');
       const options = getters.selectedOptions;
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
 
@@ -940,13 +940,14 @@ export default {
           // @todo: Future, combine these two hits
           await axios.post(state.templateLinks.submitVote, data);
           await registerVote(data);
+          dispatch('completeVoting');
         }
       } catch (e) {
         Sentry.captureException(e);
       }
     },
     async submitFeedback({dispatch, state}, recaptchaToken) {
-      dispatch('completeVoting');
+      // dispatch('completeVoting');
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
@@ -954,6 +955,7 @@ export default {
         voterId: new UserToken().getByPollId(state.pollId, state.revision),
         recaptchaToken
       });
+      dispatch('completeVoting');
     },
     completeVoting({commit, state}) {
       state.generalLimit === 1
