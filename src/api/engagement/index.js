@@ -3,7 +3,6 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
-import { totalCount } from '../poll';
 import controls from '../../controllers/gamification';
 
 export const getAll = [
@@ -13,21 +12,18 @@ export const getAll = [
   async (req, res, next) => {
     try {
       const {
-        user: {
-          id: userId
-        },
-        query: {
-          pageNumber,
-          limit,
-          order = 'des',
-          filter = ''
-        }
+        user: { id: userId },
+        query: { pageNumber, limit, order = 'des', filter = '' }
       } = req;
 
+      // Dividimos los filtros en un array
+      const filters = filter.split(',');
+
+      // Obtener todos los grupos de encuestas para el usuario
       let pollGroups = (await pollGroupLib.getAll({
         userId,
-        pageNumber : 1,
-        limit : 999999
+        pageNumber: 1,
+        limit: 999999
       })).map((item) => ({
         label: item.label,
         id: item.pollGroupId,
@@ -36,14 +32,10 @@ export const getAll = [
         data: item
       }));
 
-      if (filter) {
-        pollGroups = pollGroups.filter((pg) => pg.label.toLowerCase().includes(filter.toLowerCase()));
-      }
-
+      // Obtener todas las encuestas para el usuario
       let polls = (await pollLib.get.paginatedList({
         userId,
         product: 'engage',
-        question: filter,
         page: 1,
         limit: 999999
       })).map((item) => ({
@@ -54,34 +46,44 @@ export const getAll = [
         data: item,
       }));
 
-      if (filter === 'active') {
-        const {
-            dataValues: {
-              pollGroups: activePollGroups
-            }
-          } = await controls.getSettings(userId, (err, data) => {
-          if (err) {
-            throw new BallotError({
-              message: err && err.message || err,
-              id: 'GET_SETTINGS',
-              statusCode: 500
-            });
-          }
-        });
-        pollGroups = pollGroups.filter((engagement) => activePollGroups
-          .find((activePollGroup) => activePollGroup === engagement.id));
-        polls = polls.filter((item) => item.data.isActive);
+      // Aplicar filtros basados en propiedades específicas
+      if (filters.includes('active')) {
+        const { dataValues: { pollGroups: activePollGroups } } = await controls.getSettings(userId);
+
+        // Filtrar pollGroups activos
+        pollGroups = pollGroups.filter((engagement) =>
+          activePollGroups.includes(engagement.id)
+        );
+
+        // Filtrar polls activos
+        polls = polls.filter((poll) => poll.data.isActive);
       }
 
-      const result  = [...pollGroups, ...polls].sort((a, b) => (order === 'des' ? new Date(b.dateModified) - new Date(a.dateModified) : new Date(a.dateModified) - new Date(b.dateModified)));
-      const startIndex = ((+pageNumber) - 1) * (+limit);
+      if (filters.includes('qa')) {
+        polls = polls.filter((poll) => poll.data.type === 'qa');
+      }
+
+      if (filters.includes('poll')) {
+        polls = polls.filter((poll) => poll.data.type === 'poll');
+      }
+
+      if (filters.includes('wordCloud')) {
+        polls = polls.filter((poll) => poll.data.type === 'wordCloud');
+      }
+
+      // Ordenar y paginar resultados
+      const result = [...pollGroups, ...polls].sort((a, b) => (
+        order === 'des'
+          ? new Date(b.dateModified) - new Date(a.dateModified)
+          : new Date(a.dateModified) - new Date(b.dateModified)
+      ));
+      const startIndex = (pageNumber - 1) * limit;
       res.send({
         itemTotal: result.length,
-        data: result.slice(startIndex, startIndex + (+limit))
+        data: result.slice(startIndex, startIndex + limit)
       });
     } catch (e) {
       next(e);
     }
   }
 ];
-
