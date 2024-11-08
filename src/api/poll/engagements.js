@@ -120,6 +120,7 @@ export const getParticipantsStats = async (req, res, next) => {
         SMS: pollAnalytics.SMS[`id${po.id}`] || 0,
         CMS: pollAnalytics.CMS[`id${po.id}`] || 0,
         WEB: pollAnalytics.WEB[`id${po.id}`] || 0,
+        value: pollAnalytics.Overall[`id${po.id}`] || 0,
       }));
 
       const overall = optionsData.reduce(
@@ -145,11 +146,11 @@ export const getParticipantsStats = async (req, res, next) => {
       statsResult.push({
         type: isQA ? 'qa' : 'poll',
         question: pollQuestion.question,
-        participants: isQA ? feedbackUniqueVoters : participants, // TODO: align with qa
+        participants: isQA ? feedbackUniqueVoters : participants,
         started: poll.updatedAt,
         id: poll.id,
         optionsData,
-        overall,
+        overall: isQA ? feedbacks.length : overall,
         ...(isQA ? { feedbacks } : {}),
       });
     }
