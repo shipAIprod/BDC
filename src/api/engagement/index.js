@@ -3,7 +3,6 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
-import { totalCount } from '../poll';
 import controls from '../../controllers/gamification';
 
 export const getAll = [
@@ -13,21 +12,17 @@ export const getAll = [
   async (req, res, next) => {
     try {
       const {
-        user: {
-          id: userId
-        },
-        query: {
-          pageNumber,
-          limit,
-          order = 'des',
-          filter = ''
-        }
+        user: { id: userId },
+        query: { pageNumber, limit, order = 'des', filter = '' }
       } = req;
 
+      const filters = filter.split(',');
+
+      // Obtain all poll groups for the user
       let pollGroups = (await pollGroupLib.getAll({
         userId,
-        pageNumber : 1,
-        limit : 999999
+        pageNumber: 1,
+        limit: 999999
       })).map((item) => ({
         label: item.label,
         id: item.pollGroupId,
@@ -36,14 +31,10 @@ export const getAll = [
         data: item
       }));
 
-      if (filter) {
-        pollGroups = pollGroups.filter((pg) => pg.label.toLowerCase().includes(filter.toLowerCase()));
-      }
-
+      // Obtain all polls for the user
       let polls = (await pollLib.get.paginatedList({
         userId,
         product: 'engage',
-        question: filter,
         page: 1,
         limit: 999999
       })).map((item) => ({
@@ -54,34 +45,56 @@ export const getAll = [
         data: item,
       }));
 
-      if (filter === 'active') {
-        const {
-            dataValues: {
-              pollGroups: activePollGroups
-            }
-          } = await controls.getSettings(userId, (err, data) => {
-          if (err) {
-            throw new BallotError({
-              message: err && err.message || err,
-              id: 'GET_SETTINGS',
-              statusCode: 500
-            });
-          }
-        });
-        pollGroups = pollGroups.filter((engagement) => activePollGroups
-          .find((activePollGroup) => activePollGroup === engagement.id));
-        polls = polls.filter((item) => item.data.isActive);
+      // Apply filters to the results
+      if (filters.includes('active')) {
+        const { dataValues: { pollGroups: activePollGroups } } = await controls.getSettings(userId);
+
+        // Filter active poll groups
+        pollGroups = pollGroups.filter((engagement) =>
+          activePollGroups.includes(engagement.id)
+        );
+
+        // Filter active polls
+        polls = polls.filter((poll) => poll.data.isActive);
       }
 
-      const result  = [...pollGroups, ...polls].sort((a, b) => (order === 'des' ? new Date(b.dateModified) - new Date(a.dateModified) : new Date(a.dateModified) - new Date(b.dateModified)));
-      const startIndex = ((+pageNumber) - 1) * (+limit);
+      if (filters.includes('qa')) {
+        polls = polls.filter((poll) => poll.data.type === 'qa');
+      }
+
+      if (filters.includes('poll')) {
+        polls = polls.filter((poll) => poll.data.type === 'poll');
+      }
+
+      if (filters.includes('SMS')) {
+        polls.forEach(poll => {
+        });
+
+        polls = polls.filter((poll) =>
+          poll.data.poll_setting && poll.data.poll_setting.smsEnabled === true);
+      }
+
+      if (filters.includes('whitelistId')) {
+        pollGroups = pollGroups.filter((engagement) =>
+          engagement.data.whitelistId && engagement.data.whitelistId !== null
+        );
+
+      }
+
+
+      // Sort and paginate results
+      const result = [...pollGroups, ...polls].sort((a, b) => (
+        order === 'des'
+          ? new Date(b.dateModified) - new Date(a.dateModified)
+          : new Date(a.dateModified) - new Date(b.dateModified)
+      ));
+      const startIndex = (pageNumber - 1) * limit;
       res.send({
         itemTotal: result.length,
-        data: result.slice(startIndex, startIndex + (+limit))
+        data: result.slice(startIndex, startIndex + limit)
       });
     } catch (e) {
       next(e);
     }
   }
 ];
-
