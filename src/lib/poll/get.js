@@ -652,6 +652,22 @@ export const getVotersByPollId = async (pollId, source) => {
   }
 };
 
+export const getVoters = async (pollId) => {
+  try {
+    const res = await ddb.query({
+      TableName: 'poll-voters',
+      IndexName: 'pollId-index',
+      KeyConditionExpression: 'pollId = :pollId',
+      ExpressionAttributeValues: {
+        ':pollId': +pollId,
+      },
+    }).promise();
+    return res.Items;
+  } catch (err) {
+    throw new BallotError({ id: 'VOTERS_BY_POLL_ID', message: err });
+  }
+};
+
 export const byPollByQuestionAndUserId = async (question, userId) => {
   try {
     return await Poll.findOne({
@@ -880,9 +896,12 @@ export const getUserPolls = async (userId, startDate) => {
 
     return await Poll.findAll({
       where,
-      include: [PollSettings],
-      raw: true,
-      nest: true
+      include: [
+        PollSettings,
+        { model: PollQuestion, include: PollOption }
+      ],
+      // raw: true,
+      // nest: true
     });
   } catch (err) {
     throw new BallotError({

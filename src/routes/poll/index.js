@@ -11,6 +11,7 @@ router.post('/', pollApi.create.createPoll);
 router.put('/', pollApi.edit.editPoll);
 router.get('/analytics/:id', pollApi.analytics.getAnalytics);
 router.post('/engagements', pollApi.engagements.getEngagementData);
+router.get('/engagements/stats', pollApi.engagements.getParticipantsStats);
 router.get('/list', pollApi.list.getPollList);
 router.get('/list/public/:page?', pollApi.listPublic.getPollListWithTemplate);
 router.get('/list/public/single/:pollText', pollApi.pagePublic.getPublicPollPage);
