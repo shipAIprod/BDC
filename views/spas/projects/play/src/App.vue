@@ -179,7 +179,8 @@ export default {
       'gamePollGroups',
       'gamePollGroupIds',
       'email',
-      'scoring'
+      'scoring',
+      'isPreview',
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
