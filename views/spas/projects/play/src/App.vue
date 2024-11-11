@@ -122,8 +122,8 @@ export default {
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
           (this.isDynamicLink &&
-            ((this.pollGroupId && !(this.gamePollGroupIds || []).includes(this.pollGroupId)) || (this.gamePollGroupIds || []).length === 0) ||
-            (!this.pollId))
+            (this.pollGroupId && ((this.gamePollGroupIds || []).length === 0 || !(this.gamePollGroupIds || []).includes(this.pollGroupId))) ||
+            !this.pollId)
         )
     },
     brandClass() {
