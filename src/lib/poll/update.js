@@ -192,18 +192,6 @@ export const pollSettings = async (pollId, data, userId) => {
       authenticationGoogle: (authenticationMethods || {}).google,
       authenticationMicrosoft: (authenticationMethods || {}).microsoft
     }, { where: { pollId } });
-
-    //TODO: Remove this section when merge Feature BAL-4977
-    if(whitelistId){
-      await controls.updateAuthenticationMethods({
-        userId,
-        email: true,
-        passwordFree: false,
-        facebook: false,
-        google: false,
-        microsoft: false
-      });
-    }
     return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTINGS', message: err });

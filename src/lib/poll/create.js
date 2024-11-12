@@ -133,18 +133,6 @@ export const pollSettings = async (data, userId) => {
       authenticationMicrosoft: (data.authenticationMethods || {}).microsoft
     })
     .save();
-
-    //TODO: Remove this section when merge Feature BAL-4977
-    if(data.whitelistId){
-      await controls.updateAuthenticationMethods({
-        userId,
-        email: true,
-        passwordFree: false,
-        facebook: false,
-        google: false,
-        microsoft: false
-      });
-    }
     return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'INSERT_POLL_SETTINGS', message: err });
