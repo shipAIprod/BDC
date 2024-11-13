@@ -1,9 +1,7 @@
 import { query as checkQuery } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
-import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
-import controls from '../../controllers/gamification';
 
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
@@ -16,10 +14,8 @@ export const getAll = [
         query: { pageNumber, limit, order = 'des', filter = '' }
       } = req;
 
-      // Dividimos los filtros en un array
       const filters = filter.split(',');
 
-      // Obtener todos los grupos de encuestas para el usuario
       let pollGroups = (await pollGroupLib.getAll({
         userId,
         pageNumber: 1,
@@ -32,7 +28,6 @@ export const getAll = [
         data: item
       }));
 
-      // Obtener todas las encuestas para el usuario
       let polls = (await pollLib.get.paginatedList({
         userId,
         product: 'engage',
@@ -46,32 +41,23 @@ export const getAll = [
         data: item,
       }));
 
-      // Aplicar filtros basados en propiedades específicas
-      if (filters.includes('active')) {
-        const { dataValues: { pollGroups: activePollGroups } } = await controls.getSettings(userId);
-
-        // Filtrar pollGroups activos
-        pollGroups = pollGroups.filter((engagement) =>
-          activePollGroups.includes(engagement.id)
-        );
-
-        // Filtrar polls activos
-        polls = polls.filter((poll) => poll.data.isActive);
+      if (filters.includes('Live')) {
+        polls = polls.filter(poll => poll.type === 'poll');
+        pollGroups = [];
+      } else if (filters.includes('Standard')) {
+        pollGroups = pollGroups.filter(group => group.type === 'pollgroup');
+        polls = [];
       }
 
-      if (filters.includes('qa')) {
-        polls = polls.filter((poll) => poll.data.type === 'qa');
+      if (filters.includes('Active')) {
+        pollGroups = pollGroups.filter(group => group.data.isActive === true);
+        polls = polls.filter(poll => poll.data.isActive === true);
+      } else if (filters.includes('Inactive')) {
+        pollGroups = pollGroups.filter(group => group.data.isActive === false);
+        polls = polls.filter(poll => poll.data.isActive === false);
       }
 
-      if (filters.includes('poll')) {
-        polls = polls.filter((poll) => poll.data.type === 'poll');
-      }
-
-      if (filters.includes('wordCloud')) {
-        polls = polls.filter((poll) => poll.data.type === 'wordCloud');
-      }
-
-      // Ordenar y paginar resultados
+      // Order by dateModified
       const result = [...pollGroups, ...polls].sort((a, b) => (
         order === 'des'
           ? new Date(b.dateModified) - new Date(a.dateModified)
