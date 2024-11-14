@@ -18,8 +18,3 @@ dump.rdb
 /views/nextgen.ejs
 /views/nextGen.ejs
 /views/chat.ejs
-src/config/environment/local.js
-ecosystem.config.js
-package-lock.json
-yarn.lock
-.gitignore
