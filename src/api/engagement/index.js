@@ -1,9 +1,9 @@
 import { query as checkQuery } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
-import BallotError from '../../lib/errors/BallotError';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
-import controls from '../../controllers/gamification';
+import gamificationControls from '../../controllers/gamification';
+
 
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
@@ -18,7 +18,7 @@ export const getAll = [
 
       const filters = filter.split(',');
 
-      // Obtain all poll groups for the user
+      // Step 1: Get all pollGroups and polls data
       let pollGroups = (await pollGroupLib.getAll({
         userId,
         pageNumber: 1,
@@ -31,7 +31,6 @@ export const getAll = [
         data: item
       }));
 
-      // Obtain all polls for the user
       let polls = (await pollLib.get.paginatedList({
         userId,
         product: 'engage',
@@ -45,53 +44,43 @@ export const getAll = [
         data: item,
       }));
 
-      // Apply filters to the results
-      if (filters.includes('active')) {
-        const { dataValues: { pollGroups: activePollGroups } } = await controls.getSettings(userId);
+      const { dataValues: { pollGroups: activePollGroups } } = await gamificationControls.getSettings(userId);
+      // Step 2: Combine all pollGroups and polls
+      let result = [...pollGroups, ...polls];
 
-        // Filter active poll groups
-        pollGroups = pollGroups.filter((engagement) =>
-          activePollGroups.includes(engagement.id)
-        );
-
-        // Filter active polls
-        polls = polls.filter((poll) => poll.data.isActive);
+      // Step 3: Apply filters on the combined result
+      if (filters.includes('Live')) {
+        result = result.filter((item) => item.type === 'poll');
+      } else if (filters.includes('Standard')) {
+        result = result.filter((item) => item.type === 'pollgroup');
       }
 
-      if (filters.includes('qa')) {
-        polls = polls.filter((poll) => poll.data.type === 'qa');
-      }
-
-      if (filters.includes('poll')) {
-        polls = polls.filter((poll) => poll.data.type === 'poll');
-      }
-
-      if (filters.includes('SMS')) {
-        polls.forEach(poll => {
+      if (filters.includes('Active')) {
+        result = result.filter((item) => {
+          return item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive;
         });
-
-        polls = polls.filter((poll) =>
-          poll.data.poll_setting && poll.data.poll_setting.smsEnabled === true);
+      } else if (filters.includes('Inactive')) {
+        result = result.filter((item) => {
+          return item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive;
+        });
       }
 
-      if (filters.includes('whitelistId')) {
-        pollGroups = pollGroups.filter((engagement) =>
-          engagement.data.whitelistId && engagement.data.whitelistId !== null
-        );
-
-      }
-
-
-      // Sort and paginate results
-      const result = [...pollGroups, ...polls].sort((a, b) => (
+      // Step 4: Order by dateModified
+      result = result.sort((a, b) => (
         order === 'des'
           ? new Date(b.dateModified) - new Date(a.dateModified)
           : new Date(a.dateModified) - new Date(b.dateModified)
       ));
+
+      // Step 5: Apply pagination on the filtered and sorted result
       const startIndex = (pageNumber - 1) * limit;
+      const endIndex = startIndex + parseInt(limit, 10);
+      const paginatedResult = result.slice(startIndex, endIndex);
+
+      // Step 6: Send the response
       res.send({
         itemTotal: result.length,
-        data: result.slice(startIndex, startIndex + limit)
+        data: paginatedResult
       });
     } catch (e) {
       next(e);
