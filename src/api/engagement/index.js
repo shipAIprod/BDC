@@ -16,6 +16,7 @@ export const getAll = [
 
       const filters = filter.split(',');
 
+      // Step 1: Get all pollGroups and polls data
       let pollGroups = (await pollGroupLib.getAll({
         userId,
         pageNumber: 1,
@@ -41,32 +42,38 @@ export const getAll = [
         data: item,
       }));
 
+      // Step 2: Combine all pollGroups and polls
+      let result = [...pollGroups, ...polls];
+
+      // Step 3: Apply filters on the combined result
       if (filters.includes('Live')) {
-        polls = polls.filter(poll => poll.type === 'poll');
-        pollGroups = [];
+        result = result.filter(item => item.type === 'poll');
       } else if (filters.includes('Standard')) {
-        pollGroups = pollGroups.filter(group => group.type === 'pollgroup');
-        polls = [];
+        result = result.filter(item => item.type === 'pollgroup');
       }
 
       if (filters.includes('Active')) {
-        pollGroups = pollGroups.filter(group => group.data.isActive === true);
-        polls = polls.filter(poll => poll.data.isActive === true);
+        result = result.filter(item => item.data.isActive === true);
       } else if (filters.includes('Inactive')) {
-        pollGroups = pollGroups.filter(group => group.data.isActive === false);
-        polls = polls.filter(poll => poll.data.isActive === false);
+        result = result.filter(item => item.data.isActive === false);
       }
 
-      // Order by dateModified
-      const result = [...pollGroups, ...polls].sort((a, b) => (
+      // Step 4: Order by dateModified
+      result = result.sort((a, b) => (
         order === 'des'
           ? new Date(b.dateModified) - new Date(a.dateModified)
           : new Date(a.dateModified) - new Date(b.dateModified)
       ));
+
+      // Step 5: Apply pagination on the filtered and sorted result
       const startIndex = (pageNumber - 1) * limit;
+      const endIndex = startIndex + parseInt(limit, 10);
+      const paginatedResult = result.slice(startIndex, endIndex);
+
+      // Step 6: Send the response
       res.send({
         itemTotal: result.length,
-        data: result.slice(startIndex, startIndex + limit)
+        data: paginatedResult
       });
     } catch (e) {
       next(e);
