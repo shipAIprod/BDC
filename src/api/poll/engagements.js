@@ -115,12 +115,12 @@ export const getParticipantsStats = async (req, res, next) => {
       const optionsData = pollOptions.map((po) => ({
         id: po.id,
         name: po.optionText,
-        FB: pollAnalytics.FB[`id${po.id}`] || 0,
-        TW: pollAnalytics.TW[`id${po.id}`] || 0,
-        SMS: pollAnalytics.SMS[`id${po.id}`] || 0,
-        CMS: pollAnalytics.CMS[`id${po.id}`] || 0,
-        WEB: pollAnalytics.WEB[`id${po.id}`] || 0,
-        value: pollAnalytics.Overall[`id${po.id}`] || 0,
+        FB: _.get(pollAnalytics, `FB.${po.id}`, 0),
+        TW: _.get(pollAnalytics, `TW.${po.id}`, 0),
+        SMS: _.get(pollAnalytics, `SMS.${po.id}`, 0),
+        CMS: _.get(pollAnalytics, `CMS.${po.id}`, 0),
+        WEB: _.get(pollAnalytics, `WEB.${po.id}`, 0),
+        value: _.get(pollAnalytics, `Overall.${po.id}`, 0),
       }));
 
       const overall = optionsData.reduce(
