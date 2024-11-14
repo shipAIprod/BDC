@@ -2,6 +2,8 @@ import { query as checkQuery } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
+import gamificationControls from '../../controllers/gamification';
+
 
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
@@ -42,20 +44,25 @@ export const getAll = [
         data: item,
       }));
 
+      const { dataValues: { pollGroups: activePollGroups } } = await gamificationControls.getSettings(userId);
       // Step 2: Combine all pollGroups and polls
       let result = [...pollGroups, ...polls];
 
       // Step 3: Apply filters on the combined result
       if (filters.includes('Live')) {
-        result = result.filter(item => item.type === 'poll');
+        result = result.filter((item) => item.type === 'poll');
       } else if (filters.includes('Standard')) {
-        result = result.filter(item => item.type === 'pollgroup');
+        result = result.filter((item) => item.type === 'pollgroup');
       }
 
       if (filters.includes('Active')) {
-        result = result.filter(item => item.data.isActive === true);
+        result = result.filter((item) => {
+          return item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive;
+        });
       } else if (filters.includes('Inactive')) {
-        result = result.filter(item => item.data.isActive === false);
+        result = result.filter((item) => {
+          return item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive;
+        });
       }
 
       // Step 4: Order by dateModified
