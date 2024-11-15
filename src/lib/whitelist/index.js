@@ -121,7 +121,7 @@ export const sendLink = async ({ type, id, whitelistId }) => {
     participants.forEach(p => {
       const email = p.email;
       const token = GenerateToken(email, whitelistId, whitelist.userId, type, pollId);
-      const link = `${process.env.NEXTGEN_CDN_ORIGIN}/${whitelist.userId}${type === 'pollgroup' ? `/pollgroup/${id}` : ``}?extToken=${token}`;
+      const link = `${process.env.NEXTGEN_CDN_ORIGIN}/pollGroups/${whitelist.userId}${type === 'pollgroup' ? `/pollgroup/${id}` : ``}?extToken=${token}`;
       const body = `Hello ${p.name},<br/>You have been invited to take part in the ${label}.<br/>Please click <a href="${link}">here</a> to participate. <br/><br/>Thank you, <br/>Digital Joy Team`; 
       sendEmail({
         subject: `Invitation to participate in the ${label}`,
