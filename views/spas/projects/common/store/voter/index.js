@@ -92,14 +92,11 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      if (!name) {
-        return;
-      }
-
       const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations', 'unauthorized'];
 
-      console.log(`setView`, name);
-      console.log(`setView isPossible`, POSSIBLE_VIEWS.includes(name));
+      if (!POSSIBLE_VIEWS.includes(name)) {
+        return;
+      }
 
       state.previousView = state.view;
       !state.isPreviev && (state.view = name);
@@ -256,6 +253,9 @@ export default {
       loginType,
       name
     }) {
+      state.view !== 'unauthorized' && commit('setView', state.hashSettings.view || 'poll');
+      commit('setView', state.hashSettings.view || 'poll');
+
       const path = window.location.pathname.replace('/play', '/');
       let [, view, identifier, , pollGroupId] = path.split('/');
   
@@ -491,11 +491,11 @@ export default {
       commit('setVoterId', null);
       commit('setName', '');
       commit('setAvatar', '');
-      state.previousView = state.view;
-      state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
+      commit('setView', 'signup');
+      // state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
       commit('setAuthState', false);
-      dispatch('pollGroup/reset', {}, { root: true });
       dispatch('pollGroup/clearPollGroupId', {}, { root: true });
+      dispatch('pollGroup/reset', {}, { root: true });
       dispatch('poll/resetStateData', {}, { root: true });
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {

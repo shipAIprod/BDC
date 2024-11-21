@@ -50,7 +50,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
+      <NextButton v-if="pollGroupModeActive && displayNext" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -93,7 +93,8 @@ export default {
       'answerBackgroundColor',
       'WEBStoryLinkURL',
       'voteLimitReached',
-      'WEBCanSkip'
+      'WEBCanSkip',
+      'WEBShowCorrectOption'
     ]),
     ...mapState('voter', [
       'view',
@@ -109,9 +110,33 @@ export default {
       'pollGroupModeActive',
       'hasNextPoll',
       'leaderboardEnabled',
+      'showTimer'
     ]),
     hasLeaderBoard() {
       return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
+    },
+    displayNext() {
+      return (
+        this.votingComplete
+        || this.isTimerEnded
+      ) && (
+        this.showMultiVote
+        || this.showTimer
+        || this.view === 'correctAnswer'
+        || this.WEBShowCorrectOption
+        || this.WEBResultsEnabled
+      );
+    }
+  },
+  watch: {
+    votingComplete(complete) {
+      if (complete && !this.displayNext) {
+        if (this.pollGroupModeActive) {
+          this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
+        } else if (this.nextLink) {
+          window.location.href = this.nextLink;
+        }
+      }
     }
   },
   methods: {
@@ -123,7 +148,11 @@ export default {
       'vote'
     ]),
     ...mapActions('voter', [
-      'registerVote'
+      'registerVote',
+      'switchView'
+    ]),
+    ...mapActions('pollGroup', [
+      'nextPoll'
     ]),
     throttle(func, limit) {
       var inThrottle;
