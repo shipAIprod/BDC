@@ -8,7 +8,10 @@ function getTourModel () {
     showCreateWordCloudTour: true,
     showRegularDetailsTour: true,
     showFeedbackDetailsTour: true,
-    showPowerPointEmbedTour: true
+    showPowerPointEmbedTour: true,
+    showEngagementCreateStep1Tour: true,
+    showEngagementCreateStep2Tour: true,
+    showEngagementCreateStep3Tour: true
   };
 };
 
