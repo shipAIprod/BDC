@@ -28,12 +28,11 @@ export default {
     };
   },
   props: {
-    onVote: {
-      type: Function,
-      default: () => {},
-    }
   },
   computed: {
+    ...mapMutations('poll', [
+      'showNext'
+    ]),
     ...mapState('poll', [
       'votingEnabled',
       'votingComplete',
@@ -51,14 +50,10 @@ export default {
       'captchaEnabled',
       'pollId',
       'getFeedback',
-      'accountName',
-      'nextLink'
+      'accountName'
     ])
   },
   methods: {
-    ...mapMutations('poll', [
-      'showNext'
-    ]),
     ...mapActions('poll', [
       'vote',
       'submitFeedback'
@@ -90,8 +85,6 @@ export default {
       }
       
       this.showNext(true);
-
-      this.onVote();
     }
   },
   created() {

@@ -6,6 +6,7 @@
   }">
     <button :style="{ fontFamily: fontFamilyCSS }" 
       @click="followNextLink"
+      v-if="(!isNextPollLoading && !votingEnabled) || next"
     >{{buttonTitle}}
     </button>
   </section>
@@ -50,7 +51,7 @@ export default {
       e.preventDefault();
       if (this.pollGroupModeActive) {
         this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
-      } else if (this.nextLink) {
+      } else {
         window.location.href = this.nextLink;
       }
     }

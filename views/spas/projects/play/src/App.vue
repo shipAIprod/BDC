@@ -160,9 +160,7 @@ export default {
       'voteLimitReached',
       'previewData',
       'pollGroupId',
-      'componentsLoaded',
-      'votingComplete',
-      'WEBShowCorrectOption'
+      'componentsLoaded'
     ]),
     ...mapState('pollGroup', [
       'brandingName',
@@ -196,9 +194,7 @@ export default {
       'headerEnabled',
       'pollType',
       'isFeedbackPoll',
-      'isPollGroupMode',
-      'isTimerEnded',
-      'showMultiVote'
+      'isPollGroupMode'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -274,7 +270,7 @@ export default {
         await this.checkAuthentication(this.isAuthenticated);
       }
 
-      if (this.isAuthenticated && (this.pollGroupId || this.pollId) && !(this.pollGroupId && this.pollId)) {
+      if (this.isAuthenticated && (this.pollGroupId || this.pollId)) {
         const voteAllowed = await this.checkWhitelistAccess(this.pollGroupId || this.pollId);
 
         if (!voteAllowed) {
@@ -529,42 +525,6 @@ export default {
       } catch (e) {
         console.error('setPollLoaded', e);
       }
-    },
-    async initialize() {
-      this.getAccountParameters();
-      await this.loadTemplateVariables();
-      if (this.externalToken) {
-        await this.loginByToken();
-      }
-      !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings(this.pollGroupId);
-      this.captchaEnabled && Vue.use(VueReCaptcha, {
-        siteKey: process.env.VUE_APP_GRECAPTCHA_CLIENT_KEY
-      });
-      if (!await this.checkAuth()) {
-        this.getGroup();
-        if (this.group === 'veev') {
-          await this.loginVeevUser();
-        } else {
-          if (await this.getQueryToken()) {
-            location.href = `${location.protocol}//${location.host}${location.pathname}`;
-          }
-          this.switchView('signup');
-          // this.checkWhitelistAccess();
-        }
-        return;
-      }
-      if (this.isGamificationEnabled) {
-        if (this.gamePollGroupIds.length > 0) {
-          this.loadFont({
-            id: this.fontId,
-            provider: this.fontProvider
-          });
-          return;
-        }
-        await this.loadTrustedDomains();
-        addEventListener('message', (e) => this.postMessageListener(e), false);
-      }
-      await this.init();
     }
   },
   async mounted() {
@@ -579,10 +539,8 @@ export default {
         duration: -1
       });
       window.addEventListener('hashchange', async () => {
-        this.checkAuthentication ? this.loadHashSettings() : this.switchView('signup');
+        this.loadHashSettings();
       });
-
-      await this.initialize();
 
       const path = window.location.pathname.replace('/play', '/');
       let [, view, identifier, , pollGroupId] = path.split('/');
@@ -623,7 +581,7 @@ export default {
           // await this.nextPoll();
         }
       }
-      // await this.init();
+      await this.init();
       this.switchView(view);
     } catch (err) {
       console.error(err);

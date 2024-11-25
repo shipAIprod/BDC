@@ -1,7 +1,7 @@
 <template>
   <section class="base-timer" :class="{
     fontLoaded,
-    hidden: !(showTimer || votingComplete)
+    hidden: !(showTimer || (showThankYou && votingComplete))
   }">
     <svg v-if="showTimer && !isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
@@ -21,7 +21,7 @@
     </svg>
     <span v-if="showTimer && !isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__label">{{ formattedTimeLeft }}</span>
     <span v-if="showTimer && isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__times-up">Time's up!</span>
-    <ThankYou v-if="votingComplete" />
+    <ThankYou v-if="showThankYou && votingComplete" />
   </section>
 </template>
 
@@ -65,6 +65,7 @@ export default {
   },
   computed: {
     ...mapState('poll', [
+      'showThankYou',
       'votingComplete',
       'fontLoaded',
       'pollId',
