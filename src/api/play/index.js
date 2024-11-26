@@ -121,26 +121,26 @@ export const loadPlayView = (req, res, next) => {
     switch (req.playState) {
       case 'preview':
         req.viewModel.gamify = false;
-        return getTemplatePreviewView(req, res);
+        return getTemplatePreviewView(req, res, next);
       case 'login':
-        return loadLoginTemplate(req, res);
+        return loadLoginTemplate(req, res, next);
       case 'forgot-password':
-        return loadForgotPasswordTemplate(req, res);
+        return loadForgotPasswordTemplate(req, res, next);
       case 'reset-password':
-        return loadResetPasswordTemplate(req, res);
+        return loadResetPasswordTemplate(req, res, next);
       case 'leaderboard':
-        return loadLeaderboardTemplate(req, res);
+        return loadLeaderboardTemplate(req, res, next);
       case 'audienceQA':
-        return loadAudienceTemplate(req, res);
+        return loadAudienceTemplate(req, res, next);
       case 'static':
         req.viewModel.gamify = false;
       case 'nextPoll':
       case 'dynamic':
-        return loadPlayTemplate(req, res);
+        return loadPlayTemplate(req, res, next);
       case 'CTA':
-        return loadCTATemplate(req, res);
+        return loadCTATemplate(req, res, next);
       case 'custom':
-        return loadCustomTemplate(req, res);
+        return loadCustomTemplate(req, res, next);
     }
   } catch (err) {
     next(new BallotError({ message: err }));
@@ -510,7 +510,7 @@ const getTemplatePreviewView = (req, res, next) => {
     req.templateInfo = JSON.parse(req.query.templateInfo);
 
     const previewData = req.templateInfo.pollInfo;
-    previewData.question = previewData.question.replace(/\'/g, '’');
+    previewData.question = previewData.poll_questions[0].question.replace(/\'/g, '’');
     previewData.poll_questions[0].question =
       previewData.poll_questions[0].question.replace(/\'/g, '’');
     previewData.poll_questions[0].poll_options.map((option) => {
