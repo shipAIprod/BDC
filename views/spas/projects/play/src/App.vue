@@ -551,9 +551,15 @@ export default {
         view = 'poll';
       }
 
+      this.getExternalToken();
+
       this.setAccountName(identifier);
       this.getAccountParameters();
       await this.loadTemplateVariables();
+
+      if (this.externalToken) {
+        await this.loginByToken();
+      }
 
       !(this.previewData || {}).poll_setting && this.accountName && await this.getGameSettings(pollGroupId);
       this.captchaEnabled && Vue.use(VueReCaptcha, {
