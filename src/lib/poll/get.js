@@ -269,7 +269,7 @@ export const byIdAndUserId = async (pollId, userId) => {
 const getWebTemplateClass = async (poll) =>
   Template.findOne({
     where: {
-      title: poll.poll_setting.WEBTemplateName
+      title: poll.poll_setting.WEBTemplateName || 'nextGen'
     },
     attributes: ['class']
   }).then((template) => template.class);
