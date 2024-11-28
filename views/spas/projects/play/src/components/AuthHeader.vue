@@ -1,6 +1,6 @@
 <template>
   <div class="swpoll-userbar">
-    <p>Hi, {{ this.gameAuthMethods.passwordFree ? email : (name || 'Anonymous') }}</p>
+    <p>Hi, {{ this.authenticationMethods.passwordFree ? email : (name || 'Anonymous') }}</p>
 <!--    <a v-if="view === 'poll' && leaderboardEnabled" @click="switchView('leaderboard')">-->
 <!--      <span>Show Leaderboard</span>-->
 <!--    </a>-->
@@ -23,8 +23,10 @@ export default {
       'name',
       'email',
       'view',
+      'authenticationMethods'
+    ]),
+    ...mapState('pollGroup', [
       'leaderboardEnabled',
-      'gameAuthMethods'
     ])
   },
   methods: {

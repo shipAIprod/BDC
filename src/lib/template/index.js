@@ -118,6 +118,7 @@ export const getPPTTemplateModel = () => ({
   log: process.env.NODE_ENV !== 'prod' ? `${basePath}api/v1/open/log` : '',
   signup: `${basePath}api/v1/registration/signup`,
   pollList: '/poll/list',
+  homePage: `${process.env.SERVER_ORIGIN}/`,
   pollListData: `${basePath}api/v1/poll/list`,
   numPolls: `${basePath}api/v1/poll/total`,
   pageSettings: `${basePath}presentation/poll/page/settings`,

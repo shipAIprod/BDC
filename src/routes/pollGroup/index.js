@@ -11,6 +11,8 @@ const validationSteps = [
   checkBody('groupResults').isBoolean().toBoolean(),
   checkBody('groupArticles').isBoolean().toBoolean(),
   checkBody('timingContext').isIn(['poll', 'group']),
+  checkBody('leaderboardEnabled').isBoolean().toBoolean(),
+  checkBody('scoring').isString().isIn(['none', 'points', 'pointsAndTiming']),
   handleValidationErrors
 ];
 

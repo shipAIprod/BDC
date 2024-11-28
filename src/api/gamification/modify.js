@@ -28,30 +28,6 @@ const enable = [
   }
 ];
 
-const leaderboardEnable = [
-  checkBody('state').isBoolean().toBoolean(),
-  handleValidationErrors,
-  async (req, res, next) => {
-    try {
-      const {
-        body: {
-          state
-        },
-        user: {
-          id: userId
-        }
-      } = req;
-      await controls.leaderboardEnabled({
-        userId,
-        enabled: state
-      });
-      res.sendStatus(200);
-    } catch (e) {
-      next(e);
-    }
-  }
-];
-
 const getSettings = async (req, res, next) => {
   try {
     res.send(await controls.getSettings(req.user.id));
@@ -59,64 +35,6 @@ const getSettings = async (req, res, next) => {
     next(err);
   }
 };
-
-const updateAuthSettings = [
-  checkBody('email').isBoolean().toBoolean(),
-  checkBody('passwordFree').isBoolean().toBoolean(),
-  checkBody('facebook').isBoolean().toBoolean(),
-  checkBody('google').isBoolean().toBoolean(),
-  checkBody('microsoft').isBoolean().toBoolean(),
-  handleValidationErrors,
-  async (req, res, next) => {
-    try {
-      const {
-        body: {
-          email,
-          passwordFree,
-          facebook,
-          google,
-          microsoft
-        },
-        user: {
-          id: userId
-        }
-      } = req;
-      res.send(await controls.updateAuthenticationMethods({
-        userId,
-        email,
-        passwordFree,
-        facebook,
-        google,
-        microsoft
-      }));
-    } catch (err) {
-      next(err);
-    }
-  }
-];
-
-const updateScoringAlgorithm = [
-  checkBody('algorithm').isString().not().isEmpty().custom((value) => scoringAlgorithmOptions.includes(value)),
-  handleValidationErrors,
-  async (req, res, next) => {
-    try {
-      const {
-        body: {
-          algorithm
-        },
-        user: {
-          id: userId
-        }
-      } = req;
-      res.send(await controls.updateScoringAlgorithm({
-        userId,
-        algorithm
-      }));
-    } catch (e) {
-      next(e);
-    }
-  }
-];
 
 const updateAttachedPollGroups = [
   checkBody('pollGroups').isArray(),
@@ -198,10 +116,7 @@ const updateAdEmbed = [
 
 export default {
   enable,
-  leaderboardEnable,
   getSettings,
-  updateAuthSettings,
-  updateScoringAlgorithm,
   updateAttachedPollGroups,
   updateLogo,
   updateAdEmbed
