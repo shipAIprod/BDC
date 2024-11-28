@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import { get } from 'lodash';
+import moment from 'moment';
 
 import User from '../../models/user';
 import Poll from '../../models/poll';
@@ -516,6 +517,62 @@ export const pollAnalytics = async (pollId) => {
     throw new BallotError({ id: 'POLL_ANALYTICS', message: err });
   }
 };
+
+export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '2017-01-01') => {
+  const params = {
+    TableName: 'poll-voters',
+    IndexName: 'pollId-index',
+    KeyConditionExpression: 'pollId = :pollId',
+    ExpressionAttributeValues: {
+      ':pollId': +pollId,
+    }
+  };
+
+  const items = [];
+  do {
+    const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
+    const filteredItems = Items; // Items.filter((item) => new Date(item.dateTime).getTime() > new Date(startTime).getTime());
+    items.push(...filteredItems);
+    params.ExclusiveStartKey = LastEvaluatedKey;
+  } while (params.ExclusiveStartKey);
+
+  return items;
+};
+
+export const getVotersDataByPollIdsAndStartTime = async (pollIds, startTime = '2017-01-01') => {
+  const list = await Promise.all(pollIds.map((pollId) => getVotersDataByPollIdAndStartTime(pollId, startTime)));
+
+  return list.flat();
+};
+
+export const getGraphData = (items, startTime = '2017-01-01') => {
+  const now = moment();
+  const start = moment(startTime, 'YYYY-MM-DD');
+  const diff = now.diff(start, 'seconds');
+
+  const itemsCount = 10;
+
+  const countBySubperiod = new Array(itemsCount).fill(0);
+  const countBySource = { CMS: 0, FB: 0, SMS: 0, TW: 0, WEB: 0 };
+  const subPeriod = (now.unix() - start.unix()) / itemsCount;
+  items.forEach((item) => {
+    const timeDiff = moment(item.dateTime).unix() - start.unix();
+    const index = Math.floor(timeDiff / subPeriod);
+    if (index < diff) {
+      countBySubperiod[index]++;
+    }
+    if (countBySource.hasOwnProperty(item.source)) {
+      countBySource[item.source]++;
+    }
+  });
+
+  return {
+    total: items.length,
+    graphData: countBySubperiod,
+    sourceData: countBySource
+  };
+};
+
 export const pollVotesDataByStartTime = async (pollId, startTime = '2017-01-01') => {
   try {
     const params = {
@@ -587,6 +644,22 @@ export const getVotersByPollId = async (pollId, source) => {
       ExpressionAttributeValues: {
         ':pollId': +pollId,
         ':source': source
+      },
+    }).promise();
+    return res.Items;
+  } catch (err) {
+    throw new BallotError({ id: 'VOTERS_BY_POLL_ID', message: err });
+  }
+};
+
+export const getVoters = async (pollId) => {
+  try {
+    const res = await ddb.query({
+      TableName: 'poll-voters',
+      IndexName: 'pollId-index',
+      KeyConditionExpression: 'pollId = :pollId',
+      ExpressionAttributeValues: {
+        ':pollId': +pollId,
       },
     }).promise();
     return res.Items;
@@ -811,13 +884,24 @@ export const canBeActivated = async (pollId, user) => {
  * @param {Number} userId
  * @returns {Promise<Poll[]>}
  */
-export const getUserPolls = async (userId) => {
+export const getUserPolls = async (userId, startDate) => {
   try {
+    const where = { userId: +userId };
+
+    if (startDate) {
+      where.createdAt = {
+        [Op.gt]: startDate,
+      };
+    }
+
     return await Poll.findAll({
-      where: { userId: +userId },
-      include: [PollSettings],
-      raw: true,
-      nest: true
+      where,
+      include: [
+        PollSettings,
+        { model: PollQuestion, include: PollOption }
+      ],
+      // raw: true,
+      // nest: true
     });
   } catch (err) {
     throw new BallotError({

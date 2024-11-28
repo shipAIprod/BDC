@@ -32,8 +32,8 @@
       <transition appear :name="'button'">
         <VoteButton v-if="loaded && (pollGroupModeActive || !resetEnabled)" :onVote="onVote" />
       </transition>
-      <ResetButton v-if="!pollGroupModeActive && votingComplete && resetEnabled" />
-      <NextButton v-if="pollGroupModeActive && displayNext" />
+      <ResetButton v-if="votingComplete && resetEnabled" />
+      <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
@@ -87,11 +87,8 @@ export default {
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
-      'hasNextPoll'
-    ]),
-    ...mapState('voter', [
-      'leaderboardEnabled',
-      'showTimer'
+      'hasNextPoll',
+      'leaderboardEnabled'
     ]),
     feedback: {
       get() {

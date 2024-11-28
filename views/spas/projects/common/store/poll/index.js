@@ -607,13 +607,19 @@ export default {
     reset({ state }) {
 
     },
-    getAccountParameters({ commit }) {
-      const path = window.location.pathname;
+    getAccountParameters({ commit, dispatch }) {
+      const path = window.location.pathname.replace('/play', '/');
+
+      console.log('store.poll: path', path);
+
       const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
-      const [identifier, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
-      if (pollGroupId) {
-        commit('setPollGroupId', pollGroupId);
-      }
+
+      console.log('store.poll: templatePathBase', templatePathBase);
+
+      const [, identifier, , pollGroupId] = path.replace(templatePathBase, '').split('/');
+
+      console.log('store.poll: identifier', identifier);
+      console.log('store.poll: pollGroupId', pollGroupId);
       if (identifier) {
         isNaN(+identifier) ? commit('setAccountName', identifier) : commit('setPollId', identifier);
       }
@@ -665,6 +671,9 @@ export default {
         commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
         if (state.WEBTimeLimit !== -1) {
           dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
+        }
+        if (!rootGetters['pollGroup/pollGroupModeActive']) {
+          commit('voter/setAuthenticationMethods', settings.authenticationMethods, { root: true });
         }
       } catch (e) {
         Sentry.captureException(e);
@@ -746,6 +755,8 @@ export default {
           });
           dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
           dispatch('pollGroup/setBrandingImage', state.previewData.brandingImage, { root: true });
+          dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
+          dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
         } else {
           console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
@@ -771,7 +782,7 @@ export default {
                 ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               },
               headers: {
-                Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
+                Authorization: state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
               }
             });
 
@@ -912,7 +923,7 @@ export default {
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
       console.log('vote!')
-      dispatch('completeVoting');
+      // dispatch('completeVoting');
       const options = getters.selectedOptions;
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
 
@@ -929,13 +940,14 @@ export default {
           // @todo: Future, combine these two hits
           await axios.post(state.templateLinks.submitVote, data);
           await registerVote(data);
+          dispatch('completeVoting');
         }
       } catch (e) {
         Sentry.captureException(e);
       }
     },
     async submitFeedback({dispatch, state}, recaptchaToken) {
-      dispatch('completeVoting');
+      // dispatch('completeVoting');
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
@@ -943,6 +955,7 @@ export default {
         voterId: new UserToken().getByPollId(state.pollId, state.revision),
         recaptchaToken
       });
+      dispatch('completeVoting');
     },
     completeVoting({commit, state}) {
       state.generalLimit === 1

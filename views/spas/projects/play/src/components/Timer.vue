@@ -68,16 +68,14 @@ export default {
       'votingComplete',
       'fontLoaded',
       'pollId',
-      'oldPollId'
+      'oldPollId',
+      'isTimerEnded',
     ]),
     ...mapState('voter', [
       'showTimer',
       'timerLimit',
-      'scoring'
     ]),
-    ...mapGetters('poll', [
-      'isTimerEnded',
-    ]),
+    ...mapState('pollGroup', ['scoring']),
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
     },

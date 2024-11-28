@@ -11,7 +11,7 @@
             <label for="signUpName" v-if="formFields.includes('name')" v-html="nameLabel">
             </label>
             <input
-              v-if="!gameAuthMethods.passwordFree && formFields.includes('name')"
+              v-if="!authenticationMethods.passwordFree && formFields.includes('name')"
               ref="signUpName"
               type="text"
               pattern="\S(?:\s*\S){0}.*\S"
@@ -56,9 +56,9 @@
           </div>
 
           <div>
-            <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">Password</label>
+            <label for="signUpPassword" v-if="!authenticationMethods.passwordFree">Password</label>
             <input
-              v-if="!gameAuthMethods.passwordFree"
+              v-if="!authenticationMethods.passwordFree"
               type="password"
               autocomplete="password"
               id="signUpPassword"
@@ -96,9 +96,9 @@
             required
           />
 
-          <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">Password</label>
+          <label for="signUpPassword" v-if="!authenticationMethods.passwordFree">Password</label>
           <input
-            v-if="!gameAuthMethods.passwordFree"
+            v-if="!authenticationMethods.passwordFree"
             type="password"
             autocomplete="password"
             id="signUpPassword"
@@ -134,9 +134,9 @@
           />
         </div>
         <div v-if="emailFormType === 'passwordReset'">
-          <label for="signUpPassword" v-if="!gameAuthMethods.passwordFree">New Password</label>
+          <label for="signUpPassword" v-if="!authenticationMethods.passwordFree">New Password</label>
           <input
-            v-if="!gameAuthMethods.passwordFree"
+            v-if="!authenticationMethods.passwordFree"
             type="password"
             autocomplete="password"
             id="signUpPassword"
@@ -145,9 +145,9 @@
             v-model="signUpPassword"
             required
           />
-          <label for="signUpConfirmPassword" v-if="!gameAuthMethods.passwordFree">Confirm Password</label>
+          <label for="signUpConfirmPassword" v-if="!authenticationMethods.passwordFree">Confirm Password</label>
           <input
-            v-if="!gameAuthMethods.passwordFree"
+            v-if="!authenticationMethods.passwordFree"
             type="password"
             autocomplete="password"
             id="signUpConfirmPassword"
@@ -157,7 +157,7 @@
             required
           />
         </div>
-        <button class="email" v-if="gameAuthMethods.email || gameAuthMethods.passwordFree" :disabled="processing.length > 0" @click.prevent="emailFormSubmit">
+        <button class="email" v-if="authenticationMethods.email || authenticationMethods.passwordFree" :disabled="processing.length > 0" @click.prevent="emailFormSubmit">
           <span class="icon">
             <fa-icon
               :icon="processing.includes('email') || processing.includes('password') ? 'spinner' : 'envelope'"
@@ -167,10 +167,10 @@
           </span>
           {{formSubmitButtonText}}
         </button>
-        <span v-if="!gameAuthMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" v-if="!externalToken" >Register</a></span> <span v-if="!gameAuthMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
+        <span v-if="!authenticationMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span> <span v-if="!authenticationMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" v-if="!externalToken" >Register</a></span> <span v-if="!authenticationMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
         <hr v-if="haveMultipleAuthMethods" />
         <div>
-          <button class="facebook" v-if="gameAuthMethods.facebook" :disabled="processing.length > 0" @click.prevent="socialLogin('facebook')">
+          <button class="facebook" v-if="authenticationMethods.facebook" :disabled="processing.length > 0" @click.prevent="socialLogin('facebook')">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'facebook' ? 'spinner' : ['fab', 'facebook']"
@@ -180,7 +180,7 @@
             </span>
             Join with Facebook
           </button>
-          <button class="google" v-if="gameAuthMethods.google" :disabled="processing.length > 0" @click.prevent="socialLogin('google')">
+          <button class="google" v-if="authenticationMethods.google" :disabled="processing.length > 0" @click.prevent="socialLogin('google')">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'google' ? 'spinner' : ['fab', 'google']"
@@ -190,7 +190,7 @@
             </span>
             Join with Google
           </button>
-          <button class="microsoft" v-if="gameAuthMethods.microsoft" :disabled="processing.length > 0" @click.prevent="socialLogin('microsoft')">
+          <button class="microsoft" v-if="authenticationMethods.microsoft" :disabled="processing.length > 0" @click.prevent="socialLogin('microsoft')">
             <span class="icon">
               <fa-icon
                 :icon="processing === 'microsoft' ? 'spinner' : ['fab', 'microsoft']"
@@ -226,7 +226,6 @@ export default {
   computed: {
     ...mapState('voter', [
       'formFields',
-      'gameAuthMethods',
       'name',
       'email',
       'password',
@@ -237,7 +236,8 @@ export default {
       'optIn',
       'isOptInEnabled',
       'optInText',
-      'externalToken'
+      'externalToken',
+      'authenticationMethods'
     ]),
     ...mapState('poll', [
       'group',
@@ -247,7 +247,8 @@ export default {
     ...mapGetters('voter', [
       'facebookSignInLink',
       'googleSignInLink',
-      'microsoftSignInLink'
+      'microsoftSignInLink',
+      'isAuthenticationEnabled'
     ]),
     formSubmitButtonText() {
       let text = 'Join with Email';
@@ -356,7 +357,7 @@ export default {
     emailFormSubmit() {
       switch(this.emailFormType) {
         case 'signIn':
-          if (this.gameAuthMethods.passwordFree) {
+          if (this.authenticationMethods.passwordFree) {
             return this.emailSignUp();
           } else {
             return this.emailSignIn();
@@ -407,18 +408,18 @@ export default {
     },
     async emailSignUp() {
       const isValidForm = this.$refs.signUpForm.reportValidity() || this.autoLogin;
-      if (this.processing.length || (this.gameAuthMethods.passwordFree && !this.signUpEmail.length) || !isValidForm) {
+      if (this.processing.length || (this.authenticationMethods.passwordFree && !this.signUpEmail.length) || !isValidForm) {
         return;
       }
       this.processing = 'emailSignUp';
       try {
         await this.signup({
-          name: this.gameAuthMethods.passwordFree ? 'Anonymous' : this.signUpName,
+          name: this.authenticationMethods.passwordFree ? 'Anonymous' : this.signUpName,
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
-          password: this.gameAuthMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
-          birthday: this.gameAuthMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,
+          password: this.authenticationMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
+          birthday: this.authenticationMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,
           accountName: this.accountName,
-          loginWithoutPass: this.gameAuthMethods.passwordFree,
+          loginWithoutPass: this.authenticationMethods.passwordFree,
           ...(this.isOptInEnabled && {optIn: this.optIn})
         });
         this.processing = '';
@@ -527,7 +528,7 @@ export default {
       window.history.replaceState({}, '', url);
     }
 
-    if (!this.gameAuthMethods.passwordFree && email && isValidEmail) {
+    if (!this.authenticationMethods.passwordFree && email && isValidEmail) {
       Vue.notify({
           group: 'general',
           title: 'Failed to login',
@@ -537,7 +538,7 @@ export default {
       });
     }
 
-    if (this.gameAuthMethods.passwordFree && email && isValidEmail) {
+    if (this.authenticationMethods.passwordFree && email && isValidEmail) {
       this.signUpEmail = email;
       this.autoLogin = true;
 

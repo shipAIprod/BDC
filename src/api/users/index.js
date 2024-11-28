@@ -165,7 +165,7 @@ export const getUserTour = async (req, res, next) => {
 };
 
 export const saveUserTour = [
-  checkBody('tour').isString().not().isEmpty().isLength({ max: 300 }),
+  checkBody('tour').isString().not().isEmpty().isLength({ max: 400 }),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -179,8 +179,9 @@ export const saveUserTour = [
           }
         }
       } = req;
-
+      console.log('ENTREEE');
       const expectedProps = Object.keys(Tour.get());
+      console.log('expectedProps', expectedProps);
       const tourData = {};
 
       try {
@@ -661,7 +662,6 @@ export const saveUserInfo = async (req, res, next) => {
       userId
     } = req.data;
     await userInfoDDBLib.add(req.data);
-    await gameController.updateAuthenticationMethods({ userId });
     next();
   } catch (e) {
     next(e);

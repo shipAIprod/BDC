@@ -96,8 +96,6 @@ export default {
       'name',
       'countIncorrectAnswers',
       'countTotalAnswers',
-      'leaderboardEnabled',
-      'scoring'
     ]),
     ...mapGetters('voter', [
       'getTotalAnswersCount',
@@ -109,7 +107,9 @@ export default {
     ]),
     ...mapState('pollGroup', [
       'groupResults',
-      'showCongrats'
+      'showCongrats',
+      'leaderboardEnabled',
+      'scoring'
     ]),
     ...mapState('poll', {
       pollGroupIdFromPollStore: state => state.pollGroupId

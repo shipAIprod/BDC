@@ -209,7 +209,7 @@ function onSignIn(userInfo, group) {
   } else if (group === 'chat') {
     window.location.href = '/home';
   } else {
-    window.location.href = urls.pollList;
+    window.location.href = urls.homePage;
   }
 }
 
