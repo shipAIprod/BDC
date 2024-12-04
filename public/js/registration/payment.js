@@ -273,7 +273,8 @@ function updateUserData (paymentData) {
         window.location.href = basePath + '../';
       } else {
         // window.location.href = basePath + 'api/v1/registration/signup-onboarding';
-        window.location.href = '/poll/list';
+        // window.location.href = '/poll/list';
+        window.location.href = '/';
       }
     },
     error: function (data) {

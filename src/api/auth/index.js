@@ -132,7 +132,8 @@ const attachSocialProfile = async (req, res, next) => {
           } else {
             response.url +=
               !origin || origin === 'web'
-                ? '/poll/list'
+                ? '/'
+                // ? '/poll/list'
                 : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
           }
 
@@ -202,7 +203,8 @@ const socialCallback = async (req, res, next) => {
     } else if (req.get('host').includes('chat')) {
       response.url = '/home';
     } else if (!origin || origin === 'web') {
-      response.url += '/poll/list';
+      response.url += '';
+      // response.url += '/poll/list';
     } else {
       response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
     }
