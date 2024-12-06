@@ -7,21 +7,29 @@ import * as feedbackLib from '../../lib/feedback';
 export const getEngagementData = [
   async (req, res, next) => {
     try {
-      const startDate = moment(req.body.startTime, 'YYYY-MM-DD');
+      const { startTime } = req.body;
 
-      const polls = await pollLib.get.getUserPolls(req.user.id, startDate);
+      const _polls = await pollLib.get.getUserPolls(req.user.id);
+
+      const polls = _polls.filter((p) => p.type === 'poll');
+      const qas = _polls.filter((p) => p.type !== 'poll');
+      const qaIds = qas.map((qa) => qa.id);
       const pollIds = polls.map((p) => p.id);
 
       const voters = await pollLib.get.getVotersDataByPollIdsAndStartTime(
         pollIds,
-        req.body.startTime
+        startTime
       );
       const engagementData = pollLib.get.getGraphData(
         voters,
-        req.body.startTime
+        startTime
       );
 
-      const engagementCount = pollIds.length;
+      const qaFeedbacks = await feedbackLib.getFeedbacksByIdsAndDate(qaIds, startTime);
+
+      feedbackLib.applyGraphData(engagementData, qaFeedbacks, startTime);
+
+      const engagementCount = _polls.length;
       const responsesTotal = engagementData.total || 0;
       const webVotes = engagementData.sourceData.WEB || 0;
       const mobileVotes = engagementData.sourceData.SMS || 0;
