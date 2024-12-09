@@ -528,10 +528,12 @@ export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '201
     }
   };
 
+  const minDate = moment(startTime).valueOf();
+
   const items = [];
   do {
     const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-    const filteredItems = Items; // Items.filter((item) => new Date(item.dateTime).getTime() > new Date(startTime).getTime());
+    const filteredItems = Items.filter((item) => moment(item.dateTime).valueOf() >= minDate);
     items.push(...filteredItems);
     params.ExclusiveStartKey = LastEvaluatedKey;
   } while (params.ExclusiveStartKey);
