@@ -533,7 +533,7 @@ export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '201
   const items = [];
   do {
     const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-    const filteredItems = Items.filter((item) => moment(item.dateTime).valueOf() >= minDate);
+    const filteredItems = Items.filter((item) => moment(item.dateTime).valueOf() >= minDate && item.source !== 'TW');
     items.push(...filteredItems);
     params.ExclusiveStartKey = LastEvaluatedKey;
   } while (params.ExclusiveStartKey);
