@@ -3,6 +3,7 @@ import _ from 'lodash';
 import * as pollLib from '../../lib/poll';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as feedbackLib from '../../lib/feedback';
+import * as userLib from '../../lib/userInfo';
 
 export const getEngagementData = [
   async (req, res, next) => {
@@ -72,25 +73,31 @@ const getDefaultAnalyticsData = (pollOptions) =>
 
 export const getParticipantsStats = async (req, res, next) => {
   try {
-    const [_polls, _pollGroups] = await Promise.all([
+    const [_polls, _pollGroups, userInfo] = await Promise.all([
       pollLib.get.getUserPolls(req.user.id),
       pollGroupLib.getAll({
         userId: req.user.id,
         pageNumber: 1,
         limit: 999999,
       }),
+      userLib.get(req.user.id)
     ]);
 
-    const pollIdsFromGroups = _pollGroups.reduce(
-      (res, pg) => [...res, ...pg.pollIds],
+    const filteredPollGroups = _pollGroups.filter((pg) => (userInfo.gamingPollGroups || []).includes(pg.pollGroupId));
+
+    const pollIdsFromGroups = filteredPollGroups.reduce(
+      (res, pg) => res.concat(pg.pollIds),
       []
     );
 
-    const polls = _polls
-      .filter((p) => p.isActive || pollIdsFromGroups.includes(p.id))
-      .map((poll) => poll.toJSON());
+    const polls = _polls.reduce((list, poll) => {
+      if (poll.isActive || pollIdsFromGroups.includes(poll.id)) {
+        list.push(poll.toJSON());
+      };
+      return list;
+    }, []);
 
-    const pollGroups = _pollGroups.map((pg) => ({
+    const pollGroups = filteredPollGroups.map((pg) => ({
       id: pg.pollGroupId,
       name: pg.label,
       created: pg.dateModified,
@@ -114,7 +121,7 @@ export const getParticipantsStats = async (req, res, next) => {
     const statsResult = [];
 
     for (let i = 0; i < polls.length; i++) {
-      const poll = polls[i]; // .toJSON();
+      const poll = polls[i];
       const votersStat = votersStats[i];
       const [pollQuestion] = poll.poll_questions;
       const pollOptions = pollQuestion.poll_options || [];
