@@ -542,6 +542,8 @@ export default {
         this.loadHashSettings();
       });
 
+      this.getQueryToken();
+
       const path = window.location.pathname.replace('/play', '/');
       let [, view, identifier, , pollGroupId] = path.split('/');
 

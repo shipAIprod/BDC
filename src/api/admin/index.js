@@ -8,6 +8,7 @@ import * as userApi from '../users';
 import * as pollApi from '../poll';
 import * as pollLib from '../../lib/poll';
 import gamificationModify from '../gamification/modify';
+import getListPhoneNumbers from '../../controllers/twilio/getListPhoneNumbers';
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ router.post('/controls', controller.updateUserData());
 router.get('/user/endpoint/voters', controller.getVotersInfo);
 router.post('/notifyUsers', controller.notifyUsers);
 router.get('/appsumo/users', controller.getAllAppSumoUsers);
+router.get('/listPhoneNumbers', getListPhoneNumbers);
 
 router.use('/messagingService', require('../messagingService'));
 
