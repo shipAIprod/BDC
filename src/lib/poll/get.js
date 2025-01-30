@@ -850,6 +850,13 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
         isDeleted: 0,
         userId: poll.userId
       },
+      include: [
+        {
+          model: PollSettings,
+          where: {
+            product: 'engage'
+          }
+        }],
       order: orderCondition
     });
 
