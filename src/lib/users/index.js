@@ -287,7 +287,7 @@ export const isOnExpiration = (user) => {
     const deactivatingDate = new Date(new Date(user.user_setting.deactivatingDate).setHours(0, 0, 0, 0));
     const deletionDate =  new Date(deactivatingDate.getTime() + 30 * 24 * 60 * 60 * 1000);
     const currentDate = new Date((new Date()).setHours(0, 0, 0, 0));
-    return (currentDate >= deactivatingDate && currentDate <= deletionDate)
+    return (currentDate > deactivatingDate && currentDate <= deletionDate)
   };
 
 export const toJSON = (user) => {
