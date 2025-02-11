@@ -158,7 +158,7 @@ export default {
       }
 
       this.toggleSelection(option.id);
-      !this.showMultiVote && await this.vote({
+      !this.showMultiVote && this.vote({
         recaptchaToken,
         registerVote: this.registerVote
       });
@@ -181,7 +181,7 @@ export default {
     }
   },
   created() {
-    this.submitVote = this.throttle(this._submitVote, 750);
+    this.submitVote = this.throttle(this._submitVote, 100);
   }
 }
 </script>
