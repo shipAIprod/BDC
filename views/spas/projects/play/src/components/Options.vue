@@ -93,7 +93,8 @@ export default {
       'answerBackgroundColor',
       'WEBStoryLinkURL',
       'voteLimitReached',
-      'WEBCanSkip'
+      'WEBCanSkip',
+      'WEBShowCorrectOption'
     ]),
     ...mapState('voter', [
       'view',
@@ -103,7 +104,7 @@ export default {
       'showMultiVote',
       'selectedMaxOptions',
       'captchaEnabled',
-      'isTimerEnded',
+      'isTimerEnded'
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
@@ -112,6 +113,29 @@ export default {
     ]),
     hasLeaderBoard() {
       return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
+    },
+    displayNext() {
+      return (
+        this.votingComplete
+        || this.isTimerEnded
+      ) && (
+        this.showMultiVote
+        || this.showTimer
+        || this.view === 'correctAnswer'
+        || this.WEBShowCorrectOption
+        || this.WEBResultsEnabled
+      );
+    }
+  },
+  watch: {
+    votingComplete(complete) {
+      if (complete && !this.displayNext) {
+        if (this.pollGroupModeActive) {
+          this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
+        } else if (this.nextLink) {
+          window.location.href = this.nextLink;
+        }
+      }
     }
   },
   methods: {
@@ -123,7 +147,11 @@ export default {
       'vote'
     ]),
     ...mapActions('voter', [
-      'registerVote'
+      'registerVote',
+      'switchView'
+    ]),
+    ...mapActions('pollGroup', [
+      'nextPoll'
     ]),
     throttle(func, limit) {
       var inThrottle;

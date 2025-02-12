@@ -160,7 +160,9 @@ export default {
       'voteLimitReached',
       'previewData',
       'pollGroupId',
-      'componentsLoaded'
+      'componentsLoaded',
+      'votingComplete',
+      'WEBShowCorrectOption'
     ]),
     ...mapState('pollGroup', [
       'brandingName',
@@ -194,7 +196,9 @@ export default {
       'headerEnabled',
       'pollType',
       'isFeedbackPoll',
-      'isPollGroupMode'
+      'isPollGroupMode',
+      'isTimerEnded',
+      'showMultiVote'
     ]),
     ...mapGetters([
       'websocketConnected'

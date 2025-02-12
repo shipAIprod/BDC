@@ -125,15 +125,3 @@ export const resetData = (accountName, resetOnlyVotes = false ) => {
     throw new BallotError({ message: e, id: 'RESET_GAMIFICATION_DATA', statusCode: 500 });
   }
 };
-
-export const updateGamificationState = async (userId, state) => {
-  try {
-    await controls.enable({
-      gamify: state,
-      userId: +userId
-    });
-    return;
-  } catch (e) {
-    throw new BallotError({ message: e, id: 'CHANGE_GAMIFICATION_STATE', statusCode: 500 });
-  }
-};
