@@ -105,8 +105,11 @@ module.exports = {
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: '/s/api/v1/auth/google/callback',
 
-      PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
-      PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',
+      //PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
+      //PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',
+      PUBNUB_PUBLISH_KEY: 'pub-c-f476a4f1-ae73-430f-ba0b-5221d0ca4bec',
+      PUBNUB_SUBSCRIBE_KEY: 'sub-c-82a4073c-8b9d-448b-98e7-140ccae1032d',
+
       RELEASE_DATE: now,
       HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
       TWILIO_MESSAGING_SID: 'MG7acdba56301aad3d5b8ab5ef17674c0a'
