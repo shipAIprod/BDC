@@ -59,8 +59,6 @@ module.exports = {
       UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/ballot-upload/',
       FACEBOOK_CLIENT_ID: '773563192653801',
       FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
-      // FACEBOOK_CLIENT_ID: '443536848696447',
-      // FACEBOOK_CLIENT_SECRET: '95cb5d90248b7b910051b412a5c59aa4',
       FACEBOOK_CALLBACK_URL: 'https://unlucky-fly-55.localtunnel.me/api/v1/auth/facebook/callback',
       GOOGLE_CLIENT_ID: '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
@@ -105,11 +103,8 @@ module.exports = {
       GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
       GOOGLE_CALLBACK_URL: '/s/api/v1/auth/google/callback',
 
-      //PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
-      //PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',
-      PUBNUB_PUBLISH_KEY: 'pub-c-f476a4f1-ae73-430f-ba0b-5221d0ca4bec',
-      PUBNUB_SUBSCRIBE_KEY: 'sub-c-82a4073c-8b9d-448b-98e7-140ccae1032d',
-
+      PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
+      PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',
       RELEASE_DATE: now,
       HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
       TWILIO_MESSAGING_SID: 'MG7acdba56301aad3d5b8ab5ef17674c0a'
