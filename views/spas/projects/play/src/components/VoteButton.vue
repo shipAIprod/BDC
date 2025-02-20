@@ -28,11 +28,12 @@ export default {
     };
   },
   props: {
+    onVote: {
+      type: Function,
+      default: () => {},
+    }
   },
   computed: {
-    ...mapMutations('poll', [
-      'showNext'
-    ]),
     ...mapState('poll', [
       'votingEnabled',
       'votingComplete',
@@ -50,10 +51,14 @@ export default {
       'captchaEnabled',
       'pollId',
       'getFeedback',
-      'accountName'
+      'accountName',
+      'nextLink'
     ])
   },
   methods: {
+    ...mapMutations('poll', [
+      'showNext'
+    ]),
     ...mapActions('poll', [
       'vote',
       'submitFeedback'
@@ -70,13 +75,13 @@ export default {
       }
       
       if (this.pollType === 'poll') {
-        await this.vote({
+        this.vote({
           recaptchaToken,
           registerVote: this.registerVote
         });
       } else {
         await this.submitFeedback(recaptchaToken);
-        await this.registerVote({
+        this.registerVote({
           recaptchaToken,
           accountName: this.accountName,
           answer: this.getFeedback,
@@ -85,10 +90,12 @@ export default {
       }
       
       this.showNext(true);
+
+      this.onVote();
     }
   },
   created() {
-    this.submit = debounce(this._submit, 1000);
+    this.submit = debounce(this._submit, 100);
   }
 }
 </script>
