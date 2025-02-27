@@ -15,7 +15,7 @@ export const poll = async (userId, data) => {
         isActive: data.isActive,
         isDeleted: false,
         type: data.type,
-        position: data.product === 'PollGroup' && 0
+        position: data.product === 'PollGroup' ? null : 1
       })
       .save();
 
