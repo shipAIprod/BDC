@@ -21,6 +21,13 @@ body {
   box-shadow: inset 2px 0 rgba(16, 214, 130, 0.8);
 }
 
+.btn.btn-microsoft,
+.btn.btn-microsoft:focus {
+  background-color: #00A3EE;
+  color: #fff;
+  max-height: 41px;
+}
+
 .btn.btn-google,
 .btn.btn-google:focus {
   background-color: #F44336;

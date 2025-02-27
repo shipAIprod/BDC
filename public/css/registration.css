@@ -34,6 +34,7 @@
 }
 
 .form--loginbox .btn-facebook,
+.form--loginbox .btn-microsoft,
 .form--loginbox .btn-google {
   background: transparent;
   padding: 6px 0;
@@ -57,6 +58,7 @@
 }
 
 .form--loginbox .btn-facebook img,
+.form--loginbox .btn-microsoft img,
 .form--loginbox .btn-google img {
   width: 20px;
   height: auto;

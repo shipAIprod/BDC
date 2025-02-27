@@ -347,6 +347,7 @@
 }
 
 .form--loginbox .btn-facebook,
+.form--loginbox .btn-microsoft,
 .form--loginbox .btn-google {
   background: transparent;
   padding: 10px;
@@ -365,12 +366,14 @@
 }
 
 .form--loginbox .btn-facebook:hover,
+.form--loginbox .btn-microsoft:hover,
 .form--loginbox .btn-google:hover {
   color: #24262D;
   background: rgba(224, 227, 231, 0.15);
 }
 
 .form--loginbox .btn-facebook img,
+.form--loginbox .btn-microsoft img,
 .form--loginbox .btn-google img {
   width: 20px;
   height: auto;
