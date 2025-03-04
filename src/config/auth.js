@@ -89,7 +89,7 @@ passport.use(
   new MicrosoftStrategy({
     clientID: process.env.MICROSOFT_CLIENT_ID,
     clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
-    callbackURL: process.env.MICROSOFT_CALLBACK_URL,
+    callbackURL: `${process.env.SERVER_ORIGIN}${process.env.MICROSOFT_CALLBACK_URL}`,
     scope: ['user.read'],
   },
   async (accessToken, refreshToken, user, cb) => {
