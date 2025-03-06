@@ -145,7 +145,7 @@ const attachSocialProfile = async (req, res, next) => {
 
         if (email && user.email === email && user.provider !== provider) {
           errorMessage =
-            'Please sign in with the method you used to initially sign up (one of email, Facebook, or Google).';
+            'Please sign in with the method you used to initially sign up (one of email, Facebook, Microsoft or Google).';
           response.url +=
             !origin || origin === 'web'
               ? `/auth/login?error=${errorMessage}`
