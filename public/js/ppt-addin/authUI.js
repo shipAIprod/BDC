@@ -49,6 +49,11 @@
     auth.googleAuth();
   });
 
+  $('.btn-microsoft').on('click', function (e) {
+    e.preventDefault();
+    auth.microsoftAuth();
+  });
+
   $('#login-form').submit(function (e) {
     e.preventDefault();
     loginUser(this);
