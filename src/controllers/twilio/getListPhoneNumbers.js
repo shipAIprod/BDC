@@ -9,7 +9,7 @@ const { Op } = require("sequelize");
 let client = new twilio(accountSid, authToken);
 
 export default async (req, res) => {
-  // try {
+  try {
     const headers = [
       'PhoneNumber', 
       'PhoneSID', 
@@ -49,9 +49,9 @@ export default async (req, res) => {
       "Content-Type": "text/csv",
       "Content-Disposition": `attachment; filename="PhoneNumbers.csv"`,
     }).send(builder.getCSV())    
-  // } catch (error) {
-  //   res.status(400).json({ error: 'Failed to get List of Twilio'});
-  // }
+  } catch (error) {
+    res.status(400).json({ error: 'Failed to get List of Twilio'});
+  }
 };
 
 const getCSVBuilder = (headers = [], splitter = ',') => {
