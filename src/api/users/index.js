@@ -32,7 +32,6 @@ import twilioController from '../../controllers/twilio/messagingService';
 import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
 import track from '../../lib/providers/tracking';
-import authApi from '../../api/auth';
 import { sendEmail } from '../../api/email/email.controller';
 const jwt = require("jsonwebtoken");
 
@@ -137,18 +136,19 @@ export const sendVerificationEmail = async (req, res, next) => {
     const {
       email,
       name,
-    } = req.data || req.body;
+    } = req.body;
     const token = generateUserToken(email, name);
-    const link = `${process.env.API_ROOT}/verify?token=${token}`;
+    const link = `${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
     const body = `Hello ${name},<br/>You have created an account on Engage.<br/>Please click <a href="${link}">here</a> to verify your account. <br/><br/>Thank you, <br/>Digital Joy Team`; 
     sendEmail({
       subject: `Verify your account on Engage`,
       body,
       email
     });
+    return res.json({ status: 'success' });
   } catch (err) {
     throw new BallotError({
-      id: 'SEND_LINKWHITELIST',
+      id: 'SEND_VERIFICATION_EMAIL',
       message: err,
       statusCode: 500
     });
@@ -189,7 +189,8 @@ export const verifyUser = async (req, res, next) => {
       });
     } else {
       await User.update({ verified: true }, { where: { email: decoded.email } });
-      authApi.login(req, res, next);
+      const verifyURL = `${process.env.SERVER_ORIGIN}auth/verifySuccess`;
+      return res.redirect(verifyURL);
     }
   } catch (err) {
     next(err);
