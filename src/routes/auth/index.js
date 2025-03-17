@@ -17,6 +17,7 @@ router.post('/', authApi.login);
 router.delete('/', authApi.logout);
 router.get('/facebook', authApi.facebookAuth);
 router.get('/google', authApi.googleAuth);
+router.get('/microsoft', authApi.microsoftAuth);
 router.get(
   '/social',
   authApi.attachSocialProfile,
