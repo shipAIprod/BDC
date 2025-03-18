@@ -207,20 +207,6 @@ module.exports = {
     // Remove deprecated column
     await queryInterface.removeColumn('plans', 'deprecated');
 
-    // Revert plan prices and needToContact
-    await queryInterface.bulkUpdate('plans',
-      { recurringPrice: 32 },
-      { SKU: { [Sequelize.Op.like]: '%ENGAGE-PLUS-Y%' } }
-    );
-
-    await queryInterface.bulkUpdate('plans',
-      {
-        recurringPrice: 600,
-        needToContact: true
-      },
-      { SKU: { [Sequelize.Op.like]: '%ENGAGE-PRO-Y%' } }
-    );
-
     // Remove displayName column from plan_tier
     await queryInterface.removeColumn('plan_tiers', 'displayName');
   }
