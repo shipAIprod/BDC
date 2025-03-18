@@ -12,7 +12,7 @@ import track from '../../lib/providers/tracking';
 
 const basePath = process.env.SERVER_ORIGIN;
 const oneHourInSeconds = 3600;
-const SUPPORTED_PROVIDERS = ['google', 'facebook'];
+const SUPPORTED_PROVIDERS = ['google', 'facebook', 'microsoft'];
 
 const generateRandomPassword = () => {
   const shuffle = () => Math.random() - 0.5 > 0;
@@ -145,7 +145,7 @@ const attachSocialProfile = async (req, res, next) => {
 
         if (email && user.email === email && user.provider !== provider) {
           errorMessage =
-            'Please sign in with the method you used to initially sign up (one of email, Facebook, or Google).';
+            'Please sign in with the method you used to initially sign up (one of email, Facebook, Microsoft or Google).';
           response.url +=
             !origin || origin === 'web'
               ? `/auth/login?error=${errorMessage}`
@@ -241,6 +241,11 @@ const googleAuth = passport.authenticate('google', {
   prompt: 'select_account'
 });
 
+const microsoftAuth = passport.authenticate('microsoft', {
+  prompt: 'select_account',
+  session: 'false',
+});
+
 const authProvider = [
   paramValidator('provider').isIn(SUPPORTED_PROVIDERS),
   (req, res, next) => {
@@ -300,6 +305,7 @@ export default {
   socialCallback,
   facebookAuth,
   googleAuth,
+  microsoftAuth,
   initSocialAuth,
   completeSocialAuth: [authProvider, completeSocialAuth]
 };

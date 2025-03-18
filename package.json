@@ -54,6 +54,7 @@
     "passport-facebook": "^2.1.1",
     "passport-google-oauth20": "^1.0.0",
     "passport-local": "^1.0.0",
+    "passport-microsoft": "^2.1.0",
     "pubnub": "^4.29.9",
     "puppeteer": "^1.15.0",
     "qrcode": "^1.4.4",
