@@ -55,9 +55,10 @@ module.exports = {
       {
         SKU: {
           [Sequelize.Op.or]: [
-            { [Sequelize.Op.like]: '%ENGAGE-PLUS-Y%' },
-            { [Sequelize.Op.like]: '%ENGAGE-PRO-Y%' },
-            { [Sequelize.Op.like]: '%ENGAGE-PLAT-Y%' }
+            { [Sequelize.Op.like]: '%ENGAGE-PLUS%' },
+            { [Sequelize.Op.like]: '%ENGAGE-PRO%' },
+            { [Sequelize.Op.like]: '%ENGAGE-PLAT%' },
+            { [Sequelize.Op.like]: '%ConferencePlus.us.s%' },
           ]
         }
       }
