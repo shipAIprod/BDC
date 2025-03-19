@@ -89,11 +89,6 @@ const User = database.define(
     source: {
       type: Sequelize.STRING,
       allowNull: true
-    },
-    verified: {
-      type: Sequelize.BOOLEAN,
-      allowNull: false,
-      defaultValue: true
     }
   },
   {
