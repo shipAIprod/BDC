@@ -32,6 +32,8 @@ import twilioController from '../../controllers/twilio/messagingService';
 import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
 import track from '../../lib/providers/tracking';
+import { sendEmail } from '../../api/email/email.controller';
+const jwt = require("jsonwebtoken");
 
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -81,6 +83,7 @@ export const create = [
         password,
         email,
         name,
+        verified: false,
         socialId: (socialId && provider) ? socialId : undefined,
         provider: (socialId && provider) ? provider : undefined,
       });
@@ -127,6 +130,73 @@ export const create = [
     }
   }
 ];
+
+export const sendVerificationEmail = async (req, res, next) => {
+  try {
+    const {
+      email,
+      name,
+    } = req.body;
+    const token = generateUserToken(email, name);
+    const link = `${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
+    const body = `Hello ${name},<br/>You have created an account on Engage.<br/>Please click <a href="${link}">here</a> to verify your account. <br/><br/>Thank you, <br/>Digital Joy Team`; 
+    sendEmail({
+      subject: `Verify your account on Engage`,
+      body,
+      email
+    });
+    return res.json({ status: 'success' });
+  } catch (err) {
+    throw new BallotError({
+      id: 'SEND_VERIFICATION_EMAIL',
+      message: err,
+      statusCode: 500
+    });
+  }
+};
+const generateUserToken = (email, name ) => {
+  try {
+    const token = jwt.sign(
+      {
+        email,
+        name
+      },
+      'secret',
+    );
+    return token;
+  } catch (e) {
+    console.log(e);
+    console.error('Failed to generate token - ', email);
+    return null;
+  }
+};
+
+export const verifyUser = async (req, res, next) => {
+  try {
+    const {
+      query: {
+        token
+      }
+    } = req;
+
+    const decoded = jwt.verify(token, 'secret');
+    const user = await User.findOne({ where: { email: decoded.email } });
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'USER_NOT_FOUND',
+        statusCode: 404
+      });
+    } else {
+      await User.update({ verified: true }, { where: { email: decoded.email } });
+      const verifyURL = `${process.env.SERVER_ORIGIN}auth/verifySuccess`;
+      return res.redirect(verifyURL);
+    }
+  } catch (err) {
+    next(err);
+  }
+};
+
 
 export const setEventCode = async (req, res, next) => {
   try {
@@ -179,7 +249,6 @@ export const saveUserTour = [
           }
         }
       } = req;
-      console.log('ENTREEE');
       const expectedProps = Object.keys(Tour.get());
       console.log('expectedProps', expectedProps);
       const tourData = {};
