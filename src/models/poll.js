@@ -10,16 +10,10 @@ let Poll = database.define('poll', {
   type: Sequelize.ENUM('poll', 'qa', 'wordCloud'),
   position: {
     type: Sequelize.INTEGER,
-    allowNull: true,
+    allowNull: false,
     defaultValue: 1
   },
   revision: Sequelize.INTEGER,
-});
-
-Poll.beforeUpdate((poll, options) => {
-  if (options.fields.includes('position')) {
-      poll.updatedAt = poll._previousDataValues.updatedAt;
-  }
 });
 
 User.hasMany(Poll, {foreignKey: 'userId'});

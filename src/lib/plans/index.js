@@ -67,8 +67,9 @@ const normalizePlanInfo = (plansInfo) =>
     if (plan) {
       plan = plan.dataValues;
       Object.assign(plan, {
-        name: plan.plan_tier.name,
-        displayName: plan.plan_tier.displayName,
+        name: plan.plan_tier.name
+          .replace('Chat', '')
+          .replace(/([a-z])([A-Z])/g, '$1 $2'), // split camel case text
         location: plan.plan_location.name,
         userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
@@ -492,8 +493,7 @@ export const getPlansByCharacteristics = async ({
         where: {
           externalId: {
             [Op.ne]: null
-          },
-          deprecated: false
+          }
         },
         include: [
           {

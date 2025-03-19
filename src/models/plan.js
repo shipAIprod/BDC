@@ -38,11 +38,6 @@ const Plan = database.define('plan', {
   SKU: {
     type: Sequelize.STRING,
     allowNull: true
-  },
-  deprecated: {
-    type: Sequelize.BOOLEAN,
-    allowNull: false,
-    defaultValue: false
   }
 });
 

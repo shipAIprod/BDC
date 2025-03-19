@@ -69,10 +69,7 @@ export const pollPositions = async (userId) => {
     }, {
       where: {
         userId,
-        isDeleted: false,
-        position: {
-          [sequelize.Op.ne]: null
-        }
+        isDeleted: false
       },
     });
   } catch (err) {

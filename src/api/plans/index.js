@@ -8,18 +8,6 @@ import track from '../../lib/providers/tracking';
 import * as hubspotLib from '../../lib/hubspot';
 import gamify from '../../controllers/gamification';
 
-const stripe = require('stripe')(process.env.stripeSecretKey, {
-  apiVersion: '2020-03-02',
-});
-
-const getActiveSubscriptions = async (customerId) => {
-  const subscriptions = await stripe.subscriptions.list({
-    customer: customerId,
-    status: 'all'
-  });
-  return subscriptions;
-};
-
 export const getAll = async (req, res) => {
   const {
     length,
@@ -39,25 +27,6 @@ export const getAll = async (req, res) => {
     responses: responses || null,
     mediums: (mediums || 'web,sms,twitter').split(',')
   }));
-};
-
-// TODO: implement
-export const getSubscriptionByPriceId = async (req, res) => {
-  const {
-    priceId
-  } = req.params;
-
-  try {
-    const hardcodedCustomerId = 'cus_RvIIzAp6Mq6sxo';
-    const activeSubscriptions = await getActiveSubscriptions(hardcodedCustomerId);
-
-    const subscription = activeSubscriptions.data.find((subscription) => subscription.items.data[0].price.id === priceId);
-
-    res.json(subscription);
-  } catch (err) {
-    console.log('err', err);
-    res.status(500).json({ error: err.message });
-  }
 };
 
 export const toJSON = (req, res) => {
@@ -206,7 +175,7 @@ export const changePlan = async (req, res, next) => {
         message: 'User plan was not changed',
         id: 'CUSTOMER_ID',
         statusCode: 400
-      });
+      }); 
     }
 
     if (plan.recurring) {
