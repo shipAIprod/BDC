@@ -13,7 +13,6 @@ import * as hubspotApi from '../../api/hubspot';
 const router = express.Router();
 
 router.post('/createUser', [
-  registrationApi.reCaptchaVerify,
   userApi.create,
   registrationApi.giveInitialAccountName,
   userApi.setEventCode,
@@ -33,9 +32,11 @@ router.post('/createUser', [
   pollApi.create.prepareData,
   pollApi.create.createPoll,
   hubspotApi.createHubspotContact,
-  authApi.login
+  userApi.sendVerificationEmail
 ]);
 router.get('/signup', templateRendererApi.renderSignUpTemplate);
+router.get('/verify', userApi.verifyUser);
+router.post('/resendValidation', userApi.sendVerificationEmail);
 router.get('/appsumo/:code', templateRendererApi.renderAppSumoSignUpTemplate);
 router.get('/signup-plans', templateRendererApi.renderPlansPage);
 router.get('/signup-payment', templateRendererApi.renderPaymentPage);
