@@ -186,10 +186,7 @@ export const getMonthlyResponseCount = async (userId) => {
           const voteDate = new Date(item.dateTime);
           return voteDate >= startOfMonth && voteDate <= endOfMonth;
         });
-        console.log('Filtered items', filteredItems);
-
         console.log(`Found ${filteredItems.length} ${source} votes for poll ${poll.pollId}`);
-        console.log('Items', filteredItems);
         totalCount += filteredItems.length;
       }
     }
