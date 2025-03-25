@@ -50,15 +50,6 @@ const login = (req, res, next) => {
           statusCode: 401
         });
       }
-      
-      if (!user.verified) {
-        throw new BallotError({
-          message: 'User not verified. Please verify your email.',
-          id: ERROR_ID,
-          statusCode: 500
-        });
-      }
-
       const token = securityLib.createJwtToken(user.token());
       await track({
         event_type: 'login',
