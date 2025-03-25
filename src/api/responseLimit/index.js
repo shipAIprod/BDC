@@ -31,7 +31,7 @@ const getUserInfo = async (req, res, next) => {
     const { planLimit } = await responseLimitLib.getPlanInfo(userId);
     const plan = await planLib.getByUserId(userId);
     // info: if plan is year, divide plan limit by 12
-    req.planLimit = plan.plan_length.name === 'year' ? getMonthlyLimit(Math.ceil(planLimit / 12)) : planLimit;
+    req.planLimit = plan.plan_length.name === 'year' ? getMonthlyLimit(planLimit) : planLimit;
     req.responseCount = await responseLimitLib.getMonthlyResponseCount(userId);
     next();
   } catch (e) {
