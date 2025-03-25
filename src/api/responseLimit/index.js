@@ -10,13 +10,28 @@ export const insertResponseLimitsForExistingUsers = async (req, res, next) => {
   }
 };
 
+const getMonthlyLimit = (planLimit) => {
+  // Check if this plan includes the bonus by checking remainder
+  const freeTrialResponses = 150;
+  const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;
+
+  if (!hasBonus) {
+    // No bonus - just divide by 12
+    return Math.ceil(planLimit / 12);
+  }
+
+  // Has bonus - subtract bonus, divide by 12, add bonus back
+  const baseYearlyResponses = planLimit - freeTrialResponses;
+  return Math.ceil(baseYearlyResponses / 12) + freeTrialResponses;
+};
+
 const getUserInfo = async (req, res, next) => {
   try {
     const { user: { id: userId } } = req;
     const { planLimit } = await responseLimitLib.getPlanInfo(userId);
     const plan = await planLib.getByUserId(userId);
     // info: if plan is year, divide plan limit by 12
-    req.planLimit = plan.length === 'year' ? Math.ceil(planLimit / 12) : planLimit;
+    req.planLimit = plan.plan_length.name === 'year' ? getMonthlyLimit(Math.ceil(planLimit / 12)) : planLimit;
     req.responseCount = await responseLimitLib.getMonthlyResponseCount(userId);
     next();
   } catch (e) {
