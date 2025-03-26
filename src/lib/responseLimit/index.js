@@ -4,6 +4,7 @@ import { getCountryCallingCode } from 'libphonenumber-js';
 import connection from '../../modules/DDBConnection';
 import database from '../database';
 import BallotError from '../errors/BallotError';
+import UserSettings from '../../models/user_settings';
 
 export const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
@@ -152,15 +153,15 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    // TODO: Get plan start date to calculate proper month period
-    const startOfMonth = new Date();
-    startOfMonth.setDate(1);
-    startOfMonth.setHours(0, 0, 0, 0);
+    const userSettings = await UserSettings.findOne({ where: { userId: userId } });
+    if (!userSettings) {
+      console.log('No user settings found for user');
+      return 0;
+    }
 
-    const endOfMonth = new Date();
+    const startOfMonth = new Date(userSettings.activatingDate);
+    const endOfMonth = new Date(userSettings.activatingDate);
     endOfMonth.setMonth(endOfMonth.getMonth() + 1);
-    endOfMonth.setDate(0);
-    endOfMonth.setHours(23, 59, 59, 999);
 
     // 2. Count votes for all user's polls in current month
     let totalCount = 0;
