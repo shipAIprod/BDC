@@ -169,6 +169,8 @@ export const getMonthlyResponseCount = async (userId) => {
     // Create period start date
     const periodStartDate = new Date();
     periodStartDate.setDate(planStartDay);
+    // Set to planStartDay hours -3hs
+    periodStartDate.setHours(periodStartDate.getHours() - 3);
 
     // If we haven't reached plan start day this month,
     // count from previous month's start day
