@@ -112,7 +112,8 @@ export const getByUserId = async (userId) => {
           where: {
             id: userId
           }
-        }
+        },
+        PlanLength,
       ])
     });
   } catch (err) {
