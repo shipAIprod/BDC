@@ -131,10 +131,13 @@ export const insertResponseLimitsForExistingUsers = async () => {
 };
 
 /**
- * Gets the number of responses received in the current month.
+ * Gets the number of responses received in the current billing period.
+ * If plan started on Jan 10th:
+ * - On March 5th: counts Feb 10th to March 10th
+ * - On March 15th: counts March 10th to April 10th
  *
  * @param {number} userId - The ID of the poll creator
- * @returns {Promise<number>} The number of responses this month
+ * @returns {Promise<number>} The number of responses in current period
  */
 export const getMonthlyResponseCount = async (userId) => {
   try {
@@ -159,14 +162,32 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    const startOfMonth = new Date(userSettings.activatingDate);
-    const endOfMonth = new Date(userSettings.activatingDate);
-    endOfMonth.setMonth(endOfMonth.getMonth() + 1);
+    // Calculate billing period based on plan start date
+    const planStartDay = new Date(userSettings.activatingDate).getDate();
+    const today = new Date();
 
-    // 2. Count votes for all user's polls in current month
+    // Create period start date
+    const periodStartDate = new Date();
+    periodStartDate.setDate(planStartDay);
+
+    // If we haven't reached plan start day this month,
+    // count from previous month's start day
+    if (today.getDate() < planStartDay) {
+      periodStartDate.setMonth(periodStartDate.getMonth() - 1);
+    }
+
+    // Period ends on same day next month
+    const periodEndDate = new Date(periodStartDate);
+    periodEndDate.setMonth(periodEndDate.getMonth() + 1);
+
+    console.log('Counting votes between:', {
+      start: periodStartDate.toISOString(),
+      end: periodEndDate.toISOString()
+    });
+
+    // 2. Count votes for all user's polls in current period
     let totalCount = 0;
     for (const poll of userPolls) {
-      // Query for both WEB and SMS votes
       const sources = ['WEB', 'SMS', 'TW'];
       for (const source of sources) {
         const { Items } = await connection.query({
@@ -185,14 +206,14 @@ export const getMonthlyResponseCount = async (userId) => {
         // TODO: Filter in memory by now. Need to filter in ddb but not working
         const filteredItems = Items.filter((item) => {
           const voteDate = new Date(item.dateTime);
-          return voteDate >= startOfMonth && voteDate <= endOfMonth;
+          return voteDate >= periodStartDate && voteDate <= periodEndDate;
         });
         console.log(`Found ${filteredItems.length} ${source} votes for poll ${poll.pollId}`);
         totalCount += filteredItems.length;
       }
     }
 
-    console.log('Total votes this month:', totalCount);
+    console.log('Total votes this period:', totalCount);
     return totalCount;
   } catch (e) {
     console.error('Error getting monthly count:', e);
