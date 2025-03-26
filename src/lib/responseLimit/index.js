@@ -162,29 +162,40 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    // Calculate billing period based on plan start date
-    const planStartDay = new Date(userSettings.activatingDate).getDate();
+    // Calculate current billing period
+    const planStartDate = new Date(userSettings.activatingDate);
     const today = new Date();
 
-    // Create period start date
-    const periodStartDate = new Date();
-    periodStartDate.setDate(planStartDay);
-    // Set to planStartDay hours -3hs
-    periodStartDate.setHours(periodStartDate.getHours() - 3);
+    // Calculate how many months have passed since plan start
+    const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
+      + (today.getMonth() - planStartDate.getMonth());
 
-    // If we haven't reached plan start day this month,
-    // count from previous month's start day
-    if (today.getDate() < planStartDay) {
-      periodStartDate.setMonth(periodStartDate.getMonth() - 1);
+    // Set period dates using UTC to match database timestamps
+    const currentPeriodStart = new Date(Date.UTC(
+      planStartDate.getUTCFullYear(),
+      planStartDate.getUTCMonth() + monthsDiff,
+      planStartDate.getUTCDate(),
+      0, 0, 0, 0
+    ));
+
+    // If we haven't reached the start day this month, use previous period
+    if (today.getUTCDate() < planStartDate.getUTCDate()) {
+      currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
     }
 
-    // Period ends on same day next month
-    const periodEndDate = new Date(periodStartDate);
-    periodEndDate.setMonth(periodEndDate.getMonth() + 1);
+    const currentPeriodEnd = new Date(Date.UTC(
+      currentPeriodStart.getUTCFullYear(),
+      currentPeriodStart.getUTCMonth() + 1,
+      currentPeriodStart.getUTCDate(),
+      23, 59, 59, 999
+    ));
 
-    console.log('Counting votes between:', {
-      start: periodStartDate.toISOString(),
-      end: periodEndDate.toISOString()
+    console.log('Billing period:', {
+      planStartDate: planStartDate.toISOString(),
+      today: today.toISOString(),
+      monthsIntoPlan: monthsDiff,
+      periodStart: currentPeriodStart.toISOString(),
+      periodEnd: currentPeriodEnd.toISOString()
     });
 
     // 2. Count votes for all user's polls in current period
@@ -208,7 +219,7 @@ export const getMonthlyResponseCount = async (userId) => {
         // TODO: Filter in memory by now. Need to filter in ddb but not working
         const filteredItems = Items.filter((item) => {
           const voteDate = new Date(item.dateTime);
-          return voteDate >= periodStartDate && voteDate <= periodEndDate;
+          return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
         });
         console.log(`Found ${filteredItems.length} ${source} votes for poll ${poll.pollId}`);
         totalCount += filteredItems.length;
