@@ -5,7 +5,6 @@ import * as responseLimitApi from '../responseLimit';
 import * as analyticsLib from '../../lib/analytics';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
-import {updateGamificationState} from '../../lib/gamification/index';
 
 export const prepareData = (req, res, next) => {
   req.user.id && (req.userId = req.user.id);
@@ -149,7 +148,9 @@ const createPollInMedias = async (req, res, next) => {
 };
 
 const insertIntoRDS = async (req, res, next) => {
-  await pollLib.update.pollPositions(req.userId);
+  if (req.body.product === 'engage') {
+    await pollLib.update.pollPositions(req.userId); 
+  }
 
   const pollId = await pollLib.create.poll(req.userId, req.body);
   req.body.pollId = pollId;
@@ -242,7 +243,6 @@ export const successHandler = async (req, res, next) => {
         mediums
       }
     });
-    await updateGamificationState(userId, false);
     (req.data || {}).newUser ? next() : res.send({ pollId });
   } catch (err) {
     next(err);

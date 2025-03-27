@@ -12,6 +12,7 @@ const getSignUpTemplate = (viewPath, custom = false) => (req, res) => {
     socialAuthLinks: JSON.stringify({
       google: `${basePath}api/v1/auth/google`,
       facebook: `${basePath}api/v1/auth/facebook`,
+      microsoft: `${basePath}api/v1/auth/microsoft`,
     }),
     custom,
     PPTLinks: JSON.stringify(templateLib.getPPTTemplateModel()),

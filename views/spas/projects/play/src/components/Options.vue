@@ -50,7 +50,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="this.pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
+      <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -93,25 +93,49 @@ export default {
       'answerBackgroundColor',
       'WEBStoryLinkURL',
       'voteLimitReached',
-      'WEBCanSkip'
+      'WEBCanSkip',
+      'WEBShowCorrectOption'
     ]),
     ...mapState('voter', [
       'view',
-      'leaderboardEnabled'
     ]),
     ...mapGetters('poll', [
       'isVoteable',
       'showMultiVote',
       'selectedMaxOptions',
       'captchaEnabled',
-      'isTimerEnded',
+      'isTimerEnded'
     ]),
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
-      'hasNextPoll'
+      'hasNextPoll',
+      'leaderboardEnabled',
     ]),
     hasLeaderBoard() {
       return (this.pollGroupModeActive && (this.WEBNextType === 'leaderboard' && this.leaderboardEnabled));
+    },
+    displayNext() {
+      return (
+        this.votingComplete
+        || this.isTimerEnded
+      ) && (
+        this.showMultiVote
+        || this.showTimer
+        || this.view === 'correctAnswer'
+        || this.WEBShowCorrectOption
+        || this.WEBResultsEnabled
+      );
+    }
+  },
+  watch: {
+    votingComplete(complete) {
+      if (complete && !this.displayNext) {
+        if (this.pollGroupModeActive) {
+          this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
+        } else if (this.nextLink) {
+          window.location.href = this.nextLink;
+        }
+      }
     }
   },
   methods: {
@@ -123,7 +147,11 @@ export default {
       'vote'
     ]),
     ...mapActions('voter', [
-      'registerVote'
+      'registerVote',
+      'switchView'
+    ]),
+    ...mapActions('pollGroup', [
+      'nextPoll'
     ]),
     throttle(func, limit) {
       var inThrottle;
@@ -158,7 +186,7 @@ export default {
       }
 
       this.toggleSelection(option.id);
-      !this.showMultiVote && await this.vote({
+      !this.showMultiVote && this.vote({
         recaptchaToken,
         registerVote: this.registerVote
       });
@@ -181,7 +209,7 @@ export default {
     }
   },
   created() {
-    this.submitVote = this.throttle(this._submitVote, 750);
+    this.submitVote = this.throttle(this._submitVote, 100);
   }
 }
 </script>

@@ -12,7 +12,7 @@ import track from '../../lib/providers/tracking';
 
 const basePath = process.env.SERVER_ORIGIN;
 const oneHourInSeconds = 3600;
-const SUPPORTED_PROVIDERS = ['google', 'facebook'];
+const SUPPORTED_PROVIDERS = ['google', 'facebook', 'microsoft'];
 
 const generateRandomPassword = () => {
   const shuffle = () => Math.random() - 0.5 > 0;
@@ -132,7 +132,8 @@ const attachSocialProfile = async (req, res, next) => {
           } else {
             response.url +=
               !origin || origin === 'web'
-                ? '/poll/list'
+                ? '/'
+                // ? '/poll/list'
                 : `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
           }
 
@@ -144,7 +145,7 @@ const attachSocialProfile = async (req, res, next) => {
 
         if (email && user.email === email && user.provider !== provider) {
           errorMessage =
-            'Please sign in with the method you used to initially sign up (one of email, Facebook, or Google).';
+            'Please sign in with the method you used to initially sign up (one of email, Facebook, Microsoft or Google).';
           response.url +=
             !origin || origin === 'web'
               ? `/auth/login?error=${errorMessage}`
@@ -202,7 +203,8 @@ const socialCallback = async (req, res, next) => {
     } else if (req.get('host').includes('chat')) {
       response.url = '/home';
     } else if (!origin || origin === 'web') {
-      response.url += '/poll/list';
+      response.url += '';
+      // response.url += '/poll/list';
     } else {
       response.url += `${process.env.API_ROOT}api/v1/ppt/main?error=0`;
     }
@@ -237,6 +239,11 @@ const googleAuth = passport.authenticate('google', {
   ],
   session: false,
   prompt: 'select_account'
+});
+
+const microsoftAuth = passport.authenticate('microsoft', {
+  prompt: 'select_account',
+  session: 'false',
 });
 
 const authProvider = [
@@ -298,6 +305,7 @@ export default {
   socialCallback,
   facebookAuth,
   googleAuth,
+  microsoftAuth,
   initSocialAuth,
   completeSocialAuth: [authProvider, completeSocialAuth]
 };
