@@ -294,7 +294,8 @@ export default {
       permissions,
       captchaEnabled,
       gamificationLinks,
-      revision
+      revision,
+      planLimits
     }) {
       state.templateName = templateName;
       state.staticContentLink = staticContentLink;
@@ -317,6 +318,7 @@ export default {
       state.permissions = permissions;
       state.captchaEnabled = captchaEnabled;
       state.gamificationLinks = gamificationLinks;
+      state.planLimits = planLimits;
 
       const userToken = new UserToken();
       if (revision !== userToken.getRevision(lastWebPollId)) {
@@ -773,7 +775,7 @@ export default {
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
                 timestamp: new Date().getTime(),
-                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})            
+                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               }
             }) :
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}`, {
