@@ -10,11 +10,10 @@ export const insertResponseLimitsForExistingUsers = async (req, res, next) => {
   }
 };
 
-const getMonthlyLimit = (planLimit) => {
+export const getMonthlyLimit = (planLimit) => {
   // Check if this plan includes the bonus by checking remainder
   const freeTrialResponses = 150;
   const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;
-
   if (!hasBonus) {
     // No bonus - just divide by 12
     return Math.ceil(planLimit / 12);
@@ -57,10 +56,6 @@ const responseCount = (req, res) => {
 };
 
 export const validateResponseLimit = (req, res, next) => {
-  console.log('validateResponseLimit');
-  console.log('req.body', req.body);
-  console.log('req.responseCount', req.responseCount);
-  console.log('req.planLimit', req.planLimit);
   if (
     !req.body.isActive ||
     (typeof req.responseCount !== 'undefined' &&

@@ -24,6 +24,9 @@
       <div v-if="voteLimitReached" class="vote-limit-reached">
         You have already voted!
       </div>
+      <div v-if="planLimits.planLimitReached" class="vote-limit-reached">
+        Poll unavailable, please try again later.
+      </div>
       <transition name="block-1">
         <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
@@ -34,7 +37,7 @@
         <Question v-if="loaded" />
       </transition>
       <Options
-        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
+        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading && !planLimits.planLimitReached"
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
@@ -162,7 +165,8 @@ export default {
       'pollGroupId',
       'componentsLoaded',
       'votingComplete',
-      'WEBShowCorrectOption'
+      'WEBShowCorrectOption',
+      'planLimits'
     ]),
     ...mapState('pollGroup', [
       'brandingName',
@@ -427,7 +431,7 @@ export default {
           text: e.message.replace(`${e.name}:`, ''),
           duration: 5000
         });
-        this.switchView('signup');  
+        this.switchView('signup');
       }
     },
     async checkAuthentication(isAuthenticated) {
