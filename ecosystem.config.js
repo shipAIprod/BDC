@@ -17,7 +17,7 @@ module.exports = {
       PORT: 9000,
       FRONTEND_PORT: 8080,
       CDN_ORIGIN: '',
-      SERVER_ORIGIN: '',
+      SERVER_ORIGIN: 'http://localhost:9000/',
       CACHE_URL: 'localhost',
       CACHE_PORT: 6379,
       JWT_SECRET: '&fjNaVMPxIG0TGf%mNYAx5Es&GSU51v*2HBb3TqsrkFkv*82ar',
