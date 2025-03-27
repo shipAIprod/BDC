@@ -11,11 +11,16 @@ module.exports = {
     `);
     await queryInterface.sequelize.query(`
       UPDATE polls AS P
+      SET P.position = NULL
+      WHERE P.isDeleted = 1;
+    `);
+    await queryInterface.sequelize.query(`
+      UPDATE polls AS P
       JOIN (
         SELECT id, 
 	      ROW_NUMBER() OVER (PARTITION BY userId ORDER BY updatedAt DESC) AS new_position
         FROM polls
-        WHERE position IS NOT NULL
+        WHERE position IS NOT NULL AND isDeleted = 0
       ) AS ranked_polls ON P.id = ranked_polls.id
       SET P.position = ranked_polls.new_position;
     `);
