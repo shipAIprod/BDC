@@ -198,33 +198,30 @@ export const getMonthlyResponseCount = async (userId) => {
       periodEnd: currentPeriodEnd.toISOString()
     });
 
-    // 2. Count votes for all user's polls in current period
-    let totalCount = 0;
-    for (const poll of userPolls) {
-      const sources = ['WEB', 'SMS', 'TW'];
-      for (const source of sources) {
-        const { Items } = await connection.query({
-          TableName: 'poll-voters',
-          IndexName: 'pollId-index',
-          KeyConditionExpression: 'pollId = :pollId AND #source = :source',
-          ExpressionAttributeNames: {
-            '#source': 'source'
-          },
-          ExpressionAttributeValues: {
-            ':pollId': poll.pollId,
-            ':source': source
-          }
-        }).promise();
+    const pollIds = userPolls.map((p) => p.pollId);
+    const queries = pollIds.map((pollId) =>
+      connection.query({
+        TableName: 'poll-voters',
+        IndexName: 'pollId-index',
+        KeyConditionExpression: 'pollId = :pollId',
+        ExpressionAttributeValues: {
+          ':pollId': pollId,
+        },
+      }).promise()
+    );
 
-        // TODO: Filter in memory by now. Need to filter in ddb but not working
-        const filteredItems = Items.filter((item) => {
-          const voteDate = new Date(item.dateTime);
-          return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
-        });
-        console.log(`Found ${filteredItems.length} ${source} votes for poll ${poll.pollId}`);
-        totalCount += filteredItems.length;
-      }
-    }
+    const results = await Promise.all(queries);
+    const allItems = results.flatMap(result => result.Items);
+
+    // 2. Count votes for all user's polls in current period
+    // TODO: Filter in memory by now. Need to filter in ddb but not working
+    const filteredItems = allItems.filter((item) => {
+      const voteDate = new Date(item.dateTime);
+      return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
+    });
+
+    let totalCount = 0;
+    totalCount += filteredItems.length;
 
     console.log('Total votes this period:', totalCount);
     return totalCount;
