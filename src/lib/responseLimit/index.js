@@ -190,14 +190,6 @@ export const getMonthlyResponseCount = async (userId) => {
       23, 59, 59, 999
     ));
 
-    console.log('Billing period:', {
-      planStartDate: planStartDate.toISOString(),
-      today: today.toISOString(),
-      monthsIntoPlan: monthsDiff,
-      periodStart: currentPeriodStart.toISOString(),
-      periodEnd: currentPeriodEnd.toISOString()
-    });
-
     const pollIds = userPolls.map((p) => p.pollId);
     const queries = pollIds.map((pollId) =>
       connection.query({
@@ -223,7 +215,6 @@ export const getMonthlyResponseCount = async (userId) => {
     let totalCount = 0;
     totalCount += filteredItems.length;
 
-    console.log('Total votes this period:', totalCount);
     return totalCount;
   } catch (e) {
     console.error('Error getting monthly count:', e);
