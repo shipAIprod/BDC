@@ -661,7 +661,11 @@ export const saveUserInfo = async (req, res, next) => {
     const {
       userId
     } = req.data;
-    await userInfoDDBLib.add(req.data);
+    await userInfoDDBLib.add({
+      ...req.data,
+      planActivatingDate: new Date().toISOString(),
+      planLengthName: 'month'
+    });
     next();
   } catch (e) {
     next(e);
