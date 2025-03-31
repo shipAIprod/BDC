@@ -294,8 +294,7 @@ export default {
       permissions,
       captchaEnabled,
       gamificationLinks,
-      revision,
-      planLimits
+      revision
     }) {
       state.templateName = templateName;
       state.staticContentLink = staticContentLink;
@@ -318,7 +317,6 @@ export default {
       state.permissions = permissions;
       state.captchaEnabled = captchaEnabled;
       state.gamificationLinks = gamificationLinks;
-      state.planLimits = planLimits;
 
       const userToken = new UserToken();
       if (revision !== userToken.getRevision(lastWebPollId)) {

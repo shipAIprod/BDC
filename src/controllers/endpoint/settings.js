@@ -3,9 +3,6 @@ import User from '../../models/user';
 import * as pollLib from '../../lib/poll';
 import * as userLib from '../../lib/users';
 import * as userInfoLib from '../../lib/userInfo';
-import * as responseLimitLib from '../../lib/responseLimit';
-import * as planLib from '../../lib/plans/index';
-import { getMonthlyLimit } from '../../api/responseLimit';
 
 function getGamificationSetting(settings) {
   let response = {
@@ -42,15 +39,6 @@ export const getByAccountName = async (req, res, next) => {
     };
     if ((user || {}).dataValues) {
       gamingAuthMethods = await userInfoLib.get(user.dataValues.userId);
-      const plan = await planLib.getByUserId(user.dataValues.userId);
-      const { planLimit } = await responseLimitLib.getPlanInfo(user.dataValues.userId);
-      const planLimitCalculated = plan.plan_length.name === 'year' ? getMonthlyLimit(planLimit) : planLimit;
-      const responseCount = await responseLimitLib.getMonthlyResponseCount(user.dataValues.userId);
-      req.planLimits = {
-        planLimit: planLimitCalculated,
-        responseCount,
-        planLimitReached: responseCount >= planLimitCalculated
-      };
     }
     req.authenticationMethods = gamingAuthMethods;
     next();

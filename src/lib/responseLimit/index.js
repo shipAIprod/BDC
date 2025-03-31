@@ -1,5 +1,6 @@
 import Sequelize from 'sequelize';
 import { getCountryCallingCode } from 'libphonenumber-js';
+import { Op } from 'sequelize';
 
 import connection from '../../modules/DDBConnection';
 import database from '../database';
@@ -130,6 +131,128 @@ export const insertResponseLimitsForExistingUsers = async () => {
   }
 };
 
+export const migrateUserPlanData = async () => {
+  try {
+    // Initialize array to hold all users
+    let dynamoUsers = [];
+    let lastEvaluatedKey = null;
+
+    // Scan with pagination
+    do {
+      const params = {
+        TableName: 'user-info',
+      };
+
+      // Add ExclusiveStartKey if we have a lastEvaluatedKey
+      if (lastEvaluatedKey) {
+        console.log('lastEvaluatedKey', lastEvaluatedKey);
+        params.ExclusiveStartKey = lastEvaluatedKey;
+      }
+
+      const result = await connection.scan(params).promise();
+      dynamoUsers = dynamoUsers.concat(result.Items);
+      lastEvaluatedKey = result.LastEvaluatedKey;
+
+      console.log(`Fetched batch of ${result.Items.length} users. Total so far: ${dynamoUsers.length}`);
+    } while (lastEvaluatedKey);
+
+    if (!dynamoUsers || !dynamoUsers.length) {
+      console.log('No users found in DynamoDB');
+      return;
+    }
+
+    // Add more detailed logging
+    console.log('Sample of userIds found:', dynamoUsers.slice(0, 5).map(u => u.userId));
+    console.log('First dynamo user full data:', JSON.stringify(dynamoUsers[0], null, 2));
+    console.log('Total users found:', dynamoUsers.length);
+
+    // Debug userId types
+    console.log('Type of first userId:', typeof dynamoUsers[0].userId);
+    console.log('Sample of first 5 userIds with their types:',
+      dynamoUsers.slice(0, 5).map(u => ({
+        userId: u.userId,
+        type: typeof u.userId,
+        value: +u.userId
+      }))
+    );
+
+    // Check if user 3149 exists in the full list
+    const exists = dynamoUsers.some(u => +u.userId === 3149);
+    console.log('Does user 3149 exist in full list?', exists);
+    if (exists) {
+      console.log('Full data for user 3149:', JSON.stringify(dynamoUsers.find(u => +u.userId === 3149), null, 2));
+    }
+
+    const filteredDynamoUsers = dynamoUsers.filter((u) =>
+      +u.userId === 3149
+    );
+    const userIds = filteredDynamoUsers.map((u) => u.userId);
+
+    // Get corresponding MySQL data
+    const mysqlData = await database.query(
+      `SELECT u.userId, u.email, pl.name as plan_length_name, us.activatingDate as activating_date
+       FROM auth_user as u
+       INNER JOIN plans p ON u.planId = p.id
+       INNER JOIN plan_lengths pl ON p.lengthId = pl.id
+       LEFT JOIN user_settings us ON u.userId = us.userId
+       WHERE u.userId IN (:userIds)`,
+      {
+        replacements: { userIds },
+        type: Sequelize.QueryTypes.SELECT
+      }
+    );
+
+    console.log('First MySQL user data:', JSON.stringify(mysqlData[0], null, 2));
+
+    // Update DynamoDB records in batches
+    const batchSize = 25;
+    for (let i = 0; i < dynamoUsers.length; i += batchSize) {
+      const batch = dynamoUsers.slice(i, i + batchSize);
+      const updates = batch.map((user) => {
+        const mysqlUser = mysqlData.find((m) => m.userId === user.userId);
+        if (!mysqlUser) return null;
+
+        // Format the date or use current date as fallback
+        const activatingDate = mysqlUser.activating_date
+          ? new Date(mysqlUser.activating_date).toISOString()
+          : new Date().toISOString();
+
+        console.log('Updating user:', {
+          userId: user.userId,
+          planLengthName: mysqlUser.plan_length_name,
+          activatingDate,
+          rawActivatingDate: mysqlUser.activating_date
+        });
+
+        const params = {
+          TableName: 'user-info',
+          Key: { userId: user.userId },
+          UpdateExpression: 'set planLengthName = :pln, planActivatingDate = :ad',
+          ExpressionAttributeValues: {
+            ':pln': mysqlUser.plan_length_name || 'monthly',
+            ':ad': activatingDate
+          },
+          ReturnValues: 'NONE'
+        };
+
+        return connection.update(params).promise();
+      }).filter(Boolean);
+
+      await Promise.all(updates);
+      console.log(`Processed batch ${i/batchSize + 1}`);
+    }
+
+    console.log('Migration completed successfully');
+  } catch (err) {
+    console.error('Migration failed:', err);
+    throw new BallotError({
+      message: err,
+      id: 'MIGRATE_USER_PLAN_DATA',
+      statusCode: 500
+    });
+  }
+};
+
 /**
  * Gets the number of responses received in the current billing period.
  * If plan started on Jan 10th:
@@ -141,6 +264,7 @@ export const insertResponseLimitsForExistingUsers = async () => {
  */
 export const getMonthlyResponseCount = async (userId) => {
   try {
+    // TODO: verify if this is the only table we have to fetch polls from
     // 1. First get all polls created by this user
     const { Items: userPolls } = await connection.query({
       TableName: 'web-poll',
@@ -162,9 +286,13 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
+    console.log('userSettings.activatingDate', userSettings.activatingDate);
+
     // Calculate current billing period
     const planStartDate = new Date(userSettings.activatingDate);
+    console.log('planStartDate', planStartDate);
     const today = new Date();
+    console.log('today', today);
 
     // Calculate how many months have passed since plan start
     const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
@@ -203,7 +331,7 @@ export const getMonthlyResponseCount = async (userId) => {
     );
 
     const results = await Promise.all(queries);
-    const allItems = results.flatMap(result => result.Items);
+    const allItems = results.flatMap((result) => result.Items);
 
     // 2. Count votes for all user's polls in current period
     // TODO: Filter in memory by now. Need to filter in ddb but not working

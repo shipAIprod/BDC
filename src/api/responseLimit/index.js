@@ -10,7 +10,16 @@ export const insertResponseLimitsForExistingUsers = async (req, res, next) => {
   }
 };
 
-export const getMonthlyLimit = (planLimit) => {
+export const migrateUserPlanData = async (req, res, next) => {
+  try {
+    await responseLimitLib.migrateUserPlanData();
+    res.send({ message: 'successfully migrated' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const getMonthlyLimit = (planLimit) => {
   // Check if this plan includes the bonus by checking remainder
   const freeTrialResponses = 150;
   const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;
