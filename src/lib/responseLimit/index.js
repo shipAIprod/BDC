@@ -161,32 +161,9 @@ export const migrateUserPlanData = async () => {
       return;
     }
 
-    // Add more detailed logging
-    console.log('Sample of userIds found:', dynamoUsers.slice(0, 5).map(u => u.userId));
-    console.log('First dynamo user full data:', JSON.stringify(dynamoUsers[0], null, 2));
     console.log('Total users found:', dynamoUsers.length);
 
-    // Debug userId types
-    console.log('Type of first userId:', typeof dynamoUsers[0].userId);
-    console.log('Sample of first 5 userIds with their types:',
-      dynamoUsers.slice(0, 5).map(u => ({
-        userId: u.userId,
-        type: typeof u.userId,
-        value: +u.userId
-      }))
-    );
-
-    // Check if user 3317 exists in the full list
-    const exists = dynamoUsers.some(u => +u.userId === 3317);
-    console.log('Does user 3317 exist in full list?', exists);
-    if (exists) {
-      console.log('Full data for user 3317:', JSON.stringify(dynamoUsers.find(u => +u.userId === 3317), null, 2));
-    }
-
-    const filteredDynamoUsers = dynamoUsers.filter((u) =>
-      +u.userId === 3317
-    );
-    const userIds = filteredDynamoUsers.map((u) => u.userId);
+    const userIds = dynamoUsers.map((u) => u.userId);
 
     // Get corresponding MySQL data
     const mysqlData = await database.query(
@@ -202,15 +179,16 @@ export const migrateUserPlanData = async () => {
       }
     );
 
-    console.log('First MySQL user data:', JSON.stringify(mysqlData[0], null, 2));
-
     // Update DynamoDB records in batches
     const batchSize = 25;
     for (let i = 0; i < dynamoUsers.length; i += batchSize) {
       const batch = dynamoUsers.slice(i, i + batchSize);
       const updates = batch.map((user) => {
         const mysqlUser = mysqlData.find((m) => m.userId === user.userId);
-        if (!mysqlUser) return null;
+        if (!mysqlUser) {
+          console.log('No MySQL user found for user:', user.userId);
+          return null;
+        }
 
         // Format the date or use current date as fallback
         const activatingDate = mysqlUser.activating_date
@@ -286,13 +264,9 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    console.log('userSettings.activatingDate', userSettings.activatingDate);
-
     // Calculate current billing period
     const planStartDate = new Date(userSettings.activatingDate);
-    console.log('planStartDate', planStartDate);
     const today = new Date();
-    console.log('today', today);
 
     // Calculate how many months have passed since plan start
     const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
