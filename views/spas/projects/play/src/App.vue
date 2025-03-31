@@ -24,9 +24,6 @@
       <div v-if="voteLimitReached" class="vote-limit-reached">
         You have already voted!
       </div>
-      <div v-if="planLimits.planLimitReached" class="vote-limit-reached">
-        Poll unavailable, please try again later.
-      </div>
       <transition name="block-1">
         <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
@@ -37,7 +34,7 @@
         <Question v-if="loaded" />
       </transition>
       <Options
-        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading && !planLimits.planLimitReached"
+        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
@@ -165,8 +162,7 @@ export default {
       'pollGroupId',
       'componentsLoaded',
       'votingComplete',
-      'WEBShowCorrectOption',
-      'planLimits'
+      'WEBShowCorrectOption'
     ]),
     ...mapState('pollGroup', [
       'brandingName',
