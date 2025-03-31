@@ -185,7 +185,10 @@ export const migrateUserPlanData = async () => {
       const batch = dynamoUsers.slice(i, i + batchSize);
       const updates = batch.map((user) => {
         const mysqlUser = mysqlData.find((m) => m.userId === user.userId);
-        if (!mysqlUser) return null;
+        if (!mysqlUser) {
+          console.log('No MySQL user found for user:', user.userId);
+          return null;
+        }
 
         // Format the date or use current date as fallback
         const activatingDate = mysqlUser.activating_date
