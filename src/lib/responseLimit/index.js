@@ -176,15 +176,15 @@ export const migrateUserPlanData = async () => {
       }))
     );
 
-    // Check if user 3149 exists in the full list
-    const exists = dynamoUsers.some(u => +u.userId === 3149);
-    console.log('Does user 3149 exist in full list?', exists);
+    // Check if user 3317 exists in the full list
+    const exists = dynamoUsers.some(u => +u.userId === 3317);
+    console.log('Does user 3317 exist in full list?', exists);
     if (exists) {
-      console.log('Full data for user 3149:', JSON.stringify(dynamoUsers.find(u => +u.userId === 3149), null, 2));
+      console.log('Full data for user 3317:', JSON.stringify(dynamoUsers.find(u => +u.userId === 3317), null, 2));
     }
 
     const filteredDynamoUsers = dynamoUsers.filter((u) =>
-      +u.userId === 3149
+      +u.userId === 3317
     );
     const userIds = filteredDynamoUsers.map((u) => u.userId);
 
