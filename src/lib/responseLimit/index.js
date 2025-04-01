@@ -131,41 +131,45 @@ export const insertResponseLimitsForExistingUsers = async () => {
   }
 };
 
-export const migrateUserPlanData = async () => {
+export const migrateUserPlanData = async (startKey = null) => {
   try {
-    // Initialize array to hold all users
-    let dynamoUsers = [];
-    let lastEvaluatedKey = null;
+    // Scan parameters with batch size limit
+    const params = {
+      TableName: 'user-info',
+      Limit: 5000
+    };
 
-    // Scan with pagination
-    do {
-      const params = {
-        TableName: 'user-info',
-      };
-
-      // Add ExclusiveStartKey if we have a lastEvaluatedKey
-      if (lastEvaluatedKey) {
-        console.log('lastEvaluatedKey', lastEvaluatedKey);
-        params.ExclusiveStartKey = lastEvaluatedKey;
+    // Add start key if provided
+    if (startKey) {
+      try {
+        params.ExclusiveStartKey = typeof startKey === 'string' ?
+          JSON.parse(startKey) : startKey;
+      } catch (e) {
+        console.error('Error parsing startKey:', e);
+        throw new BallotError({
+          message: 'Invalid lastKey format',
+          id: 'INVALID_LAST_KEY',
+          statusCode: 400
+        });
       }
-
-      const result = await connection.scan(params).promise();
-      dynamoUsers = dynamoUsers.concat(result.Items);
-      lastEvaluatedKey = result.LastEvaluatedKey;
-
-      console.log(`Fetched batch of ${result.Items.length} users. Total so far: ${dynamoUsers.length}`);
-    } while (lastEvaluatedKey);
-
-    if (!dynamoUsers || !dynamoUsers.length) {
-      console.log('No users found in DynamoDB');
-      return;
     }
 
-    console.log('Total users found:', dynamoUsers.length);
+    // Get batch of users
+    const result = await connection.scan(params).promise();
+    const dynamoUsers = result.Items || [];
 
+    if (!dynamoUsers.length) {
+      return {
+        message: 'No more users to process',
+        lastEvaluatedKey: null,
+        done: true
+      };
+    }
+
+    console.log(`Processing batch of ${dynamoUsers.length} users`);
     const userIds = dynamoUsers.map((u) => u.userId);
 
-    // Get corresponding MySQL data
+    // Get MySQL data for current batch
     const mysqlData = await database.query(
       `SELECT u.userId, u.email, pl.name as plan_length_name, us.activatingDate as activating_date
        FROM auth_user as u
@@ -179,7 +183,7 @@ export const migrateUserPlanData = async () => {
       }
     );
 
-    // Update DynamoDB records in batches
+    // Process current batch
     const batchSize = 25;
     for (let i = 0; i < dynamoUsers.length; i += batchSize) {
       const batch = dynamoUsers.slice(i, i + batchSize);
@@ -217,12 +221,17 @@ export const migrateUserPlanData = async () => {
       }).filter(Boolean);
 
       await Promise.all(updates);
-      console.log(`Processed batch ${i/batchSize + 1}`);
+      console.log(`Processed sub-batch ${Math.floor(i/batchSize) + 1}`);
     }
 
-    console.log('Migration completed successfully');
+    return {
+      message: 'Batch processed successfully',
+      lastEvaluatedKey: result.LastEvaluatedKey || null,
+      done: !result.LastEvaluatedKey
+    };
+
   } catch (err) {
-    console.error('Migration failed:', err);
+    console.error('Migration batch failed:', err);
     throw new BallotError({
       message: err,
       id: 'MIGRATE_USER_PLAN_DATA',
