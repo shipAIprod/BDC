@@ -40,6 +40,7 @@ export const getAll = [
         label: item.poll_questions[0].question,
         id: item.id,
         dateModified: item.updatedAt,
+        position: item.position,
         type: 'poll',
         data: item,
       }));
@@ -65,12 +66,14 @@ export const getAll = [
         });
       }
 
-      // Step 4: Order by dateModified
-      result = result.sort((a, b) => (
-        order === 'des'
-          ? new Date(b.dateModified) - new Date(a.dateModified)
-          : new Date(a.dateModified) - new Date(b.dateModified)
-      ));
+      // Step 4: Order by
+      if (!filters.includes('Live')){
+        result = result.sort((a, b) => (
+          order === 'des'
+            ? new Date(b.dateModified) - new Date(a.dateModified)
+            : new Date(a.dateModified) - new Date(b.dateModified)
+        ));
+      }      
 
       // Step 5: Apply pagination on the filtered and sorted result
       const startIndex = (pageNumber - 1) * limit;

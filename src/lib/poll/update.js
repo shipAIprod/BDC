@@ -69,7 +69,10 @@ export const pollPositions = async (userId) => {
     }, {
       where: {
         userId,
-        isDeleted: false
+        isDeleted: false,
+        position: {
+          [sequelize.Op.ne]: null
+        }
       },
     });
   } catch (err) {
@@ -277,6 +280,12 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         userId,
         position: positionQuery
       },
+      include: [{
+        model: PollSettings,
+        where: {
+          product: 'engage'
+        }
+    }]
     });
 
     await Poll.update({
@@ -286,6 +295,12 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         userId,
         id: pollId
       },
+      include: [{
+        model: PollSettings,
+        where: {
+          product: 'engage'
+        }
+    }]
     });
   } catch (err) {
     throw new BallotError({ id: 'POLL_POSITION', message: err });

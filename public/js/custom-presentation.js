@@ -25,6 +25,7 @@ $(document).ready(function($) {
       headers: {"Authorization": 'bearer ' + token},
       success: function(response) {
         $('.presentation').removeClass('limit-reached approaching-limit');
+        // info: verifying plan limit to show limit reached badge
         if (response.planLimit <= response.responseCount) {
           $('.presentation-head').remove();
           $('.plan-limit-reached').show();

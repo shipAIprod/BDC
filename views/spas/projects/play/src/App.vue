@@ -427,7 +427,7 @@ export default {
           text: e.message.replace(`${e.name}:`, ''),
           duration: 5000
         });
-        this.switchView('signup');  
+        this.switchView('signup');
       }
     },
     async checkAuthentication(isAuthenticated) {
@@ -545,6 +545,8 @@ export default {
       window.addEventListener('hashchange', async () => {
         this.loadHashSettings();
       });
+
+      this.getQueryToken();
 
       const path = window.location.pathname.replace('/play', '/');
       let [, view, identifier, , pollGroupId] = path.split('/');

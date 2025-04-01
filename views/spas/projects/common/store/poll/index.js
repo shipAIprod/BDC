@@ -773,7 +773,7 @@ export default {
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
                 timestamp: new Date().getTime(),
-                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})            
+                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               }
             }) :
             await axios.get(`${state.pollSettingsLink}?id=${state.pollId}`, {
@@ -923,7 +923,7 @@ export default {
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
       console.log('vote!')
-      // dispatch('completeVoting');
+      dispatch('completeVoting');
       const options = getters.selectedOptions;
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
 
@@ -940,7 +940,6 @@ export default {
           // @todo: Future, combine these two hits
           await axios.post(state.templateLinks.submitVote, data);
           await registerVote(data);
-          dispatch('completeVoting');
         }
       } catch (e) {
         Sentry.captureException(e);

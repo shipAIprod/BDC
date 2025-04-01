@@ -112,6 +112,7 @@ export const getPPTTemplateModel = () => ({
   }`,
   authFacebookInit: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/facebook/init`,
   authGoogleInit: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/google/init`,
+  authMicrosoftInit: `${process.env.SERVER_ORIGIN}${basePath}api/v1/auth/microsoft/init`,
   socialToken: `${basePath}api/v1/auth/social/token`,
   forgotPassword: `${basePath}api/v1/password/forgot`,
   authCheck: `${basePath}api/v1/users/me`,
