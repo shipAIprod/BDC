@@ -14,6 +14,7 @@ export const migrateUserPlanData = async (req, res, next) => {
   try {
     let startKey = req.query.lastKey || null;
 
+    // If lastKey is provided, ensure it's properly encoded
     if (startKey) {
       try {
         startKey = decodeURIComponent(startKey);
@@ -30,6 +31,7 @@ export const migrateUserPlanData = async (req, res, next) => {
 
     res.json({
       message: result.message,
+      // Encode the lastKey for URL safety
       lastKey: result.lastEvaluatedKey ?
         encodeURIComponent(JSON.stringify(result.lastEvaluatedKey)) :
         null,
