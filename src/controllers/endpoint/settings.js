@@ -26,8 +26,13 @@ export const getByAccountName = async (req, res, next) => {
       user = await userLib.getUserByAccountNameAsync(req.accountName);
     } else if (req.playState === 'static') {
       const poll = await pollLib.get.byId(req.pollId);
-      user = await userLib.getOne(poll.userId);
-      req.accountName = user.dataValues.accountName;
+      console.log('poll', poll);
+      if (poll && poll.userId) {
+        user = await userLib.getOne(poll.userId);
+        req.accountName = user.dataValues.accountName;
+      } else {
+        console.log(`Poll not found for pollId: ${req.pollId}`);
+      }
     }
     req.user = (user || {}).dataValues;
     let gamingAuthMethods = {
