@@ -276,7 +276,6 @@ export const getMonthlyResponseCount = async (userId) => {
     // Calculate current billing period
     const planStartDate = new Date(userSettings.activatingDate);
     const today = new Date();
-    today.setMonth(today.getMonth() + 1);
 
     // Calculate how many months have passed since plan start
     const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
