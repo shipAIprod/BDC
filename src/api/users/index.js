@@ -177,7 +177,7 @@ export const verifyUser = async (req, res, next) => {
       });
     } else {
       await User.update({ verified: true }, { where: { email: decoded.email } });
-      const verifyURL = (`${process.env.NODE_ENV} === 'local'` ? 
+      const verifyURL = (`${process.env.NODE_ENV}` === 'local' ? 
         `${process.env.FRONTEND_ORIGIN}` : `${process.env.SERVER_ORIGIN}`) + 'auth/verifySuccess';
       return res.redirect(verifyURL);
     }
