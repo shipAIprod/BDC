@@ -759,6 +759,7 @@ export const toJSON = (plan) => {
     ...plan,
     isFree: isFree(plan),
     tierName: (plan.plan_tier && plan.plan_tier.name) || null,
+    displayName: (plan.plan_tier && plan.plan_tier.displayName) || null,
     isEnterprise: isEnterprise(plan.id)
   };
   delete copy.auth_users;
