@@ -285,7 +285,7 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         where: {
           product: 'engage'
         }
-    }]
+      }]
     });
 
     await Poll.update({
