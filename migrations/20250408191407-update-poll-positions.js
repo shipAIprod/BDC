@@ -7,31 +7,29 @@ module.exports = {
       type: Sequelize.INTEGER,
       allowNull: true,
     });
+
     await queryInterface.sequelize.query(`
-      UPDATE polls AS P
-      JOIN poll_settings AS PS ON P.id = PS.pollId
-      SET P.position = NULL
-      WHERE PS.product = 'pollGroup';
+      UPDATE polls SET position = NULL;
     `);
 
+    // Update only engage polls with sequential positions
     await queryInterface.sequelize.query(`
       UPDATE polls AS main
       JOIN (
         SELECT
-          id,
-          userId,
-          @row_number := CASE
-            WHEN @current_user = userId THEN @row_number + 1
-            ELSE 1
-          END AS position,
-          @current_user := userId
-        FROM polls
-        JOIN (SELECT @row_number := 0, @current_user := null) AS vars
-        WHERE position IS NOT NULL
-        ORDER BY userId, updatedAt DESC, id DESC
-      ) AS ordered ON main.id = ordered.id AND main.userId = ordered.userId
-      SET main.position = ordered.position
-      WHERE main.position IS NOT NULL;
+          t.*,
+          @rn := IF(@curr_user = t.userId, @rn + 1, 1) AS new_position,
+          @curr_user := t.userId
+        FROM (
+          SELECT P.id, P.userId
+          FROM polls P
+          JOIN poll_settings PS ON P.id = PS.pollId
+          WHERE PS.product = 'engage'
+          ORDER BY P.userId, P.updatedAt DESC, P.id DESC
+        ) t
+        CROSS JOIN (SELECT @rn := 0, @curr_user := NULL) vars
+      ) AS ordered ON main.id = ordered.id
+      SET main.position = ordered.new_position;
     `);
   },
 
