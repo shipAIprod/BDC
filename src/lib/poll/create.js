@@ -3,7 +3,7 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
-import controls from '../../controllers/gamification';
+import sequelize, { Op } from 'sequelize';
 
 export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
 
@@ -15,9 +15,26 @@ export const poll = async (userId, data) => {
         isActive: data.isActive,
         isDeleted: false,
         type: data.type,
-        position: data.product === 'PollGroup' ? null : 1
+        position: data.product === 'PollGroup' ? null : 0
       })
       .save();
+
+    await Poll.update({
+      position: sequelize.literal('position + 1')
+    }, {
+      where: {
+        userId,
+        position: {
+          [Op.ne]: null
+        }
+      },
+      include: [{
+        model: PollSetting,
+        where: {
+          product: 'engage'
+        }
+      }]
+    });
 
     return pollData.dataValues.id;
   } catch (err) {
