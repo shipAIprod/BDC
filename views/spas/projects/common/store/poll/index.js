@@ -609,17 +609,10 @@ export default {
     },
     getAccountParameters({ commit, dispatch }) {
       const path = window.location.pathname.replace('/play', '/');
-
-      console.log('store.poll: path', path);
-
-      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
-
-      console.log('store.poll: templatePathBase', templatePathBase);
-
+      const templatePathBase = '/';
       const [, identifier, , pollGroupId] = path.replace(templatePathBase, '').split('/');
 
-      console.log('store.poll: identifier', identifier);
-      console.log('store.poll: pollGroupId', pollGroupId);
+      // info: identifier is the accountName or pollId
       if (identifier) {
         isNaN(+identifier) ? commit('setAccountName', identifier) : commit('setPollId', identifier);
       }
@@ -759,32 +752,42 @@ export default {
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
         } else {
-          console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
-          const response = rootGetters['pollGroup/pollGroupModeActive'] ?
-            await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
+          let url = `${state.pollSettingsLink}`
+          url = url.includes('?') ? `${url}&id=${state.pollId}` : `${url}?id=${state.pollId}`;
+          let response;
+          if (rootGetters['pollGroup/pollGroupModeActive']) {
+            console.log('rootGetters[pollGroup/pollGroupModeActive]');
+            response = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
               headers: {
                 Authorization: rootState.voter.authorizationToken
               },
               params: {
                 timestamp: new Date().getTime()
               }
-            }) :
-            utils.embedCode() ?
-            await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
+            });
+          } else if (utils.embedCode()) {
+            response = await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
               params: {
                 timestamp: new Date().getTime(),
                 ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               }
-            }) :
-            await axios.get(`${state.pollSettingsLink}?id=${state.pollId}`, {
+            })
+          } else {
+            const headers = {};
+            const token = state.viewType === 'presentation' ? utils.token() : null;
+            if (token) {
+              headers.Authorization = `Bearer ${token}`;
+            }
+            response = await axios.get(url, {
               params: {
                 timestamp: new Date().getTime(),
                 ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               },
-              headers: {
-                Authorization: state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
-              }
+              headers
+            }).catch((err) => {
+              console.log('err', err);
             });
+          }
 
           const {
             pollInfo,
@@ -805,12 +808,14 @@ export default {
           } else if (state.group === 'bbl') {
             pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
+
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
           if (voteExists) {
             commit('setVoteExists', voteExists);
           }
+
         }
       } catch (e) {
         console.error(e);
@@ -938,10 +943,15 @@ export default {
             recaptchaToken
           };
           // @todo: Future, combine these two hits
-          await axios.post(state.templateLinks.submitVote, data);
+          await axios.post(state.templateLinks.submitVote, data, {
+            headers: {
+              'Content-Type': 'application/json',
+            }
+          });
           await registerVote(data);
         }
       } catch (e) {
+        console.log('e', e);
         Sentry.captureException(e);
       }
     },
@@ -1102,7 +1112,6 @@ export default {
     },
     async initPoll({ state, commit, dispatch }, pollId) {
       try {
-        console.log('pollId', pollId);
         pollId && commit('setPollId', pollId);
         dispatch('getGroup');
         dispatch('loadFont', {
