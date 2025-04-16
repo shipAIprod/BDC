@@ -130,7 +130,9 @@ export const pollSettings = async (pollId, data, userId) => {
       FB,
       WEB = {},
       whitelistId,
-      authenticationMethods
+      authenticationMethods,
+      optInText,
+      isOptInEnabled
     } = data;
 
     const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
@@ -193,7 +195,9 @@ export const pollSettings = async (pollId, data, userId) => {
       authenticationPasswordFree: (authenticationMethods || {}).passwordFree,
       authenticationFacebook: (authenticationMethods || {}).facebook,
       authenticationGoogle: (authenticationMethods || {}).google,
-      authenticationMicrosoft: (authenticationMethods || {}).microsoft
+      authenticationMicrosoft: (authenticationMethods || {}).microsoft,
+      optInText,
+      isOptInEnabled
     }, { where: { pollId } });
     return pollSettings;
   } catch (err) {

@@ -811,6 +811,7 @@ export default {
           if (voteExists) {
             commit('setVoteExists', voteExists);
           }
+          return [pollInfo.poll_setting.isOptInEnabled, pollInfo.poll_setting.optInText];
         }
       } catch (e) {
         console.error(e);
