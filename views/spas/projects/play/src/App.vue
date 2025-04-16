@@ -249,7 +249,6 @@ export default {
       }
     },
     pollId(newPollId) {
-      console.log(`Old:${this.oldPollId} New:${newPollId}`)
       this.setComponentsLoaded(false);
       if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({

@@ -97,10 +97,6 @@ export default {
       }
 
       const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations', 'unauthorized'];
-
-      console.log(`setView`, name);
-      console.log(`setView isPossible`, POSSIBLE_VIEWS.includes(name));
-
       state.previousView = state.view;
       !state.isPreviev && (state.view = name);
     },
@@ -259,9 +255,9 @@ export default {
     }) {
       const path = window.location.pathname.replace('/play', '/');
       let [, view, identifier, , pollGroupId] = path.split('/');
-  
+
       commit('setAccountName', identifier);
-  
+
       if (pollGroupId) {
         commit('poll/setPollGroupId', pollGroupId, { root: true });
       }
@@ -501,7 +497,6 @@ export default {
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {
       try {
-        console.trace('getGameSettings');
         const {
           data: {
             gamingPollGroups,
@@ -674,7 +669,6 @@ export default {
         period,
         startTime
       } = state.hashSettings;
-      console.log('loadHashSettings', view);
       view && view !== state.view && commit('setView', view);
       timer && commit('setTimer', period);
       timer && commit('setPeriod', period);
