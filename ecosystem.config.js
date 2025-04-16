@@ -34,7 +34,6 @@ module.exports = {
       AWS_SECRET: 'ncwYSobcOY8H67CcyCWlpmYXf4+zCYMcdlrh+/dh',
       AWS_API_GW_ACCESS_KEY: 'AKIA42ZIM2YXFJ25CC5B',
       AWS_API_GW_ACCESS_SECRET: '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',
-      // AWS_API_GW_CTRL_API_URL: 'https://votel.digitaljoy.media',
       AWS_API_GW_CTRL_API_URL: 'http://localhost:3000/local',
       AUTH_API_URL: 'https://authl.digitaljoy.media',
       SERVERLESS_REGION: 'us-west-1',
