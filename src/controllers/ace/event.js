@@ -6,7 +6,7 @@ import { reserveAccount, resetAccountVotes, activatePoll, stopPoll } from './act
 
 const resourceType = '/ACEPoll';
 
-const getAccount = async () => {
+export const getAccount = async () => {
   let transaction;
   try {
     const rooms = await clients.getRooms('/ACEPoll');
@@ -85,4 +85,4 @@ const subscriptionSetup = (socket) => {
 export default {
   reserveAccount,
   subscriptionSetup
-}
+};
