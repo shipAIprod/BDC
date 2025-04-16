@@ -752,11 +752,11 @@ export default {
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
         } else {
-          let url = `${state.pollSettingsLink}`
-          url = url.includes('?') ? `${url}&id=${state.pollId}` : `${url}?id=${state.pollId}`;
+          let pollSettingsUrl = `${state.pollSettingsLink}`
+          pollSettingsUrl = pollSettingsUrl.includes('?') ? `${pollSettingsUrl}&id=${state.pollId}` : `${pollSettingsUrl}?id=${state.pollId}`;
+
           let response;
           if (rootGetters['pollGroup/pollGroupModeActive']) {
-            console.log('rootGetters[pollGroup/pollGroupModeActive]');
             response = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
               headers: {
                 Authorization: rootState.voter.authorizationToken
@@ -764,21 +764,25 @@ export default {
               params: {
                 timestamp: new Date().getTime()
               }
+            }).catch((err) => {
+              console.log('err', err);
             });
           } else if (utils.embedCode()) {
-            response = await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
+            response = await axios.get(`${pollSettingsUrl}&eId=${utils.embedCode()}`, {
               params: {
                 timestamp: new Date().getTime(),
                 ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               }
-            })
+            }).catch((err) => {
+              console.log('err', err);
+            });
           } else {
             const headers = {};
             const token = state.viewType === 'presentation' ? utils.token() : null;
             if (token) {
               headers.Authorization = `Bearer ${token}`;
             }
-            response = await axios.get(url, {
+            response = await axios.get(pollSettingsUrl, {
               params: {
                 timestamp: new Date().getTime(),
                 ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
