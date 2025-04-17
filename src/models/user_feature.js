@@ -1,10 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user';
-import Feature from './feature';
-import UserFeatureProperties from './user_features_properties';
 
-let UserFeature = database.define('user_feature', {
+const UserFeature = database.define('user_feature', {
   id: {
     type: Sequelize.INTEGER,
     primaryKey: true,
@@ -30,15 +27,5 @@ let UserFeature = database.define('user_feature', {
 }, {
   timestamps: false
 });
-
-User.belongsToMany(Feature, {
-  through: UserFeature,
-  foreignKey: 'userId',
-  otherKey: 'featureId'
-});
-
-Feature.hasMany(UserFeature, { foreignKey: 'featureId' });
-UserFeature.hasMany(UserFeatureProperties, { foreignKey: 'userFeatureId' });
-
 
 export default UserFeature;

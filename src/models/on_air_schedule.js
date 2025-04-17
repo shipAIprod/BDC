@@ -1,6 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Template from './template';
 
 let OnAirSchedule = database.define('on_air_schedule', {
   id: {
@@ -19,11 +18,6 @@ let OnAirSchedule = database.define('on_air_schedule', {
   showingDateTime: Sequelize.DATE
 }, {
   timestamps: true
-});
-
-OnAirSchedule.belongsTo(Template, {
-  foreignKey: 'templateId',
-  targetKey: 'templateId'
 });
 
 export default OnAirSchedule;

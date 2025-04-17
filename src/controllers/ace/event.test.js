@@ -3,7 +3,7 @@ import { expect, sandbox } from '../../../test/setup';
 import clients from '../../api/event/clients';
 import * as actions from './actions';
 import sequelize from '../../../src/lib/database';
-import { getAccount } from './event';  // Import getAccount directly
+import { getAccount } from './event';
 
 describe('ACE Event Controller', () => {
   beforeEach(() => {

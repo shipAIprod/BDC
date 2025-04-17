@@ -1,9 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Plan from './plan';
-import Limit from './limit';
 
-let PlanLimit = database.define('plan_limit', {
+const PlanLimit = database.define('plan_limit', {
   planId: {
     type: Sequelize.INTEGER,
     allowNull: false
@@ -17,8 +15,5 @@ let PlanLimit = database.define('plan_limit', {
     allowNull: false
   }
 });
-
-Plan.hasMany(PlanLimit, {foreignKey: 'planId'});
-PlanLimit.belongsTo(Limit, {foreignKey: 'limitId'});
 
 export default PlanLimit;

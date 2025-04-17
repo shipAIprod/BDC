@@ -1,8 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user';
 
-let Poll = database.define('poll', {
+const Poll = database.define('poll', {
   userId: Sequelize.INTEGER,
   isActive: Sequelize.BOOLEAN,
   stopDate: Sequelize.DATE,
@@ -21,7 +20,5 @@ Poll.beforeUpdate((poll, options) => {
       poll.updatedAt = poll._previousDataValues.updatedAt;
   }
 });
-
-User.hasMany(Poll, {foreignKey: 'userId'});
 
 export default Poll;

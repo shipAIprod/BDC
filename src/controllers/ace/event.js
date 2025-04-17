@@ -9,7 +9,7 @@ const resourceType = '/ACEPoll';
 export const getAccount = async () => {
   let transaction;
   try {
-    const rooms = await clients.getRooms('/ACEPoll');
+    const rooms = await clients.getRooms(resourceType);
     transaction = await sequelize.transaction({ autocommit: false });
     const accountName = await reserveAccount(rooms, transaction);
     await transaction.commit();
@@ -35,7 +35,7 @@ const subscriptionSetup = (socket) => {
       const accountName = await getAccount();
       await socket.join(accountName);
       await resetAccountVotes(accountName, resourceType);
-      clients.broadcast('/ACEPoll', accountName, 'roomName', accountName);
+      clients.broadcast(resourceType, accountName, 'roomName', accountName);
     } catch (error) {
       socket.emit('noAccountAvailable');
     }
