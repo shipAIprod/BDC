@@ -229,6 +229,7 @@ export default {
   },
   watch: {
     websocketConnected(connected) {
+      console.log('websocketConnected', connected);
       if (connected) {
         ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
           this.$socket.sendObj({
@@ -249,6 +250,7 @@ export default {
       }
     },
     pollId(newPollId) {
+      console.log('pollId', newPollId);
       this.setComponentsLoaded(false);
       if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
@@ -259,6 +261,7 @@ export default {
         action: 'join',
         groupName: `/poll:${newPollId}`
       });
+      this.checkAuth();
     },
     async pollGroupId(pollGroupId) {
       if (pollGroupId) {
