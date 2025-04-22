@@ -155,6 +155,8 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       generalLimitPeriod: poll.poll_setting.generalLimitPeriod || 'year',
       keywordsEnabled: poll.poll_setting.keywordsEnabled,
       product: poll.poll_setting.product,
+      optInText: poll.poll_setting.optInText,
+      isOptInEnabled: poll.poll_setting.isOptInEnabled,
       lastModifiedDate: new Date().getTime()
     },
     'TableName': 'web-poll'

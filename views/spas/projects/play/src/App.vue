@@ -386,7 +386,9 @@ export default {
       'setVoterId',
       'setAuthType',
       'setGamePollGroups',
-      'setAuthenticationMethods'
+      'setAuthenticationMethods',
+      'setIsOptInEnabled',
+      'setOptInText'
     ]),
     ...mapMutations('pollGroup', [
       'setPollGroup'
@@ -472,7 +474,9 @@ export default {
           provider: this.fontProvider
         });
         if (view !== 'pollGroups') {
-          await this.loadPollSettings();
+          const [isOptInEnabled, optInText] = await this.loadPollSettings();
+          this.setIsOptInEnabled(isOptInEnabled);
+          this.setOptInText(optInText);
           this.loadHashSettings();
         }
         if (this.view === 'poll') {

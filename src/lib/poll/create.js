@@ -144,6 +144,8 @@ export const pollSettings = async (data, userId) => {
       TWPostId: data.TW && data.TW.TWPostId,
       keywordsEnabled: data.keywordsEnabled,
       product: data.product || 'engage',
+      optInText: data.optInText,
+      isOptInEnabled: data.isOptInEnabled,
       authenticationEmail: (data.authenticationMethods || {}).email,
       authenticationPasswordFree: (data.authenticationMethods || {}).passwordFree,
       authenticationFacebook: (data.authenticationMethods || {}).facebook,
