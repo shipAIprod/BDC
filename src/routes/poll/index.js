@@ -55,6 +55,7 @@ router.post('/scheduled/stop',
 );
 router.get('/scheduled/report/:period', pollApi.report.isAuthTokenValid, pollApi.report.getReport);
 router.get('/qr-code/:eventCode', pollApi.qr.getQRCode);
+router.get('/qr-code-vote/:id', pollApi.qr.getQRCodeVote);
 
 router.put('/activateS', pollApi.update.checkSocketRoom, pollApi.update.start);
 router.put('/stopS', pollApi.update.checkSocketRoom, pollApi.update.stop);
