@@ -14,6 +14,7 @@ let Poll = database.define('poll', {
     defaultValue: 1
   },
   revision: Sequelize.INTEGER,
+  label: Sequelize.STRING
 });
 
 Poll.beforeUpdate((poll, options) => {

@@ -37,7 +37,7 @@ export const getAll = [
         page: 1,
         limit: 999999
       })).map((item) => ({
-        label: item.poll_questions[0].question,
+        label: item.label || item.poll_questions[0].question,
         id: item.id,
         dateModified: item.updatedAt,
         position: item.position,
