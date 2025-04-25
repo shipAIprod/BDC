@@ -161,6 +161,10 @@ let PollSetting = database.define('poll_setting', {
   authenticationMicrosoft: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
+  },
+  badgeImage: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   timestamps: false

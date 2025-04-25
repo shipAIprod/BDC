@@ -15,7 +15,8 @@ export const poll = async (userId, data) => {
         isActive: data.isActive,
         isDeleted: false,
         type: data.type,
-        position: data.product === 'PollGroup' ? null : 0
+        position: data.product === 'PollGroup' ? null : 0,
+        label: data.label
       })
       .save();
 
@@ -150,7 +151,8 @@ export const pollSettings = async (data, userId) => {
       authenticationPasswordFree: (data.authenticationMethods || {}).passwordFree,
       authenticationFacebook: (data.authenticationMethods || {}).facebook,
       authenticationGoogle: (data.authenticationMethods || {}).google,
-      authenticationMicrosoft: (data.authenticationMethods || {}).microsoft
+      authenticationMicrosoft: (data.authenticationMethods || {}).microsoft,
+      badgeImage: data.badgeImage
     })
     .save();
     return pollSettings;
