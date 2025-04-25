@@ -4,7 +4,6 @@ import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
 import gamificationControls from '../../controllers/gamification';
 
-
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
   checkQuery('limit').isInt({ min: 5, max: 50 }),
@@ -18,38 +17,47 @@ export const getAll = [
 
       const filters = filter.split(',');
 
-      // Step 1: Get all pollGroups and polls data
-      let pollGroups = (await pollGroupLib.getAll({
-        userId,
-        pageNumber: 1,
-        limit: 999999
-      })).map((item) => ({
-        label: item.label,
-        id: item.pollGroupId,
-        dateModified: item.dateModified,
-        type: 'pollgroup',
-        data: item
-      }));
+      // Parallel fetch of active poll groups, poll groups and polls
+      const [
+        { dataValues: { pollGroups: activePollGroups } },
+        pollGroups,
+        polls
+      ] = await Promise.all([
+        gamificationControls.getSettings(userId),
+        pollGroupLib.getAll({
+          userId,
+          pageNumber: 1,
+          limit: 999999
+        }),
+        pollLib.get.paginatedList({
+          userId,
+          product: 'engage',
+          page: 1,
+          limit: 999999,
+          attributes: ['id', 'updatedAt', 'isActive', 'position', 'poll_questions.question']
+        })
+      ]);
 
-      let polls = (await pollLib.get.paginatedList({
-        userId,
-        product: 'engage',
-        page: 1,
-        limit: 999999
-      })).map((item) => ({
-        label: item.poll_questions[0].question,
-        id: item.id,
-        dateModified: item.updatedAt,
-        position: item.position,
-        type: 'poll',
-        data: item,
-      }));
+      // Transform data
+      let result = [
+        ...pollGroups.map((item) => ({
+          label: item.label,
+          id: item.pollGroupId,
+          dateModified: item.dateModified,
+          type: 'pollgroup',
+          data: item
+        })),
+        ...polls.map((item) => ({
+          label: item.poll_questions[0].question,
+          id: item.id,
+          dateModified: item.updatedAt,
+          position: item.position,
+          type: 'poll',
+          data: item,
+        }))
+      ];
 
-      const { dataValues: { pollGroups: activePollGroups } } = await gamificationControls.getSettings(userId);
-      // Step 2: Combine all pollGroups and polls
-      let result = [...pollGroups, ...polls];
-
-      // Step 3: Apply filters on the combined result
+      // Apply filters
       if (filters.includes('Live')) {
         result = result.filter((item) => item.type === 'poll');
       } else if (filters.includes('Standard')) {
@@ -66,21 +74,20 @@ export const getAll = [
         });
       }
 
-      // Step 4: Order by
-      if (!filters.includes('Live')){
+      // Sort
+      if (!filters.includes('Live')) {
         result = result.sort((a, b) => (
           order === 'des'
             ? new Date(b.dateModified) - new Date(a.dateModified)
             : new Date(a.dateModified) - new Date(b.dateModified)
         ));
-      }      
+      }
 
-      // Step 5: Apply pagination on the filtered and sorted result
+      // Apply pagination
       const startIndex = (pageNumber - 1) * limit;
       const endIndex = startIndex + parseInt(limit, 10);
       const paginatedResult = result.slice(startIndex, endIndex);
 
-      // Step 6: Send the response
       res.send({
         itemTotal: result.length,
         data: paginatedResult
