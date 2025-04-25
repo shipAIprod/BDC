@@ -251,8 +251,7 @@ export const migrateUserPlanData = async (startKey = null) => {
  */
 export const getMonthlyResponseCount = async (userId) => {
   try {
-    // TODO: verify if this is the only table we have to fetch polls from
-    // 1. First get all polls created by this user
+    // 1. Get user polls
     const { Items: userPolls } = await connection.query({
       TableName: 'web-poll',
       IndexName: 'userId-stopTimeStamp-index',
@@ -267,21 +266,18 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    const userSettings = await UserSettings.findOne({ where: { userId: userId } });
+    const userSettings = await UserSettings.findOne({ where: { userId } });
     if (!userSettings) {
       console.log('No user settings found for user');
       return 0;
     }
 
-    // Calculate current billing period
+    // Calculate billing period
     const planStartDate = new Date(userSettings.activatingDate);
     const today = new Date();
-
-    // Calculate how many months have passed since plan start
     const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
       + (today.getMonth() - planStartDate.getMonth());
 
-    // Set period dates using UTC to match database timestamps
     const currentPeriodStart = new Date(Date.UTC(
       planStartDate.getUTCFullYear(),
       planStartDate.getUTCMonth() + monthsDiff,
@@ -289,7 +285,6 @@ export const getMonthlyResponseCount = async (userId) => {
       0, 0, 0, 0
     ));
 
-    // If we haven't reached the start day this month, use previous period
     if (today.getUTCDate() < planStartDate.getUTCDate()) {
       currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
     }
@@ -301,30 +296,51 @@ export const getMonthlyResponseCount = async (userId) => {
       23, 59, 59, 999
     ));
 
-    const pollIds = userPolls.map((p) => p.pollId);
-    const queries = pollIds.map((pollId) =>
-      connection.query({
-        TableName: 'poll-voters',
-        IndexName: 'pollId-index',
-        KeyConditionExpression: 'pollId = :pollId',
-        ExpressionAttributeValues: {
-          ':pollId': pollId,
-        },
-      }).promise()
-    );
+    // Format month prefix for filtering
+    const formatMonthPrefix = (date) => {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+    };
 
-    const results = await Promise.all(queries);
-    const allItems = results.flatMap((result) => result.Items);
+    const startMonth = formatMonthPrefix(currentPeriodStart);
+    const endMonth = formatMonthPrefix(currentPeriodEnd);
 
-    // 2. Count votes for all user's polls in current period
-    // TODO: Filter in memory by now. Need to filter in ddb but not working
-    const filteredItems = allItems.filter((item) => {
-      const voteDate = new Date(item.dateTime);
-      return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
-    });
-
+    // Process polls in batches
+    const batchSize = 25;
     let totalCount = 0;
-    totalCount += filteredItems.length;
+
+    for (let i = 0; i < userPolls.length; i += batchSize) {
+      const batchPolls = userPolls.slice(i, i + batchSize);
+      const batchPromises = batchPolls.map((poll) => {
+        return connection.query({
+          TableName: 'poll-voters',
+          IndexName: 'pollId-index',
+          KeyConditionExpression: 'pollId = :pollId',
+          FilterExpression: 'contains(#dt, :startMonth) OR contains(#dt, :endMonth)',
+          ExpressionAttributeNames: {
+            '#dt': 'dateTime'
+          },
+          ExpressionAttributeValues: {
+            ':pollId': poll.pollId,
+            ':startMonth': startMonth,
+            ':endMonth': endMonth
+          }
+        }).promise()
+        .then((result) => {
+          // Filter results in memory for exact date range
+          const filteredItems = result.Items ? result.Items.filter((item) => {
+            const voteDate = new Date(item.dateTime);
+            return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
+          }) : [];
+
+          return filteredItems;
+        });
+      });
+
+      const batchResults = await Promise.all(batchPromises);
+      const batchCount = batchResults.reduce((sum, items) => sum + items.length, 0);
+      totalCount += batchCount;
+    }
 
     return totalCount;
   } catch (e) {
