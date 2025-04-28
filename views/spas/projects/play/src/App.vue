@@ -477,7 +477,7 @@ export default {
           provider: this.fontProvider
         });
         if (view !== 'pollGroups') {
-          const [isOptInEnabled, optInText] = await this.loadPollSettings();
+          const [isOptInEnabled, optInText] = await this.loadPollSettings()  || [false, ''];
           this.setIsOptInEnabled(isOptInEnabled);
           this.setOptInText(optInText);
           this.loadHashSettings();
