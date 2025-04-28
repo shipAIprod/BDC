@@ -240,6 +240,42 @@ export const migrateUserPlanData = async (startKey = null) => {
   }
 };
 
+const getBillingPeriod = (activatingDate) => {
+  const planStartDate = new Date(activatingDate);
+  const today = new Date();
+  const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
+    + (today.getMonth() - planStartDate.getMonth());
+
+  const currentPeriodStart = new Date(Date.UTC(
+    planStartDate.getUTCFullYear(),
+    planStartDate.getUTCMonth() + monthsDiff,
+    planStartDate.getUTCDate(),
+    0, 0, 0, 0
+  ));
+
+  if (today.getUTCDate() < planStartDate.getUTCDate()) {
+    currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
+  }
+
+  const currentPeriodEnd = new Date(Date.UTC(
+    currentPeriodStart.getUTCFullYear(),
+    currentPeriodStart.getUTCMonth() + 1,
+    currentPeriodStart.getUTCDate(),
+    23, 59, 59, 999
+  ));
+
+  // Format month prefix for filtering
+  const formatMonthPrefix = (date) => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  };
+
+  const startMonthYear = formatMonthPrefix(currentPeriodStart);
+  const endMonthYear = formatMonthPrefix(currentPeriodEnd);
+
+  return [startMonthYear, endMonthYear, currentPeriodStart, currentPeriodEnd];
+};
+
 /**
  * Gets the number of responses received in the current billing period.
  * If plan started on Jan 10th:
@@ -273,37 +309,7 @@ export const getMonthlyResponseCount = async (userId) => {
     }
 
     // Calculate billing period
-    const planStartDate = new Date(userSettings.activatingDate);
-    const today = new Date();
-    const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
-      + (today.getMonth() - planStartDate.getMonth());
-
-    const currentPeriodStart = new Date(Date.UTC(
-      planStartDate.getUTCFullYear(),
-      planStartDate.getUTCMonth() + monthsDiff,
-      planStartDate.getUTCDate(),
-      0, 0, 0, 0
-    ));
-
-    if (today.getUTCDate() < planStartDate.getUTCDate()) {
-      currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
-    }
-
-    const currentPeriodEnd = new Date(Date.UTC(
-      currentPeriodStart.getUTCFullYear(),
-      currentPeriodStart.getUTCMonth() + 1,
-      currentPeriodStart.getUTCDate(),
-      23, 59, 59, 999
-    ));
-
-    // Format month prefix for filtering
-    const formatMonthPrefix = (date) => {
-      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
-    };
-
-    const startMonth = formatMonthPrefix(currentPeriodStart);
-    const endMonth = formatMonthPrefix(currentPeriodEnd);
+    const [startMonthYear, endMonthYear, currentPeriodStart, currentPeriodEnd] = getBillingPeriod(userSettings.activatingDate);
 
     // Process polls in batches
     const batchSize = 25;
@@ -316,14 +322,14 @@ export const getMonthlyResponseCount = async (userId) => {
           TableName: 'poll-voters',
           IndexName: 'pollId-index',
           KeyConditionExpression: 'pollId = :pollId',
-          FilterExpression: 'contains(#dt, :startMonth) OR contains(#dt, :endMonth)',
+          FilterExpression: 'contains(#dt, :startMonthYear) OR contains(#dt, :endMonthYear)',
           ExpressionAttributeNames: {
             '#dt': 'dateTime'
           },
           ExpressionAttributeValues: {
             ':pollId': poll.pollId,
-            ':startMonth': startMonth,
-            ':endMonth': endMonth
+            ':startMonthYear': startMonthYear,
+            ':endMonthYear': endMonthYear
           }
         }).promise()
         .then((result) => {
@@ -333,13 +339,12 @@ export const getMonthlyResponseCount = async (userId) => {
             return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
           }) : [];
 
-          return filteredItems;
+          return filteredItems.length;
         });
       });
 
-      const batchResults = await Promise.all(batchPromises);
-      const batchCount = batchResults.reduce((sum, items) => sum + items.length, 0);
-      totalCount += batchCount;
+      const batchCounts = await Promise.all(batchPromises);
+      totalCount += batchCounts.reduce((sum, count) => sum + count, 0);
     }
 
     return totalCount;
