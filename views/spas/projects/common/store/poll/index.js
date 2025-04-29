@@ -794,9 +794,7 @@ export default {
           } else {
             const headers = {};
             const token = state.viewType === 'presentation' ? utils.token() : null;
-            if (token) {
-              headers.Authorization = `Bearer ${token}`;
-            }
+            headers.Authorization = `Bearer ${token || 'null'}`;
             response = await axios.get(pollSettingsUrl, {
               params: {
                 timestamp: new Date().getTime(),
