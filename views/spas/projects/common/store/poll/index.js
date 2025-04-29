@@ -763,6 +763,9 @@ export default {
           dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
+          
+          //Is on preview, don´t show opt-in
+          return [false, ''];
         } else {
           let pollSettingsUrl = `${state.pollSettingsLink}`
           pollSettingsUrl = pollSettingsUrl.includes('?') ? `${pollSettingsUrl}&id=${state.pollId}` : `${pollSettingsUrl}?id=${state.pollId}`;
