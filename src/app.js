@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/node';
 
 import config from './config/environment';
 import database from './lib/database';
+import { initializeAssociations } from './models/associations';
 
 // Setup server
 const app = express();
@@ -22,6 +23,9 @@ require('./config/express').default(app);
 require('./config/routes').default(app);
 require('./config/auth').default(app);
 require('./api/event').default(server);
+
+// Initialize all model associations
+initializeAssociations();
 
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   if (err.name === 'UnauthorizedError') {

@@ -1,6 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database';
-import User from './user';
 
 const Invite = database.define('invite', {
   id: {
@@ -29,11 +28,6 @@ const Invite = database.define('invite', {
   invitedUserId: Sequelize.INTEGER
 }, {
   timestamps: true
-});
-
-Invite.hasOne(User, {
-  sourceKey: 'invitedUserId',
-  foreignKey: 'userId'
 });
 
 export default Invite;

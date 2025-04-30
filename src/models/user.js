@@ -99,9 +99,29 @@ const User = database.define(
   {
     freezeTableName: true,
     createdAt: 'date_created',
-    updatedAt: 'date_updated'
+    updatedAt: 'date_updated',
+    hooks: {
+      beforeValidate: (user) => {
+        if (user.isNewRecord) {
+          user.salt = security.generateSalt();
+        }
+      },
+      beforeCreate: beforeSave,
+      beforeUpdate: beforeSave
+    }
   }
 );
+
+function beforeSave(user) {
+  if (user.changed('password')) {
+    return security.hashPassword(user.password, user.salt)
+      .then((passwordHash) => {
+        user.password = passwordHash;
+        user.revision = user.revision ? user.revision + 1 : 1;
+      });
+  }
+  return Promise.resolve();
+}
 
 User.prototype.verifyPassword = function (password) {
   return security
@@ -123,7 +143,3 @@ User.prototype.token = function () {
 };
 
 export default User;
-
-User.belongsTo(Plan, { foreignKey: 'planId' });
-
-Plan.hasMany(User, { foreignKey: 'planId' });
