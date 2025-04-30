@@ -1,8 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user';
 
-let View = database.define('view', {
+const View = database.define('view', {
   viewId: {
     type: Sequelize.INTEGER,
     primaryKey: true,
@@ -21,7 +20,5 @@ let View = database.define('view', {
 }, {
   timestamps: false
 });
-
-User.hasMany(View, {foreignKey: 'userId'});
 
 export default View;

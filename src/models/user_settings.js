@@ -1,8 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user';
 
-let UserSettings = database.define('user_settings', {
+const UserSettings = database.define('user_settings', {
   userId: {
     type: Sequelize.INTEGER,
     unique: true,
@@ -57,7 +56,5 @@ let UserSettings = database.define('user_settings', {
     default: false
   }
 });
-
-User.hasOne(UserSettings, {foreignKey: 'userId'});
 
 export default UserSettings;

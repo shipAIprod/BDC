@@ -1,8 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user';
 
-let EndpointSetting = database.define('endpoint_setting', {
+const EndpointSetting = database.define('endpoint_setting', {
   endpointId: {
     type: Sequelize.INTEGER,
     primaryKey: true,
@@ -42,7 +41,5 @@ let EndpointSetting = database.define('endpoint_setting', {
 }, {
   timestamps: false
 });
-
-User.hasMany(EndpointSetting, {foreignKey: 'userId'});
 
 export default EndpointSetting;
