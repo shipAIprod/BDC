@@ -344,6 +344,37 @@ const getVotePercentages = async (pollId) => {
   }
 };
 
+const batchGetVotePercentages = async (pollIds) => {
+  try {
+    // DynamoDB allows up to 100 items in a BatchGet
+    const BATCH_SIZE = 100;
+    const results = {};
+
+    // Split pollIds into chunks of BATCH_SIZE
+    for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
+      const batch = pollIds.slice(i, i + BATCH_SIZE);
+      const params = {
+        RequestItems: {
+          'analytics-option-source': {
+            Keys: batch.map((id) => ({ pollId: id }))
+          }
+        }
+      };
+
+      const response = await ddb.batchGet(params).promise();
+
+      // Process responses
+      response.Responses['analytics-option-source'].forEach((item) => {
+        results[item.pollId] = item.Overall || {};
+      });
+    }
+
+    return results;
+  } catch (err) {
+    throw new BallotError({ id: 'BATCH_GET_VOTE_PERCENTAGES', message: err });
+  }
+};
+
 export const paginatedList = async ({ userId, product, page, limit, filter, question }) => {
   try {
     const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
@@ -400,21 +431,20 @@ export const paginatedList = async ({ userId, product, page, limit, filter, ques
 
     if (!polls.length) return [];
 
-    const percentages = await Promise.all(
-      polls.map((poll) =>
-        getVotePercentages (poll.id)
-          .then((res) => get(res, 'Item.Overall', {}))
-      )
-    );
+    // Get all poll IDs
+    const pollIds = polls.map((poll) => poll.id);
 
-    for (const index in percentages) {
-      const percentage = percentages[index];
+    // Batch fetch percentages for all polls at once
+    const percentages = await batchGetVotePercentages(pollIds);
 
+    // Attach vote counts to polls
+    polls.forEach((poll, index) => {
+      const percentage = percentages[poll.id] || {};
       polls[index].dataValues.voteCount = Object.keys(percentage).reduce((sum, key) =>
         percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
         0
       );
-    }
+    });
 
     return polls;
   } catch (err) {

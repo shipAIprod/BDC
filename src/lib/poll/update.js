@@ -105,6 +105,9 @@ export const correctOptionId = async (data) => {
 export const pollType = async (pollId, userId, pollType) =>
   updateByKeyValues(pollId, userId, ['type'], [pollType]);
 
+export const pollLabel = async (pollId, userId, label) =>
+  updateByKeyValues(pollId, userId, ['label'], [label]);
+
 export const pollQuestion = async (questionId, question, description) => {
   try {
     return await PollQuestion.update({ question, description }, { where: { id: questionId } });
@@ -130,7 +133,10 @@ export const pollSettings = async (pollId, data, userId) => {
       FB,
       WEB = {},
       whitelistId,
-      authenticationMethods
+      authenticationMethods,
+      optInText,
+      isOptInEnabled,
+      badgeImage
     } = data;
 
     const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
@@ -193,7 +199,10 @@ export const pollSettings = async (pollId, data, userId) => {
       authenticationPasswordFree: (authenticationMethods || {}).passwordFree,
       authenticationFacebook: (authenticationMethods || {}).facebook,
       authenticationGoogle: (authenticationMethods || {}).google,
-      authenticationMicrosoft: (authenticationMethods || {}).microsoft
+      authenticationMicrosoft: (authenticationMethods || {}).microsoft,
+      optInText,
+      isOptInEnabled,
+      badgeImage
     }, { where: { pollId } });
     return pollSettings;
   } catch (err) {

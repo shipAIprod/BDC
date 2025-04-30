@@ -10,3 +10,17 @@ export const getQRCode = async (req, res, next) => {
     next(err);
   }
 };
+
+export const getQRCodeVote = async (req, res, next) => {
+  try {
+    const {
+      query: {
+        link
+      }
+    } = req;
+    const qrCode = await urlToQRCode(link);
+    res.send({ img: qrCode });
+  } catch (err) {
+    next(err);
+  }
+};

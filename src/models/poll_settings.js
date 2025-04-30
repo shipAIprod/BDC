@@ -130,6 +130,14 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.STRING,
     allowNull: true,
   },
+  optInText: {
+    type: Sequelize.STRING,
+    defaultValue: ''
+  },
+  isOptInEnabled: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
   isPrivate: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
@@ -153,6 +161,10 @@ let PollSetting = database.define('poll_setting', {
   authenticationMicrosoft: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
+  },
+  badgeImage: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   timestamps: false

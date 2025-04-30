@@ -665,10 +665,22 @@ export default {
         if (state.WEBTimeLimit !== -1) {
           dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
         }
-        if (!rootGetters['pollGroup/pollGroupModeActive']) {
-          commit('voter/setAuthenticationMethods', settings.authenticationMethods, { root: true });
+        let authenticationMethods = {};
+        if (settings.authenticationMethods) {
+          authenticationMethods = settings.authenticationMethods;
+        } else {
+          authenticationMethods = {
+            "passwordFree": settings.authenticationPasswordFree,
+            "google": settings.authenticationGoogle,
+            "microsoft": settings.authenticationMicrosoft,
+            "email": settings.authenticationEmail,
+            "facebook": settings.authenticationFacebook
+          };
         }
+        console.log('authenticationMethods', authenticationMethods);
+        commit('voter/setAuthenticationMethods', authenticationMethods, { root: true });
       } catch (e) {
+        console.log('e', e);
         Sentry.captureException(e);
       }
     },
@@ -819,7 +831,7 @@ export default {
           if (voteExists) {
             commit('setVoteExists', voteExists);
           }
-
+          return [pollInfo.poll_setting.isOptInEnabled, pollInfo.poll_setting.optInText];
         }
       } catch (e) {
         console.error(e);
