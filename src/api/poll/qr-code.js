@@ -15,11 +15,14 @@ export const getQRCodeVote = async (req, res, next) => {
   try {
     const {
       query: {
-        link
+        linkStatic,
+        linkDynamic
       }
     } = req;
-    const qrCode = await urlToQRCode(link);
-    res.send({ img: qrCode });
+
+    const qrCodeStatic = await urlToQRCode(linkStatic);
+    const qrCodeDynamic = await urlToQRCode(linkDynamic);
+    res.send({ imgStatic: qrCodeStatic, imgDynamic: qrCodeDynamic });
   } catch (err) {
     next(err);
   }
