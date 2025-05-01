@@ -10,7 +10,7 @@ import PlanTier from '../../models/plan_tier';
 import Stream from '../../models/stream';
 import EndpointSetting from '../../models/endpoint_setting';
 import UserSettings from '../../models/user_settings';
-import User from '../../api/users/user.model';
+import User from '../../models/user';
 import BallotError from '../errors/BallotError';
 import * as UserHelper from '../../helpers/user';
 import * as groupLib from '../group';
