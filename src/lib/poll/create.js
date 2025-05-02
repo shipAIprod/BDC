@@ -34,7 +34,9 @@ export const poll = async (userId, data) => {
         where: {
           product: 'engage'
         }
-      }]
+      }],
+      fields: ['position'],
+      silent: true
     });
 
     return pollData.dataValues.id;
