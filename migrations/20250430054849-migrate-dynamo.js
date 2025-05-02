@@ -191,12 +191,16 @@ module.exports = {
       email: Sequelize.STRING,
       externalToken: Sequelize.STRING,
       extras: Sequelize.JSON,
-      lastLoginDate: Sequelize.BIGINT,
+      lastLoginDate: {
+        type: Sequelize.DATE,
+      },
       loginWithoutPass: Sequelize.BOOLEAN,
       name: Sequelize.STRING,
       password: Sequelize.STRING,
       provider: Sequelize.STRING,
-      tokenExpireDate: Sequelize.BIGINT,
+      tokenExpireDate: {
+        type: Sequelize.DATE,
+      },
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,
@@ -551,7 +555,6 @@ module.exports = {
     });
 
     // Create poll groups table
-    await queryInterface.dropTable('poll_groups');
     await queryInterface.createTable('poll_groups', {
       id: {
         type: Sequelize.UUID,
@@ -780,7 +783,85 @@ module.exports = {
       },
     });
 
-    // Add columns without foreign keys first
+    // Add all columns from Poll model
+    await queryInterface.addColumn('polls', 'anonymityEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'authenticationMethods', {
+      type: Sequelize.JSON,
+    });
+
+    await queryInterface.addColumn('polls', 'CMS_ON', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'FB_ON', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'generalLimit', {
+      type: Sequelize.INTEGER,
+    });
+
+    await queryInterface.addColumn('polls', 'generalLimitPeriod', {
+      type: Sequelize.STRING,
+    });
+
+    await queryInterface.addColumn('polls', 'isOptInEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'isScheduled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'optInText', {
+      type: Sequelize.STRING,
+    });
+
+    await queryInterface.addColumn('polls', 'options', {
+      type: Sequelize.JSON,
+    });
+
+    await queryInterface.addColumn('polls', 'profanityFilterEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'schedule', {
+      type: Sequelize.JSON,
+    });
+
+    await queryInterface.addColumn('polls', 'SMS_ON', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'textReply', {
+      type: Sequelize.STRING,
+    });
+
+    await queryInterface.addColumn('polls', 'textReplyEnabled', {
+      type: Sequelize.INTEGER,
+    });
+
+    await queryInterface.addColumn('polls', 'TW_ON', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('polls', 'WEB_ON', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    // Add foreign key columns first
     await queryInterface.addColumn('polls', 'pollGroupId', {
       type: Sequelize.UUID,
       allowNull: true,
@@ -788,101 +869,217 @@ module.exports = {
 
     await queryInterface.addColumn('polls', 'whitelistId', {
       type: Sequelize.UUID,
-      references: {
-        model: 'whitelist',
-        key: 'id',
-      },
+      allowNull: true,
     });
 
-    // Add foreign key constraints using raw SQL
-    await queryInterface.sequelize.query(`
-      ALTER TABLE polls 
-      ADD CONSTRAINT polls_pollGroupId_foreign_idx 
-      FOREIGN KEY (pollGroupId) 
-      REFERENCES poll_groups(id) 
-      ON DELETE SET NULL 
-      ON UPDATE CASCADE;
+    // Alter collation for both columns
+    await queryInterface.sequelize.query(
+      `ALTER TABLE polls 
+       MODIFY pollGroupId VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
+       MODIFY whitelistId VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;`
+    );
 
-      ALTER TABLE polls 
-      ADD CONSTRAINT polls_whitelistId_foreign_idx 
-      FOREIGN KEY (whitelistId) 
-      REFERENCES whitelist(id) 
-      ON DELETE SET NULL 
-      ON UPDATE CASCADE;
-    `);
+    // Add foreign key constraints
+    await queryInterface.sequelize.query(
+      `ALTER TABLE polls
+       ADD CONSTRAINT polls_pollGroupId_foreign_idx 
+       FOREIGN KEY (pollGroupId) REFERENCES poll_groups(id) 
+       ON DELETE SET NULL ON UPDATE CASCADE,
+       ADD CONSTRAINT polls_whitelistId_foreign_idx 
+       FOREIGN KEY (whitelistId) REFERENCES whitelist(id) 
+       ON DELETE SET NULL ON UPDATE CASCADE;`
+    );
+
+    // Add all columns from User model
+    await queryInterface.addColumn('auth_user', 'anonymityEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'audienceQa', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'autoShowRepliesEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'captchaEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'chat', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'chatAudioEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'chatVideoEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'feedbackModerationEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'feedbackUpvotingEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'gamify', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'gamingAuthMethods', {
+      type: Sequelize.JSON,
+    });
+
+    await queryInterface.addColumn('auth_user', 'gamingPollGroups', {
+      type: Sequelize.JSON,
+    });
+
+    await queryInterface.addColumn('auth_user', 'gamingScoringAlgorithm', {
+      type: Sequelize.STRING,
+    });
+
+    await queryInterface.addColumn('auth_user', 'inviteLimit', {
+      type: Sequelize.INTEGER,
+    });
+
+    await queryInterface.addColumn('auth_user', 'isChatExpired', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'lastActiveTemplate', {
+      type: Sequelize.STRING,
+    });
+
+    await queryInterface.addColumn('auth_user', 'lastWebPollId', {
+      type: Sequelize.INTEGER,
+    });
+
+    await queryInterface.addColumn('auth_user', 'leaderboardEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'notification', {
+      type: Sequelize.JSON,
+    });
+
+    await queryInterface.addColumn('auth_user', 'numPollGroups', {
+      type: Sequelize.INTEGER,
+    });
+
+    await queryInterface.addColumn('auth_user', 'planActivatingDate', {
+      type: Sequelize.STRING,
+    });
+
+    await queryInterface.addColumn('auth_user', 'planLengthName', {
+      type: Sequelize.STRING,
+    });
+
+    await queryInterface.addColumn('auth_user', 'planLimit', {
+      type: Sequelize.INTEGER,
+    });
+
+    await queryInterface.addColumn('auth_user', 'profanityFilterEnabled', {
+      type: Sequelize.BOOLEAN,
+      defaultValue: false,
+    });
+
+    await queryInterface.addColumn('auth_user', 'responseCount', {
+      type: Sequelize.INTEGER,
+    });
+
+    await queryInterface.addColumn('auth_user', 'timeZone', {
+      type: Sequelize.STRING,
+    });
   },
 
   async down(queryInterface, Sequelize) {
-    // // Remove columns from users table
-    // await queryInterface.removeColumn('auth_user', 'anonymityEnabled');
-    // await queryInterface.removeColumn('auth_user', 'audienceQa');
-    // await queryInterface.removeColumn('auth_user', 'autoShowRepliesEnabled');
-    // await queryInterface.removeColumn('auth_user', 'captchaEnabled');
-    // await queryInterface.removeColumn('auth_user', 'chat');
-    // await queryInterface.removeColumn('auth_user', 'chatAudioEnabled');
-    // await queryInterface.removeColumn('auth_user', 'chatVideoEnabled');
-    // await queryInterface.removeColumn('auth_user', 'feedbackModerationEnabled');
-    // await queryInterface.removeColumn('auth_user', 'feedbackUpvotingEnabled');
-    // await queryInterface.removeColumn('auth_user', 'gamify');
-    // await queryInterface.removeColumn('auth_user', 'gamingAuthMethods');
-    // await queryInterface.removeColumn('auth_user', 'gamingPollGroups');
-    // await queryInterface.removeColumn('auth_user', 'gamingScoringAlgorithm');
-    // await queryInterface.removeColumn('auth_user', 'inviteLimit');
-    // await queryInterface.removeColumn('auth_user', 'isChatExpired');
-    // await queryInterface.removeColumn('auth_user', 'lastActiveTemplate');
-    // await queryInterface.removeColumn('auth_user', 'lastWebPollId');
-    // await queryInterface.removeColumn('auth_user', 'leaderboardEnabled');
-    // await queryInterface.removeColumn('auth_user', 'notification');
-    // await queryInterface.removeColumn('auth_user', 'numPollGroups');
-    // await queryInterface.removeColumn('auth_user', 'planActivatingDate');
-    // await queryInterface.removeColumn('auth_user', 'planLengthName');
-    // await queryInterface.removeColumn('auth_user', 'planLimit');
-    // await queryInterface.removeColumn('auth_user', 'profanityFilterEnabled');
-    // await queryInterface.removeColumn('auth_user', 'responseCount');
-    // await queryInterface.removeColumn('auth_user', 'timeZone');
-    // // Remove columns from polls table
-    // await queryInterface.removeColumn('polls', 'anonymityEnabled');
-    // await queryInterface.removeColumn('polls', 'authenticationMethods');
-    // await queryInterface.removeColumn('polls', 'CMS_ON');
-    // await queryInterface.removeColumn('polls', 'FB_ON');
-    // await queryInterface.removeColumn('polls', 'generalLimit');
-    // await queryInterface.removeColumn('polls', 'generalLimitPeriod');
-    // await queryInterface.removeColumn('polls', 'isOptInEnabled');
-    // await queryInterface.removeColumn('polls', 'isScheduled');
-    // await queryInterface.removeColumn('polls', 'optInText');
-    // await queryInterface.removeColumn('polls', 'options');
-    // await queryInterface.removeColumn('polls', 'schedule');
-    // await queryInterface.removeColumn('polls', 'SMS_ON');
-    // await queryInterface.removeColumn('polls', 'textReply');
-    // await queryInterface.removeColumn('polls', 'textReplyEnabled');
-    // await queryInterface.removeColumn('polls', 'TW_ON');
-    // await queryInterface.removeColumn('polls', 'WEB_ON');
-    // await queryInterface.removeColumn('polls', 'profanityFilterEnabled');
-    // await queryInterface.removeColumn('polls', 'pollGroupId');
-    // await queryInterface.removeColumn('polls', 'whitelistId');
-    // // Drop new tables in reverse order
-    // await queryInterface.dropTable('whitelist');
-    // await queryInterface.dropTable('websocket_connections');
-    // await queryInterface.dropTable('web_poll');
-    // await queryInterface.dropTable('user_tokens');
-    // await queryInterface.dropTable('uptime_domains');
-    // await queryInterface.dropTable('trusted_domains');
-    // await queryInterface.dropTable('serverless_authentication_user');
-    // await queryInterface.dropTable('scheduled_tasks');
-    // await queryInterface.dropTable('poll_groups');
-    // await queryInterface.dropTable('password_reset_codes');
-    // await queryInterface.dropTable('option_points');
-    // await queryInterface.dropTable('ivr_prompts');
-    // await queryInterface.dropTable('keywords');
-    // await queryInterface.dropTable('feedback_voters');
-    // await queryInterface.dropTable('feedback');
-    // await queryInterface.dropTable('cleared_phone_numbers');
-    // await queryInterface.dropTable('chat_settings');
-    // await queryInterface.dropTable('chat_guests');
-    // await queryInterface.dropTable('analytics_option_source');
-    // await queryInterface.dropTable('active_twitter_polls');
-    // await queryInterface.dropTable('vote_logs');
-    // await queryInterface.dropTable('voter_points');
-    // await queryInterface.dropTable('poll_voters');
+    // Remove columns from users table
+    await queryInterface.removeColumn('auth_user', 'anonymityEnabled');
+    await queryInterface.removeColumn('auth_user', 'audienceQa');
+    await queryInterface.removeColumn('auth_user', 'autoShowRepliesEnabled');
+    await queryInterface.removeColumn('auth_user', 'captchaEnabled');
+    await queryInterface.removeColumn('auth_user', 'chat');
+    await queryInterface.removeColumn('auth_user', 'chatAudioEnabled');
+    await queryInterface.removeColumn('auth_user', 'chatVideoEnabled');
+    await queryInterface.removeColumn('auth_user', 'feedbackModerationEnabled');
+    await queryInterface.removeColumn('auth_user', 'feedbackUpvotingEnabled');
+    await queryInterface.removeColumn('auth_user', 'gamify');
+    await queryInterface.removeColumn('auth_user', 'gamingAuthMethods');
+    await queryInterface.removeColumn('auth_user', 'gamingPollGroups');
+    await queryInterface.removeColumn('auth_user', 'gamingScoringAlgorithm');
+    await queryInterface.removeColumn('auth_user', 'inviteLimit');
+    await queryInterface.removeColumn('auth_user', 'isChatExpired');
+    await queryInterface.removeColumn('auth_user', 'lastActiveTemplate');
+    await queryInterface.removeColumn('auth_user', 'lastWebPollId');
+    await queryInterface.removeColumn('auth_user', 'leaderboardEnabled');
+    await queryInterface.removeColumn('auth_user', 'notification');
+    await queryInterface.removeColumn('auth_user', 'numPollGroups');
+    await queryInterface.removeColumn('auth_user', 'planActivatingDate');
+    await queryInterface.removeColumn('auth_user', 'planLengthName');
+    await queryInterface.removeColumn('auth_user', 'planLimit');
+    await queryInterface.removeColumn('auth_user', 'profanityFilterEnabled');
+    await queryInterface.removeColumn('auth_user', 'responseCount');
+    await queryInterface.removeColumn('auth_user', 'timeZone');
+    // Remove columns from polls table
+    await queryInterface.removeColumn('polls', 'anonymityEnabled');
+    await queryInterface.removeColumn('polls', 'authenticationMethods');
+    await queryInterface.removeColumn('polls', 'CMS_ON');
+    await queryInterface.removeColumn('polls', 'FB_ON');
+    await queryInterface.removeColumn('polls', 'generalLimit');
+    await queryInterface.removeColumn('polls', 'generalLimitPeriod');
+    await queryInterface.removeColumn('polls', 'isOptInEnabled');
+    await queryInterface.removeColumn('polls', 'isScheduled');
+    await queryInterface.removeColumn('polls', 'optInText');
+    await queryInterface.removeColumn('polls', 'options');
+    await queryInterface.removeColumn('polls', 'schedule');
+    await queryInterface.removeColumn('polls', 'SMS_ON');
+    await queryInterface.removeColumn('polls', 'textReply');
+    await queryInterface.removeColumn('polls', 'textReplyEnabled');
+    await queryInterface.removeColumn('polls', 'TW_ON');
+    await queryInterface.removeColumn('polls', 'WEB_ON');
+    await queryInterface.removeColumn('polls', 'profanityFilterEnabled');
+    await queryInterface.removeColumn('polls', 'pollGroupId');
+    await queryInterface.removeColumn('polls', 'whitelistId');
+    // Drop new tables in reverse order
+    await queryInterface.dropTable('whitelist');
+    await queryInterface.dropTable('websocket_connections');
+    await queryInterface.dropTable('web_poll');
+    await queryInterface.dropTable('user_tokens');
+    await queryInterface.dropTable('uptime_domains');
+    await queryInterface.dropTable('trusted_domains');
+    await queryInterface.dropTable('serverless_authentication_user');
+    await queryInterface.dropTable('scheduled_tasks');
+    await queryInterface.dropTable('poll_groups');
+    await queryInterface.dropTable('password_reset_codes');
+    await queryInterface.dropTable('option_points');
+    await queryInterface.dropTable('ivr_prompts');
+    await queryInterface.dropTable('keywords');
+    await queryInterface.dropTable('feedback_voters');
+    await queryInterface.dropTable('feedback');
+    await queryInterface.dropTable('cleared_phone_numbers');
+    await queryInterface.dropTable('chat_settings');
+    await queryInterface.dropTable('chat_guests');
+    await queryInterface.dropTable('analytics_option_source');
+    await queryInterface.dropTable('active_twitter_polls');
+    await queryInterface.dropTable('vote_logs');
+    await queryInterface.dropTable('voter_points');
+    await queryInterface.dropTable('poll_voters');
   },
 };

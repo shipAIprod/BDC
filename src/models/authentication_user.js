@@ -14,12 +14,16 @@ const AuthenticationUser = database.define(
     email: Sequelize.STRING,
     externalToken: Sequelize.STRING,
     extras: Sequelize.JSON,
-    lastLoginDate: Sequelize.BIGINT,
+    lastLoginDate: {
+      type: Sequelize.DATE,
+    },
     loginWithoutPass: Sequelize.BOOLEAN,
     name: Sequelize.STRING,
     password: Sequelize.STRING,
     provider: Sequelize.STRING,
-    tokenExpireDate: Sequelize.BIGINT,
+    tokenExpireDate: {
+      type: Sequelize.DATE,
+    },
   },
   {
     freezeTableName: true,
