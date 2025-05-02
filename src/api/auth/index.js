@@ -60,13 +60,13 @@ const login = (req, res, next) => {
       }
 
       const token = securityLib.createJwtToken(user.token());
-      await track({
-        event_type: 'login',
-        user_id: user.email,
-        event_properties: {
-          type: 'email'
-        }
-      });
+      // await track({
+      //   event_type: 'login',
+      //   user_id: user.email,
+      //   event_properties: {
+      //     type: 'email'
+      //   }
+      // });
       return res.json({ token, user });
     } catch (err) {
       next(err);
