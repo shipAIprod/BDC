@@ -6,13 +6,11 @@ module.exports = {
     // Create polls voters table
     await queryInterface.createTable('poll_voters', {
       voterId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         primaryKey: true,
-        defaultValue: Sequelize.UUIDV4,
       },
       voteId: {
-        type: Sequelize.UUID,
-        defaultValue: Sequelize.UUIDV4,
+        type: Sequelize.STRING,
       },
       dateTime: Sequelize.DATE,
       isAnonymous: Sequelize.TINYINT,
@@ -50,7 +48,7 @@ module.exports = {
         autoIncrement: true,
       },
       voterId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'poll_voters',
           key: 'voterId',
@@ -79,7 +77,7 @@ module.exports = {
         autoIncrement: true,
       },
       voterId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'poll_voters',
           key: 'voterId',
@@ -182,9 +180,8 @@ module.exports = {
     // Create serverless authentication user table
     await queryInterface.createTable('authentication_users', {
       userId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         primaryKey: true,
-        defaultValue: Sequelize.UUIDV4,
       },
       accountName: Sequelize.STRING,
       birthday: Sequelize.STRING,
@@ -214,9 +211,8 @@ module.exports = {
     // Create chat settings table
     await queryInterface.createTable('chat_settings', {
       chatId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         primaryKey: true,
-        defaultValue: Sequelize.UUIDV4,
       },
       bodyBackgroundColor: Sequelize.STRING,
       channelHeaderBackgroundColor: Sequelize.STRING,
@@ -263,14 +259,14 @@ module.exports = {
         autoIncrement: true,
       },
       userId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'authentication_users',
           key: 'userId',
         },
       },
       chatId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'chat_settings',
           key: 'chatId',
@@ -303,14 +299,14 @@ module.exports = {
         autoIncrement: true,
       },
       voterId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'poll_voters',
           key: 'voterId',
         },
       },
       userId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'authentication_users',
           key: 'userId',
@@ -329,9 +325,8 @@ module.exports = {
     // Create feedback table
     await queryInterface.createTable('feedback', {
       feedbackId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         primaryKey: true,
-        defaultValue: Sequelize.UUIDV4,
       },
       accountId: Sequelize.BIGINT,
       accountIdType: Sequelize.STRING,
@@ -373,12 +368,11 @@ module.exports = {
     // Create feedback voters table
     await queryInterface.createTable('feedback_voters', {
       voteId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         primaryKey: true,
-        defaultValue: Sequelize.UUIDV4,
       },
       feedbackId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'feedback',
           key: 'feedbackId',
@@ -386,7 +380,7 @@ module.exports = {
       },
       dateTime: Sequelize.DATE,
       voterId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'poll_voters',
           key: 'voterId',
@@ -508,7 +502,7 @@ module.exports = {
         autoIncrement: true,
       },
       userId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'authentication_users',
           key: 'userId',
@@ -529,12 +523,11 @@ module.exports = {
     // Create whitelist table
     await queryInterface.createTable('whitelist', {
       id: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         primaryKey: true,
-        defaultValue: Sequelize.UUIDV4,
       },
       userId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'authentication_users',
           key: 'userId',
@@ -557,9 +550,8 @@ module.exports = {
     // Create poll groups table
     await queryInterface.createTable('poll_groups', {
       id: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         primaryKey: true,
-        defaultValue: Sequelize.UUIDV4,
       },
       badgeImage: Sequelize.STRING,
       brandingImage: Sequelize.STRING,
@@ -588,7 +580,7 @@ module.exports = {
         },
       },
       whitelistId: {
-        type: Sequelize.UUID,
+        type: Sequelize.STRING,
         references: {
           model: 'whitelist',
           key: 'id',
@@ -863,20 +855,20 @@ module.exports = {
 
     // Add foreign key columns first
     await queryInterface.addColumn('polls', 'pollGroupId', {
-      type: Sequelize.UUID,
+      type: Sequelize.STRING,
       allowNull: true,
     });
 
     await queryInterface.addColumn('polls', 'whitelistId', {
-      type: Sequelize.UUID,
+      type: Sequelize.STRING,
       allowNull: true,
     });
 
     // Alter collation for both columns
     await queryInterface.sequelize.query(
       `ALTER TABLE polls 
-       MODIFY pollGroupId VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
-       MODIFY whitelistId VARCHAR(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;`
+       MODIFY pollGroupId VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+       MODIFY whitelistId VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;`
     );
 
     // Add foreign key constraints
