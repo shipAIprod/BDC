@@ -38,12 +38,14 @@ const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
 // controllers
 const login = (req, res, next) => {
   const ERROR_ID = 'AUTHENTICATION_FAILED';
-
+  console.log('login');
   passport.authenticate('local', async (err, user) => {
     try {
+      console.log('passport.authenticate');
       if (err) throw new BallotError({ message: err, id: ERROR_ID });
-
+      console.log('passport.authenticate 2');
       if (!user) {
+        console.log('passport.authenticate 3');
         throw new BallotError({
           message: 'Incorrect credentials. Authentication failed.',
           id: ERROR_ID,
@@ -52,13 +54,14 @@ const login = (req, res, next) => {
       }
       
       if (!user.verified) {
+        console.log('passport.authenticate 4');
         throw new BallotError({
           message: 'User not verified. Please verify your email.',
           id: ERROR_ID,
           statusCode: 500
         });
       }
-
+      console.log('passport.authenticate 5');
       const token = securityLib.createJwtToken(user.token());
       await track({
         event_type: 'login',
@@ -67,8 +70,10 @@ const login = (req, res, next) => {
           type: 'email'
         }
       });
+      console.log('passport.authenticate 6');
       return res.json({ token, user });
     } catch (err) {
+      console.log('passport.authenticate 7');
       next(err);
     }
   })(req, res, next);
