@@ -10,14 +10,14 @@ const ChatGuest = database.define('chat_guest', {
     autoIncrement: true,
   },
   userId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'authentication_users',
       key: 'userId',
     },
   },
   chatId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'chat_setting',
       key: 'chatId',

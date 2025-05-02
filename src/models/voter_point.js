@@ -9,7 +9,7 @@ const VoterPoint = database.define('voter_point', {
     autoIncrement: true,
   },
   voterId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'poll_voter',
       key: 'voterId',

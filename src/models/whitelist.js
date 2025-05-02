@@ -6,12 +6,11 @@ const Whitelist = database.define(
   'whitelist',
   {
     id: {
-      type: Sequelize.UUID,
+      type: Sequelize.STRING,
       primaryKey: true,
-      defaultValue: Sequelize.UUIDV4,
     },
     userId: {
-      type: Sequelize.UUID,
+      type: Sequelize.STRING,
       references: {
         model: 'authentication_users',
         key: 'userId',

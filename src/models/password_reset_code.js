@@ -9,7 +9,7 @@ const PasswordResetCode = database.define('password_reset_code', {
     autoIncrement: true,
   },
   userId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'authentication_users',
       key: 'userId',

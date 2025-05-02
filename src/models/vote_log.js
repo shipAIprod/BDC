@@ -11,7 +11,7 @@ const VoteLog = database.define('vote_log', {
     autoIncrement: true,
   },
   voterId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'poll_voter',
       key: 'voterId',

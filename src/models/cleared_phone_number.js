@@ -10,14 +10,14 @@ const ClearedPhoneNumber = database.define('cleared_phone_number', {
     autoIncrement: true,
   },
   voterId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'poll_voter',
       key: 'voterId',
     },
   },
   userId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'authentication_users',
       key: 'userId',

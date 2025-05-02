@@ -5,12 +5,11 @@ import PollVoter from './poll_voter.js';
 
 const FeedbackVoter = database.define('feedback_voter', {
   voteId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     primaryKey: true,
-    defaultValue: Sequelize.UUIDV4,
   },
   feedbackId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'feedback',
       key: 'feedbackId',
@@ -18,7 +17,7 @@ const FeedbackVoter = database.define('feedback_voter', {
   },
   dateTime: Sequelize.DATE,
   voterId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'poll_voter',
       key: 'voterId',

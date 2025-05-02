@@ -3,9 +3,8 @@ import database from '../lib/database.js';
 
 const ChatSetting = database.define('chat_setting', {
   chatId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     primaryKey: true,
-    defaultValue: Sequelize.UUIDV4,
   },
   bodyBackgroundColor: Sequelize.STRING,
   channelHeaderBackgroundColor: Sequelize.STRING,

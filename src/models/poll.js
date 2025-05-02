@@ -38,7 +38,7 @@ let Poll = database.define('poll', {
   optInText: Sequelize.STRING,
   options: Sequelize.JSON,
   pollGroupId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'poll_group',
       key: 'id',
@@ -54,7 +54,7 @@ let Poll = database.define('poll', {
   TW_ON: Sequelize.BOOLEAN,
   WEB_ON: Sequelize.BOOLEAN,
   whitelistId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'whitelist',
       key: 'id',

@@ -7,9 +7,8 @@ const Feedback = database.define(
   'feedback',
   {
     feedbackId: {
-      type: Sequelize.UUID,
+      type: Sequelize.STRING,
       primaryKey: true,
-      defaultValue: Sequelize.UUIDV4,
     },
     accountId: Sequelize.BIGINT,
     accountIdType: Sequelize.STRING,

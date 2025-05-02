@@ -5,9 +5,8 @@ const AuthenticationUser = database.define(
   'authentication_users',
   {
     userId: {
-      type: Sequelize.UUID,
+      type: Sequelize.STRING,
       primaryKey: true,
-      defaultValue: Sequelize.UUIDV4,
     },
     accountName: Sequelize.STRING,
     birthday: Sequelize.STRING,

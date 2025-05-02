@@ -7,13 +7,11 @@ import VoterPoint from './voter_point.js';
 
 const PollVoter = database.define('poll_voter', {
   voterId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     primaryKey: true,
-    defaultValue: Sequelize.UUIDV4,
   },
   voteId: {
-    type: Sequelize.UUID,
-    defaultValue: Sequelize.UUIDV4,
+    type: Sequelize.STRING,
   },
   dateTime: Sequelize.DATE,
   isAnonymous: Sequelize.TINYINT,

@@ -6,7 +6,7 @@ import Poll from './poll.js';
 
 const PollGroup = database.define('poll_group', {
   id: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     primaryKey: true,
   },
   badgeImage: Sequelize.STRING,
@@ -36,7 +36,7 @@ const PollGroup = database.define('poll_group', {
     },
   },
   whitelistId: {
-    type: Sequelize.UUID,
+    type: Sequelize.STRING,
     references: {
       model: 'whitelist',
       key: 'id',
