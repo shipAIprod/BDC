@@ -16,8 +16,8 @@ const UserToken = database.define('user_token', {
     },
   },
   token: Sequelize.STRING,
-  createdAt: Sequelize.STRING,
-  expiresAt: Sequelize.STRING,
+  createdAt: Sequelize.DATE,
+  expiresAt: Sequelize.DATE,
   producerMode: Sequelize.BOOLEAN,
   userTokenId: Sequelize.STRING,
 });

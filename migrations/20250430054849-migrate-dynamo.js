@@ -654,8 +654,8 @@ module.exports = {
         },
       },
       token: Sequelize.STRING,
-      createdAt: Sequelize.STRING,
-      expiresAt: Sequelize.STRING,
+      createdAt: Sequelize.DATE,
+      expiresAt: Sequelize.DATE,
       producerMode: Sequelize.BOOLEAN,
       userTokenId: Sequelize.STRING,
       updatedAt: {
