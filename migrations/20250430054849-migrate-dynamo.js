@@ -634,12 +634,10 @@ module.exports = {
 
     // Create uptime domains table
     await queryInterface.createTable('uptime_domains', {
-      id: {
-        type: Sequelize.INTEGER,
+      url: {
+        type: Sequelize.STRING,
         primaryKey: true,
-        autoIncrement: true,
       },
-      url: Sequelize.STRING,
       httpStatus: Sequelize.INTEGER,
       method: Sequelize.STRING,
       requestDateTime: Sequelize.DATE,
