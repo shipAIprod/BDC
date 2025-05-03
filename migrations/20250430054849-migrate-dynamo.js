@@ -438,12 +438,10 @@ module.exports = {
 
     // Create IVR prompts table
     await queryInterface.createTable('ivr_prompts', {
-      id: {
-        type: Sequelize.INTEGER,
+      phoneNumber: {
+        type: Sequelize.BIGINT,
         primaryKey: true,
-        autoIncrement: true,
       },
-      phoneNumber: Sequelize.BIGINT,
       alreadyVoted: Sequelize.STRING,
       callback: Sequelize.BOOLEAN,
       invalid: Sequelize.STRING,

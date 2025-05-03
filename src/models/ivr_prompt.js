@@ -2,12 +2,10 @@ import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 
 const IvrPrompt = database.define('ivr_prompt', {
-  id: {
-    type: Sequelize.INTEGER,
+  phoneNumber: {
+    type: Sequelize.BIGINT,
     primaryKey: true,
-    autoIncrement: true,
   },
-  phoneNumber: Sequelize.BIGINT,
   alreadyVoted: Sequelize.STRING,
   callback: Sequelize.BOOLEAN,
   invalid: Sequelize.STRING,
