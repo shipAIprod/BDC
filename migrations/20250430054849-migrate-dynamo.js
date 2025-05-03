@@ -293,17 +293,12 @@ module.exports = {
 
     // Create cleared phone numbers table
     await queryInterface.createTable('cleared_phone_numbers', {
-      id: {
-        type: Sequelize.INTEGER,
-        primaryKey: true,
-        autoIncrement: true,
-      },
       voterId: {
         type: Sequelize.STRING,
-        references: {
-          model: 'poll_voters',
-          key: 'voterId',
-        },
+        primaryKey: true,
+      },
+      phoneNumber: {
+        type: Sequelize.BIGINT,
       },
       userId: {
         type: Sequelize.INTEGER,
