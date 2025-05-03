@@ -551,6 +551,7 @@ module.exports = {
         type: Sequelize.STRING,
         primaryKey: true,
       },
+      authenticationMethods: Sequelize.JSON,
       badgeImage: Sequelize.STRING,
       brandingImage: Sequelize.STRING,
       brandingLink: Sequelize.STRING,
