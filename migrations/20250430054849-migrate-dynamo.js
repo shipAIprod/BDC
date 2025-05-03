@@ -750,12 +750,10 @@ module.exports = {
 
     // Create websocket connections table
     await queryInterface.createTable('websocket_connections', {
-      id: {
-        type: Sequelize.INTEGER,
+      connectionId: {
+        type: Sequelize.STRING,
         primaryKey: true,
-        autoIncrement: true,
       },
-      connectionId: Sequelize.STRING,
       groupName: Sequelize.STRING,
       createdAt: Sequelize.DATE,
       domainName: Sequelize.STRING,
