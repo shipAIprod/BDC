@@ -598,12 +598,10 @@ module.exports = {
 
     // Create scheduled tasks table
     await queryInterface.createTable('scheduled_tasks', {
-      id: {
-        type: Sequelize.INTEGER,
+      taskId: {
+        type: Sequelize.STRING,
         primaryKey: true,
-        autoIncrement: true,
       },
-      taskId: Sequelize.STRING,
       email: Sequelize.STRING,
       isProcessed: Sequelize.INTEGER,
       payload: Sequelize.JSON,
