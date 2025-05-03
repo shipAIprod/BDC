@@ -306,9 +306,9 @@ module.exports = {
         },
       },
       userId: {
-        type: Sequelize.STRING,
+        type: Sequelize.INTEGER,
         references: {
-          model: 'authentication_users',
+          model: 'auth_user',
           key: 'userId',
         },
       },

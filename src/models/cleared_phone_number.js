@@ -1,7 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import AuthenticationUser from './authentication_user.js';
 import PollVoter from './poll_voter.js';
+import User from './user.js';
 
 const ClearedPhoneNumber = database.define('cleared_phone_number', {
   id: {
@@ -17,15 +17,15 @@ const ClearedPhoneNumber = database.define('cleared_phone_number', {
     },
   },
   userId: {
-    type: Sequelize.STRING,
+    type: Sequelize.INTEGER,
     references: {
-      model: 'authentication_users',
+      model: 'auth_user',
       key: 'userId',
     },
   },
 });
 
-ClearedPhoneNumber.belongsTo(AuthenticationUser, {
+ClearedPhoneNumber.belongsTo(User, {
   foreignKey: 'userId',
 });
 ClearedPhoneNumber.belongsTo(PollVoter, { foreignKey: 'voterId' });
