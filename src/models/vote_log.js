@@ -10,13 +10,7 @@ const VoteLog = database.define('vote_log', {
     primaryKey: true,
     autoIncrement: true,
   },
-  voterId: {
-    type: Sequelize.STRING,
-    references: {
-      model: 'poll_voter',
-      key: 'voterId',
-    },
-  },
+  voterId: Sequelize.STRING,
   voteId: Sequelize.STRING,
   accountName: Sequelize.STRING,
   answer: Sequelize.STRING,

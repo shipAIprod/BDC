@@ -5,13 +5,8 @@ module.exports = {
   async up(queryInterface, Sequelize) {
     // Create polls voters table
     await queryInterface.createTable('poll_voters', {
-      voterId: {
-        type: Sequelize.STRING,
-        primaryKey: true,
-      },
-      voteId: {
-        type: Sequelize.STRING,
-      },
+      voterId: Sequelize.STRING,
+      voteId: Sequelize.STRING,
       dateTime: Sequelize.DATE,
       isAnonymous: Sequelize.TINYINT,
       optionId: {
@@ -47,16 +42,10 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true,
       },
-      voterId: {
-        type: Sequelize.STRING,
-        references: {
-          model: 'poll_voters',
-          key: 'voterId',
-        },
-      },
+      voterId: Sequelize.STRING,
       accountName: Sequelize.STRING,
       history: Sequelize.JSON,
-      lastUpdatedAt: Sequelize.STRING,
+      lastUpdatedAt: Sequelize.DATE,
       points: Sequelize.FLOAT,
       pollGroupsPoints: Sequelize.JSON,
       createdAt: {
@@ -76,13 +65,7 @@ module.exports = {
         primaryKey: true,
         autoIncrement: true,
       },
-      voterId: {
-        type: Sequelize.STRING,
-        references: {
-          model: 'poll_voters',
-          key: 'voterId',
-        },
-      },
+      voterId: Sequelize.STRING,
       voteId: Sequelize.STRING,
       accountName: Sequelize.STRING,
       answer: Sequelize.STRING,

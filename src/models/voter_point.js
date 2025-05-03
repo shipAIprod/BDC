@@ -8,16 +8,10 @@ const VoterPoint = database.define('voter_point', {
     primaryKey: true,
     autoIncrement: true,
   },
-  voterId: {
-    type: Sequelize.STRING,
-    references: {
-      model: 'poll_voter',
-      key: 'voterId',
-    },
-  },
+  voterId: Sequelize.STRING,
   accountName: Sequelize.STRING,
   history: Sequelize.JSON,
-  lastUpdatedAt: Sequelize.STRING,
+  lastUpdatedAt: Sequelize.DATE,
   points: Sequelize.FLOAT,
   pollGroupsPoints: Sequelize.JSON,
 });

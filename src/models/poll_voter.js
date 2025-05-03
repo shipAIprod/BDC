@@ -6,13 +6,8 @@ import VoteLog from './vote_log.js';
 import VoterPoint from './voter_point.js';
 
 const PollVoter = database.define('poll_voter', {
-  voterId: {
-    type: Sequelize.STRING,
-    primaryKey: true,
-  },
-  voteId: {
-    type: Sequelize.STRING,
-  },
+  voterId: Sequelize.STRING,
+  voteId: Sequelize.STRING,
   dateTime: Sequelize.DATE,
   isAnonymous: Sequelize.TINYINT,
   optionId: {
