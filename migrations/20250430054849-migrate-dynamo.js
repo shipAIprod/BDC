@@ -374,13 +374,7 @@ module.exports = {
         },
       },
       dateTime: Sequelize.DATE,
-      voterId: {
-        type: Sequelize.STRING,
-        references: {
-          model: 'poll_voters',
-          key: 'voterId',
-        },
-      },
+      voterId: Sequelize.STRING,
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,

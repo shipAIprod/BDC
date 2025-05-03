@@ -16,13 +16,7 @@ const FeedbackVoter = database.define('feedback_voter', {
     },
   },
   dateTime: Sequelize.DATE,
-  voterId: {
-    type: Sequelize.STRING,
-    references: {
-      model: 'poll_voter',
-      key: 'voterId',
-    },
-  },
+  voterId: Sequelize.STRING,
 });
 
 FeedbackVoter.belongsTo(Feedback, { foreignKey: 'feedbackId' });
