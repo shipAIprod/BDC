@@ -616,12 +616,10 @@ module.exports = {
 
     // Create trusted domains table
     await queryInterface.createTable('trusted_domains', {
-      id: {
-        type: Sequelize.INTEGER,
+      url: {
+        type: Sequelize.STRING,
         primaryKey: true,
-        autoIncrement: true,
       },
-      url: Sequelize.STRING,
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,
