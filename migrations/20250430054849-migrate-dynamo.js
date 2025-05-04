@@ -236,18 +236,7 @@ module.exports = {
 
     // Create chat guests table
     await queryInterface.createTable('chat_guests', {
-      id: {
-        type: Sequelize.INTEGER,
-        primaryKey: true,
-        autoIncrement: true,
-      },
-      userId: {
-        type: Sequelize.STRING,
-        references: {
-          model: 'authentication_users',
-          key: 'userId',
-        },
-      },
+      userId: Sequelize.STRING,
       chatId: {
         type: Sequelize.STRING,
         references: {
