@@ -485,13 +485,7 @@ module.exports = {
         type: Sequelize.STRING,
         primaryKey: true,
       },
-      userId: {
-        type: Sequelize.STRING,
-        references: {
-          model: 'authentication_users',
-          key: 'userId',
-        },
-      },
+      userId: Sequelize.STRING,
       dateCreated: Sequelize.DATE,
       dateModified: Sequelize.DATE,
       name: Sequelize.STRING,
