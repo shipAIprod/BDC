@@ -10,7 +10,7 @@ import Plan from '../models/plan';
 import PlanTier from '../models/plan_tier';
 import UserSettings from '../models/user_settings';
 import FeaturesController from '../controllers/user/feature';
-import User from '../api/users/user.model';
+import User from '../models/user';
 import { AuthenticationError, IncorrectUsernameError, IncorrectPasswordError } from '../lib/errors/auth';
 import * as userLib from '../lib/users';
 import PlanMediumConfig from '../models/plan_medium_config';
