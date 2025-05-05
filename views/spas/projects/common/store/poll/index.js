@@ -773,11 +773,9 @@ export default {
           let response;
           if (rootGetters['pollGroup/pollGroupModeActive']) {
             response = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
-              headers: {
-                Authorization: rootState.voter.authorizationToken
-              },
               params: {
-                timestamp: new Date().getTime()
+                timestamp: new Date().getTime(),
+                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               }
             }).catch((err) => {
               console.log('err', err);
