@@ -69,8 +69,8 @@ module.exports = {
       voteId: Sequelize.STRING,
       accountName: Sequelize.STRING,
       answer: Sequelize.STRING,
-      dateTime: Sequelize.STRING,
-      endTimeStamp: Sequelize.STRING,
+      dateTime: Sequelize.DATE,
+      endTimeStamp: Sequelize.DATE,
       optionId: {
         type: Sequelize.INTEGER,
         references: {
@@ -86,7 +86,7 @@ module.exports = {
           key: 'id',
         },
       },
-      startTimeStamp: Sequelize.STRING,
+      startTimeStamp: Sequelize.DATE,
       weight: Sequelize.INTEGER,
       createdAt: {
         type: Sequelize.DATE,

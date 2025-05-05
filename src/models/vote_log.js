@@ -14,8 +14,8 @@ const VoteLog = database.define('vote_log', {
   voteId: Sequelize.STRING,
   accountName: Sequelize.STRING,
   answer: Sequelize.STRING,
-  dateTime: Sequelize.STRING,
-  endTimeStamp: Sequelize.STRING,
+  dateTime: Sequelize.DATE,
+  endTimeStamp: Sequelize.DATE,
   optionId: {
     type: Sequelize.INTEGER,
     references: {
@@ -31,7 +31,7 @@ const VoteLog = database.define('vote_log', {
       key: 'id',
     },
   },
-  startTimeStamp: Sequelize.STRING,
+  startTimeStamp: Sequelize.DATE,
   weight: Sequelize.INTEGER,
 });
 
