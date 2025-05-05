@@ -7,6 +7,7 @@ import * as securityLib from '../../lib/security';
 import * as tokenLib from '../../lib/token';
 import * as userLib from '../../lib/users';
 import * as templateLib from '../../lib/template';
+import * as userSettingLib from '../../lib/userSettings';
 import BallotError from '../../lib/errors/BallotError';
 import track from '../../lib/providers/tracking';
 
@@ -58,6 +59,10 @@ const login = (req, res, next) => {
           type: 'email'
         }
       });
+      await userSettingLib.updateByUserId({
+        userId : user.id,
+        data: { last_login_date : Date.now() }
+      }); 
       return res.json({ token, user });
     } catch (err) {
       next(err);

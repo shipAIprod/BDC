@@ -46,6 +46,10 @@ const unsubscribePlan = async (req, res, next) => {
       accountStatus: 'Cancelled',
       cancellationDate: Date.now()
     });
+    await userSettingLib.updateByUserId({
+      userId : req.user.id,
+      data: { cancellationDate : Date.now() }
+    }); 
     res.sendStatus(200);
   } catch (err) {
     next(err);
