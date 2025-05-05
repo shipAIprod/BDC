@@ -130,6 +130,41 @@ module.exports = {
       },
     });
 
+    // Create active poll IDs table
+    await queryInterface.createTable('active_poll_ids', {
+      id: {
+        type: Sequelize.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+      },
+      pollId: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'polls',
+          key: 'id',
+        },
+      },
+      fb: Sequelize.BOOLEAN,
+      sms: Sequelize.BOOLEAN,
+      tw: Sequelize.BOOLEAN,
+      userId: {
+        type: Sequelize.INTEGER,
+        references: {
+          model: 'auth_user',
+          key: 'userId',
+        },
+      },
+      web: Sequelize.BOOLEAN,
+      createdAt: {
+        type: Sequelize.DATE,
+        allowNull: false,
+      },
+      updatedAt: {
+        type: Sequelize.DATE,
+        allowNull: false,
+      },
+    });
+
     // Create analytics option source table
     await queryInterface.createTable('analytics_option_source', {
       id: {
@@ -522,6 +557,8 @@ module.exports = {
       labelLowerCase: Sequelize.STRING,
       leaderboardEnabled: Sequelize.BOOLEAN,
       optInText: Sequelize.STRING,
+      permitRetake: Sequelize.BOOLEAN,
+      privatePoll: Sequelize.BOOLEAN,
       pollsWithCustomStyling: Sequelize.JSON,
       scoring: Sequelize.STRING,
       showCongrats: Sequelize.BOOLEAN,
@@ -1019,5 +1056,6 @@ module.exports = {
     await queryInterface.dropTable('vote_logs');
     await queryInterface.dropTable('voter_points');
     await queryInterface.dropTable('poll_voters');
+    await queryInterface.dropTable('active_poll_ids');
   },
 };

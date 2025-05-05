@@ -25,6 +25,8 @@ const PollGroup = database.define('poll_group', {
   labelLowerCase: Sequelize.STRING,
   leaderboardEnabled: Sequelize.BOOLEAN,
   optInText: Sequelize.STRING,
+  permitRetake: Sequelize.BOOLEAN,
+  privatePoll: Sequelize.BOOLEAN,
   pollsWithCustomStyling: Sequelize.JSON,
   scoring: Sequelize.STRING,
   showCongrats: Sequelize.BOOLEAN,

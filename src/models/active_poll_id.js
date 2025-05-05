@@ -4,11 +4,6 @@ import Poll from './poll.js';
 import User from './user.js';
 
 const ActivePollId = database.define('active_poll_id', {
-  id: {
-    type: Sequelize.INTEGER,
-    primaryKey: true,
-    autoIncrement: true,
-  },
   pollId: {
     type: Sequelize.INTEGER,
     references: {
@@ -16,9 +11,9 @@ const ActivePollId = database.define('active_poll_id', {
       key: 'id',
     },
   },
-  fb: Sequelize.BOOLEAN,
-  sms: Sequelize.BOOLEAN,
-  tw: Sequelize.BOOLEAN,
+  FB: Sequelize.BOOLEAN,
+  SMS: Sequelize.BOOLEAN,
+  TW: Sequelize.BOOLEAN,
   userId: {
     type: Sequelize.INTEGER,
     references: {
@@ -26,7 +21,7 @@ const ActivePollId = database.define('active_poll_id', {
       key: 'userId',
     },
   },
-  web: Sequelize.BOOLEAN,
+  WEB: Sequelize.BOOLEAN,
 });
 
 ActivePollId.belongsTo(Poll, { foreignKey: 'pollId' });
