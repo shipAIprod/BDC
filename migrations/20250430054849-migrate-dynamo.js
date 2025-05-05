@@ -922,7 +922,7 @@ module.exports = {
     });
 
     await queryInterface.addColumn('auth_user', 'planActivatingDate', {
-      type: Sequelize.STRING,
+      type: Sequelize.DATE,
     });
 
     await queryInterface.addColumn('auth_user', 'planLengthName', {

@@ -118,7 +118,7 @@ const User = database.define(
     leaderboardEnabled: Sequelize.BOOLEAN,
     notification: Sequelize.JSON,
     numPollGroups: Sequelize.INTEGER,
-    planActivatingDate: Sequelize.STRING,
+    planActivatingDate: Sequelize.DATE,
     planLengthName: Sequelize.STRING,
     planLimit: Sequelize.INTEGER,
     profanityFilterEnabled: Sequelize.BOOLEAN,
