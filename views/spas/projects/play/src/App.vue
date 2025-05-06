@@ -118,7 +118,7 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
-      return !this.isPreview && !this.isActive &&
+      return !this.isPreview &&
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
           (this.isDynamicLink &&
@@ -299,10 +299,8 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        if (this.isActive) {
-          const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
-          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
-        }
+        const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
+        window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
       }
     },
     gameAuthMethods: {
