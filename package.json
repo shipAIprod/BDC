@@ -79,7 +79,8 @@
     "uuid": "^8.3.2",
     "validator": "^13.7.0",
     "vue": "^2.6.12",
-    "webpack": "^3.3.0"
+    "webpack": "^3.3.0",
+    "bull": "^4.11.3"
   },
   "babel": {
     "presets": [
