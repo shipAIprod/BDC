@@ -921,11 +921,16 @@ export const canBeActivated = async (pollId, user) => {
 /**
  * Get user polls with poll settings by userId
  * @param {Number} userId
+ * @param {String} startDate
+ * @param {Boolean} minimal - If true, returns minimal fields for optimization
  * @returns {Promise<Poll[]>}
  */
-export const getUserPolls = async (userId, startDate) => {
+export const getUserPolls = async (userId, startDate, minimal = false) => {
   try {
-    const where = { userId: +userId };
+    const where = {
+      userId: +userId,
+      isDeleted: false
+    };
 
     if (startDate) {
       where.createdAt = {
@@ -933,15 +938,28 @@ export const getUserPolls = async (userId, startDate) => {
       };
     }
 
-    return await Poll.findAll({
-      where,
+    // Use minimal fields for analytics, full fields for participant stats
+    const queryOptions = minimal ? {
+      attributes: ['id', 'type', 'createdAt'],
+      include: [
+        {
+          model: PollSettings,
+          attributes: ['id']
+        }
+      ]
+    } : {
       include: [
         PollSettings,
         { model: PollQuestion, include: PollOption }
-      ],
-      // raw: true,
-      // nest: true
+      ]
+    };
+
+    return await Poll.findAll({
+      where,
+      ...queryOptions,
+      order: [['createdAt', 'DESC']]
     });
+
   } catch (err) {
     throw new BallotError({
       message: err,

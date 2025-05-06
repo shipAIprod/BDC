@@ -4,57 +4,70 @@ import * as pollLib from '../../lib/poll';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as feedbackLib from '../../lib/feedback';
 import * as userLib from '../../lib/userInfo';
+import Redis from 'redis';
+import { promisify } from 'util';
+
+const cache = Redis.createClient({
+  host: process.env.CACHE_URL || '127.0.0.1',
+  port: process.env.CACHE_PORT || 6379
+});
+
+const getAsync = promisify(cache.get).bind(cache);
+const setexAsync = promisify(cache.setex).bind(cache);
 
 export const getEngagementData = [
   async (req, res, next) => {
     try {
       const { startTime } = req.body;
+      const cacheKey = `engagements:${req.user.id}:${startTime}`;
 
-      const _polls = await pollLib.get.getUserPolls(req.user.id);
+      // Try cache first
+      const cachedData = await getAsync(cacheKey);
+      if (cachedData) {
+        console.log('cachedData', cachedData);
+        return res.json(JSON.parse(cachedData));
+      }
 
-      const polls = _polls.filter((p) => p.type === 'poll');
-      const qas = _polls.filter((p) => p.type !== 'poll');
-      const qaIds = qas.map((qa) => qa.id);
-      const pollIds = polls.map((p) => p.id);
+      const polls = await pollLib.get.getUserPolls(req.user.id, '', true);
 
-      const voters = await pollLib.get.getVotersDataByPollIdsAndStartTime(
-        pollIds,
-        startTime
-      );
-      const engagementData = pollLib.get.getGraphData(
-        voters,
-        startTime
-      );
+      // Split polls by type efficiently using reduce
+      const { polls: regularPolls, qas } = polls.reduce((acc, poll) => {
+        if (poll.type === 'poll') {
+          acc.polls.push(poll.id);
+        } else {
+          acc.qas.push(poll.id);
+        }
+        return acc;
+      }, { polls: [], qas: [] });
 
-      const qaFeedbacks = await feedbackLib.getFeedbacksByIdsAndDate(qaIds, startTime);
+      // Run both data fetches in parallel
+      const [voters, qaFeedbacks] = await Promise.all([
+        pollLib.get.getVotersDataByPollIdsAndStartTime(regularPolls, startTime),
+        feedbackLib.getFeedbacksByIdsAndDate(qas, startTime)
+      ]);
 
+      const engagementData = pollLib.get.getGraphData(voters, startTime);
       feedbackLib.applyGraphData(engagementData, qaFeedbacks, startTime);
 
-      const engagementCount = _polls.length;
-      const responsesTotal = engagementData.total || 0;
-      const webVotes = engagementData.sourceData.WEB || 0;
-      const mobileVotes = engagementData.sourceData.SMS || 0;
-      const graphData = engagementData.graphData;
+      const result = {
+        engagementCount: polls.length,
+        responsesTotal: engagementData.total || 0,
+        webVotes: engagementData.sourceData.WEB || 0,
+        mobileVotes: engagementData.sourceData.SMS || 0,
+        graphData: engagementData.graphData,
+        engagementAverage: !engagementData.total || !polls.length ? 0 :
+          Number.isInteger(engagementData.total / polls.length) ?
+            engagementData.total / polls.length :
+            (engagementData.total / polls.length).toFixed(2)
+      };
 
-      const engagementAverage =
-        !responsesTotal || !engagementCount
-          ? 0
-          : Number.isInteger(responsesTotal / engagementCount)
-          ? responsesTotal / engagementCount
-          : (responsesTotal / engagementCount).toFixed(2);
+      await setexAsync(cacheKey, 300, JSON.stringify(result));
 
-      res.json({
-        engagementCount,
-        responsesTotal,
-        webVotes,
-        mobileVotes,
-        graphData,
-        engagementAverage,
-      });
+      res.json(result);
     } catch (err) {
       next(err);
     }
-  },
+  }
 ];
 
 const getDefaultAnalyticsData = (pollOptions) =>
