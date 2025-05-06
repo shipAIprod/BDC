@@ -6,6 +6,7 @@ import * as feedbackLib from '../../lib/feedback';
 import * as userLib from '../../lib/userInfo';
 import Redis from 'redis';
 import { promisify } from 'util';
+import { engagementQueue } from '../../jobs/engagementCalculation';
 
 const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
@@ -28,42 +29,33 @@ export const getEngagementData = [
         return res.json(JSON.parse(cachedData));
       }
 
-      const polls = await pollLib.get.getUserPolls(req.user.id, '', true);
+      // Check if calculation is in progress
+      const processingKey = `processing:${cacheKey}`;
+      const isProcessing = await getAsync(processingKey);
 
-      // Split polls by type efficiently using reduce
-      const { polls: regularPolls, qas } = polls.reduce((acc, poll) => {
-        if (poll.type === 'poll') {
-          acc.polls.push(poll.id);
-        } else {
-          acc.qas.push(poll.id);
-        }
-        return acc;
-      }, { polls: [], qas: [] });
+      if (isProcessing) {
+        return res.status(202).json({
+          status: 'processing',
+          retryAfter: 2000 // Retry after 2 seconds
+        });
+      }
 
-      // Run both data fetches in parallel
-      const [voters, qaFeedbacks] = await Promise.all([
-        pollLib.get.getVotersDataByPollIdsAndStartTime(regularPolls, startTime),
-        feedbackLib.getFeedbacksByIdsAndDate(qas, startTime)
-      ]);
+      // Set processing flag (expires in 5 minutes)
+      await setexAsync(processingKey, 300, 'true');
 
-      const engagementData = pollLib.get.getGraphData(voters, startTime);
-      feedbackLib.applyGraphData(engagementData, qaFeedbacks, startTime);
+      // Add job to queue
+      const job = await engagementQueue.add({
+        userId: req.user.id,
+        startTime
+      });
 
-      const result = {
-        engagementCount: polls.length,
-        responsesTotal: engagementData.total || 0,
-        webVotes: engagementData.sourceData.WEB || 0,
-        mobileVotes: engagementData.sourceData.SMS || 0,
-        graphData: engagementData.graphData,
-        engagementAverage: !engagementData.total || !polls.length ? 0 :
-          Number.isInteger(engagementData.total / polls.length) ?
-            engagementData.total / polls.length :
-            (engagementData.total / polls.length).toFixed(2)
-      };
+      // Return processing status
+      res.status(202).json({
+        status: 'processing',
+        jobId: job.id,
+        retryAfter: 2000
+      });
 
-      await setexAsync(cacheKey, 300, JSON.stringify(result));
-
-      res.json(result);
     } catch (err) {
       next(err);
     }
