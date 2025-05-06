@@ -48,7 +48,7 @@ export const getAll = [
           data: item
         })),
         ...polls.map((item) => ({
-          label: item.poll_questions[0].question,
+          label: item.label || item.poll_questions[0].question,
           id: item.id,
           dateModified: item.updatedAt,
           position: item.position,

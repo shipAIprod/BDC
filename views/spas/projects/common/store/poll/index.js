@@ -815,7 +815,8 @@ export default {
             (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId))
           ) {
             console.log('setActive', false);
-            return commit('setActive', false);
+            commit('setActive', false);
+            return [false, ''];
           }
           // @todo find a better way for all the group styles
           if (state.group === 'veev') {

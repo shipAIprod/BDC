@@ -118,7 +118,7 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
-      return !this.isPreview &&
+      return !this.isPreview && !this.isActive &&
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
           (this.isDynamicLink &&
