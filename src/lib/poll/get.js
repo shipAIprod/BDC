@@ -938,7 +938,6 @@ export const getUserPolls = async (userId, startDate, minimal = false) => {
       };
     }
 
-    // Use minimal fields for analytics, full fields for participant stats
     const queryOptions = minimal ? {
       attributes: ['id', 'type', 'createdAt'],
       include: [
