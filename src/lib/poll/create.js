@@ -15,7 +15,8 @@ export const poll = async (userId, data) => {
         isActive: data.isActive,
         isDeleted: false,
         type: data.type,
-        position: data.product === 'PollGroup' ? null : 0
+        position: data.product === 'PollGroup' ? null : 0,
+        label: data.label
       })
       .save();
 
@@ -144,11 +145,14 @@ export const pollSettings = async (data, userId) => {
       TWPostId: data.TW && data.TW.TWPostId,
       keywordsEnabled: data.keywordsEnabled,
       product: data.product || 'engage',
+      optInText: data.optInText,
+      isOptInEnabled: data.isOptInEnabled,
       authenticationEmail: (data.authenticationMethods || {}).email,
       authenticationPasswordFree: (data.authenticationMethods || {}).passwordFree,
       authenticationFacebook: (data.authenticationMethods || {}).facebook,
       authenticationGoogle: (data.authenticationMethods || {}).google,
-      authenticationMicrosoft: (data.authenticationMethods || {}).microsoft
+      authenticationMicrosoft: (data.authenticationMethods || {}).microsoft,
+      badgeImage: data.badgeImage
     })
     .save();
     return pollSettings;

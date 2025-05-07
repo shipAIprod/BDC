@@ -229,6 +229,7 @@ export default {
   },
   watch: {
     websocketConnected(connected) {
+      console.log('websocketConnected', connected);
       if (connected) {
         ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
           this.$socket.sendObj({
@@ -249,7 +250,7 @@ export default {
       }
     },
     pollId(newPollId) {
-      console.log(`Old:${this.oldPollId} New:${newPollId}`)
+      console.log('pollId', newPollId);
       this.setComponentsLoaded(false);
       if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
@@ -260,6 +261,7 @@ export default {
         action: 'join',
         groupName: `/poll:${newPollId}`
       });
+      this.checkAuth();
     },
     async pollGroupId(pollGroupId) {
       if (pollGroupId) {
@@ -297,10 +299,8 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        if (this.isActive) {
-          const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
-          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
-        }
+        const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
+        window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
       }
     },
     gameAuthMethods: {
@@ -387,7 +387,9 @@ export default {
       'setVoterId',
       'setAuthType',
       'setGamePollGroups',
-      'setAuthenticationMethods'
+      'setAuthenticationMethods',
+      'setIsOptInEnabled',
+      'setOptInText'
     ]),
     ...mapMutations('pollGroup', [
       'setPollGroup'
@@ -473,7 +475,9 @@ export default {
           provider: this.fontProvider
         });
         if (view !== 'pollGroups') {
-          await this.loadPollSettings();
+          const [isOptInEnabled, optInText] = await this.loadPollSettings();
+          this.setIsOptInEnabled(isOptInEnabled);
+          this.setOptInText(optInText);
           this.loadHashSettings();
         }
         if (this.view === 'poll') {

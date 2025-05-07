@@ -38,7 +38,7 @@ const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
 // controllers
 const login = (req, res, next) => {
   const ERROR_ID = 'AUTHENTICATION_FAILED';
-
+  
   passport.authenticate('local', async (err, user) => {
     try {
       if (err) throw new BallotError({ message: err, id: ERROR_ID });
@@ -55,7 +55,7 @@ const login = (req, res, next) => {
         throw new BallotError({
           message: 'User not verified. Please verify your email.',
           id: ERROR_ID,
-          statusCode: 500
+          statusCode: 401
         });
       }
 
