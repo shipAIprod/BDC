@@ -74,6 +74,8 @@ export const pollPositions = async (userId) => {
           [sequelize.Op.ne]: null
         }
       },
+      fields: ['position'],
+      silent: true
     });
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_POSITIONS', message: err });
@@ -264,6 +266,8 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
         userId: +userId,
         isDeleted: false
       },
+      fields: ['position'],
+      silent: true
     });
   } catch (err) {
     if (err instanceof BallotError) throw err;
@@ -294,7 +298,9 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         where: {
           product: 'engage'
         }
-      }]
+      }],
+      fields: ['position'],
+      silent: true
     });
 
     await Poll.update({
@@ -309,7 +315,9 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         where: {
           product: 'engage'
         }
-    }]
+      }],
+      fields: ['position'],
+      silent: true
     });
   } catch (err) {
     throw new BallotError({ id: 'POLL_POSITION', message: err });
