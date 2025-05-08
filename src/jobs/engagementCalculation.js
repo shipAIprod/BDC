@@ -22,7 +22,15 @@ const engagementQueue = new Bull('engagement-calculations', {
     backoff: {
       type: 'exponential',
       delay: 2000
-    }
+    },
+    timeout: 300000, // 5 minutes
+    removeOnComplete: true,
+    removeOnFail: true
+  },
+  settings: {
+    stalledInterval: 30000,
+    maxStalledCount: 2,
+    lockDuration: 300000
   }
 });
 
@@ -31,49 +39,57 @@ engagementQueue.process(async (job) => {
   const { userId, startTime } = job.data;
   console.log('Starting job processing for userId:', userId);
 
-  const polls = await pollLib.get.getUserPolls(userId, '', true);
+  try {
+    const polls = await pollLib.get.getUserPolls(userId, '', true);
+    job.progress(10);
 
-  // Split polls by type efficiently using reduce
-  const { polls: regularPolls, qas } = polls.reduce((acc, poll) => {
-    if (poll.type === 'poll') {
-      acc.polls.push(poll.id);
-    } else {
-      acc.qas.push(poll.id);
-    }
-    return acc;
-  }, { polls: [], qas: [] });
+    // Split polls by type efficiently using reduce
+    const { polls: regularPolls, qas } = polls.reduce((acc, poll) => {
+      if (poll.type === 'poll') {
+        acc.polls.push(poll.id);
+      } else {
+        acc.qas.push(poll.id);
+      }
+      return acc;
+    }, { polls: [], qas: [] });
 
-  console.log('Regular polls:', regularPolls.length, 'QAs:', qas.length);
+    job.progress(20);
+    console.log('Regular polls:', regularPolls.length, 'QAs:', qas.length);
 
-  // Run both data fetches in parallel using batch operations
-  const [voters, qaFeedbacks] = await Promise.all([
-    pollLib.get.getVotersDataByPollIdsAndStartTimeInBatches(regularPolls, startTime),
-    feedbackLib.getFeedbacksByIdsAndDateInBatches(qas, startTime)
-  ]);
-  console.log('Got voters:', voters.length, 'QA feedbacks:', qaFeedbacks.length);
+    // Run both data fetches in parallel using batch operations
+    const [voters, qaFeedbacks] = await Promise.all([
+      pollLib.get.getVotersDataByPollIdsAndStartTimeInBatches(regularPolls, startTime),
+      feedbackLib.getFeedbacksByIdsAndDateInBatches(qas, startTime)
+    ]);
+    job.progress(80);
 
-  const engagementData = pollLib.get.getGraphData(voters, startTime);
-  feedbackLib.applyGraphData(engagementData, qaFeedbacks, startTime);
+    const engagementData = pollLib.get.getGraphData(voters, startTime);
+    feedbackLib.applyGraphData(engagementData, qaFeedbacks, startTime);
 
-  const result = {
-    engagementCount: polls.length,
-    responsesTotal: engagementData.total || 0,
-    webVotes: engagementData.sourceData.WEB || 0,
-    mobileVotes: engagementData.sourceData.SMS || 0,
-    graphData: engagementData.graphData,
-    engagementAverage: !engagementData.total || !polls.length ? 0 :
-      Number.isInteger(engagementData.total / polls.length) ?
-        engagementData.total / polls.length :
-        (engagementData.total / polls.length).toFixed(2)
-  };
+    const result = {
+      engagementCount: polls.length,
+      responsesTotal: engagementData.total || 0,
+      webVotes: engagementData.sourceData.WEB || 0,
+      mobileVotes: engagementData.sourceData.SMS || 0,
+      graphData: engagementData.graphData,
+      engagementAverage: !engagementData.total || !polls.length ? 0 :
+        Number.isInteger(engagementData.total / polls.length) ?
+          engagementData.total / polls.length :
+          (engagementData.total / polls.length).toFixed(2)
+    };
 
-  // Cache result for 5 minutes
-  const cacheKey = `engagements:${userId}:${startTime}`;
-  console.log('Caching result with key:', cacheKey);
-  await setexAsync(cacheKey, 300, JSON.stringify(result));
+    // Cache result for 5 minutes
+    const cacheKey = `engagements:${userId}:${startTime}`;
+    console.log('Caching result with key:', cacheKey);
+    await setexAsync(cacheKey, 300, JSON.stringify(result));
 
-  console.log('Job completed successfully');
-  return result;
+    job.progress(100);
+
+    return result;
+  } catch (err) {
+    console.error('Job failed:', err);
+    throw err;
+  }
 });
 
 // Handle failed jobs
