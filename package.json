@@ -78,7 +78,7 @@
     "validator": "^13.7.0",
     "vue": "^2.6.12",
     "webpack": "^3.3.0",
-    "bull": "^3.29.3"
+    "bull": "3.29.3"
   },
   "babel": {
     "presets": [
