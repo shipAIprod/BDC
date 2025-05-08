@@ -36,7 +36,7 @@ export const getEngagementData = [
       if (isProcessing) {
         return res.status(202).json({
           status: 'processing',
-          retryAfter: 2000 // Retry after 2 seconds
+          retryAfter: 5000
         });
       }
 
@@ -53,7 +53,7 @@ export const getEngagementData = [
       res.status(202).json({
         status: 'processing',
         jobId: job.id,
-        retryAfter: 2000
+        retryAfter: 5000
       });
 
     } catch (err) {
