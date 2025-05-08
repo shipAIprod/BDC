@@ -13,7 +13,7 @@ const PlanFeature = database.define('plan_feature', {
   isEnabled: {
     type: Sequelize.BOOLEAN,
     allowNull: false,
-  }
+  },
 });
 
 export default PlanFeature;
