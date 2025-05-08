@@ -17,11 +17,9 @@
     "@types/stripe": "^8.0.417",
     "chai": "^4.3.7",
     "eslint": "^3.19.0",
-    "mocha": "^10.2.0",
     "sinon": "^15.1.0",
     "sinon-chai": "^3.7.0",
-    "sqlite3": "^5.1.6",
-    "supertest": "^6.3.3"
+    "sqlite3": "^5.1.6"
   },
   "dependencies": {
     "@amplitude/node": "^1.1.1",
@@ -80,7 +78,7 @@
     "validator": "^13.7.0",
     "vue": "^2.6.12",
     "webpack": "^3.3.0",
-    "bull": "^4.11.3"
+    "bull": "^3.29.3"
   },
   "babel": {
     "presets": [
