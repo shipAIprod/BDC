@@ -97,4 +97,20 @@ engagementQueue.on('failed', (job, err) => {
   console.error('Job failed:', job.id, err);
 });
 
+engagementQueue.on('progress', (job, progress) => {
+  console.log(`Job ${job.id} is ${progress}% done`);
+});
+
+engagementQueue.on('completed', (job, result) => {
+  console.log(`Job ${job.id} completed`);
+});
+
+engagementQueue.on('failed', (job, err) => {
+  console.error(`Job ${job.id} failed:`, err);
+});
+
+engagementQueue.on('stalled', (job) => {
+  console.warn(`Job ${job.id} stalled`);
+});
+
 export { engagementQueue };
