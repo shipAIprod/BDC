@@ -29,6 +29,7 @@ const engagementQueue = new Bull('engagement-calculations', {
 // Process jobs
 engagementQueue.process(async (job) => {
   const { userId, startTime } = job.data;
+  console.log('Starting job processing for userId:', userId);
 
   const polls = await pollLib.get.getUserPolls(userId, '', true);
 
@@ -42,11 +43,14 @@ engagementQueue.process(async (job) => {
     return acc;
   }, { polls: [], qas: [] });
 
-  // Run both data fetches in parallel
+  console.log('Regular polls:', regularPolls.length, 'QAs:', qas.length);
+
+  // Run both data fetches in parallel using batch operations
   const [voters, qaFeedbacks] = await Promise.all([
-    pollLib.get.getVotersDataByPollIdsAndStartTime(regularPolls, startTime),
-    feedbackLib.getFeedbacksByIdsAndDate(qas, startTime)
+    pollLib.get.getVotersDataByPollIdsAndStartTimeInBatches(regularPolls, startTime),
+    feedbackLib.getFeedbacksByIdsAndDateInBatches(qas, startTime)
   ]);
+  console.log('Got voters:', voters.length, 'QA feedbacks:', qaFeedbacks.length);
 
   const engagementData = pollLib.get.getGraphData(voters, startTime);
   feedbackLib.applyGraphData(engagementData, qaFeedbacks, startTime);
@@ -65,8 +69,10 @@ engagementQueue.process(async (job) => {
 
   // Cache result for 5 minutes
   const cacheKey = `engagements:${userId}:${startTime}`;
+  console.log('Caching result with key:', cacheKey);
   await setexAsync(cacheKey, 300, JSON.stringify(result));
 
+  console.log('Job completed successfully');
   return result;
 });
 

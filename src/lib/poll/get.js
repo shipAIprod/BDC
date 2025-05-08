@@ -967,3 +967,46 @@ export const getUserPolls = async (userId, startDate, minimal = false) => {
     });
   }
 };
+
+export const getVotersDataByPollIdsAndStartTimeInBatches = async (pollIds, startTime) => {
+  try {
+    const BATCH_SIZE = 25; // DynamoDB batch query limit is 100, using 25 to be safe
+    const items = [];
+    const minDate = moment(startTime).valueOf();
+
+    // Process pollIds in batches
+    for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
+      const batchPollIds = pollIds.slice(i, i + BATCH_SIZE);
+
+      // Create batch of parallel queries
+      const batchQueries = batchPollIds.map((pollId) => {
+        const params = {
+          TableName: 'poll-voters',
+          IndexName: 'pollId-index',
+          KeyConditionExpression: 'pollId = :pollId',
+          ExpressionAttributeValues: {
+            ':pollId': +pollId,
+          }
+        };
+        return ddb.query(params).promise();
+      });
+
+      // Execute batch of queries in parallel
+      const results = await Promise.all(batchQueries);
+
+      // Process results and filter by date
+      results.forEach((result) => {
+        const filteredItems = result.Items.filter(
+          (item) => item.dateTime &&
+                 item.source !== 'TW' &&
+                 moment(item.dateTime).valueOf() >= minDate
+        );
+        items.push(...filteredItems);
+      });
+    }
+
+    return items;
+  } catch (err) {
+    throw new BallotError({ id: 'BATCH_GET_VOTERS_DATA', message: err });
+  }
+};
