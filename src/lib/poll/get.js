@@ -10,6 +10,7 @@ import PollSettings from '../../models/poll_settings';
 import Template from '../../models/template';;
 import BallotError from '../errors/BallotError';
 import ddb from '../../modules/DDBConnection';
+import { getMonthsToFilter } from '../utils/dateFilters';
 
 /**
  * @typedef Poll
@@ -970,43 +971,66 @@ export const getUserPolls = async (userId, startDate, minimal = false) => {
 
 export const getVotersDataByPollIdsAndStartTimeInBatches = async (pollIds, startTime) => {
   try {
-    const BATCH_SIZE = 25; // DynamoDB batch query limit is 100, using 25 to be safe
+    const BATCH_SIZE = 25;
     const items = [];
+    const monthsToFilter = getMonthsToFilter(startTime);
     const minDate = moment(startTime).valueOf();
+    const filterExp = monthsToFilter.map((_, i) => `contains(#dt, :date${i})`).join(' OR ');
+    const expValues = monthsToFilter.reduce((acc, date, i) => ({ ...acc, [`:date${i}`]: date }), {});
 
     // Process pollIds in batches
     for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
       const batchPollIds = pollIds.slice(i, i + BATCH_SIZE);
 
-      // Create batch of parallel queries
       const batchQueries = batchPollIds.map((pollId) => {
         const params = {
           TableName: 'poll-voters',
           IndexName: 'pollId-index',
           KeyConditionExpression: 'pollId = :pollId',
+          FilterExpression: filterExp,
+          ExpressionAttributeNames: {
+            '#dt': 'dateTime'
+          },
           ExpressionAttributeValues: {
             ':pollId': +pollId,
+            ...expValues
           }
         };
         return ddb.query(params).promise();
       });
 
-      // Execute batch of queries in parallel
       const results = await Promise.all(batchQueries);
 
-      // Process results and filter by date
+      console.log('Batch results:', {
+        batchSize: batchPollIds.length,
+        resultsReceived: results.length,
+        itemsPerResult: results.map((r) => r.Items.length)
+      });
+
       results.forEach((result) => {
+        const beforeFilter = result.Items.length;
         const filteredItems = result.Items.filter(
           (item) => item.dateTime &&
                  item.source !== 'TW' &&
                  moment(item.dateTime).valueOf() >= minDate
         );
+
+        console.log('Memory filtering:', {
+          beforeFilter,
+          afterFilter: filteredItems.length,
+          removed: beforeFilter - filteredItems.length
+        });
         items.push(...filteredItems);
       });
     }
 
+    console.log('Final results:', {
+      totalItemsReturned: items.length
+    });
+
     return items;
   } catch (err) {
+    console.error('Error in query:', err);
     throw new BallotError({ id: 'BATCH_GET_VOTERS_DATA', message: err });
   }
 };

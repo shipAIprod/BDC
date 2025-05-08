@@ -1,6 +1,7 @@
 import moment from 'moment';
 import ddb from '../../modules/DDBConnection';
 import BallotError from '../../lib/errors/BallotError';
+import { getMonthsToFilter } from '../utils/dateFilters';
 
 export const remove = async function (feedbackId) {
   try {
@@ -72,32 +73,37 @@ export const getFeedbacksByIdsAndDateInBatches = async (pollIds = [], startTime)
   try {
     const BATCH_SIZE = 25;
     const items = [];
+    const monthsToFilter = getMonthsToFilter(startTime);
     const minDate = moment(startTime).valueOf();
+    const filterExp = monthsToFilter.map((_, i) => `contains(#dt, :date${i})`).join(' OR ');
+    const expValues = monthsToFilter.reduce((acc, date, i) => ({ ...acc, [`:date${i}`]: date }), {});
 
     // Process pollIds in batches
     for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
       const batchPollIds = pollIds.slice(i, i + BATCH_SIZE);
-
-      // Create batch of parallel queries
       const batchQueries = batchPollIds.map((pollId) => {
         const params = {
           TableName: 'feedback',
           IndexName: 'pollId-receivedTimeStamp-index',
           KeyConditionExpression: 'pollId = :pollId',
+          FilterExpression: filterExp,
+          ExpressionAttributeNames: {
+            '#dt': 'receivedTimeStamp'
+          },
           ExpressionAttributeValues: {
             ':pollId': pollId,
+            ...expValues
           }
         };
         return ddb.query(params).promise();
       });
 
-      // Execute batch of queries in parallel
       const results = await Promise.all(batchQueries);
 
-      // Process results and filter by date
       results.forEach((result) => {
         const filteredItems = result.Items.filter(
-          (item) => item.receivedTimeStamp >= minDate
+          (item) => item.receivedTimeStamp &&
+                 moment(item.receivedTimeStamp).valueOf() >= minDate
         );
         items.push(...filteredItems);
       });
