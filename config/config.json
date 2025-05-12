@@ -48,5 +48,10 @@
     "PUBNUB_PUBLISH_KEY": "pub-c-32411b0e-39eb-4e41-b9bf-6a2d0ff8151a",
     "PUBNUB_SUBSCRIBE_KEY": "sub-c-ed78acce-33fd-11eb-bb60-1afa7ba42f78",
     "AMPLITUDE_API_KEY": "4e53dda41835343e966a197ddaf31ebb"
+  },
+  "test": {
+    "dialect": "sqlite",
+    "storage": ":memory:",
+    "logging": false
   }
 }

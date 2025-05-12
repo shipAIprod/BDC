@@ -607,13 +607,12 @@ export default {
     reset({ state }) {
 
     },
-    getAccountParameters({ commit }) {
-      const path = window.location.pathname;
-      const templatePathBase = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/' : '/play/';
-      const [identifier, , pollGroupId] = (path.substring(path.indexOf(templatePathBase) + templatePathBase.length)).split('/');
-      if (pollGroupId) {
-        commit('setPollGroupId', pollGroupId);
-      }
+    getAccountParameters({ commit, dispatch }) {
+      const path = window.location.pathname.replace('/play', '/');
+      const templatePathBase = '/';
+      const [, identifier, , pollGroupId] = path.replace(templatePathBase, '').split('/');
+
+      // info: identifier is the accountName or pollId
       if (identifier) {
         isNaN(+identifier) ? commit('setAccountName', identifier) : commit('setPollId', identifier);
       }
@@ -666,7 +665,22 @@ export default {
         if (state.WEBTimeLimit !== -1) {
           dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
         }
+        let authenticationMethods = {};
+        if (settings.authenticationMethods) {
+          authenticationMethods = settings.authenticationMethods;
+        } else {
+          authenticationMethods = {
+            "passwordFree": settings.authenticationPasswordFree,
+            "google": settings.authenticationGoogle,
+            "microsoft": settings.authenticationMicrosoft,
+            "email": settings.authenticationEmail,
+            "facebook": settings.authenticationFacebook
+          };
+        }
+        console.log('authenticationMethods', authenticationMethods);
+        commit('voter/setAuthenticationMethods', authenticationMethods, { root: true });
       } catch (e) {
+        console.log('e', e);
         Sentry.captureException(e);
       }
     },
@@ -746,34 +760,49 @@ export default {
           });
           dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
           dispatch('pollGroup/setBrandingImage', state.previewData.brandingImage, { root: true });
+          dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
+          dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
+          
+          //Is on preview, don´t show opt-in
+          return [false, ''];
         } else {
-          console.log('rootGetters[pollGroup/pollGroupModeActive]', rootGetters['pollGroup/pollGroupModeActive'])
-          const response = rootGetters['pollGroup/pollGroupModeActive'] ?
-            await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
-              headers: {
-                Authorization: rootState.voter.authorizationToken
-              },
-              params: {
-                timestamp: new Date().getTime()
-              }
-            }) :
-            utils.embedCode() ?
-            await axios.get(`${state.pollSettingsLink}?id=${state.pollId}&eId=${utils.embedCode()}`, {
+          let pollSettingsUrl = `${state.pollSettingsLink}`
+          pollSettingsUrl = pollSettingsUrl.includes('?') ? `${pollSettingsUrl}&id=${state.pollId}` : `${pollSettingsUrl}?id=${state.pollId}`;
+
+          let response;
+          if (rootGetters['pollGroup/pollGroupModeActive']) {
+            response = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/poll/${state.pollId}/settings`, {
               params: {
                 timestamp: new Date().getTime(),
-                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})            
+                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               }
-            }) :
-            await axios.get(`${state.pollSettingsLink}?id=${state.pollId}`, {
+            }).catch((err) => {
+              console.log('err', err);
+            });
+          } else if (utils.embedCode()) {
+            response = await axios.get(`${pollSettingsUrl}&eId=${utils.embedCode()}`, {
+              params: {
+                timestamp: new Date().getTime(),
+                ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
+              }
+            }).catch((err) => {
+              console.log('err', err);
+            });
+          } else {
+            const headers = {};
+            const token = state.viewType === 'presentation' ? utils.token() : null;
+            headers.Authorization = `Bearer ${token || 'null'}`;
+            response = await axios.get(pollSettingsUrl, {
               params: {
                 timestamp: new Date().getTime(),
                 ...((rootState.voter || {}).voterId ? { voterId: rootState.voter.voterId } : {})
               },
-              headers: {
-                Authorization: (rootState.voter || {}).gamify || state.viewType === 'presentation' ? `Bearer ${utils.token()}` : null
-              }
+              headers
+            }).catch((err) => {
+              console.log('err', err);
             });
+          }
 
           const {
             pollInfo,
@@ -786,7 +815,8 @@ export default {
             (!pollInfo || (!pollInfo.isActive && state.viewType === 'dynamic' && +pollInfo.id !== +state.lastWebPollId))
           ) {
             console.log('setActive', false);
-            return commit('setActive', false);
+            commit('setActive', false);
+            return [false, ''];
           }
           // @todo find a better way for all the group styles
           if (state.group === 'veev') {
@@ -794,12 +824,14 @@ export default {
           } else if (state.group === 'bbl') {
             pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
+
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
           if (voteExists) {
             commit('setVoteExists', voteExists);
           }
+          return [pollInfo.poll_setting.isOptInEnabled, pollInfo.poll_setting.optInText];
         }
       } catch (e) {
         console.error(e);
@@ -927,15 +959,20 @@ export default {
             recaptchaToken
           };
           // @todo: Future, combine these two hits
-          await axios.post(state.templateLinks.submitVote, data);
+          await axios.post(state.templateLinks.submitVote, data, {
+            headers: {
+              'Content-Type': 'application/json',
+            }
+          });
           await registerVote(data);
         }
       } catch (e) {
+        console.log('e', e);
         Sentry.captureException(e);
       }
     },
     async submitFeedback({dispatch, state}, recaptchaToken) {
-      dispatch('completeVoting');
+      // dispatch('completeVoting');
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
@@ -943,6 +980,7 @@ export default {
         voterId: new UserToken().getByPollId(state.pollId, state.revision),
         recaptchaToken
       });
+      dispatch('completeVoting');
     },
     completeVoting({commit, state}) {
       state.generalLimit === 1
@@ -1090,7 +1128,6 @@ export default {
     },
     async initPoll({ state, commit, dispatch }, pollId) {
       try {
-        console.log('pollId', pollId);
         pollId && commit('setPollId', pollId);
         dispatch('getGroup');
         dispatch('loadFont', {

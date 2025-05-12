@@ -27,24 +27,19 @@ export default {
     view: 'poll',
     previousView: 'poll',
     formFields: ['name', 'email', 'birthday', 'password'], // @hack: should populate these based on whether email/password is enabled + custom-defined fields
-    skipAuthentication: false,
     errorMessage: '',
     showTimer: false,
     timerLimit: 30,
     period: 30,
     pageLoadTime: 0,
-    gamify: false,
-    gameAuthMethods: {},
     gamePollGroups: [],
     gamePollGroupIds: [],
-    scoring: 'none',
     gameLogo: '',
     gamificationLinks: {},
     hashSettings: {},
     startTime: null,
     accountName: null,
     voteId: null,
-    leaderboardEnabled: false,
     summary: {
       detial: [],
       quizPosition: 0,
@@ -56,13 +51,13 @@ export default {
     optInText: '',
     optIn: true,
     isPreview: false,
+    authenticationMethods: {}
   },
   getters: {
-    isGamificationEnabled: (state) => {
-      return state.gamify;
-    },
-    checkAuthentication: (state) => {
-      return !(!state.skipAuthentication && !state.isAuthenticated);
+    isAuthenticationEnabled: (state) => {
+      return Object.entries(state.authenticationMethods)
+        .filter(([key, value]) => key !== 'none')
+        .some(([key, value]) => value);
     },
     facebookSignInLink(state) {
       return `${state.gamificationLinks.socialSignIn}facebook`;
@@ -97,12 +92,11 @@ export default {
   },
   mutations: {
     setView(state, name) {
-      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations', 'unauthorized'];
-
-      if (!POSSIBLE_VIEWS.includes(name)) {
+      if (!name) {
         return;
       }
 
+      const POSSIBLE_VIEWS = ['poll', 'leaderboard', 'login', 'signup', 'correctAnswer', 'winner', 'pollGroups', 'summary', 'congratulations', 'unauthorized'];
       state.previousView = state.view;
       !state.isPreviev && (state.view = name);
     },
@@ -155,20 +149,14 @@ export default {
     setGamify(state, gamify) {
       state.gamify = gamify;
     },
-    setLeaderboardEnabled(state, leaderboardEnabled) {
-      state.leaderboardEnabled = leaderboardEnabled;
-    },
-    setGameAuthMethods(state, authMethods) {
-      state.gameAuthMethods = authMethods;
+    setAuthenticationMethods(state, authMethods) {
+      state.authenticationMethods = authMethods || {};
     },
     setGamePollGroups(state, pollGroups) {
       state.gamePollGroups = pollGroups;
     },
     setGamePollGroupIds(state, pollGroupIds) {
       state.gamePollGroupIds = pollGroupIds;
-    },
-    setScoring(state, scoring) {
-      state.scoring = scoring;
     },
     setGameLogo(state, gameLogo) {
       state.gameLogo = gameLogo;
@@ -239,17 +227,11 @@ export default {
     },
     setIsPreview(state, isPreview) {
       state.isPreview = !!isPreview;
-    },
-    setSkipAuthentication(state, authenticationMethods) {
-      state.skipAuthentication = state.isPreview || (!authenticationMethods.email &&
-                                 !authenticationMethods.facebook &&
-                                 !authenticationMethods.google &&
-                                 !authenticationMethods.microsoft &&
-                                 !authenticationMethods.passwordFree);
     }
   },
   actions: {
     switchView({ commit }, viewName) {
+      console.log('switchView', viewName);
       commit('setView', viewName);
     },
     setEJSVariables({ commit }, data) {
@@ -257,8 +239,9 @@ export default {
       commit('setGamificationLinks', data.gamificationLinks);
       commit('setAccountName', data.accountName);
       commit('setIsPreview', data.isPreview);
-      commit('setSkipAuthentication', data.authenticationMethods);
-      commit('setGameAuthMethods', data.authenticationMethods);
+      //commit('setSkipAuthentication', data.authenticationMethods);
+      // commit('setGameAuthMethods', data.authenticationMethods);
+      commit('setAuthenticationMethods', data.authenticationMethods.gamingAuthMethods);
     },
     setTimeLimit({ commit }, period) {
       commit('setTimer', period);
@@ -270,8 +253,16 @@ export default {
       loginType,
       name
     }) {
-      state.view !== 'unauthorized' && commit('setView', state.hashSettings.view || 'poll');
-      commit('setView', state.hashSettings.view || 'poll');
+      const path = window.location.pathname.replace('/play', '/');
+      let [, view, identifier, , pollGroupId] = path.split('/');
+
+      commit('setAccountName', identifier);
+
+      if (pollGroupId) {
+        commit('poll/setPollGroupId', pollGroupId, { root: true });
+      }
+
+      console.log('initAuthorizedState: state.hashSettings', state.hashSettings.view);
       commit('setAuthorizationToken', authorizationToken);
       commit('setVoterId', voterId);
       commit('setAuthType', 'email');
@@ -396,7 +387,7 @@ export default {
           email,
           accountName
         });
-        if (data && data.errorMessage) {
+        if ((data || {}).errorMessage) {
           commit('setError', data.errorMessage);
           throw new Error(state.errorMessage);
         }
@@ -497,18 +488,17 @@ export default {
       commit('setVoterId', null);
       commit('setName', '');
       commit('setAvatar', '');
-      commit('setView', 'signup');
-      // state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
+      state.previousView = state.view;
+      state.loginType === 'whitelist' ? commit('setView', 'unauthorized') : commit('setView', 'signup');
       commit('setAuthState', false);
       dispatch('pollGroup/reset', {}, { root: true });
+      dispatch('pollGroup/clearPollGroupId', {}, { root: true });
       dispatch('poll/resetStateData', {}, { root: true });
     },
     async getGameSettings({ commit, state, dispatch }, pollGroupId) {
       try {
         const {
           data: {
-            gamify,
-            gamingAuthMethods,
             gamingPollGroups,
             leaderboardEnabled,
             scoring,
@@ -522,12 +512,7 @@ export default {
             ...(pollGroupId && {pollGroupId: pollGroupId})
           }
         });
-        commit('setGamify', gamify);
-        commit('setLeaderboardEnabled', leaderboardEnabled);
-        commit('setGameAuthMethods', gamingAuthMethods);
-        commit('setSkipAuthentication', gamingAuthMethods);
         commit('setGamePollGroupIds', gamingPollGroups);
-        commit('setScoring', scoring);
         commit('setGameLogo', gameLogo);
         commit('setIsOptInEnabled', isOptInEnabled);
         commit('setOptInText', optInText);
@@ -551,11 +536,7 @@ export default {
     async getAllPollGroups({ commit, state }, accountName) {
       const {
         data
-      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/user/${state.accountName}/pollGroup/active`, {
-        headers: {
-          Authorization: state.authorizationToken
-        }
-      });
+      } = await axios.get(`${process.env.VUE_APP_SLS_URL}/api/pollGroup/active/${state.accountName}`);
       commit('setGamePollGroups', data);
       commit('setGamePollGroupIds', data.map(({ pollGroupId }) => pollGroupId))
     },
@@ -604,7 +585,7 @@ export default {
         throw new Error(e);
       }
     },
-    async checkForValidSession({ state, getters, dispatch }, accountName) {
+    async checkForValidSession({ state, dispatch }, accountName) {
       try {
         if (!state.authType ||
             !['email', 'social'].includes(state.authType) ||
@@ -656,7 +637,8 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      if (!getters.checkAuthentication || !state.authorizationToken) return;
+      if (!state.authorizationToken) return;
+
       // @todo: if we don't have a token, don't hit this endpoint
       try {
         await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
@@ -677,7 +659,7 @@ export default {
       const {
         view
       } = state.hashSettings;
-      commit('setView', view);
+      view && commit('setView', view);
     },
     loadHashSettings({ commit, state}) {
       commit('setHashSettings');
@@ -687,7 +669,7 @@ export default {
         period,
         startTime
       } = state.hashSettings;
-      view !== state.view && commit('setView', view);
+      view && view !== state.view && commit('setView', view);
       timer && commit('setTimer', period);
       timer && commit('setPeriod', period);
       startTime && commit('setStartTime', startTime);

@@ -129,6 +129,42 @@ let PollSetting = database.define('poll_setting', {
   whitelistId: {
     type: Sequelize.STRING,
     allowNull: true,
+  },
+  optInText: {
+    type: Sequelize.STRING,
+    defaultValue: ''
+  },
+  isOptInEnabled: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  isPrivate: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  authenticationEmail: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  authenticationPasswordFree: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  authenticationFacebook: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  authenticationGoogle: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  authenticationMicrosoft: {
+    type: Sequelize.BOOLEAN,
+    defaultValue: false
+  },
+  badgeImage: {
+    type: Sequelize.STRING,
+    allowNull: true
   }
 }, {
   timestamps: false

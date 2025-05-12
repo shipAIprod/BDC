@@ -67,9 +67,8 @@ const normalizePlanInfo = (plansInfo) =>
     if (plan) {
       plan = plan.dataValues;
       Object.assign(plan, {
-        name: plan.plan_tier.name
-          .replace('Chat', '')
-          .replace(/([a-z])([A-Z])/g, '$1 $2'), // split camel case text
+        name: plan.plan_tier.name,
+        displayName: plan.plan_tier.displayName,
         location: plan.plan_location.name,
         userStatus: plan.plan_user_status.name,
         length: plan.plan_length.name,
@@ -113,7 +112,8 @@ export const getByUserId = async (userId) => {
           where: {
             id: userId
           }
-        }
+        },
+        PlanLength,
       ])
     });
   } catch (err) {
@@ -261,8 +261,11 @@ export const getPlanById = async (planId) => {
 
 export const onPlanUpgrade = async (user, plan) => {
   try {
+    console.log("On plan upgrade");
     await userLib.updatePlanId(user.id, plan.id);
+    console.log("Updated plan id");
     await updateLimitAndSendPlanChangedEmail({ user, plan });
+    console.log("Updated limit and sent plan changed email");
   } catch (err) {
     throw new BallotError({
       message: err,
@@ -446,6 +449,7 @@ export const switchToFreePlan = async (user, plan) => {
 };
 
 export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
+  console.log("Updating limit and sending plan changed email");
   await Subscription.cancel(user.user_setting.stripeSubscriptionId);
 
   if (plan.id > 2 && plan.id !== 8) {
@@ -455,6 +459,7 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
   await userSettingsLib.resetDeactivatingDate(user.id);
   if (!plan.recurring) {
     await userSettingsLib.updateActivatingDate(user.id, plan.length);
+    // TODO: here?
     if (plan.length === 'year') {
       plan.responses *= 12;
     }
@@ -466,7 +471,14 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
   }
 
   const chatCallsEnabled = !isFree(plan);
-  await userInfoLib.update({userId: user.id, planId: plan.id, isChatExpired: false, chatAudioEnabled: chatCallsEnabled, chatVideoEnabled: chatCallsEnabled });
+  console.log("Updating user info for changed plan");
+  console.log("plan.length:", plan.length);
+  console.log("user.user_setting.planActivatingDate:", user.user_setting.activatingDate);
+  const activatingDate = user.user_setting.activatingDate
+    ? new Date(user.user_setting.activatingDate).toISOString()
+    : new Date().toISOString();
+  console.log("activatingDate:", activatingDate);
+  await userInfoLib.update({userId: user.id, planId: plan.id, isChatExpired: false, chatAudioEnabled: chatCallsEnabled, chatVideoEnabled: chatCallsEnabled, planLengthName: plan.length, planActivatingDate: activatingDate });
 
   if (plan.previousPlan.name === 'Web Only') {
     await userEventCode.assignNew({
@@ -493,7 +505,8 @@ export const getPlansByCharacteristics = async ({
         where: {
           externalId: {
             [Op.ne]: null
-          }
+          },
+          deprecated: false
         },
         include: [
           {
@@ -746,6 +759,7 @@ export const toJSON = (plan) => {
     ...plan,
     isFree: isFree(plan),
     tierName: (plan.plan_tier && plan.plan_tier.name) || null,
+    displayName: (plan.plan_tier && plan.plan_tier.displayName) || null,
     isEnterprise: isEnterprise(plan.id)
   };
   delete copy.auth_users;

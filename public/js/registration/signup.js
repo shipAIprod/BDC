@@ -125,6 +125,18 @@ function initSignUpPage(officeReady) {
     }
   });
 
+  $('#microsoft-btn').on('click', function(e) {
+    e.preventDefault();
+    inviteCode && BrowserStorage.set('inviteCode', inviteCode);
+    appsumoCode && BrowserStorage.set('appsumoCode', appsumoCode);
+    if (env === 'ppt') {
+      Authentication.microsoftAuth(true);
+    } else {
+      setAuthorizationParameters('microsoft', 'signup', env);
+      window.location.href = socialAuthLinks.microsoft;
+    }
+  });
+
   $('.login-button').on('click', function(e) {
     e.preventDefault();
     if (env === 'ppt') {
@@ -209,7 +221,7 @@ function onSignIn(userInfo, group) {
   } else if (group === 'chat') {
     window.location.href = '/home';
   } else {
-    window.location.href = urls.pollList;
+    window.location.href = urls.homePage;
   }
 }
 

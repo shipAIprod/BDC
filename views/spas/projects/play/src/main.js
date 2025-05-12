@@ -33,12 +33,12 @@ library.add(
 );
 Vue.component('fa-icon', FontAwesomeIcon);
 
-process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
-  Vue,
-  dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
-  autoSessionTracking: true,
-  environment: process.env.VUE_APP_ENVIRONMENT
-});
+// process.env.VUE_APP_ENVIRONMENT !== 'local' && Sentry.init({
+//   Vue,
+//   dsn: 'https://850e9d0d7469411e9a1360958711fbba@sentry.io/1788533',
+//   autoSessionTracking: true,
+//   environment: process.env.VUE_APP_ENVIRONMENT
+// });
 
 Vue.config.productionTip = false;
 

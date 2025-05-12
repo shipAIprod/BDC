@@ -1,8 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user';
 
-let Poll = database.define('poll', {
+const Poll = database.define('poll', {
   userId: Sequelize.INTEGER,
   isActive: Sequelize.BOOLEAN,
   stopDate: Sequelize.DATE,
@@ -10,12 +9,17 @@ let Poll = database.define('poll', {
   type: Sequelize.ENUM('poll', 'qa', 'wordCloud'),
   position: {
     type: Sequelize.INTEGER,
-    allowNull: false,
+    allowNull: true,
     defaultValue: 1
   },
   revision: Sequelize.INTEGER,
+  label: Sequelize.STRING
 });
 
-User.hasMany(Poll, {foreignKey: 'userId'});
+Poll.beforeUpdate((poll, options) => {
+  if (options.fields.includes('position')) {
+      poll.updatedAt = poll._previousDataValues.updatedAt;
+  }
+});
 
 export default Poll;

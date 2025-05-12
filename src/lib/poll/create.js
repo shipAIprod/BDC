@@ -3,7 +3,7 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
-import controls from '../../controllers/gamification';
+import sequelize, { Op } from 'sequelize';
 
 export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
 
@@ -14,9 +14,30 @@ export const poll = async (userId, data) => {
         userId,
         isActive: data.isActive,
         isDeleted: false,
-        type: data.type
+        type: data.type,
+        position: data.product === 'PollGroup' ? null : 0,
+        label: data.label
       })
       .save();
+
+    await Poll.update({
+      position: sequelize.literal('position + 1')
+    }, {
+      where: {
+        userId,
+        position: {
+          [Op.ne]: null
+        }
+      },
+      include: [{
+        model: PollSetting,
+        where: {
+          product: 'engage'
+        }
+      }],
+      fields: ['position'],
+      silent: true
+    });
 
     return pollData.dataValues.id;
   } catch (err) {
@@ -125,21 +146,17 @@ export const pollSettings = async (data, userId) => {
       TWPollType: data.TW && data.TW.TWPollType,
       TWPostId: data.TW && data.TW.TWPostId,
       keywordsEnabled: data.keywordsEnabled,
-      product: data.product || 'engage'
+      product: data.product || 'engage',
+      optInText: data.optInText,
+      isOptInEnabled: data.isOptInEnabled,
+      authenticationEmail: (data.authenticationMethods || {}).email,
+      authenticationPasswordFree: (data.authenticationMethods || {}).passwordFree,
+      authenticationFacebook: (data.authenticationMethods || {}).facebook,
+      authenticationGoogle: (data.authenticationMethods || {}).google,
+      authenticationMicrosoft: (data.authenticationMethods || {}).microsoft,
+      badgeImage: data.badgeImage
     })
     .save();
-
-    //TODO: Remove this section when merge Feature BAL-4977
-    if(data.whitelistId){
-      await controls.updateAuthenticationMethods({
-        userId,
-        email: true,
-        passwordFree: false,
-        facebook: false,
-        google: false,
-        microsoft: false
-      });
-    }
     return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'INSERT_POLL_SETTINGS', message: err });

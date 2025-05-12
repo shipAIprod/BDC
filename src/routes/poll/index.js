@@ -11,6 +11,7 @@ router.post('/', pollApi.create.createPoll);
 router.put('/', pollApi.edit.editPoll);
 router.get('/analytics/:id', pollApi.analytics.getAnalytics);
 router.post('/engagements', pollApi.engagements.getEngagementData);
+router.get('/engagements/stats', pollApi.engagements.getParticipantsStats);
 router.get('/list', pollApi.list.getPollList);
 router.get('/list/public/:page?', pollApi.listPublic.getPollListWithTemplate);
 router.get('/list/public/single/:pollText', pollApi.pagePublic.getPublicPollPage);
@@ -34,7 +35,9 @@ router.get('/next', pollApi.next.getLatestPollQuestions);
 router.get('/countries', pollApi.phone.getCountries);
 router.get('/request-phone', pollApi.phone.requestPhoneNumber);
 router.get('/latest', pollApi.active.getLatestPoll);
+router.get('/voters/:pollId', pollApi.voters.getVoters);
 router.get('/data', pollApi.active.getWebPollByPollId); // TODO: That needs to be tokenized
+router.get('/qr-code-vote', pollApi.qr.getQRCodeVote);
 router.get('/:pollId', pollApi.active.getWebPollByPollId); // TODO: That needs to be tokenized
 router.delete('/', pollApi.update.remove);
 router.put('/reset', pollApi.update.reset);
@@ -53,7 +56,6 @@ router.post('/scheduled/stop',
 );
 router.get('/scheduled/report/:period', pollApi.report.isAuthTokenValid, pollApi.report.getReport);
 router.get('/qr-code/:eventCode', pollApi.qr.getQRCode);
-router.get('/:pollId/voters', pollApi.voters.getVoters);
 
 router.put('/activateS', pollApi.update.checkSocketRoom, pollApi.update.start);
 router.put('/stopS', pollApi.update.checkSocketRoom, pollApi.update.stop);

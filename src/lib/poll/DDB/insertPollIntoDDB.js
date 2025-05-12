@@ -41,7 +41,14 @@ const insertPollDataIntoDDB = async ({ poll, user }) => {
       options: [],
       schedule: {},
       type: poll.type,
-      whitelistId: poll.poll_setting.whitelistId
+      whitelistId: poll.poll_setting.whitelistId,
+      authenticationMethods: {
+        email: poll.poll_setting.authenticationEmail,
+        passwordFree: poll.poll_setting.authenticationPasswordFree,
+        google: poll.poll_setting.authenticationFacebook,
+        facebook: poll.poll_setting.authenticationGoogle,
+        microsoft: poll.poll_setting.authenticationMicrosoft
+      }
     },
     TableName: 'poll'
   };
@@ -148,6 +155,8 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
       generalLimitPeriod: poll.poll_setting.generalLimitPeriod || 'year',
       keywordsEnabled: poll.poll_setting.keywordsEnabled,
       product: poll.poll_setting.product,
+      optInText: poll.poll_setting.optInText,
+      isOptInEnabled: poll.poll_setting.isOptInEnabled,
       lastModifiedDate: new Date().getTime()
     },
     'TableName': 'web-poll'

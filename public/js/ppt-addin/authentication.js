@@ -89,6 +89,13 @@ var Authentication = function($, storage, urlParam) {
     authWindow = window.open(urls.authGoogleInit + '?wId=' + PPTId + '&nU=' + newUserParam);
   }
 
+  function microsoftAuth(newUser) {
+    newUser = newUser || false;
+    var newUserParam = newUser ? 1 : 0;
+    setAuthorizationParameters('microsoft', newUser ? 'signup' : 'signin', 'ppt');
+    authWindow = window.open(urls.authMicrosoftInit + '?wId=' + PPTId + '&nU=' + newUserParam);
+  }
+
   function logout() {
     if (loggingOut) return;
     loggingOut = true;
@@ -240,6 +247,7 @@ var Authentication = function($, storage, urlParam) {
     _cacheClear: _cacheClear, // TODO: Testing only, remove
     facebookAuth: facebookAuth,
     googleAuth: googleAuth,
+    microsoftAuth: microsoftAuth,
     emailAuth: emailAuth,
     emailSignIn: emailSignIn,
     sendPasswordResetEmail: sendPasswordResetEmail,

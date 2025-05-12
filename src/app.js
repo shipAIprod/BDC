@@ -4,6 +4,8 @@ import * as Sentry from '@sentry/node';
 
 import config from './config/environment';
 import database from './lib/database';
+import { initializeAssociations } from './models/associations';
+import { engagementQueue } from './jobs/engagementCalculation';
 
 // Setup server
 const app = express();
@@ -22,6 +24,18 @@ require('./config/express').default(app);
 require('./config/routes').default(app);
 require('./config/auth').default(app);
 require('./api/event').default(server);
+
+// Initialize all model associations
+initializeAssociations();
+
+// Initialize queues
+engagementQueue.on('ready', () => {
+  console.log('Engagement calculation queue is ready');
+});
+
+engagementQueue.on('error', (error) => {
+  console.error('Engagement calculation queue error:', error);
+});
 
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   if (err.name === 'UnauthorizedError') {

@@ -2,6 +2,7 @@ import passport from 'passport';
 import {Strategy} from 'passport-local';
 import { Strategy as FacebookStrategy } from 'passport-facebook';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
+import { Strategy as MicrosoftStrategy } from 'passport-microsoft';
 
 import Group from '../models/group';
 import EndpointSetting from '../models/endpoint_setting';
@@ -9,7 +10,7 @@ import Plan from '../models/plan';
 import PlanTier from '../models/plan_tier';
 import UserSettings from '../models/user_settings';
 import FeaturesController from '../controllers/user/feature';
-import User from '../api/users/user.model';
+import User from '../models/user';
 import { AuthenticationError, IncorrectUsernameError, IncorrectPasswordError } from '../lib/errors/auth';
 import * as userLib from '../lib/users';
 import PlanMediumConfig from '../models/plan_medium_config';
@@ -80,6 +81,18 @@ passport.use(new GoogleStrategy(
     proxy: true
   },
   (accessToken, refreshToken, user, cb) => {
+    cb(null, user);
+  },
+));
+
+passport.use(
+  new MicrosoftStrategy({
+    clientID: process.env.MICROSOFT_CLIENT_ID,
+    clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+    callbackURL: `${process.env.SERVER_ORIGIN}${process.env.MICROSOFT_CALLBACK_URL}`,
+    scope: ['user.read'],
+  },
+  async (accessToken, refreshToken, user, cb) => {
     cb(null, user);
   },
 ));

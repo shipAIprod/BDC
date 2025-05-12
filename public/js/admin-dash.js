@@ -53,6 +53,27 @@ $('.appsumo-users').on('click', function(ev) {
   });
 });
 
+$('.twilio-phonenumbers').on('click', function(ev) {
+  ev.preventDefault();
+  UiNotification.new('Waiting for Data...', {
+    type: 'warning',
+    timeout: true
+  });
+  $.ajax({
+    url: basePath + 'admin/listPhoneNumbers',
+    type: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + token
+    },
+    success: function(data) {
+      invokeFileDownload(data, 'twilio-phonenumbers.csv');
+    },
+    error: function(err) {
+      requestErrorHandler(err);
+    }
+  });
+});
+
 $('.send-notification').on('click', function(ev) {
   ev.preventDefault();
   if(!$('#notification-message').val().length) {

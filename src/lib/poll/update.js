@@ -69,8 +69,13 @@ export const pollPositions = async (userId) => {
     }, {
       where: {
         userId,
-        isDeleted: false
+        isDeleted: false,
+        position: {
+          [sequelize.Op.ne]: null
+        }
       },
+      fields: ['position'],
+      silent: true
     });
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_POSITIONS', message: err });
@@ -102,6 +107,9 @@ export const correctOptionId = async (data) => {
 export const pollType = async (pollId, userId, pollType) =>
   updateByKeyValues(pollId, userId, ['type'], [pollType]);
 
+export const pollLabel = async (pollId, userId, label) =>
+  updateByKeyValues(pollId, userId, ['label'], [label]);
+
 export const pollQuestion = async (questionId, question, description) => {
   try {
     return await PollQuestion.update({ question, description }, { where: { id: questionId } });
@@ -126,7 +134,11 @@ export const pollSettings = async (pollId, data, userId) => {
       TW,
       FB,
       WEB = {},
-      whitelistId
+      whitelistId,
+      authenticationMethods,
+      optInText,
+      isOptInEnabled,
+      badgeImage
     } = data;
 
     const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
@@ -184,20 +196,16 @@ export const pollSettings = async (pollId, data, userId) => {
       fbPage: FB && FB.page,
       fbPostId: FB && FB.postId,
       keywordsEnabled,
-      whitelistId
+      whitelistId,
+      authenticationEmail: (authenticationMethods || {}).email,
+      authenticationPasswordFree: (authenticationMethods || {}).passwordFree,
+      authenticationFacebook: (authenticationMethods || {}).facebook,
+      authenticationGoogle: (authenticationMethods || {}).google,
+      authenticationMicrosoft: (authenticationMethods || {}).microsoft,
+      optInText,
+      isOptInEnabled,
+      badgeImage
     }, { where: { pollId } });
-
-    //TODO: Remove this section when merge Feature BAL-4977
-    if(whitelistId){
-      await controls.updateAuthenticationMethods({
-        userId,
-        email: true,
-        passwordFree: false,
-        facebook: false,
-        google: false,
-        microsoft: false
-      });
-    }
     return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTINGS', message: err });
@@ -258,6 +266,8 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
         userId: +userId,
         isDeleted: false
       },
+      fields: ['position'],
+      silent: true
     });
   } catch (err) {
     if (err instanceof BallotError) throw err;
@@ -283,6 +293,14 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         userId,
         position: positionQuery
       },
+      include: [{
+        model: PollSettings,
+        where: {
+          product: 'engage'
+        }
+      }],
+      fields: ['position'],
+      silent: true
     });
 
     await Poll.update({
@@ -292,6 +310,14 @@ export const pollPosition = async ({ userId, pollId, oldPosition, newPosition })
         userId,
         id: pollId
       },
+      include: [{
+        model: PollSettings,
+        where: {
+          product: 'engage'
+        }
+      }],
+      fields: ['position'],
+      silent: true
     });
   } catch (err) {
     throw new BallotError({ id: 'POLL_POSITION', message: err });

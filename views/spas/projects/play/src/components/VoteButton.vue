@@ -75,13 +75,13 @@ export default {
       }
       
       if (this.pollType === 'poll') {
-        await this.vote({
+        this.vote({
           recaptchaToken,
           registerVote: this.registerVote
         });
       } else {
         await this.submitFeedback(recaptchaToken);
-        await this.registerVote({
+        this.registerVote({
           recaptchaToken,
           accountName: this.accountName,
           answer: this.getFeedback,
@@ -95,7 +95,7 @@ export default {
     }
   },
   created() {
-    this.submit = debounce(this._submit, 1000);
+    this.submit = debounce(this._submit, 100);
   }
 }
 </script>
