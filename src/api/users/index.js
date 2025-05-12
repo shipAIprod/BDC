@@ -4,7 +4,7 @@ import { Op } from 'sequelize';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 
 import connection from '../../modules/DDBConnection';
-import User from './user.model';
+import User from '../../models/user';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
