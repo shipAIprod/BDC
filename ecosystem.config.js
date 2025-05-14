@@ -76,9 +76,7 @@ module.exports = {
       RELEASE_DATE: now,
       HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
       TWILIO_MESSAGING_SID: 'MG07fe2bcffdaae502b12dfd0e74bd4930',
-      //ballor-api-core env
-      DEFAULT_REGION: 'us-west-1',
-      VOTING_LINK: 'localhost:3000/local',
+      //ballot-api-core env
       SERVER_LINK: 'http://localhost:9000',
       ENCRYPTION_SECRET_KEY: 'v2zvE1PekYZAWP36Yi1QvWowQSwMLHpF',
       PUBNUB_PUBLISH_KEY: 'pub-c-bbd9252c-884e-418f-8dc2-d80b60c88bc5',
@@ -93,7 +91,7 @@ module.exports = {
       LOGGING: true,
 
       SLS_DEBUG: '*',
-      API_URL: 'https:localhost:3000/local/api/',
+      API_URL: 'https:localhost:9000/api/',
       FB_APP_ID: '337844709614597',
       JWT_EXPIRATION_TIME: '2d',
       SALT_ROUNDS: 12,
@@ -143,7 +141,7 @@ module.exports = {
       RELEASE_DATE: now,
       HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
       TWILIO_MESSAGING_SID: 'MG7acdba56301aad3d5b8ab5ef17674c0a',
-      //ballor-api-core env
+      //ballot-api-core env
       DEFAULT_REGION: 'us-east-2',
       VOTING_LINK: 'voteqa.digitaljoy.media',
       SERVER_LINK: 'https://engageqa.digitaljoy.media/s',
@@ -210,7 +208,7 @@ module.exports = {
       RELEASE_DATE: now,
       HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
       TWILIO_MESSAGING_SID: 'MGbe5cb26f456917413f8ec105aaf333c4',
-      //ballor-api-core env
+      //ballot-api-core env
       DEFAULT_REGION: 'us-west-2',
       VOTING_LINK: 'votepre.digitaljoy.media',
       SERVER_LINK: 'https://engagepre.digitaljoy.media/s',
@@ -286,7 +284,7 @@ module.exports = {
       RELEASE_DATE: now,
       HUBSPOT_API_KEY: 'pat-na1-8062c879-9f45-4b60-bf6a-44993c16a339',
       TWILIO_MESSAGING_SID: 'MG04d655a630101e9e6c56055c36eea8b2',
-      //ballor-api-core env
+      //ballot-api-core env
       DEFAULT_REGION: 'us-east-1',
       VOTING_LINK: 'vote.digitaljoy.media',
       SERVER_LINK: 'https://engage.digitaljoy.media/s',
