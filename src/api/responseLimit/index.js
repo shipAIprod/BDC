@@ -10,7 +10,39 @@ export const insertResponseLimitsForExistingUsers = async (req, res, next) => {
   }
 };
 
-export const getMonthlyLimit = (planLimit) => {
+export const migrateUserPlanData = async (req, res, next) => {
+  try {
+    let startKey = req.query.lastKey || null;
+
+    // If lastKey is provided, ensure it's properly encoded
+    if (startKey) {
+      try {
+        startKey = decodeURIComponent(startKey);
+      } catch (e) {
+        console.error('Error decoding lastKey:', e);
+        return res.status(400).json({
+          error: 'Invalid lastKey format'
+        });
+      }
+    }
+
+    console.log('startKey:', startKey);
+    const result = await responseLimitLib.migrateUserPlanData(startKey);
+
+    res.json({
+      message: result.message,
+      // Encode the lastKey for URL safety
+      lastKey: result.lastEvaluatedKey ?
+        encodeURIComponent(JSON.stringify(result.lastEvaluatedKey)) :
+        null,
+      done: result.done
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const getMonthlyLimit = (planLimit) => {
   // Check if this plan includes the bonus by checking remainder
   const freeTrialResponses = 150;
   const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;

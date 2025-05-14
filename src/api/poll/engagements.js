@@ -4,57 +4,62 @@ import * as pollLib from '../../lib/poll';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as feedbackLib from '../../lib/feedback';
 import * as userLib from '../../lib/userInfo';
+import Redis from 'redis';
+import { promisify } from 'util';
+import { engagementQueue } from '../../jobs/engagementCalculation';
+
+const cache = Redis.createClient({
+  host: process.env.CACHE_URL || '127.0.0.1',
+  port: process.env.CACHE_PORT || 6379
+});
+
+const getAsync = promisify(cache.get).bind(cache);
+const setexAsync = promisify(cache.setex).bind(cache);
 
 export const getEngagementData = [
   async (req, res, next) => {
     try {
       const { startTime } = req.body;
+      const cacheKey = `engagements:${req.user.id}:${startTime}`;
 
-      const _polls = await pollLib.get.getUserPolls(req.user.id);
+      // Try cache first
+      const cachedData = await getAsync(cacheKey);
+      if (cachedData) {
+        console.log('cachedData', cachedData);
+        return res.json(JSON.parse(cachedData));
+      }
 
-      const polls = _polls.filter((p) => p.type === 'poll');
-      const qas = _polls.filter((p) => p.type !== 'poll');
-      const qaIds = qas.map((qa) => qa.id);
-      const pollIds = polls.map((p) => p.id);
+      // Check if calculation is in progress
+      const processingKey = `processing:${cacheKey}`;
+      const isProcessing = await getAsync(processingKey);
 
-      const voters = await pollLib.get.getVotersDataByPollIdsAndStartTime(
-        pollIds,
+      if (isProcessing) {
+        return res.status(202).json({
+          status: 'processing',
+          retryAfter: 5000
+        });
+      }
+
+      // Set processing flag (expires in 5 minutes)
+      await setexAsync(processingKey, 300, 'true');
+
+      // Add job to queue
+      const job = await engagementQueue.add({
+        userId: req.user.id,
         startTime
-      );
-      const engagementData = pollLib.get.getGraphData(
-        voters,
-        startTime
-      );
-
-      const qaFeedbacks = await feedbackLib.getFeedbacksByIdsAndDate(qaIds, startTime);
-
-      feedbackLib.applyGraphData(engagementData, qaFeedbacks, startTime);
-
-      const engagementCount = _polls.length;
-      const responsesTotal = engagementData.total || 0;
-      const webVotes = engagementData.sourceData.WEB || 0;
-      const mobileVotes = engagementData.sourceData.SMS || 0;
-      const graphData = engagementData.graphData;
-
-      const engagementAverage =
-        !responsesTotal || !engagementCount
-          ? 0
-          : Number.isInteger(responsesTotal / engagementCount)
-          ? responsesTotal / engagementCount
-          : (responsesTotal / engagementCount).toFixed(2);
-
-      res.json({
-        engagementCount,
-        responsesTotal,
-        webVotes,
-        mobileVotes,
-        graphData,
-        engagementAverage,
       });
+
+      // Return processing status
+      res.status(202).json({
+        status: 'processing',
+        jobId: job.id,
+        retryAfter: 5000
+      });
+
     } catch (err) {
       next(err);
     }
-  },
+  }
 ];
 
 const getDefaultAnalyticsData = (pollOptions) =>

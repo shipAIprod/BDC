@@ -10,6 +10,7 @@ import PollSettings from '../../models/poll_settings';
 import Template from '../../models/template';;
 import BallotError from '../errors/BallotError';
 import ddb from '../../modules/DDBConnection';
+import { getMonthsToFilter } from '../utils/dateFilters';
 
 /**
  * @typedef Poll
@@ -344,6 +345,37 @@ const getVotePercentages = async (pollId) => {
   }
 };
 
+const batchGetVotePercentages = async (pollIds) => {
+  try {
+    // DynamoDB allows up to 100 items in a BatchGet
+    const BATCH_SIZE = 100;
+    const results = {};
+
+    // Split pollIds into chunks of BATCH_SIZE
+    for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
+      const batch = pollIds.slice(i, i + BATCH_SIZE);
+      const params = {
+        RequestItems: {
+          'analytics-option-source': {
+            Keys: batch.map((id) => ({ pollId: id }))
+          }
+        }
+      };
+
+      const response = await ddb.batchGet(params).promise();
+
+      // Process responses
+      response.Responses['analytics-option-source'].forEach((item) => {
+        results[item.pollId] = item.Overall || {};
+      });
+    }
+
+    return results;
+  } catch (err) {
+    throw new BallotError({ id: 'BATCH_GET_VOTE_PERCENTAGES', message: err });
+  }
+};
+
 export const paginatedList = async ({ userId, product, page, limit, filter, question }) => {
   try {
     const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
@@ -400,21 +432,20 @@ export const paginatedList = async ({ userId, product, page, limit, filter, ques
 
     if (!polls.length) return [];
 
-    const percentages = await Promise.all(
-      polls.map((poll) =>
-        getVotePercentages (poll.id)
-          .then((res) => get(res, 'Item.Overall', {}))
-      )
-    );
+    // Get all poll IDs
+    const pollIds = polls.map((poll) => poll.id);
 
-    for (const index in percentages) {
-      const percentage = percentages[index];
+    // Batch fetch percentages for all polls at once
+    const percentages = await batchGetVotePercentages(pollIds);
 
+    // Attach vote counts to polls
+    polls.forEach((poll, index) => {
+      const percentage = percentages[poll.id] || {};
       polls[index].dataValues.voteCount = Object.keys(percentage).reduce((sum, key) =>
         percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
         0
       );
-    }
+    });
 
     return polls;
   } catch (err) {
@@ -891,11 +922,16 @@ export const canBeActivated = async (pollId, user) => {
 /**
  * Get user polls with poll settings by userId
  * @param {Number} userId
+ * @param {String} startDate
+ * @param {Boolean} minimal - If true, returns minimal fields for optimization
  * @returns {Promise<Poll[]>}
  */
-export const getUserPolls = async (userId, startDate) => {
+export const getUserPolls = async (userId, startDate, minimal = false) => {
   try {
-    const where = { userId: +userId };
+    const where = {
+      userId: +userId,
+      isDeleted: false
+    };
 
     if (startDate) {
       where.createdAt = {
@@ -903,20 +939,98 @@ export const getUserPolls = async (userId, startDate) => {
       };
     }
 
-    return await Poll.findAll({
-      where,
+    const queryOptions = minimal ? {
+      attributes: ['id', 'type', 'createdAt'],
+      include: [
+        {
+          model: PollSettings,
+          attributes: ['id']
+        }
+      ]
+    } : {
       include: [
         PollSettings,
         { model: PollQuestion, include: PollOption }
-      ],
-      // raw: true,
-      // nest: true
+      ]
+    };
+
+    return await Poll.findAll({
+      where,
+      ...queryOptions,
+      order: [['createdAt', 'DESC']]
     });
+
   } catch (err) {
     throw new BallotError({
       message: err,
       id: 'GET_USER_POLLS',
       statusCode: 500
     });
+  }
+};
+
+export const getVotersDataByPollIdsAndStartTimeInBatches = async (pollIds, startTime) => {
+  try {
+    const BATCH_SIZE = 25;
+    const items = [];
+    const monthsToFilter = getMonthsToFilter(startTime);
+    const minDate = moment(startTime).valueOf();
+    const filterExp = monthsToFilter.map((_, i) => `contains(#dt, :date${i})`).join(' OR ');
+    const expValues = monthsToFilter.reduce((acc, date, i) => ({ ...acc, [`:date${i}`]: date }), {});
+
+    // Process pollIds in batches
+    for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
+      const batchPollIds = pollIds.slice(i, i + BATCH_SIZE);
+
+      const batchQueries = batchPollIds.map((pollId) => {
+        const params = {
+          TableName: 'poll-voters',
+          IndexName: 'pollId-index',
+          KeyConditionExpression: 'pollId = :pollId',
+          FilterExpression: filterExp,
+          ExpressionAttributeNames: {
+            '#dt': 'dateTime'
+          },
+          ExpressionAttributeValues: {
+            ':pollId': +pollId,
+            ...expValues
+          }
+        };
+        return ddb.query(params).promise();
+      });
+
+      const results = await Promise.all(batchQueries);
+
+      console.log('Batch results:', {
+        batchSize: batchPollIds.length,
+        resultsReceived: results.length,
+        itemsPerResult: results.map((r) => r.Items.length)
+      });
+
+      results.forEach((result) => {
+        const beforeFilter = result.Items.length;
+        const filteredItems = result.Items.filter(
+          (item) => item.dateTime &&
+                 item.source !== 'TW' &&
+                 moment(item.dateTime).valueOf() >= minDate
+        );
+
+        console.log('Memory filtering:', {
+          beforeFilter,
+          afterFilter: filteredItems.length,
+          removed: beforeFilter - filteredItems.length
+        });
+        items.push(...filteredItems);
+      });
+    }
+
+    console.log('Final results:', {
+      totalItemsReturned: items.length
+    });
+
+    return items;
+  } catch (err) {
+    console.error('Error in query:', err);
+    throw new BallotError({ id: 'BATCH_GET_VOTERS_DATA', message: err });
   }
 };

@@ -2,9 +2,8 @@ import hash from 'hash.js';
 import { body as checkBody } from 'express-validator';
 import { Op } from 'sequelize';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
-
 import connection from '../../modules/DDBConnection';
-import User from './user.model';
+import User from '../../models/user';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
@@ -32,7 +31,8 @@ import twilioController from '../../controllers/twilio/messagingService';
 import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
 import track from '../../lib/providers/tracking';
-
+import { sendEmail } from '../../api/email/email.controller';
+const jwt = require("jsonwebtoken");
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
   'feedbackUpvotingEnabled',
@@ -42,10 +42,8 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'chat',
   'autoShowRepliesEnabled'
 ]);
-
 const HAS_SPECIAL_CHARACTER_PATTERN = /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/;
 const hasSpecialCharacter = (str) => HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
-
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
@@ -54,7 +52,6 @@ export const index = async (req, res, next) => {
     next(e);
   }
 };
-
 /**
  * Register a new user and authenticate the user
  *
@@ -77,21 +74,23 @@ export const create = [
         provider
       } = req.data || req.body;
 
+      console.log(req.data);
+      console.log(req.body);
+
       const user = await User.create({
         password,
         email,
         name,
+        verified: false,
         socialId: (socialId && provider) ? socialId : undefined,
         provider: (socialId && provider) ? provider : undefined,
       });
-
       req.data = req.data || {};
       req.data.accountName = null;
       req.data.userId = user.id;
       req.data.email = user.email;
       req.data.newUser = true;
       req.user = user;
-
       await track({
         event_type: 'signup',
         user_id: email,
@@ -109,7 +108,6 @@ export const create = [
           const processFieldName = (str = '') => str
             .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // this regex split camel case text: phoneNumber -> phone Number
             .toLowerCase();
-
           message = `User with the specified ${processFieldName(fieldName)} exists`;
         }
         next(new BallotError({
@@ -127,7 +125,70 @@ export const create = [
     }
   }
 ];
-
+export const sendVerificationEmail = async (req, res, next) => {
+  try {
+    const {
+      email,
+      name,
+    } = req.body;
+    const token = generateUserToken(email, name);
+    const link = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
+    const body = `Hello ${name},<br/>You have created an account on Engage.<br/>Please click <a href="${link}">here</a> to verify your account. <br/><br/>Thank you, <br/>Digital Joy Team`; 
+    sendEmail({
+      subject: `Verify your account on Engage`,
+      body,
+      email
+    });
+    return res.json({ status: 'success' });
+  } catch (err) {
+    throw new BallotError({
+      id: 'SEND_VERIFICATION_EMAIL',
+      message: err,
+      statusCode: 500
+    });
+  }
+};
+const generateUserToken = (email, name ) => {
+  try {
+    const token = jwt.sign(
+      {
+        email,
+        name
+      },
+      'secret',
+    );
+    return token;
+  } catch (e) {
+    console.log(e);
+    console.error('Failed to generate token - ', email);
+    return null;
+  }
+};
+export const verifyUser = async (req, res, next) => {
+  try {
+    const {
+      query: {
+        token
+      }
+    } = req;
+    const decoded = jwt.verify(token, 'secret');
+    const user = await User.findOne({ where: { email: decoded.email } });
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'USER_NOT_FOUND',
+        statusCode: 404
+      });
+    } else {
+      await User.update({ verified: true }, { where: { email: decoded.email } });
+      const verifyURL = (`${process.env.NODE_ENV}` === 'local' ? 
+        `${process.env.FRONTEND_ORIGIN}` : `${process.env.SERVER_ORIGIN}/`) + 'auth/verifySuccess';
+      return res.redirect(verifyURL);
+    }
+  } catch (err) {
+    next(err);
+  }
+};
 export const setEventCode = async (req, res, next) => {
   try {
     const {
@@ -143,7 +204,6 @@ export const setEventCode = async (req, res, next) => {
     next(e);
   }
 };
-
 export const getUserTour = async (req, res, next) => {
   try {
     const {
@@ -157,13 +217,11 @@ export const getUserTour = async (req, res, next) => {
     if (tour) {
       return res.json(tour);
     }
-
     res.sendStatus(404);
   } catch (e) {
     next(e);
   }
 };
-
 export const saveUserTour = [
   checkBody('tour').isString().not().isEmpty().isLength({ max: 400 }),
   handleValidationErrors,
@@ -183,7 +241,6 @@ export const saveUserTour = [
       const expectedProps = Object.keys(Tour.get());
       console.log('expectedProps', expectedProps);
       const tourData = {};
-
       try {
         const rawData = JSON.parse(tour);
         if (typeof rawData !== 'object') {
@@ -197,7 +254,6 @@ export const saveUserTour = [
       } catch (e) {
         throw new BallotError({ message: e, id: 'USER_SAVE_TOUR_CORRUPT', statusCode: 400 });
       }
-
       await userTourLib.saveUserTour(userId, JSON.stringify(tourData));
       res.sendStatus(200);
     } catch (e) {
@@ -205,7 +261,6 @@ export const saveUserTour = [
     }
   }
 ];
-
 export const getUserTemplates = async (req, res, next) => {
   try {
     const {
@@ -218,13 +273,11 @@ export const getUserTemplates = async (req, res, next) => {
         }
       }
     } = req;
-
     const templates = await UserTemplate.findAll({
       where: {
         userId,
       },
     });
-
     const pollTypeToTemplateType = {
       poll: {
         type: 'play',
@@ -253,11 +306,9 @@ export const getUserTemplates = async (req, res, next) => {
       }
     }
     templateCriteria.templateId = { [Op.in]: templates.map(({templateId}) => templateId) };
-
     const templatesData = await Template.findAll({
       where: templateCriteria,
     });
-
     if (!templatesData || !templatesData.length) {
       throw new BallotError({
         message: 'template data not found',
@@ -265,7 +316,6 @@ export const getUserTemplates = async (req, res, next) => {
         statusCode: 404
       });
     }
-
     let count = 0;
     for (const templateData of templatesData) {
       const asset = await Asset.findOne({ where: { id: templateData.assetId } });
@@ -275,13 +325,11 @@ export const getUserTemplates = async (req, res, next) => {
       }
       count++;
     }
-
     res.json(templatesData);
   } catch (e) {
     next(e);
   }
 };
-
 export const getUserWidgetBackgrounds = async (req, res, next) => {
   try {
     const {
@@ -292,15 +340,12 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
         }
       }
     } = req;
-
     const excludedBackgroundLabels = [
       'American Flag Light',
       'Big Game',
       'White House'
     ];
-
     const backgrounds = [];
-
     const getGroupIds = (groups) => {
       const groupIds = [];
       for (let i = 0; i < groups.length; ++i) {
@@ -308,7 +353,6 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
       }
       return groupIds;
     };
-
     const appendBackgrounds = (newbackgrounds = [], owner) =>
       newbackgrounds.filter((background) =>
         !excludedBackgroundLabels.some((label) =>
@@ -318,20 +362,17 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
         background.owner = owner;
         backgrounds.push(background);
       });
-
     appendBackgrounds(await assetLib.getUserBackgrounds(userId), 'user');
     const groupBackgrounds = await assetLib.getGroupBackgrounds(getGroupIds(groups));
     appendBackgrounds(groupBackgrounds, 'group');
     if (!groupBackgrounds || !groupBackgrounds.length) {
       appendBackgrounds(await assetLib.getPublicBackgrounds(), 'public');
     }
-
     res.json(backgrounds);
   } catch (e) {
     next(e);
   }
 };
-
 //TODO: IMPLEMENT TRY/CATCH NEXT(E) PATTERN
 export const findUserByEmail = (req, res, next) => {
   if (!req.body.email) {
@@ -348,23 +389,19 @@ export const findUserByEmail = (req, res, next) => {
       next();
     });
 };
-
 //TODO: IMPLEMENT TRY/CATCH NEXT(E) PATTERN
 export const updateUserPasswordById = async (req, res, next) => {
   try {
     const { password } = req.body;
-
     if (!password || !req.userId) {
       return next(new BadRequestError({ error: 'missing data' }));
     }
-
     if (typeof password !== 'string' || password.length < 8 || password.length > 72 || !hasSpecialCharacter(password)) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
         code: 'INVALID_PASSWORD'
       });
     }
-
     await User.update(
       { password },
       {
@@ -374,14 +411,12 @@ export const updateUserPasswordById = async (req, res, next) => {
         }
       }
     );
-
     next();
   } catch (err) {
     err.status = 500;
     next(err);
   }
 };
-
 //TODO: DEPRECATE ROUTE - CALL THE PLAN IN STEAD WITH THE isFree DECORATION
 export const isFreeAccount = (req, res, next) => {
   try {
@@ -395,7 +430,6 @@ export const isFreeAccount = (req, res, next) => {
     next(e);
   }
 };
-
 export const getUserSettings = async (req, res, next) => {
   try {
     const {
@@ -410,7 +444,6 @@ export const getUserSettings = async (req, res, next) => {
     next(e);
   }
 };
-
 export const getUserTransactions = async (req, res, next) => {
   try {
     const {
@@ -421,7 +454,6 @@ export const getUserTransactions = async (req, res, next) => {
       }
     } = req;
     const customerId = await Customer.getExistingCustomerId(userId);
-
     if (!customerId) {
       throw new BallotError({
         message: 'customer id not found',
@@ -429,7 +461,6 @@ export const getUserTransactions = async (req, res, next) => {
         statusCode: 400
       });
     }
-
     const payments = await stripePaymentProviderLib.getPaymentIntentsList(customerId);
     payments.data.forEach((payment) => {
       payment.card = (payment.payment_method_details || {}).card;
@@ -439,24 +470,19 @@ export const getUserTransactions = async (req, res, next) => {
     next(e);
   }
 };
-
 export const changeAccountEmail = async (req, res) => {
   const { id: userId } = req.user;
   const { email } = req.body;
-
   if (!email) {
     return res.status(400).json({ err: 'You should specify email.' });
   }
-
   let user = await User.findOne({
     where: { email },
     raw: true,
   });
-
   if (user) {
     return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
   }
-
   user = await User.findByPk(userId);
   if (!user) return res.status(404).json({ err: 'User not found' });
   let updateUser = await User.update(
@@ -464,7 +490,6 @@ export const changeAccountEmail = async (req, res) => {
     { where: { userId } },
   );
   if (!updateUser) return res.json(updateUser);
-
   updateUser = await connection.update({
     TableName: 'user-info',
     Key: {
@@ -478,16 +503,13 @@ export const changeAccountEmail = async (req, res) => {
   }).promise();
   res.json(updateUser);
 };
-
 export const isUserDeletionAuthTokenValid = (req, res, next) => {
   const token = hash.sha256().update(req.get('token')).digest('hex');
   if (token === process.env.CRON_AUTH_TOKEN_HASH) {
     return next();
   }
-
   res.status(401).end();
 };
-
 export const getUserFeatures = async (req, res, next) => {
   try {
     const {
@@ -504,7 +526,6 @@ export const getUserFeatures = async (req, res, next) => {
     next(error);
   }
 };
-
 export const getFeatures = async (req, res, next) => {
   try {
     const {
@@ -521,7 +542,6 @@ export const getFeatures = async (req, res, next) => {
     next(error);
   }
 };
-
 export const setProperty = [
   checkBody('propertyName').isIn(SET_PROPERTY_ALLOWED_KEYS),
   handleValidationErrors,
@@ -559,7 +579,6 @@ export const setProperty = [
     }
   }
 ];
-
 export const getStayTunedBackgrounds = async (req, res, next) => {
   try {
     const {
@@ -576,7 +595,6 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
     next(err);
   }
 };
-
 export const getUserHeaderImages = async (req, res, next) => {
   try {
     const {
@@ -592,7 +610,6 @@ export const getUserHeaderImages = async (req, res, next) => {
     next(err);
   }
 };
-
 export const getPlan = async (req, res, next) => {
   try {
     const {
@@ -608,7 +625,6 @@ export const getPlan = async (req, res, next) => {
     next(e);
   }
 };
-
 export const deleteUserPhoneNumbers = async (req, res, next) => {
   try {
     const {
@@ -623,7 +639,6 @@ export const deleteUserPhoneNumbers = async (req, res, next) => {
       }
     } = req;
     if (!phoneSID) return next();
-
     await userController.updatePhoneNumber({
       newPhoneNumber: null,
       newFullPhoneNumber: null,
@@ -637,7 +652,6 @@ export const deleteUserPhoneNumbers = async (req, res, next) => {
     next(err);
   }
 };
-
 export const checkPlanMedium = (req, res, next) => {
   try {
     const {
@@ -655,19 +669,21 @@ export const checkPlanMedium = (req, res, next) => {
     next(e);
   }
 };
-
 export const saveUserInfo = async (req, res, next) => {
   try {
     const {
       userId
     } = req.data;
-    await userInfoDDBLib.add(req.data);
+    await userInfoDDBLib.add({
+      ...req.data,
+      planActivatingDate: new Date().toISOString(),
+      planLengthName: 'month'
+    });
     next();
   } catch (e) {
     next(e);
   }
 };
-
 export const attachToRequest = async (req, res, next, userId) => {
   try {
     const {
@@ -685,7 +701,6 @@ export const attachToRequest = async (req, res, next, userId) => {
     next(e);
   }
 };
-
 export const attachToRequestByAccountName = async (req, res, next, accountName) => {
   try {
     req.data = req.data || {};
@@ -698,7 +713,6 @@ export const attachToRequestByAccountName = async (req, res, next, accountName) 
     next(e);
   }
 };
-
 export const addInboundVoters = [
   checkBody('phoneNumbers').isArray().not().isEmpty(),
   handleValidationErrors,
@@ -721,7 +735,6 @@ export const addInboundVoters = [
     }
   }
 ];
-
 export const attachVoter = async (req, res, next) => {
   try {
     const {
@@ -744,7 +757,6 @@ export const attachVoter = async (req, res, next) => {
     }));
   }
 };
-
 export const allowedToRemoveVoter = async (req, res, next) => {
   try {
     const {
@@ -767,7 +779,6 @@ export const allowedToRemoveVoter = async (req, res, next) => {
     }));
   }
 };
-
 export const removeInboundVoter = async (req, res, next) => {
   try {
     const {
@@ -779,7 +790,6 @@ export const removeInboundVoter = async (req, res, next) => {
     next(e);
   }
 };
-
 export const removeAllInboundVoters = async (req, res, next) => {
   try {
     res.sendStatus(200);
@@ -788,7 +798,6 @@ export const removeAllInboundVoters = async (req, res, next) => {
     next(e);
   }
 };
-
 export const removeGamificationData = async (req, res, next) => {
   try {
     res.sendStatus(200);
@@ -798,7 +807,6 @@ export const removeGamificationData = async (req, res, next) => {
     next(e);
   }
 };
-
 export const resetVotesData = async (req, res, next) => {
   try {
     const { accountName } = req.data.user;
@@ -808,7 +816,6 @@ export const resetVotesData = async (req, res, next) => {
     next(e);
   }
 };
-
 export const remove = async (req, res, next) => {
   try {
     const {
@@ -833,13 +840,11 @@ export const remove = async (req, res, next) => {
     next(e);
   }
 };
-
 export const attachToObject = async (req, res, next) => {
   try {
     const {
       userId
     } = req.body;
-
     req.user = await userLib.getOne(userId);
     if (!req.user) {
       throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
@@ -849,7 +854,6 @@ export const attachToObject = async (req, res, next) => {
     next(e);
   }
 };
-
 export const toJSON = (req, res) => {
   const {
     data: {
@@ -857,13 +861,11 @@ export const toJSON = (req, res) => {
       users
     }
   } = req;
-
   if (user) {
     return res.json(userLib.toJSON(user.get()));
   }
   if (users) {
     return res.json(users.map((user) => userLib.toJSON(user.get())));
   }
-
   res.sendStatus(404);
 };

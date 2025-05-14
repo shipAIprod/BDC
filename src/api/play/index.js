@@ -103,7 +103,6 @@ export const prepViewModel = (req, res, next) => {
       activeLinkParams: `${activeLinkParams}`,
       gamify: req.gamify.enabled,
       authenticationMethods: req.authenticationMethods,
-      planLimits: req.planLimits,
       recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
       captchaEnabled: get(req, 'user.user_setting.captchaEnabled', false),
     });

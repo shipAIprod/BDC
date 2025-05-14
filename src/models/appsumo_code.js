@@ -1,6 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database';
-import User from './user';
 
 const AppSumoCode = database.define('appsumo_code', {
   id: {
@@ -17,7 +16,5 @@ const AppSumoCode = database.define('appsumo_code', {
 }, {
   timestamps: true
 });
-
-User.hasMany(AppSumoCode, {foreignKey: 'redeemingUserId'});
 
 export default AppSumoCode;

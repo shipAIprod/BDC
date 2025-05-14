@@ -38,7 +38,7 @@ const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
 // controllers
 const login = (req, res, next) => {
   const ERROR_ID = 'AUTHENTICATION_FAILED';
-
+  
   passport.authenticate('local', async (err, user) => {
     try {
       if (err) throw new BallotError({ message: err, id: ERROR_ID });
@@ -50,6 +50,15 @@ const login = (req, res, next) => {
           statusCode: 401
         });
       }
+      
+      if (!user.verified) {
+        throw new BallotError({
+          message: 'User not verified. Please verify your email.',
+          id: ERROR_ID,
+          statusCode: 401
+        });
+      }
+
       const token = securityLib.createJwtToken(user.token());
       await track({
         event_type: 'login',

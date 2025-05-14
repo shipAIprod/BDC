@@ -24,9 +24,6 @@
       <div v-if="voteLimitReached" class="vote-limit-reached">
         You have already voted!
       </div>
-      <div v-if="planLimits.planLimitReached" class="vote-limit-reached">
-        Poll unavailable, please try again later.
-      </div>
       <transition name="block-1">
         <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
@@ -37,7 +34,7 @@
         <Question v-if="loaded" />
       </transition>
       <Options
-        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading && !planLimits.planLimitReached"
+        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading"
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
@@ -165,8 +162,7 @@ export default {
       'pollGroupId',
       'componentsLoaded',
       'votingComplete',
-      'WEBShowCorrectOption',
-      'planLimits'
+      'WEBShowCorrectOption'
     ]),
     ...mapState('pollGroup', [
       'brandingName',
@@ -233,6 +229,7 @@ export default {
   },
   watch: {
     websocketConnected(connected) {
+      console.log('websocketConnected', connected);
       if (connected) {
         ['dynamic', 'nextLink'].indexOf(this.viewType) !== -1 && this.accountName &&
           this.$socket.sendObj({
@@ -253,7 +250,7 @@ export default {
       }
     },
     pollId(newPollId) {
-      console.log(`Old:${this.oldPollId} New:${newPollId}`)
+      console.log('pollId', newPollId);
       this.setComponentsLoaded(false);
       if (!this.websocketConnected || this.oldPollId === newPollId) return;
       this.oldPollId && this.$socket.sendObj({
@@ -264,6 +261,7 @@ export default {
         action: 'join',
         groupName: `/poll:${newPollId}`
       });
+      this.checkAuth();
     },
     async pollGroupId(pollGroupId) {
       if (pollGroupId) {
@@ -301,10 +299,8 @@ export default {
             split[0] = `?timestamp=${new Date().getTime()}`;
           searchParams = split.join('&');
         }
-        if (this.isActive) {
-          const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
-          window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
-        }
+        const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
+        window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
       }
     },
     gameAuthMethods: {
@@ -391,7 +387,9 @@ export default {
       'setVoterId',
       'setAuthType',
       'setGamePollGroups',
-      'setAuthenticationMethods'
+      'setAuthenticationMethods',
+      'setIsOptInEnabled',
+      'setOptInText'
     ]),
     ...mapMutations('pollGroup', [
       'setPollGroup'
@@ -477,7 +475,9 @@ export default {
           provider: this.fontProvider
         });
         if (view !== 'pollGroups') {
-          await this.loadPollSettings();
+          const [isOptInEnabled, optInText] = await this.loadPollSettings();
+          this.setIsOptInEnabled(isOptInEnabled);
+          this.setOptInText(optInText);
           this.loadHashSettings();
         }
         if (this.view === 'poll') {

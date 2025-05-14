@@ -1,5 +1,6 @@
 import Sequelize from 'sequelize';
 import { getCountryCallingCode } from 'libphonenumber-js';
+import { Op } from 'sequelize';
 
 import connection from '../../modules/DDBConnection';
 import database from '../database';
@@ -130,6 +131,151 @@ export const insertResponseLimitsForExistingUsers = async () => {
   }
 };
 
+export const migrateUserPlanData = async (startKey = null) => {
+  try {
+    // Scan parameters with batch size limit
+    const params = {
+      TableName: 'user-info',
+      Limit: 5000
+    };
+
+    // Add start key if provided
+    if (startKey) {
+      try {
+        params.ExclusiveStartKey = typeof startKey === 'string' ?
+          JSON.parse(startKey) : startKey;
+      } catch (e) {
+        console.error('Error parsing startKey:', e);
+        throw new BallotError({
+          message: 'Invalid lastKey format',
+          id: 'INVALID_LAST_KEY',
+          statusCode: 400
+        });
+      }
+    }
+
+    // Get batch of users
+    const result = await connection.scan(params).promise();
+    const dynamoUsers = result.Items || [];
+
+    if (!dynamoUsers.length) {
+      return {
+        message: 'No more users to process',
+        lastEvaluatedKey: null,
+        done: true
+      };
+    }
+
+    console.log(`Processing batch of ${dynamoUsers.length} users`);
+    const userIds = dynamoUsers.map((u) => u.userId);
+
+    // Get MySQL data for current batch
+    const mysqlData = await database.query(
+      `SELECT u.userId, u.email, pl.name as plan_length_name, us.activatingDate as activating_date
+       FROM auth_user as u
+       INNER JOIN plans p ON u.planId = p.id
+       INNER JOIN plan_lengths pl ON p.lengthId = pl.id
+       LEFT JOIN user_settings us ON u.userId = us.userId
+       WHERE u.userId IN (:userIds)`,
+      {
+        replacements: { userIds },
+        type: Sequelize.QueryTypes.SELECT
+      }
+    );
+
+    // Process current batch
+    const batchSize = 25;
+    for (let i = 0; i < dynamoUsers.length; i += batchSize) {
+      const batch = dynamoUsers.slice(i, i + batchSize);
+      const updates = batch.map((user) => {
+        const mysqlUser = mysqlData.find((m) => m.userId === user.userId);
+        if (!mysqlUser) {
+          console.log('No MySQL user found for user:', user.userId);
+          return null;
+        }
+
+        // Format the date or use current date as fallback
+        const activatingDate = mysqlUser.activating_date
+          ? new Date(mysqlUser.activating_date).toISOString()
+          : new Date().toISOString();
+
+        console.log('Updating user:', {
+          userId: user.userId,
+          planLengthName: mysqlUser.plan_length_name,
+          activatingDate,
+          rawActivatingDate: mysqlUser.activating_date
+        });
+
+        const params = {
+          TableName: 'user-info',
+          Key: { userId: user.userId },
+          UpdateExpression: 'set planLengthName = :pln, planActivatingDate = :ad',
+          ExpressionAttributeValues: {
+            ':pln': mysqlUser.plan_length_name || 'monthly',
+            ':ad': activatingDate
+          },
+          ReturnValues: 'NONE'
+        };
+
+        return connection.update(params).promise();
+      }).filter(Boolean);
+
+      await Promise.all(updates);
+      console.log(`Processed sub-batch ${Math.floor(i/batchSize) + 1}`);
+    }
+
+    return {
+      message: 'Batch processed successfully',
+      lastEvaluatedKey: result.LastEvaluatedKey || null,
+      done: !result.LastEvaluatedKey
+    };
+
+  } catch (err) {
+    console.error('Migration batch failed:', err);
+    throw new BallotError({
+      message: err,
+      id: 'MIGRATE_USER_PLAN_DATA',
+      statusCode: 500
+    });
+  }
+};
+
+const getBillingPeriod = (activatingDate) => {
+  const planStartDate = new Date(activatingDate);
+  const today = new Date();
+  const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
+    + (today.getMonth() - planStartDate.getMonth());
+
+  const currentPeriodStart = new Date(Date.UTC(
+    planStartDate.getUTCFullYear(),
+    planStartDate.getUTCMonth() + monthsDiff,
+    planStartDate.getUTCDate(),
+    0, 0, 0, 0
+  ));
+
+  if (today.getUTCDate() < planStartDate.getUTCDate()) {
+    currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
+  }
+
+  const currentPeriodEnd = new Date(Date.UTC(
+    currentPeriodStart.getUTCFullYear(),
+    currentPeriodStart.getUTCMonth() + 1,
+    currentPeriodStart.getUTCDate(),
+    23, 59, 59, 999
+  ));
+
+  // Format month prefix for filtering
+  const formatMonthPrefix = (date) => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  };
+
+  const startMonthYear = formatMonthPrefix(currentPeriodStart);
+  const endMonthYear = formatMonthPrefix(currentPeriodEnd);
+
+  return [startMonthYear, endMonthYear, currentPeriodStart, currentPeriodEnd];
+};
+
 /**
  * Gets the number of responses received in the current billing period.
  * If plan started on Jan 10th:
@@ -141,7 +287,7 @@ export const insertResponseLimitsForExistingUsers = async () => {
  */
 export const getMonthlyResponseCount = async (userId) => {
   try {
-    // 1. First get all polls created by this user
+    // 1. Get user polls
     const { Items: userPolls } = await connection.query({
       TableName: 'web-poll',
       IndexName: 'userId-stopTimeStamp-index',
@@ -156,77 +302,51 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    const userSettings = await UserSettings.findOne({ where: { userId: userId } });
+    const userSettings = await UserSettings.findOne({ where: { userId } });
     if (!userSettings) {
       console.log('No user settings found for user');
       return 0;
     }
 
-    // Calculate current billing period
-    const planStartDate = new Date(userSettings.activatingDate);
-    const today = new Date();
+    // Calculate billing period
+    const [startMonthYear, endMonthYear, currentPeriodStart, currentPeriodEnd] = getBillingPeriod(userSettings.activatingDate);
 
-    // Calculate how many months have passed since plan start
-    const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
-      + (today.getMonth() - planStartDate.getMonth());
-
-    // Set period dates using UTC to match database timestamps
-    const currentPeriodStart = new Date(Date.UTC(
-      planStartDate.getUTCFullYear(),
-      planStartDate.getUTCMonth() + monthsDiff,
-      planStartDate.getUTCDate(),
-      0, 0, 0, 0
-    ));
-
-    // If we haven't reached the start day this month, use previous period
-    if (today.getUTCDate() < planStartDate.getUTCDate()) {
-      currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
-    }
-
-    const currentPeriodEnd = new Date(Date.UTC(
-      currentPeriodStart.getUTCFullYear(),
-      currentPeriodStart.getUTCMonth() + 1,
-      currentPeriodStart.getUTCDate(),
-      23, 59, 59, 999
-    ));
-
-    console.log('Billing period:', {
-      planStartDate: planStartDate.toISOString(),
-      today: today.toISOString(),
-      monthsIntoPlan: monthsDiff,
-      periodStart: currentPeriodStart.toISOString(),
-      periodEnd: currentPeriodEnd.toISOString()
-    });
-
-    // 2. Count votes for all user's polls in current period
+    // Process polls in batches
+    const batchSize = 25;
     let totalCount = 0;
-    for (const poll of userPolls) {
-      const sources = ['WEB', 'SMS', 'TW'];
-      for (const source of sources) {
-        const { Items } = await connection.query({
+
+    for (let i = 0; i < userPolls.length; i += batchSize) {
+      const batchPolls = userPolls.slice(i, i + batchSize);
+      const batchPromises = batchPolls.map((poll) => {
+        return connection.query({
           TableName: 'poll-voters',
           IndexName: 'pollId-index',
-          KeyConditionExpression: 'pollId = :pollId AND #source = :source',
+          KeyConditionExpression: 'pollId = :pollId',
+          FilterExpression: 'contains(#dt, :startMonthYear) OR contains(#dt, :endMonthYear)',
           ExpressionAttributeNames: {
-            '#source': 'source'
+            '#dt': 'dateTime'
           },
           ExpressionAttributeValues: {
             ':pollId': poll.pollId,
-            ':source': source
+            ':startMonthYear': startMonthYear,
+            ':endMonthYear': endMonthYear
           }
-        }).promise();
+        }).promise()
+        .then((result) => {
+          // Filter results in memory for exact date range
+          const filteredItems = result.Items ? result.Items.filter((item) => {
+            const voteDate = new Date(item.dateTime);
+            return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
+          }) : [];
 
-        // TODO: Filter in memory by now. Need to filter in ddb but not working
-        const filteredItems = Items.filter((item) => {
-          const voteDate = new Date(item.dateTime);
-          return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
+          return filteredItems.length;
         });
-        console.log(`Found ${filteredItems.length} ${source} votes for poll ${poll.pollId}`);
-        totalCount += filteredItems.length;
-      }
+      });
+
+      const batchCounts = await Promise.all(batchPromises);
+      totalCount += batchCounts.reduce((sum, count) => sum + count, 0);
     }
 
-    console.log('Total votes this period:', totalCount);
     return totalCount;
   } catch (e) {
     console.error('Error getting monthly count:', e);
