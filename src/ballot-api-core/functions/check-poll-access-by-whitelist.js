@@ -26,7 +26,7 @@ module.exports.handler = async (event) => {
 
     console.log(`Received poll: [${JSON.stringify(poll)}]`);
 
-    const whitelist = poll?.whitelistId 
+    const whitelist = poll && poll.whitelistId 
       ? await whitelistLib.getById(poll.whitelistId)
       : null;
 

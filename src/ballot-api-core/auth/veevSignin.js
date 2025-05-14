@@ -1,7 +1,7 @@
 const BallotError = require('../lib/BallotError');
 const errorHandler = require('../lib/errorHandler');
 const response = require('../lib/response');
-const cryptoLib = require('../lib/crypto');
+const cryptoLib = require('../../lib/crypto');
 const voterLib = require('../lib/voter');
 const createUser = require('./signup').createUser;
 const loginAsync = require('./signin').loginAsync;
@@ -40,12 +40,12 @@ module.exports.loginByEncryptedData = async (event) => {
         statusCode: 401
       });
     }
-    console.log('cryptoLib.decryptVeevData', cryptoLib.decryptVeevData);
+    console.log('cryptoLib.decrypt', cryptoLib.decrypt);
     const {
       Email: email,
       FirstName: firstName,
       LastName: lastName
-    } = await cryptoLib.decryptVeevData(query);
+    } = await cryptoLib.decrypt(query);
 
     const fullName = `${firstName} ${lastName}`;
     return await loginOrSignUp({ email, group, fullName, accountName });

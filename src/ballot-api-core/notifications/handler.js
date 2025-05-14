@@ -11,7 +11,7 @@ const getUserInformationToNotify = async (accountName) => {
 
   const userInfo = await getByAccountName(accountName);
 
-  if (!userInfo?.chatNotify || !userInfo?.chatNotificationUrl) {
+  if (!userInfo ||!userInfo.chatNotify || !userInfo.chatNotificationUrl) {
     return null;
   }
 
@@ -52,7 +52,7 @@ const notifyUsers = async ({
   userInformationToNotify
 }) => {
   userInformationToNotify =
-    userInformationToNotify ?? (await getUserInformationToNotify(accountName));
+    userInformationToNotify && (await getUserInformationToNotify(accountName));
   if (!userInformationToNotify) {
     throw new Error(
       'No endpoint to notify or user does not want to be notified'
@@ -80,11 +80,10 @@ const notifyUsers = async ({
     userInformationToNotify.metadata
   );
 
-  const endpointToNotify = addQueryParamsToUrl(
+  const endpointToNotify = authenticationMetadata && addQueryParamsToUrl(
     userInformationToNotify.endpoint,
-    authenticationMetadata?.queryParams
+    authenticationMetadata.queryParams
   );
-
   const response = await axios.post(
     endpointToNotify,
     {
@@ -98,7 +97,7 @@ const notifyUsers = async ({
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        ...authenticationMetadata?.headers 
+        ...authenticationMetadata.headers && authenticationMetadata.headers
       }
     }
   );
