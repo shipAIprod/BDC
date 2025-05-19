@@ -1,7 +1,8 @@
 import { Parser as json2csvParser } from 'json2csv';
 import moment from 'moment-timezone';
+import { Op } from 'sequelize';
 
-import connection from '../../modules/DDBConnection';
+import Feedback from '../../models/feedback';
 import User from '../../models/user';
 import * as getFeedback from '../../controllers/feedback/get';
 import { isModerationEnabled } from '../../controllers/qa';
@@ -9,169 +10,160 @@ import * as featureLib from '../../lib/features';
 import * as pollLib from '../../lib/poll';
 import BallotError from '../../lib/errors/BallotError';
 
-const getCountQueryParams = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, LastEvaluatedKey }) => {
-  const params = {
-    TableName: 'feedback',
-    IndexName: 'userId-receivedTimeStamp-index',
-    Select: 'COUNT',
-    KeyConditionExpression: 'userId = :userId',
-    ExpressionAttributeValues: {
-      ':userId': +userId,
-    }
+const getCountQueryParams = ({
+  userId,
+  pollId,
+  type,
+  checkProfanity,
+  hasVote,
+  moderationEnabled,
+  LastEvaluatedKey,
+}) => {
+  const where = {
+    userId: +userId,
   };
-  if (LastEvaluatedKey) {
-    params.ExclusiveStartKey = LastEvaluatedKey;
-  }
 
   if (pollId && !isNaN(+pollId)) {
-    params.FilterExpression = '#pollId = :pollId';
-    params.ExpressionAttributeNames = {'#pollId': 'pollId'};
-    params.ExpressionAttributeValues[':pollId'] = +pollId;
+    where.pollId = +pollId;
   }
 
   if (type) {
-    if (params.FilterExpression) {
-      params.FilterExpression += ' AND #type = :type';
-    } else {
-      params.FilterExpression = '#type = :type';
-    }
-    if (params.ExpressionAttributeNames) {
-      params.ExpressionAttributeNames['#type'] = 'type';
-    } else {
-      params.ExpressionAttributeNames = { '#type': 'type' };
-    }
-    params.ExpressionAttributeValues[':type'] = type;
+    where.type = type;
   }
 
   if (moderationEnabled) {
-    if (params.FilterExpression) {
-      params.FilterExpression += ' AND #state = :st';
-    } else {
-      params.FilterExpression = '#state = :st';
-    }
-    if (params.ExpressionAttributeNames) {
-      params.ExpressionAttributeNames['#state'] = 'state';
-    } else {
-      params.ExpressionAttributeNames = { '#state': 'state' };
-    }
-    params.ExpressionAttributeValues[':st'] = 'starred';
+    where.state = 'starred';
   } else if (checkProfanity) {
-    if (params.FilterExpression) {
-      params.FilterExpression += ' AND #state <> :st';
-    } else {
-      params.FilterExpression = '#state <> :st';
-    }
-    if (params.ExpressionAttributeNames) {
-      params.ExpressionAttributeNames['#state'] = 'state';
-    } else {
-      params.ExpressionAttributeNames = { '#state': 'state' };
-    }
-    params.ExpressionAttributeValues[':st'] = 'profane';
+    where.state = {
+      [Op.ne]: 'profane',
+    };
   }
 
   if (hasVote) {
-    if (params.FilterExpression) {
-      params.FilterExpression += ' AND #voteCount > :voteCount';
-    } else {
-      params.FilterExpression = '#voteCount > voteCount';
-    }
-    if (params.ExpressionAttributeNames) {
-      params.ExpressionAttributeNames['#voteCount'] = 'voteCount';
-    } else {
-      params.ExpressionAttributeNames = { '#voteCount': 'voteCount' };
-    }
-    params.ExpressionAttributeValues[':voteCount'] = 0;
+    where.voteCount = {
+      [Op.gt]: 0,
+    };
   }
-  return params;
-};
 
-const getFeedbackCount = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled, continueKey }, cb) => {
-  const params = getCountQueryParams({
-    userId,
-    pollId,
-    type,
-    checkProfanity,
-    hasVote,
-    moderationEnabled,
-    LastEvaluatedKey: continueKey
-  });
-  connection.query(params, function(err, data) {
-    if (err) {
-      return cb(err);
-    }
-    cb(null, (!data || !data.Count) ? 0 : +data.Count, data.LastEvaluatedKey);
-  });
-};
-
-const feedbackCountAggregator = ({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled }, cb) => {
-  let feedbackCount = 0;
-  const onFeedbackCount = async (err, count, continueKey) => {
-    if (err) {
-      return cb(err);
-    }
-    feedbackCount += count;
-    if (!continueKey) {
-      return cb(null, feedbackCount);
-    }
-    getFeedbackCount({userId, pollId, type, checkProfanity, hasVote, moderationEnabled, continueKey }, onFeedbackCount);
+  return {
+    where,
+    offset: LastEvaluatedKey ? LastEvaluatedKey : 0,
+    limit: 1000, // Using a reasonable limit for pagination
   };
-  getFeedbackCount({ userId, pollId, type, checkProfanity, hasVote, moderationEnabled }, onFeedbackCount);
+};
+
+const getFeedbackCount = async ({
+  userId,
+  pollId,
+  type,
+  checkProfanity,
+  hasVote,
+  moderationEnabled,
+  continueKey,
+}) => {
+  try {
+    const params = getCountQueryParams({
+      userId,
+      pollId,
+      type,
+      checkProfanity,
+      hasVote,
+      moderationEnabled,
+      LastEvaluatedKey: continueKey,
+    });
+
+    const count = await Feedback.count(params);
+    return { count, lastEvaluatedKey: params.offset + params.limit };
+  } catch (err) {
+    throw err;
+  }
+};
+
+const feedbackCountAggregator = async ({
+  userId,
+  pollId,
+  type,
+  checkProfanity,
+  hasVote,
+  moderationEnabled,
+}) => {
+  let feedbackCount = 0;
+  let continueKey = 0;
+
+  while (true) {
+    const { count, lastEvaluatedKey } = await getFeedbackCount({
+      userId,
+      pollId,
+      type,
+      checkProfanity,
+      hasVote,
+      moderationEnabled,
+      continueKey,
+    });
+
+    feedbackCount += count;
+    if (count < 1000) {
+      break;
+    }
+    continueKey = lastEvaluatedKey;
+  }
+
+  return feedbackCount;
 };
 
 export async function getCount(req, res, next) {
   try {
     const {
-      user: {
-        id: userId,
-        email
-      },
-      query: {
-        pollId,
-        type,
-        checkProfanity,
-        checkModeration,
-        hasVote
-      }
+      user: { id: userId, email },
+      query: { pollId, type, checkProfanity, checkModeration, hasVote },
     } = req;
 
-    const moderationEnabled = checkModeration ? await isModerationEnabled(userId) : false;
-    feedbackCountAggregator({
+    const moderationEnabled = checkModeration
+      ? await isModerationEnabled(userId)
+      : false;
+
+    const count = await feedbackCountAggregator({
       userId,
       pollId,
       type: type || '',
       checkProfanity: checkProfanity || true,
       moderationEnabled,
-      hasVote: hasVote === 'true' || false
-    }, async (err, count) => {
-      if (err) {
-        console.log('Feedback getCount failed', err);
-        err.status = 500;
-        return next(err);
-      }
-      res.json(count);
+      hasVote: hasVote === 'true' || false,
     });
+
+    res.json(count);
   } catch (error) {
-    error.status = 400;
+    console.log('Feedback getCount failed', error);
+    error.status = 500;
     next(error);
   }
 }
 
 export function getLastReceived(req, res, next) {
   if (req.query.pollId && !isNaN(Number(req.query.pollId))) {
-    getFeedback.lastReceivedByPollId(Number(req.query.pollId), (err, feedback) => {
-      if (err) {
-        console.log('error when getting last received datetime by pollId', err);
-        err.status = 500;
-        return next(err);
+    getFeedback.lastReceivedByPollId(
+      Number(req.query.pollId),
+      (err, feedback) => {
+        if (err) {
+          console.log(
+            'error when getting last received datetime by pollId',
+            err
+          );
+          err.status = 500;
+          return next(err);
+        }
+        res.json(feedback);
       }
-      res.json(feedback);
-    });
+    );
   } else {
     try {
       const { type } = req.query;
       getFeedback.lastReceivedByUserId(req.user.id, type, (err, feedback) => {
         if (err) {
-          console.log('error when getting last received datetime by userId', err);
+          console.log(
+            'error when getting last received datetime by userId',
+            err
+          );
           err.status = 500;
           return next(err);
         }
@@ -188,7 +180,10 @@ const setAuthor = (data) =>
   data.map((item) => ({
     ...item,
     authorName: item.isAnonymous ? 'Anonymous' : item.authorName,
-    author: item.isAnonymous && item.accountIdType === 'phoneNumber' ? 'Anonymous' : item.author
+    author:
+      item.isAnonymous && item.accountIdType === 'phoneNumber'
+        ? 'Anonymous'
+        : item.author,
   }));
 
 export function getList(req, res) {
@@ -198,22 +193,25 @@ export function getList(req, res) {
   }
 
   // @todo: Migrate to SLS
-  getFeedback.list({
-    userId: req.user.id,
-    properties: {
-      selected: state,
-      type: req.query.type,
-      pollId: +req.query.pollId
+  getFeedback.list(
+    {
+      userId: req.user.id,
+      properties: {
+        selected: state,
+        type: req.query.type,
+        pollId: +req.query.pollId,
+      },
+      refDateTime: req.query.refDateTime,
+      order: req.query.order,
     },
-    refDateTime: req.query.refDateTime,
-    order: req.query.order
-  }, (err, data) => {
-    if (err) {
-      console.error('error when getting list of feedback', err);
-      return res.status(500).json('error when getting list of feedback');
+    (err, data) => {
+      if (err) {
+        console.error('error when getting list of feedback', err);
+        return res.status(500).json('error when getting list of feedback');
+      }
+      res.json(setAuthor(data));
     }
-    res.json(setAuthor(data));
-  });
+  );
 }
 
 export const getOpenFeedback = (req, res, next) => {
@@ -230,42 +228,38 @@ export const getListByPollId = async (req, res, next) => {
     const states = ['all', 'unread', 'starred', 'archived', 'profane'];
     const {
       pollId,
-      query: {
-        state,
-        checkModeration,
-        refDateTime = 0
-      }
+      query: { state, checkModeration, refDateTime = 0 },
     } = req;
-    if (
-      !(pollId
-      && (
-        checkModeration
-        || (state && states.includes(state))
-      ))
-    ) {
+    if (!(pollId && (checkModeration || (state && states.includes(state))))) {
       return res.sendStatus(400);
     }
 
     const poll = await pollLib.get.byId(pollId);
-    const moderationEnabled = checkModeration === 'true' && poll.poll_setting.feedbackModerationEnabled;
+    const moderationEnabled =
+      checkModeration === 'true' && poll.poll_setting.feedbackModerationEnabled;
 
-    const selector = {};
+    const where = {
+      pollId,
+    };
 
     if (moderationEnabled) {
-      selector.selected = 'starred';
+      where.state = 'starred';
     } else if (state !== 'all') {
-      selector.selected = state;
+      where.state = state;
     }
 
-    // @todo: Migrate to SLS
-    const list = await getFeedback.list({
-      pollId: pollId,
-      properties: selector,
-      refDateTime,
-      order: 'latest'
+    if (refDateTime) {
+      where.receivedTimeStamp = {
+        [Op.gt]: new Date(refDateTime),
+      };
+    }
+
+    const list = await Feedback.findAll({
+      where,
+      order: [['receivedTimeStamp', 'DESC']],
     });
 
-    res.json(list.reverse());
+    res.json(list.map((item) => item.get({ plain: true })).reverse());
   } catch (err) {
     next(err);
   }
@@ -278,7 +272,7 @@ export const getCSV = async (req, res, next) => {
       throw new BallotError({
         id: 'GET_CSV',
         message: 'Invalid pollId',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -289,15 +283,16 @@ export const getCSV = async (req, res, next) => {
       !pollInfo.poll_questions[0] ||
       !pollInfo.poll_questions[0].question
     ) {
-      pollInfo.poll_questions = [{
-        question: 'Question'
-      }];
+      pollInfo.poll_questions = [
+        {
+          question: 'Question',
+        },
+      ];
     }
 
-    const list = await getFeedback.list({
-      pollId: +pollId,
-      limit: -1,
-      order: 'latest'
+    const list = await Feedback.findAll({
+      where: { pollId: +pollId },
+      order: [['receivedTimeStamp', 'DESC']],
     });
 
     const [{ question: pollQuestion }] = pollInfo.poll_questions;
@@ -309,14 +304,14 @@ export const getCSV = async (req, res, next) => {
         message,
         receivedTimeStamp,
         state,
-        source
-      } = answer;
+        source,
+      } = answer.get({ plain: true });
 
       const feedbackAuthor = isAnonymous
         ? 'Anonymous'
         : accountIdType === 'phoneNumber'
-          ? author
-          : 'Web User';
+        ? author
+        : 'Web User';
 
       return {
         Question: pollQuestion,
@@ -324,61 +319,72 @@ export const getCSV = async (req, res, next) => {
         Author: feedbackAuthor,
         DateTime: new Date(receivedTimeStamp).toUTCString(),
         State: state,
-        Source: source
+        Source: source,
       };
     });
 
-    const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
+    const headers = [
+      'Question',
+      'Message',
+      'Author',
+      'DateTime',
+      'State',
+      'Source',
+    ];
     const parser = new json2csvParser({ fields: headers });
     const CSV = parser.parse(dataRows);
-    res.attachment(`${pollQuestion}-feedback-${new Date().toLocaleString()}.csv`);
+    res.attachment(
+      `${pollQuestion}-feedback-${new Date().toLocaleString()}.csv`
+    );
     res.send(CSV);
   } catch (err) {
     next(err);
   }
 };
 
-export function insertUserIds(req, res) {
-  User.findAll({
-    attributes: ['userId', 'phoneNumber']
-  }).then((users) => {
-    let phoneNumberUserIdMap = {};
-    users.forEach((user) => {
-      if (user.phoneNumber) {
-        phoneNumberUserIdMap[user.phoneNumber] = user.dataValues.userId;
-      }
-    });
-    const getParams = {
-      TableName: 'feedback',
-      ProjectionExpression: 'feedbackId, accountId, userId',
-    };
-    let updateParams = {
-      TableName: 'feedback',
-      Key: {
-        feedbackId: 0
-      },
-      UpdateExpression: 'set userId = :userId',
-      ExpressionAttributeValues: {
-        ':userId': 0,
-      },
-      ReturnValues: 'ALL_NEW'
-    };
+// IMPORTANT: This function wont be needed once the migration is complete
+// export function insertUserIds(req, res) {
+//   User.findAll({
+//     attributes: ['userId', 'phoneNumber'],
+//   }).then((users) => {
+//     let phoneNumberUserIdMap = {};
+//     users.forEach((user) => {
+//       if (user.phoneNumber) {
+//         phoneNumberUserIdMap[user.phoneNumber] = user.dataValues.userId;
+//       }
+//     });
+//     const getParams = {
+//       TableName: 'feedback',
+//       ProjectionExpression: 'feedbackId, accountId, userId',
+//     };
+//     let updateParams = {
+//       TableName: 'feedback',
+//       Key: {
+//         feedbackId: 0,
+//       },
+//       UpdateExpression: 'set userId = :userId',
+//       ExpressionAttributeValues: {
+//         ':userId': 0,
+//       },
+//       ReturnValues: 'ALL_NEW',
+//     };
 
-    connection.scan(getParams, function(err, data) {
-      if (err || !data || !data.Items || !data.Items.length) {
-        res.status(400).end();
-      } else {
-        data.Items.forEach((feedback) => {
-          if (feedback.userId || !phoneNumberUserIdMap[feedback.accountId]) return;
-          updateParams.Key.feedbackId = feedback.feedbackId;
-          updateParams.ExpressionAttributeValues[':userId'] = +phoneNumberUserIdMap[feedback.accountId];
-          connection.update(updateParams, function(err, data) {});
-        });
-      }
-    });
-  });
-
-}
+//     connection.scan(getParams, function (err, data) {
+//       if (err || !data || !data.Items || !data.Items.length) {
+//         res.status(400).end();
+//       } else {
+//         data.Items.forEach((feedback) => {
+//           if (feedback.userId || !phoneNumberUserIdMap[feedback.accountId])
+//             return;
+//           updateParams.Key.feedbackId = feedback.feedbackId;
+//           updateParams.ExpressionAttributeValues[':userId'] =
+//             +phoneNumberUserIdMap[feedback.accountId];
+//           connection.update(updateParams, function (err, data) {});
+//         });
+//       }
+//     });
+//   });
+// }
 
 const getCSVBuilder = (headers = [], splitter = ',') => {
   const wrapString = (str = '') => `"${str}"`;
@@ -395,7 +401,7 @@ const getCSVBuilder = (headers = [], splitter = ',') => {
     },
     getCSV() {
       return csv;
-    }
+    },
   };
 };
 
@@ -406,60 +412,76 @@ export const getAudienceQACSV = async (req, res, next) => {
     const features = await featureLib.getFeaturesByUserId(req.user.id);
 
     const [feedbacks, archivedFeedbacks] = await Promise.all([
-      getFeedback.list({
-        userId: req.user.id,
-        properties: {
-          type: 'audienceQa'
-        }
+      Feedback.findAll({
+        where: {
+          userId: req.user.id,
+          type: 'audienceQa',
+        },
       }),
-      getFeedback.list({
-        userId: req.user.id,
-        properties: {
-          selected: 'archived',
-          type: 'audienceQa'
-        }
-      })
+      Feedback.findAll({
+        where: {
+          userId: req.user.id,
+          type: 'audienceQa',
+          state: 'archived',
+        },
+      }),
     ]);
 
-    feedbacks.push(...archivedFeedbacks);
+    const allFeedbacks = [...feedbacks, ...archivedFeedbacks];
 
-    const profanityFeature = features.find((feature) => feature.name === 'profanityFilterEnabled');
+    const profanityFeature = features.find(
+      (feature) => feature.name === 'profanityFilterEnabled'
+    );
 
-    if (profanityFeature && featureLib.toJSON(profanityFeature.get()).enabled === 'true') {
-      const profaneFeedbacks = await getFeedback.list({
-        userId: req.user.id,
-        properties: {
-          selected: 'profane',
-          type: 'audienceQa'
-        }
+    if (
+      profanityFeature &&
+      featureLib.toJSON(profanityFeature.get()).enabled === 'true'
+    ) {
+      const profaneFeedbacks = await Feedback.findAll({
+        where: {
+          userId: req.user.id,
+          type: 'audienceQa',
+          state: 'profane',
+        },
       });
 
-      feedbacks.push(...profaneFeedbacks.map((feedback) => ({
-        ...feedback,
-        message: `${feedback.message} (Filtered)`,
-      })));
+      allFeedbacks.push(
+        ...profaneFeedbacks.map((feedback) => ({
+          ...feedback.get({ plain: true }),
+          message: `${feedback.message} (Filtered)`,
+        }))
+      );
     }
 
     const headers = [
       'Ask question',
-      'Respondent’s name',
+      "Respondent's name",
       'Email',
       'Delivery Time',
       'Social upvotes (number of upvotes)',
       'State',
       'Reply',
-      'Reply Time'
+      'Reply Time',
     ];
     const builder = getCSVBuilder(headers);
 
-    const getState = (state) => state === 'starred' ? 'approved' : state;
+    const getState = (state) => (state === 'starred' ? 'approved' : state);
 
-    for (const feedback of feedbacks) {
-      const { feedbackId, message, authorName, authorEmail, receivedTimeStamp, voteCount, state, hasReply } = feedback;
+    for (const feedback of allFeedbacks) {
+      const {
+        feedbackId,
+        message,
+        authorName,
+        authorEmail,
+        receivedTimeStamp,
+        voteCount,
+        state,
+        hasReply,
+      } = feedback.get({ plain: true });
 
       if (
-        (from ? receivedTimeStamp >= new Date(from).getTime() : true)
-        && (to ? receivedTimeStamp <= new Date(to).getTime() : true)
+        (from ? receivedTimeStamp >= new Date(from).getTime() : true) &&
+        (to ? receivedTimeStamp <= new Date(to).getTime() : true)
       ) {
         const votingDate = timezone
           ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
@@ -470,7 +492,7 @@ export const getAudienceQACSV = async (req, res, next) => {
           authorEmail || '',
           votingDate,
           voteCount,
-          getState(state)
+          getState(state),
         ];
 
         if (hasReply) {
