@@ -31,11 +31,7 @@ const handler = (jwtOwner = 'voter', optional = false) => async (event) => {
       throw new Error('Unauthorized');
     }
 
-    return getPolicyDocument({
-      user,
-      // This format breaks the policy document on local development
-      methodArn: `arn:aws:execute-api:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:*/${process.env.AWS_STAGE}/*`
-    });
+    return { principalId: user.id };
   } catch (e) {
     console.log('Failed to authorize', e);
     throw new Error('Unauthorized');

@@ -12,7 +12,7 @@ module.exports.handler = async (event, context) => {
     const [email, token] = buffer.toString('ascii').split(':');
     const user = await userInfoService.getUserInfoByEmail(email);
     if (user && user.token === token) {
-      return utils.buildIAMPolicy(user.userId, 'Allow', event.methodArn, context);
+      return { principalId: user.userId };
     }
     throw new Error('Unauthorized');
   } catch (e) {

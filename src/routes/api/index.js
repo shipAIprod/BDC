@@ -72,22 +72,18 @@ router.get('/feedbacks/voted/:voterId', audienceQaHandler.feedbackListVotedByUse
 // User routes
 router.get(
   '/user/:accountName/voter/:voterId/qa',
-  authorizeVoter,
   audienceQaHandler.getVoterQuestionsWithReplies
 );
 router.get(
   '/user/:accountName/poll/:pollId/wordcloud',
-  authorizeAppUser,
   feedbackHandler.getWordCloudList
 );
 router.get(
   '/user/:accountName/poll/:pollId/qa',
-  authorizeAppUser,
   feedbackHandler.getQaList
 );
 router.get(
   '/users/:accountName/qa/count',
-  authorizeAppUser,
   audienceQaHandler.getFeedbackCount
 );
 router.get(
@@ -96,27 +92,22 @@ router.get(
 );
 router.get(
   '/user/:accountName/features',
-  authorizeAppUser,
   handler.getUserFeatures
 );
 router.post(
   '/user/:accountName/token',
-  authorizeAppUser,
   handler.generateUserToken
 );
 router.get(
   '/user/:accountName/token',
-  authorizeAppUser,
   handler.getTokenByAccountName
 );
 router.delete(
   '/user/:accountName/token/:userTokenId',
-  authorizeAppUser,
   handler.deleteUserToken
 );
 router.get(
   '/user/:accountName/game/settings',
-  authorizeAppUser,
   handler.getUserGamingSettings
 );
 router.get('/user/email/:email/userId', authGet.userId);
@@ -142,7 +133,6 @@ router.post('/user/signup/token', authSignup.registerAndGenerateToken);
 router.post('/user/signin', authSignin.handler);
 router.post(
   '/user/signin/token',
-  authorizeAppUser,
   authSignin.loginByExternalToken
 );
 router.post('/user/:accountName/signin/:group', authVeevSignin.loginByEncryptedData);
@@ -190,30 +180,31 @@ router.get(
   authorizeVoterOptional,
   handler.getUserVotesSummary
 );
-router.get('/voter/externalToken/:token', handler.getGamificationUserByExternalId);
+router.get('/voter/externalToken/:token', authGet.userInfoByExternalId);
 
 // Leaderboard routes
-router.get('/user/:accountName/leaderboard', authorizeAppUser, handler.getLeaderboard);
+router.get('/user/:accountName/leaderboard', handler.getLeaderboard);
 router.get(
   '/user/:accountName/pollgroup/:pollGroupId/leaderboard', 
-  authorizeAppUser, handler.getLeaderBoardByPollGroup
+  handler.getLeaderBoardByPollGroup
 );
 
 // Poll group routes
-router.get('/pollgroup/:pollGroupId/voting-history/me', authorizeVoter, handler.getUserVotingHistory);
+router.get(
+  '/pollgroup/:pollGroupId/voting-history/me', 
+  authorizeVoter,
+  handler.getUserVotingHistory
+);
 router.get(
   '/pollGroup/:pollGroupId/settings',
-  authorizeAppUser,
   handler.getPollGroupSettings
 );
 router.get(
   '/pollGroup/active/:accountName',
-  authorizeAppUser,
   handler.getActivePollGroupSettings
 );
 router.get(
   '/user/:accountName/poll/active/settings',
-  authorizeAppUser,
   handler.getPollSettingsByAccountName
 );
 
@@ -223,49 +214,41 @@ router.get(
   authorizeAppUser,
   handler.getVoterDirectory
 );
-router.get('/winner', handler.getRandomWinner);
+router.get('/winner', authorizeAppUser, handler.getRandomWinner);
 
 // Video routes
 router.get(
   '/user/:accountName/video/token',
-  authorizeAppUser,
   videoHandler.getToken
 );
 
 // Chat routes
 router.get(
   '/user/:accountName/chat/channels',
-  authorizeAppUser,
   chatHandler.listChannels
 );
 router.get(
   '/user/:accountName/chat/guests',
-  authorizeAppUser,
   chatHandler.getAllUsers
 );
 router.post(
   '/user/:accountName/chat/guest',
-  authorizeAppUser,
   chatHandler.loginGuest
 );
 router.put(
   '/user/:accountName/chat/guest/:guestId',
-  authorizeAppUser,
   chatHandler.updateChatUser
 );
 router.post(
   '/user/:accountName/chat/channel/:channelId/message/:messageId/action',
-  authorizeAppUser,
   chatHandler.createChatReaction
 );
 router.delete(
   '/user/:accountName/chat/channel/:channelId/message/:messageId/action/:actionId',
-  authorizeAppUser,
   chatHandler.removeChatReaction
 );
 router.get(
   '/user/:accountName/chat/settings',
-  authorizeAppUser,
   chatHandler.getChatSettings
 );
 
@@ -273,7 +256,10 @@ router.get(
 router.get('/domains/trusted', handler.getTrustedDomains);
 
 // Streaming routes
-router.get('/poll/streaming/:accountName/duration/:duration', handler.getStreamingPollByAccountName);
+router.get(
+  '/poll/streaming/:accountName/duration/:duration', 
+  handler.getStreamingPollByAccountName
+);
 
 // Access routes
 router.get(

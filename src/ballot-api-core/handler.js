@@ -1381,12 +1381,11 @@ exports.getPollSettingsByAccountName = async (event) => {
 };
 
 const attachUser = async (event) => {
-  const accountName = getAccountName(event.path);
+  const accountName = getAccountName(event.params);
   const {
     pollGroupId
   } = event.query;
   let user = await userLib.getByAccountName(accountName);
-
   if (!user) {
     throw new BallotError({
       id: 'ATTACH_USER',
