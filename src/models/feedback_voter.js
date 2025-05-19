@@ -1,7 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Feedback from './feedback.js';
-import PollVoter from './poll_voter.js';
 
 const FeedbackVoter = database.define('feedback_voter', {
   voteId: {
@@ -18,8 +16,5 @@ const FeedbackVoter = database.define('feedback_voter', {
   dateTime: Sequelize.DATE,
   voterId: Sequelize.STRING,
 });
-
-FeedbackVoter.belongsTo(Feedback, { foreignKey: 'feedbackId' });
-FeedbackVoter.belongsTo(PollVoter, { foreignKey: 'voterId' });
 
 export default FeedbackVoter;

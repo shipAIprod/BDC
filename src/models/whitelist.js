@@ -8,6 +8,7 @@ const Whitelist = database.define(
       type: Sequelize.STRING,
       primaryKey: true,
     },
+    userId: Sequelize.STRING,
     dateCreated: Sequelize.DATE,
     dateModified: Sequelize.DATE,
     name: Sequelize.STRING,

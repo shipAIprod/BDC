@@ -1,6 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user.js';
 
 const ClearedPhoneNumber = database.define('cleared_phone_number', {
   voterId: {
@@ -17,10 +16,6 @@ const ClearedPhoneNumber = database.define('cleared_phone_number', {
       key: 'userId',
     },
   },
-});
-
-ClearedPhoneNumber.belongsTo(User, {
-  foreignKey: 'userId',
 });
 
 export default ClearedPhoneNumber;

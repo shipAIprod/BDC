@@ -1,7 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Poll from './poll.js';
-import PollOption from './poll_option.js';
 
 const OptionPoint = database.define('option_point', {
   id: {
@@ -25,8 +23,5 @@ const OptionPoint = database.define('option_point', {
     },
   },
 });
-
-OptionPoint.belongsTo(Poll, { foreignKey: 'pollId' });
-OptionPoint.belongsTo(PollOption, { foreignKey: 'optionId' });
 
 export default OptionPoint;

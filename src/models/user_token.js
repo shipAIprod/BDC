@@ -1,6 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user.js';
 
 const UserToken = database.define('user_token', {
   id: {
@@ -21,7 +20,5 @@ const UserToken = database.define('user_token', {
   producerMode: Sequelize.BOOLEAN,
   userTokenId: Sequelize.STRING,
 });
-
-UserToken.belongsTo(User, { foreignKey: 'userId' });
 
 export default UserToken;

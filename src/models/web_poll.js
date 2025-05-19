@@ -1,7 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Poll from './poll.js';
-import User from './user.js';
 
 const WebPoll = database.define(
   'web_poll',
@@ -27,7 +25,7 @@ const WebPoll = database.define(
     cornerStyle: Sequelize.STRING,
     correctAnswerText: Sequelize.STRING,
     correctOptionId: Sequelize.BIGINT,
-    correctOptionPoints: Sequelize.BOOLEAN,
+    correctOptionPoints: Sequelize.INTEGER,
     fontId: Sequelize.STRING,
     fontProvider: Sequelize.STRING,
     generalLimit: Sequelize.INTEGER,
@@ -37,7 +35,7 @@ const WebPoll = database.define(
     keywordsEnabled: Sequelize.BOOLEAN,
     lastModifiedDate: Sequelize.DATE,
     multiSelect: Sequelize.BOOLEAN,
-    nextLinkButtonTitle: Sequelize.BOOLEAN,
+    nextLinkButtonTitle: Sequelize.STRING,
     nextPollId: Sequelize.INTEGER,
     nextType: Sequelize.STRING,
     onPollClosing: Sequelize.STRING,
@@ -49,14 +47,16 @@ const WebPoll = database.define(
     resultsEnabled: Sequelize.BOOLEAN,
     resultsPageText: Sequelize.STRING,
     scheduled: Sequelize.BOOLEAN,
-    scheduledStart: Sequelize.BOOLEAN,
-    scheduledStop: Sequelize.BOOLEAN,
+    scheduledStart: Sequelize.DATE,
+    scheduledStop: Sequelize.DATE,
     showCorrectOption: Sequelize.BOOLEAN,
     stayTunedBackground: Sequelize.STRING,
     stayTunedTemplate: Sequelize.STRING,
-    storyLinkImage: Sequelize.BOOLEAN,
-    storyLinkText: Sequelize.BOOLEAN,
-    storyLinkUrl: Sequelize.BOOLEAN,
+    stopTimeStamp: Sequelize.BIGINT,
+    storyLinkImage: Sequelize.STRING,
+    storyLinkText: Sequelize.STRING,
+    storyLinkUrl: Sequelize.STRING,
+    streamingStart: Sequelize.BIGINT,
     templateName: Sequelize.STRING,
     templateType: Sequelize.STRING,
     timeLimit: Sequelize.INTEGER,
@@ -73,8 +73,5 @@ const WebPoll = database.define(
     freezeTableName: true,
   }
 );
-
-WebPoll.belongsTo(Poll, { foreignKey: 'pollId' });
-WebPoll.belongsTo(User, { foreignKey: 'userId' });
 
 export default WebPoll;
