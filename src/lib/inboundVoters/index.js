@@ -1,111 +1,120 @@
-import connection from '../../modules/DDBConnection';
-import BallotError from '../../lib/errors/BallotError';
+import ClearedPhoneNumber from '../../models/cleared_phone_number';
+import BallotError from '../errors/BallotError';
+import { Op } from 'sequelize';
 
 const batchWriteLimit = 25;
 
 const batchAdd = async (userId, phoneNumbers) => {
   try {
-    const items = [];
     if (!phoneNumbers.length) {
       return;
     }
     const phoneNumbersToWrite = phoneNumbers.splice(0, batchWriteLimit);
-    phoneNumbersToWrite.map((phoneNumber) =>
-      items.push({
-        PutRequest: {
-          Item: {
-            'voterId': `${userId}-${phoneNumber}`,
-            'userId': +userId,
-            'phoneNumber': +phoneNumber
-          }
-        }
-      })
-    );
-    await connection.batchWrite({
-      RequestItems: {
-        'cleared-phone-numbers': items
-      }
-    }).promise();
-    setTimeout(async () => (await batchAdd(userId, phoneNumbers)), 500);
+    const items = phoneNumbersToWrite.map((phoneNumber) => ({
+      voterId: `${userId}-${phoneNumber}`,
+      userId: +userId,
+      phoneNumber: +phoneNumber,
+    }));
+
+    await ClearedPhoneNumber.bulkCreate(items);
+    setTimeout(async () => await batchAdd(userId, phoneNumbers), 500);
   } catch (e) {
-    throw new BallotError({ message: e, id: 'ALLOW_PHONE_NUMBERS', statusCode: 500 });
+    throw new BallotError({
+      message: e,
+      id: 'ALLOW_PHONE_NUMBERS',
+      statusCode: 500,
+    });
   }
 };
 
 const getClearedPhoneNumbers = async (ExclusiveStartKey) => {
   try {
-    let params = {
-      TableName: 'cleared-phone-numbers'
+    const limit = 1000;
+    const offset = ExclusiveStartKey ? parseInt(ExclusiveStartKey) : 0;
+
+    const result = await ClearedPhoneNumber.findAndCountAll({
+      limit,
+      offset,
+      order: [['voterId', 'ASC']],
+    });
+
+    return {
+      Items: result.rows.map((row) => row.get({ plain: true })),
+      Count: result.count,
+      LastEvaluatedKey:
+        offset + limit < result.count ? (offset + limit).toString() : null,
     };
-    if (ExclusiveStartKey) {
-      params.ExclusiveStartKey = ExclusiveStartKey;
-    }
-    return await connection.scan(params).promise();
   } catch (e) {
-    throw new BallotError({ message: e, id: 'GET_CLEARED_PHONE_NUMBERS', statusCode: 500 });
+    throw new BallotError({
+      message: e,
+      id: 'GET_CLEARED_PHONE_NUMBERS',
+      statusCode: 500,
+    });
   }
 };
 
 const removeBulk = async (phoneNumbers) => {
   try {
-    const items = [];
     if (!phoneNumbers.length) {
       return;
     }
     const recordsToRemove = phoneNumbers.splice(0, batchWriteLimit);
-    recordsToRemove.map((item) =>
-      items.push({
-        DeleteRequest: {
-          Key: {
-            voterId: item.voterId
-          }
-        }
-      })
-    );
-    await connection.batchWrite({
-      RequestItems: {
-        'cleared-phone-numbers': items
-      }
-    }).promise();
-    setTimeout(async () => (await removeBulk(phoneNumbers)), 500);
+    const voterIds = recordsToRemove.map((item) => item.voterId);
+
+    await ClearedPhoneNumber.destroy({
+      where: {
+        voterId: {
+          [Op.in]: voterIds,
+        },
+      },
+    });
+
+    setTimeout(async () => await removeBulk(phoneNumbers), 500);
   } catch (e) {
-    throw new BallotError({ message: e, id: 'REMOVE_CLEARED_PHONE_NUMBERS', statusCode: 500 });
+    throw new BallotError({
+      message: e,
+      id: 'REMOVE_CLEARED_PHONE_NUMBERS',
+      statusCode: 500,
+    });
   }
 };
 
 const removeAll = async (ExclusiveStartKey) => {
   try {
     const clearedPhoneNumbers = await getClearedPhoneNumbers(ExclusiveStartKey);
-    clearedPhoneNumbers.Items.length && await removeBulk(clearedPhoneNumbers.Items);
-    clearedPhoneNumbers.LastEvaluatedKey && (await removeAll(clearedPhoneNumbers.LastEvaluatedKey));
+    if (clearedPhoneNumbers.Items.length) {
+      await removeBulk(clearedPhoneNumbers.Items);
+    }
+    if (clearedPhoneNumbers.LastEvaluatedKey) {
+      await removeAll(clearedPhoneNumbers.LastEvaluatedKey);
+    }
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'REMOVE_ALL_CLEARED_PHONE_NUMBERS',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 const checkOwner = async (userId, voterId) => {
   try {
-    const voter = await connection.get({
-      TableName: 'cleared-phone-numbers',
-      Key: {
-        voterId
-      }
-    }).promise();
-    if (!voter || !voter.Item) {
+    const voter = await ClearedPhoneNumber.findOne({
+      where: { voterId },
+    });
+
+    if (!voter) {
       throw new Error('Requested voterId not found');
     }
-    if (voter.Item.userId !== userId) {
+
+    if (voter.userId !== userId) {
       throw new Error('Not allowed to remove the voter');
     }
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'INBOUND_VOTERS_CHECK_OWNER',
-      statusCode: 401
+      statusCode: 401,
     });
   }
 };
@@ -117,12 +126,12 @@ const removeVoter = async (voterId) => {
     throw new BallotError({
       message: e,
       id: 'REMOVE_VOTER',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-const getVoterId = ({ userId, phoneNumber }) =>  `${userId}-${phoneNumber}`;
+const getVoterId = ({ userId, phoneNumber }) => `${userId}-${phoneNumber}`;
 
 export default {
   batchAdd,
@@ -130,5 +139,5 @@ export default {
   removeAll,
   checkOwner,
   removeVoter,
-  getVoterId
+  getVoterId,
 };
