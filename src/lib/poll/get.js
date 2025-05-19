@@ -7,7 +7,10 @@ import Poll from '../../models/poll';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import PollSettings from '../../models/poll_settings';
-import Template from '../../models/template';;
+import Template from '../../models/template';
+import ActivePollId from '../../models/active_poll_id';
+import AnalyticsOptionSource from '../../models/analytics_option_source';
+import PollVoter from '../../models/poll_voter';
 import BallotError from '../errors/BallotError';
 import ddb from '../../modules/DDBConnection';
 import { getMonthsToFilter } from '../utils/dateFilters';
@@ -24,7 +27,7 @@ import { getMonthsToFilter } from '../utils/dateFilters';
  * @property {PollSetting} poll_setting
  */
 
- /** @typedef {'orange'|'party'|'spectrum'|'custom'} StayTunedTemplate */
+/** @typedef {'orange'|'party'|'spectrum'|'custom'} StayTunedTemplate */
 
 /**
  * @typedef PollSetting
@@ -91,12 +94,12 @@ export const activePollIdByAccountName = async (accountName) => {
       include: {
         model: Poll,
         where: {
-          isActive: true
+          isActive: true,
         },
       },
       where: {
-        accountName
-      }
+        accountName,
+      },
     });
 
     if (!user || !user.polls || !user.polls.length) return null;
@@ -109,15 +112,10 @@ export const activePollIdByAccountName = async (accountName) => {
 
 export const activePollIdByUserId = async (userId) => {
   try {
-    const { Items: [ activePollIds ] }  = await ddb.query({
-      TableName: 'active-poll-ids',
-      KeyConditionExpression: 'userId = :userId',
-      IndexName: 'user-id',
-      ExpressionAttributeValues: {
-        ':userId': userId
-      }
-    }).promise();
-    return activePollIds;
+    const activePollId = await ActivePollId.findOne({
+      where: { userId },
+    });
+    return activePollId.get({ plain: true });
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_ACTIVE_POLL_ID_BY_USER_ID' });
   }
@@ -129,15 +127,10 @@ const getLastActivePoll = async (accountName) => {
     if (!user || !user.id) return null;
 
     const [poll] = await Poll.findAll({
-      order: [
-        ['stopDate', 'DESC']
-      ],
+      order: [['stopDate', 'DESC']],
       limit: 1,
       where: { isActive: false, userId: user.id, isDeleted: false },
-      include: [
-        { model: PollQuestion, include: PollOption },
-        PollSettings
-      ]
+      include: [{ model: PollQuestion, include: PollOption }, PollSettings],
     });
 
     if (user.logo) poll.userLogo = user.logo;
@@ -152,14 +145,13 @@ export const getActivePollByAccount = async (accountName) => {
   try {
     const user = await User.findOne({
       where: { accountName },
-      include: [{
-        model: Poll,
-        where: { isActive: true, isDeleted: false },
-        include: [
-          { model: PollQuestion, include: PollOption },
-          PollSettings
-        ],
-      }]
+      include: [
+        {
+          model: Poll,
+          where: { isActive: true, isDeleted: false },
+          include: [{ model: PollQuestion, include: PollOption }, PollSettings],
+        },
+      ],
     });
 
     if (user && user.polls && user.polls.length) {
@@ -187,11 +179,10 @@ export const hasActivePoll = async (userId) => {
 const getUserLogo = (userId) =>
   User.findOne({
     where: {
-      userId
+      userId,
     },
-    attributes: ['logo']
-  })
-  .then((user) => user.logo);
+    attributes: ['logo'],
+  }).then((user) => user.logo);
 
 /**
  * @param {Number} pollId
@@ -203,15 +194,15 @@ export const byId = async (pollId, getLogo = true) => {
     const pollModel = await Poll.findOne({
       where: {
         id: pollId,
-        isDeleted: 0
+        isDeleted: 0,
       },
       include: [
         {
           model: PollQuestion,
-          include: PollOption
+          include: PollOption,
         },
-        PollSettings
-      ]
+        PollSettings,
+      ],
     });
 
     if (!pollModel) {
@@ -237,22 +228,23 @@ export const byIdAndUserId = async (pollId, userId) => {
       where: {
         id: +pollId,
         userId: +userId,
-        isDeleted: false
+        isDeleted: false,
       },
       include: [
         {
           model: PollQuestion,
-          include: PollOption
+          include: PollOption,
         },
-        PollSettings
-      ]
+        PollSettings,
+      ],
     });
 
-    if (!pollData) throw new BallotError({
-      id: 'POLL_BY_ID_AND_USER_ID',
-      message: 'Poll not found',
-      statusCode: 404
-    });
+    if (!pollData)
+      throw new BallotError({
+        id: 'POLL_BY_ID_AND_USER_ID',
+        message: 'Poll not found',
+        statusCode: 404,
+      });
 
     const poll = pollData.toJSON();
 
@@ -270,19 +262,16 @@ export const byIdAndUserId = async (pollId, userId) => {
 const getWebTemplateClass = async (poll) =>
   Template.findOne({
     where: {
-      title: poll.poll_setting.WEBTemplateName || 'nextGen'
+      title: poll.poll_setting.WEBTemplateName || 'nextGen',
     },
-    attributes: ['class']
+    attributes: ['class'],
   }).then((template) => template.class);
 
 export const active = async (userId) => {
   try {
     const poll = await Poll.findOne({
       where: { isActive: true, userId: +userId },
-      include: [
-        { model: PollQuestion, include: PollOption },
-        PollSettings
-      ]
+      include: [{ model: PollQuestion, include: PollOption }, PollSettings],
     });
     return poll ? poll.toJSON() : null;
   } catch (err) {
@@ -295,12 +284,10 @@ export const latestPollByUserId = async (userId) => {
     return await Poll.findOne({
       where: {
         userId,
-        isDeleted: 0
+        isDeleted: 0,
       },
       include: [PollSettings],
-      order: [
-        ['createdAt', 'DESC']
-      ]
+      order: [['createdAt', 'DESC']],
     });
   } catch (err) {
     throw new BallotError({ id: 'GET_LATEST_POLL', message: err });
@@ -312,19 +299,17 @@ export const minimalPollList = async (userId) => {
     return await Poll.findAll({
       where: {
         userId,
-        isDeleted: false
+        isDeleted: false,
       },
-      order: [
-        ['position', 'ASC']
-      ],
+      order: [['position', 'ASC']],
       include: [
         {
           model: PollQuestion,
           include: PollOption,
         },
-        { model: PollSettings }
-      ]
-    }).map(el => el.get({ plain: true }));
+        { model: PollSettings },
+      ],
+    }).map((el) => el.get({ plain: true }));
   } catch (err) {
     throw new BallotError({ id: 'GET_MINIMAL_POLL_LIST', message: err });
   }
@@ -332,14 +317,10 @@ export const minimalPollList = async (userId) => {
 
 const getVotePercentages = async (pollId) => {
   try {
-    const params = {
-      TableName: 'analytics-option-source',
-      Key: {
-        pollId
-      }
-    };
-
-    return await ddb.get(params).promise();
+    const result = await AnalyticsOptionSource.findOne({
+      where: { pollId },
+    });
+    return result.get({ plain: true });
   } catch (err) {
     throw new BallotError({ id: 'GET_VOTE_PERCENTAGES', message: err });
   }
@@ -347,28 +328,18 @@ const getVotePercentages = async (pollId) => {
 
 const batchGetVotePercentages = async (pollIds) => {
   try {
-    // DynamoDB allows up to 100 items in a BatchGet
-    const BATCH_SIZE = 100;
     const results = {};
+    const items = await AnalyticsOptionSource.findAll({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+      },
+    });
 
-    // Split pollIds into chunks of BATCH_SIZE
-    for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
-      const batch = pollIds.slice(i, i + BATCH_SIZE);
-      const params = {
-        RequestItems: {
-          'analytics-option-source': {
-            Keys: batch.map((id) => ({ pollId: id }))
-          }
-        }
-      };
-
-      const response = await ddb.batchGet(params).promise();
-
-      // Process responses
-      response.Responses['analytics-option-source'].forEach((item) => {
-        results[item.pollId] = item.Overall || {};
-      });
-    }
+    items.forEach((item) => {
+      results[item.pollId] = item.Overall || {};
+    });
 
     return results;
   } catch (err) {
@@ -376,16 +347,29 @@ const batchGetVotePercentages = async (pollIds) => {
   }
 };
 
-export const paginatedList = async ({ userId, product, page, limit, filter, question }) => {
+export const paginatedList = async ({
+  userId,
+  product,
+  page,
+  limit,
+  filter,
+  question,
+}) => {
   try {
-    const offset = page && parseInt(page) && parseInt(page) - 1 || 0;
-    limit = limit && parseInt(limit) || 10;
+    const offset = (page && parseInt(page) && parseInt(page) - 1) || 0;
+    limit = (limit && parseInt(limit)) || 10;
     const pollSettingsWhere = {
       id: { [Op.gt]: 0 },
-      product
+      product,
     };
     if (filter) {
-      const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
+      const allowedFilterValues = [
+        'facebookEnabled',
+        'twitterEnabled',
+        'WEBVotingEnabled',
+        'smsEnabled',
+        'scheduled',
+      ];
       for (let i = 0; i < filter.length; i++) {
         if (allowedFilterValues.includes(filter[i])) {
           pollSettingsWhere[filter[i]] = 1;
@@ -396,38 +380,40 @@ export const paginatedList = async ({ userId, product, page, limit, filter, ques
     const polls = await Poll.findAll({
       where: {
         userId,
-        isDeleted: false
+        isDeleted: false,
       },
-      order: [
-        ['position', 'ASC']
-      ],
+      order: [['position', 'ASC']],
       limit,
       offset: offset * limit,
       include: [
         {
           model: PollQuestion,
           where: {
-            question: question ? {
-              [Op.like]: `%${question}%`
-            } : {
-              [Op.ne]: null
-            }
+            question: question
+              ? {
+                  [Op.like]: `%${question}%`,
+                }
+              : {
+                  [Op.ne]: null,
+                },
           },
-          include: PollOption
+          include: PollOption,
         },
         {
           model: PollSettings,
-          include: [{
-            model: Poll,
-            include: {
-              model: PollQuestion,
-              attributes: ['question']
+          include: [
+            {
+              model: Poll,
+              include: {
+                model: PollQuestion,
+                attributes: ['question'],
+              },
+              attributes: ['id'],
             },
-            attributes: ['id']
-          }],
-          where: pollSettingsWhere
+          ],
+          where: pollSettingsWhere,
         },
-      ]
+      ],
     });
 
     if (!polls.length) return [];
@@ -441,8 +427,9 @@ export const paginatedList = async ({ userId, product, page, limit, filter, ques
     // Attach vote counts to polls
     polls.forEach((poll, index) => {
       const percentage = percentages[poll.id] || {};
-      polls[index].dataValues.voteCount = Object.keys(percentage).reduce((sum, key) =>
-        percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
+      polls[index].dataValues.voteCount = Object.keys(percentage).reduce(
+        (sum, key) =>
+          percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
         0
       );
     });
@@ -458,31 +445,33 @@ export const publicList = async ({ lowerLimit, upperLimit }) => {
     return await User.findAll({
       attributes: ['userId'],
       where: {
-        planId: 1
+        planId: 1,
       },
-        /*
+      /*
           duplicating: false is required due to a known bug
           https://github.com/sequelize/sequelize/issues/3007
           https://github.com/sequelize/sequelize/issues/6073
         */
       offset: lowerLimit,
       limit: upperLimit - lowerLimit,
-      include: [{
-        model: Poll,
-        attributes: ['id', 'userId', 'isDeleted'],
-        where: {
-          isDeleted: false
-        },
-        duplicating: false,
-        order: [
-            ['id', 'DESC']
-        ],
-        include: [{
-          model: PollQuestion,
+      include: [
+        {
+          model: Poll,
+          attributes: ['id', 'userId', 'isDeleted'],
+          where: {
+            isDeleted: false,
+          },
           duplicating: false,
-          attributes: ['pollId', 'question']
-        }]
-      }]
+          order: [['id', 'DESC']],
+          include: [
+            {
+              model: PollQuestion,
+              duplicating: false,
+              attributes: ['pollId', 'question'],
+            },
+          ],
+        },
+      ],
     });
   } catch (err) {
     throw new BallotError({ id: 'GET_PUBLIC_LIST', message: err });
@@ -494,15 +483,17 @@ export const totalPollCount = async () => {
     const res = await User.findAndCountAll({
       attributes: ['userId'],
       where: {
-        planId: 1
+        planId: 1,
       },
-      include: [{
-        model: Poll,
-        attributes: ['id', 'userId', 'isDeleted'],
-        where: {
-          isDeleted: false
-        }
-      }]
+      include: [
+        {
+          model: Poll,
+          attributes: ['id', 'userId', 'isDeleted'],
+          where: {
+            isDeleted: false,
+          },
+        },
+      ],
     });
 
     return res.count;
@@ -514,20 +505,24 @@ export const totalPollCount = async () => {
 export const latestPollQuestions = async (userId) => {
   try {
     return await PollQuestion.findAll({
-      include: [{
-        model: Poll,
-        where: {
-          userId,
-          isDeleted: false
-        },
-        include: [{
-          attributes: [ 'WEBVotingEnabled' ],
-          model: PollSettings,
+      include: [
+        {
+          model: Poll,
           where: {
-            WEBVotingEnabled: true
-          }
-        }]
-      }]
+            userId,
+            isDeleted: false,
+          },
+          include: [
+            {
+              attributes: ['WEBVotingEnabled'],
+              model: PollSettings,
+              where: {
+                WEBVotingEnabled: true,
+              },
+            },
+          ],
+        },
+      ],
     });
   } catch (err) {
     throw new BallotError({ id: 'LATEST_POLL_QUESTIONS', message: err });
@@ -538,9 +533,9 @@ export const pollAnalytics = async (pollId) => {
   try {
     const params = {
       Key: {
-        pollId: +pollId
+        pollId: +pollId,
       },
-      TableName: 'analytics-option-source'
+      TableName: 'analytics-option-source',
     };
     const data = await ddb.get(params).promise();
     return data.Item;
@@ -549,32 +544,40 @@ export const pollAnalytics = async (pollId) => {
   }
 };
 
-export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '2017-01-01') => {
-  const params = {
-    TableName: 'poll-voters',
-    IndexName: 'pollId-index',
-    KeyConditionExpression: 'pollId = :pollId',
-    ExpressionAttributeValues: {
-      ':pollId': +pollId,
-    }
-  };
+export const getVotersDataByPollIdAndStartTime = async (
+  pollId,
+  startTime = '2017-01-01'
+) => {
+  try {
+    const minDate = moment(startTime);
 
-  const minDate = moment(startTime).valueOf();
+    const items = await PollVoter.findAll({
+      where: {
+        pollId: +pollId,
+        dateTime: {
+          [Op.gte]: minDate,
+        },
+        source: {
+          [Op.ne]: 'TW',
+        },
+      },
+    });
 
-  const items = [];
-  do {
-    const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-    const filteredItems = Items.filter((item) => item.dateTime && item.source !== 'TW' && moment(item.dateTime).valueOf() >= minDate);
-    items.push(...filteredItems);
-    params.ExclusiveStartKey = LastEvaluatedKey;
-  } while (params.ExclusiveStartKey);
-
-  return items;
+    return items.map((item) => item.get({ plain: true }));
+  } catch (err) {
+    throw new BallotError({ id: 'GET_VOTERS_DATA_BY_POLL_ID', message: err });
+  }
 };
 
-export const getVotersDataByPollIdsAndStartTime = async (pollIds, startTime = '2017-01-01') => {
-  const list = await Promise.all(pollIds.map((pollId) => getVotersDataByPollIdAndStartTime(pollId, startTime)));
-
+export const getVotersDataByPollIdsAndStartTime = async (
+  pollIds,
+  startTime = '2017-01-01'
+) => {
+  const list = await Promise.all(
+    pollIds.map((pollId) =>
+      getVotersDataByPollIdAndStartTime(pollId, startTime)
+    )
+  );
   return list.flat();
 };
 
@@ -602,34 +605,32 @@ export const getGraphData = (items, startTime = '2017-01-01') => {
   return {
     total: items.length,
     graphData: countBySubperiod,
-    sourceData: countBySource
+    sourceData: countBySource,
   };
 };
 
-export const pollVotesDataByStartTime = async (pollId, startTime = '2017-01-01') => {
+export const pollVotesDataByStartTime = async (
+  pollId,
+  startTime = '2017-01-01'
+) => {
   try {
-    const params = {
-      TableName: 'poll-voters',
-      IndexName: 'pollId-index',
-      KeyConditionExpression: 'pollId = :pollId',
-      ExpressionAttributeValues: {
-        ':pollId': +pollId,
-      }
-    };
+    const items = await PollVoter.findAll({
+      where: {
+        pollId: +pollId,
+        dateTime: {
+          [Op.gt]: new Date(startTime),
+        },
+      },
+    });
 
-    const items = [];
-    do {
-      const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-      const filteredItems = Items.filter((item) => new Date(item.dateTime).getTime() > new Date(startTime).getTime());
-      items.push(...filteredItems);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey);
-
+    const plainItems = items.map((item) => item.get({ plain: true }));
     const countBySubperiod = new Array(8).fill(0);
     const countBySource = { CMS: 0, FB: 0, SMS: 0, TW: 0, WEB: 0 };
     const subPeriod = (Date.now() - new Date(startTime).getTime()) / 8;
-    items.forEach((item) => {
-      const timeDiff = new Date(item.dateTime).getTime() - new Date(startTime).getTime();
+
+    plainItems.forEach((item) => {
+      const timeDiff =
+        new Date(item.dateTime).getTime() - new Date(startTime).getTime();
       const index = Math.floor(timeDiff / subPeriod);
       if (index < 8) {
         countBySubperiod[index]++;
@@ -640,12 +641,15 @@ export const pollVotesDataByStartTime = async (pollId, startTime = '2017-01-01')
     });
 
     return {
-      total: items.length,
+      total: plainItems.length,
       graphData: countBySubperiod,
-      sourceData: countBySource
+      sourceData: countBySource,
     };
   } catch (err) {
-    throw new BallotError({ id: 'POLL_VOTES_COUNT_BY_STARTTIME', message: err });
+    throw new BallotError({
+      id: 'POLL_VOTES_COUNT_BY_STARTTIME',
+      message: err,
+    });
   }
 };
 
@@ -654,9 +658,9 @@ export const pollOwner = async (pollId) => {
     const poll = await Poll.findOne({
       where: {
         id: +pollId,
-        isDeleted: 0
+        isDeleted: 0,
       },
-      attributes: ['userId']
+      attributes: ['userId'],
     });
 
     return poll.userId;
@@ -667,19 +671,13 @@ export const pollOwner = async (pollId) => {
 
 export const getVotersByPollId = async (pollId, source) => {
   try {
-    const res = await ddb.query({
-      TableName: 'poll-voters',
-      IndexName: 'pollId-index',
-      KeyConditionExpression: 'pollId = :pollId and #s = :source',
-      ExpressionAttributeNames: {
-        '#s': 'source'
+    const items = await PollVoter.findAll({
+      where: {
+        pollId: +pollId,
+        source,
       },
-      ExpressionAttributeValues: {
-        ':pollId': +pollId,
-        ':source': source
-      },
-    }).promise();
-    return res.Items;
+    });
+    return items.map((item) => item.get({ plain: true }));
   } catch (err) {
     throw new BallotError({ id: 'VOTERS_BY_POLL_ID', message: err });
   }
@@ -687,15 +685,12 @@ export const getVotersByPollId = async (pollId, source) => {
 
 export const getVoters = async (pollId) => {
   try {
-    const res = await ddb.query({
-      TableName: 'poll-voters',
-      IndexName: 'pollId-index',
-      KeyConditionExpression: 'pollId = :pollId',
-      ExpressionAttributeValues: {
-        ':pollId': +pollId,
+    const items = await PollVoter.findAll({
+      where: {
+        pollId: +pollId,
       },
-    }).promise();
-    return res.Items;
+    });
+    return items.map((item) => item.get({ plain: true }));
   } catch (err) {
     throw new BallotError({ id: 'VOTERS_BY_POLL_ID', message: err });
   }
@@ -706,14 +701,16 @@ export const byPollByQuestionAndUserId = async (question, userId) => {
     return await Poll.findOne({
       where: {
         isDeleted: 0,
-        userId
+        userId,
       },
-      include: [{
-        model: PollQuestion,
-        where: {
-          question
-        }
-      }]
+      include: [
+        {
+          model: PollQuestion,
+          where: {
+            question,
+          },
+        },
+      ],
     });
   } catch (err) {
     throw new BallotError({ id: 'BY_QUESTION_AND_USER_ID', message: err });
@@ -724,7 +721,7 @@ export const optionsByQuestionId = async (questionId) => {
   try {
     return await PollOption.findAll({
       where: {
-        questionId
+        questionId,
       },
     });
   } catch (err) {
@@ -734,10 +731,16 @@ export const optionsByQuestionId = async (questionId) => {
 
 export const pollTotalCount = async ({ userId, filter, question }) => {
   try {
-    const pollSettingsWhere = {id: { [Op.gt]: 0 }};
+    const pollSettingsWhere = { id: { [Op.gt]: 0 } };
 
     if (filter) {
-      const allowedFilterValues = ['facebookEnabled', 'twitterEnabled', 'WEBVotingEnabled', 'smsEnabled', 'scheduled'];
+      const allowedFilterValues = [
+        'facebookEnabled',
+        'twitterEnabled',
+        'WEBVotingEnabled',
+        'smsEnabled',
+        'scheduled',
+      ];
       for (let i = 0; i < filter.length; i++) {
         if (allowedFilterValues.includes(filter[i])) {
           pollSettingsWhere[filter[i]] = 1;
@@ -748,38 +751,48 @@ export const pollTotalCount = async ({ userId, filter, question }) => {
     return await Poll.count({
       where: {
         userId: +userId,
-        isDeleted: false
+        isDeleted: false,
       },
-      include: [{
-        model: PollSettings,
-        where: pollSettingsWhere
-      }, {
-        model: PollQuestion,
-        where: {
-          question: question ? {
-            [Op.like]: `%${question}%`
-          } : {
-            [Op.ne]: null
-          }
+      include: [
+        {
+          model: PollSettings,
+          where: pollSettingsWhere,
         },
-      }],
-      order: [
-        ['position', 'ASC']
+        {
+          model: PollQuestion,
+          where: {
+            question: question
+              ? {
+                  [Op.like]: `%${question}%`,
+                }
+              : {
+                  [Op.ne]: null,
+                },
+          },
+        },
       ],
+      order: [['position', 'ASC']],
     });
   } catch (err) {
     throw new BallotError({ id: 'POLL_TOTAL_COUNT', message: err });
   }
 };
 
-export const filterPollsByTextReply = (polls, {filter, replace}) => {
+export const filterPollsByTextReply = (polls, { filter, replace }) => {
   const matchingSet = [];
   polls.forEach((poll) => {
-    if (poll.poll_setting &&
-       poll.poll_setting.textReply &&
-       poll.poll_setting.textReply.toLowerCase().indexOf(filter.toLowerCase()) !== -1) {
+    if (
+      poll.poll_setting &&
+      poll.poll_setting.textReply &&
+      poll.poll_setting.textReply
+        .toLowerCase()
+        .indexOf(filter.toLowerCase()) !== -1
+    ) {
       if (typeof replace === 'string') {
-        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(filter, replace);
+        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(
+          filter,
+          replace
+        );
       }
       matchingSet.push(poll);
     }
@@ -791,17 +804,17 @@ export const getPollsByQuestion = async (question) => {
   try {
     return await Poll.findAll({
       where: {
-        isDeleted: 0
+        isDeleted: 0,
       },
       include: [
         {
           model: PollQuestion,
           where: {
-            question
+            question,
           },
-          include: PollOption
-        }
-      ]
+          include: PollOption,
+        },
+      ],
     });
   } catch (err) {
     throw new BallotError({ id: 'GET_POLLS_BY_QUESTION', message: err });
@@ -817,13 +830,13 @@ export const getActiveInfoByUserId = async (userId) => {
         model: Poll,
         where: {
           isActive: true,
-          isDeleted: false
+          isDeleted: false,
         },
-        attributes: ['id', 'userId']
+        attributes: ['id', 'userId'],
       },
       where: {
-        userId
-      }
+        userId,
+      },
     });
   } catch (err) {
     throw new BallotError({ id: 'GET_ACTIVE_INFO_BY_USER_ID', message: err });
@@ -836,8 +849,8 @@ export const havePollAccess = async (pollId, userId) => {
       where: {
         id: +pollId,
         userId: +userId,
-        isDeleted: 0
-      }
+        isDeleted: 0,
+      },
     });
   } catch (err) {
     throw new BallotError({ id: 'HAVE_POLL_ACCESS', message: err });
@@ -850,27 +863,25 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
     const poll = await Poll.findOne({
       where: {
         id: pollId,
-      }
+      },
     });
 
     if (!poll || !poll.userId || !poll.position) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'Poll not found',
-        statusCode: 404
+        statusCode: 404,
       });
     }
 
     let queryCondition = {
-      [Op.lt]: poll.position
+      [Op.lt]: poll.position,
     };
-    const orderCondition = [
-      ['position', 'DESC']
-    ];
+    const orderCondition = [['position', 'DESC']];
 
     if (next) {
       queryCondition = {
-        [Op.gt]: poll.position
+        [Op.gt]: poll.position,
       };
       orderCondition[0][1] = 'ASC';
     }
@@ -879,16 +890,17 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
       where: {
         position: queryCondition,
         isDeleted: 0,
-        userId: poll.userId
+        userId: poll.userId,
       },
       include: [
         {
           model: PollSettings,
           where: {
-            product: 'engage'
-          }
-        }],
-      order: orderCondition
+            product: 'engage',
+          },
+        },
+      ],
+      order: orderCondition,
     });
 
     return pollData ? pollData.id : null;
@@ -900,11 +912,12 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
 export const canBeActivated = async (pollId, user) => {
   try {
     const poll = await byIdAndUserId(pollId, user.id);
-    if (!poll) return {
-      canActivate: false,
-      poll: null,
-      nextRoute: false
-    };
+    if (!poll)
+      return {
+        canActivate: false,
+        poll: null,
+        nextRoute: false,
+      };
 
     const nextRoute = poll.isActive;
     const canActivate = !(user.planId === 8 && poll.poll_setting.smsEnabled);
@@ -912,7 +925,7 @@ export const canBeActivated = async (pollId, user) => {
     return {
       canActivate,
       poll,
-      nextRoute
+      nextRoute,
     };
   } catch (err) {
     throw new BallotError({ id: 'CAN_BE_ACTIVATED', message: err });
@@ -930,7 +943,7 @@ export const getUserPolls = async (userId, startDate, minimal = false) => {
   try {
     const where = {
       userId: +userId,
-      isDeleted: false
+      isDeleted: false,
     };
 
     if (startDate) {
@@ -939,93 +952,66 @@ export const getUserPolls = async (userId, startDate, minimal = false) => {
       };
     }
 
-    const queryOptions = minimal ? {
-      attributes: ['id', 'type', 'createdAt'],
-      include: [
-        {
-          model: PollSettings,
-          attributes: ['id']
+    const queryOptions = minimal
+      ? {
+          attributes: ['id', 'type', 'createdAt'],
+          include: [
+            {
+              model: PollSettings,
+              attributes: ['id'],
+            },
+          ],
         }
-      ]
-    } : {
-      include: [
-        PollSettings,
-        { model: PollQuestion, include: PollOption }
-      ]
-    };
+      : {
+          include: [PollSettings, { model: PollQuestion, include: PollOption }],
+        };
 
     return await Poll.findAll({
       where,
       ...queryOptions,
-      order: [['createdAt', 'DESC']]
+      order: [['createdAt', 'DESC']],
     });
-
   } catch (err) {
     throw new BallotError({
       message: err,
       id: 'GET_USER_POLLS',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-export const getVotersDataByPollIdsAndStartTimeInBatches = async (pollIds, startTime) => {
+export const getVotersDataByPollIdsAndStartTimeInBatches = async (
+  pollIds,
+  startTime
+) => {
   try {
     const BATCH_SIZE = 25;
     const items = [];
-    const monthsToFilter = getMonthsToFilter(startTime);
-    const minDate = moment(startTime).valueOf();
-    const filterExp = monthsToFilter.map((_, i) => `contains(#dt, :date${i})`).join(' OR ');
-    const expValues = monthsToFilter.reduce((acc, date, i) => ({ ...acc, [`:date${i}`]: date }), {});
 
     // Process pollIds in batches
     for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
       const batchPollIds = pollIds.slice(i, i + BATCH_SIZE);
 
-      const batchQueries = batchPollIds.map((pollId) => {
-        const params = {
-          TableName: 'poll-voters',
-          IndexName: 'pollId-index',
-          KeyConditionExpression: 'pollId = :pollId',
-          FilterExpression: filterExp,
-          ExpressionAttributeNames: {
-            '#dt': 'dateTime'
+      const batchResults = await PollVoter.findAll({
+        where: {
+          pollId: {
+            [Op.in]: batchPollIds,
           },
-          ExpressionAttributeValues: {
-            ':pollId': +pollId,
-            ...expValues
-          }
-        };
-        return ddb.query(params).promise();
+          dateTime: {
+            [Op.gte]: new Date(startTime),
+          },
+          source: {
+            [Op.ne]: 'TW',
+          },
+        },
       });
 
-      const results = await Promise.all(batchQueries);
-
-      console.log('Batch results:', {
-        batchSize: batchPollIds.length,
-        resultsReceived: results.length,
-        itemsPerResult: results.map((r) => r.Items.length)
-      });
-
-      results.forEach((result) => {
-        const beforeFilter = result.Items.length;
-        const filteredItems = result.Items.filter(
-          (item) => item.dateTime &&
-                 item.source !== 'TW' &&
-                 moment(item.dateTime).valueOf() >= minDate
-        );
-
-        console.log('Memory filtering:', {
-          beforeFilter,
-          afterFilter: filteredItems.length,
-          removed: beforeFilter - filteredItems.length
-        });
-        items.push(...filteredItems);
-      });
+      // Convert to plain objects to match DynamoDB format
+      items.push(...batchResults.map((item) => item.get({ plain: true })));
     }
 
     console.log('Final results:', {
-      totalItemsReturned: items.length
+      totalItemsReturned: items.length,
     });
 
     return items;
