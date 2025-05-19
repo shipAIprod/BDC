@@ -1,19 +1,16 @@
-import connection from '../../../modules/DDBConnection';
+import Keywords from '../../../models/keywords';
 
 const getKeywordsInfo = async (pollId) => {
   if (!pollId || isNaN(Number(pollId))) {
     return null;
   }
   try {
-    const keywords = await connection.query({
-      TableName: "keyword",
-      KeyConditionExpression: "pollId = :pollId",
-      IndexName: "pollId-index",
-      ExpressionAttributeValues: {
-        ":pollId": pollId
-      }
-    }).promise();
-    return (keywords || {}).Items || null;
+    const keywords = await Keywords.findAll({
+      where: {
+        pollId: pollId,
+      },
+    });
+    return keywords.map((keyword) => keyword.get({ plain: true })) || null;
   } catch (error) {
     return null;
   }

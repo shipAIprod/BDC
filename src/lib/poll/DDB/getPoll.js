@@ -1,14 +1,22 @@
-import connection from '../../../modules/DDBConnection';
+import Poll from '../../../models/poll';
+import WebPoll from '../../../models/web_poll';
 
-export default async function(pollId, web = false) {
+export default async function (pollId, web = false) {
   if (!pollId || isNaN(Number(pollId))) {
     return false;
   }
 
-  return await connection.get({
-    Key: {
-      pollId: +pollId,
-    },
-    TableName: web === true ? 'web-poll' : 'poll'
-  }).promise();
+  try {
+    const Model = web === true ? WebPoll : Poll;
+    const poll = await Model.findByPk(+pollId);
+
+    if (!poll) {
+      return false;
+    }
+
+    return poll.get({ plain: true });
+  } catch (error) {
+    console.error('Error fetching poll:', error);
+    return false;
+  }
 }

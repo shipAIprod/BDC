@@ -1,8 +1,10 @@
 const Redis = require('redis');
-import ddb from '../../../modules/DDBConnection';
+import { Op } from 'sequelize';
+import PollVoter from '../../../models/poll_voter';
+import Feedback from '../../../models/feedback';
 const cache = Redis.createClient({
   host: process.env.CACHE_URL || '127.0.0.1',
-  port: process.env.CACHE_PORT || 6379
+  port: process.env.CACHE_PORT || 6379,
 });
 
 /**
@@ -15,92 +17,47 @@ export default (pollId) => {
     cache.smembers(pollId + '|voters', (err, replies) => {
       err && reject(err);
       replies.push(pollId + '|voters');
-      cache.del(replies, (err) => err ? reject(err) : resolve(null));
+      cache.del(replies, (err) => (err ? reject(err) : resolve(null)));
     });
   });
 };
 
-const getPollVotersWithSource = async (pollId, source) => {
-  const params = {
-    TableName: 'poll-voters',
-    IndexName: 'pollId-index',
-    KeyConditionExpression: 'pollId = :pollId AND #source = :source',
-    ExpressionAttributeValues: {
-      ':pollId': +pollId,
-      ':source': source,
-    },
-    ExpressionAttributeNames: {
-      '#source': 'source'
-    }
-  };
-  const items = [];
-
-  do {
-    const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-    items.push(...Items);
-    params.ExclusiveStartKey = LastEvaluatedKey;
-  } while (params.ExclusiveStartKey);
-
-  return items;
-};
-
-const getPollVoters = async (pollId) => {
-  const [smsVoters, pollVoters] = await Promise.all([
-    getPollVotersWithSource(pollId, 'SMS'),
-    getPollVotersWithSource(pollId, 'WEB'),
-  ]);
-
-  return [...smsVoters, ...pollVoters];
-};
-
 const getFeedbackVotes = async (pollId) => {
-  const params = {
-    TableName: 'feedback',
-    IndexName: 'pollId-receivedTimeStamp-index',
-    KeyConditionExpression: 'pollId = :pollId AND receivedTimeStamp > :dTime',
-    ExpressionAttributeValues: {
-      ':dTime': 0,
-      ':pollId': +pollId
-    }
-  };
-  const items = [];
+  const items = await Feedback.findAll({
+    where: {
+      pollId: +pollId,
+      receivedTimeStamp: {
+        [Op.ne]: null,
+      },
+    },
+    raw: true,
+  });
 
-  do {
-    const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-    items.push(...Items);
-    params.ExclusiveStartKey = LastEvaluatedKey;
-  } while (params.ExclusiveStartKey);
-  
   return items;
 };
 
 /**
  * Delete poll voters
- * @param {number} pollId 
+ * @param {number} pollId
  */
-
 export const deletePollVoters = async (pollId) => {
-  const voters = await getPollVoters(pollId);
-
-  while (voters.length) {
-    await ddb.delete({
-      TableName: 'poll-voters',
-      Key: {
-        voteId: voters.pop().voteId
-      }
-    }).promise();
-  }
+  await PollVoter.destroy({
+    where: {
+      pollId: +pollId,
+      source: {
+        [Op.in]: ['SMS', 'WEB'],
+      },
+    },
+  });
 };
 
 export const deleteFeedbackVoters = async (pollId) => {
-  const feedbacks = await getFeedbackVotes(pollId);
-
-  while (feedbacks.length) {
-    await ddb.delete({
-      TableName: 'feedback',
-      Key: {
-        feedbackId: feedbacks.pop().feedbackId,
-      }
-    }).promise();
-  }
+  await Feedback.destroy({
+    where: {
+      pollId: +pollId,
+      receivedTimeStamp: {
+        [Op.ne]: null,
+      },
+    },
+  });
 };

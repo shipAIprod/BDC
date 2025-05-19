@@ -1,20 +1,21 @@
-import connection from '../../../modules/DDBConnection';
+import Keywords from '../../../models/keywords';
 
 export default async (req, res, next) => {
   try {
     const { keyword, pollId, optionId, optionText, userId } = req.body;
-    await connection.put({
-      Item: {
-        keyword,
-        pollId,
-        optionId,
-        optionText,
-        userId
-      },
-      'TableName': 'keyword'
-    }).promise();
-    res.json({ keyword, pollId, optionId, optionText, userId });
+
+    const createdKeyword = await Keywords.create({
+      keyword,
+      pollId,
+      optionId,
+      optionText,
+      userId,
+    });
+
+    // Convert Sequelize instance to plain object to match original response format
+    const response = createdKeyword.get({ plain: true });
+    res.json(response);
   } catch (error) {
     next(error);
   }
-}
+};

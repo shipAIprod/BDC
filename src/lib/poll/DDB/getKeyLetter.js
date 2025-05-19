@@ -1,25 +1,21 @@
-import connection from '../../../modules/DDBConnection';
+import Keywords from '../../../models/keywords';
 
 const getKeywordForUser = (userId) =>
-  connection.scan({
-    TableName: 'keyword',
-    FilterExpression: '#userId = :userId',
-    ExpressionAttributeNames: {
-      '#userId': 'userId'
+  Keywords.findAll({
+    where: {
+      userId: +userId,
     },
-    ExpressionAttributeValues: {
-      ':userId': +userId
-    }
-  }).promise();
+    raw: true,
+  });
 
 export default async (req, res, next) => {
   try {
     const { userId } = req.params;
     const keywords = await getKeywordForUser(userId);
-    const letter = keywords.Items ? keywords.Items[0].keyword.slice(0, -1) : '';
+    const letter = keywords.length > 0 ? keywords[0].keyword.slice(0, -1) : '';
     res.json({ userId, letter });
   } catch (error) {
     error.status = 400;
     next(error);
   }
-}
+};

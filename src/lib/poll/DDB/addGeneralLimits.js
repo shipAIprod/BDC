@@ -1,8 +1,8 @@
-import connection from '../../../modules/DDBConnection';
-
+import Poll from '../../../models/poll';
+import database from '../../../lib/database';
 
 /**
- * Insert analytics data into DDB, if the poll already exist in the db it will be reseted
+ * Insert analytics data into MySQL, if the poll already exist in the db it will be reseted
  * @param poll
  * @param callback
  */
@@ -13,57 +13,57 @@ export default (req, res) => {
   scanForPolls();
 };
 
+async function scanForPolls(offset = 0) {
+  try {
+    const limit = 100; // Process polls in batches of 100
+    const polls = await Poll.findAll({
+      limit,
+      offset,
+      raw: true,
+    });
 
-function scanForPolls (ExclusiveStartKey) {
-  let params = {
-    TableName: 'poll'
-  };
-  if (ExclusiveStartKey) {
-    params.ExclusiveStartKey = ExclusiveStartKey;
-  }
-  console.log('scanForPolls params', params);
-  connection.scan(params, function(err, data) {
-    if (err) {
-      console.log('err', err);
-      return;
-    } else if (data.LastEvaluatedKey) {
-      scanForPolls(data.LastEvaluatedKey);
-    }
-    console.log(data.Items.length);
-    addGeneralLimits(data.Items);
-  });
-}
-
-function addGeneralLimits (items) {
-  if (items && items.length) {
-    let item;
-    for(let index in items) {
-      item = items[index];
-      console.log('----------- item.generalLimit ', item.generalLimit);
-      if(!item.generalLimit) {
-        let params = {
-          TableName: "poll",
-          Key: {
-            pollId: item.pollId
-          },
-          UpdateExpression: "set generalLimit = :limit",
-          ExpressionAttributeValues: {
-            ":limit": -1
-          },
-          ReturnValues: "ALL_NEW"
-        };
-
-        console.log(params);
-
-        connection.update(params, (err, data) => {
-          console.log('err - ', err);
-          console.log('data - ', data);
-        });
-
+    if (polls.length > 0) {
+      await addGeneralLimits(polls);
+      // If we got a full batch, there might be more
+      if (polls.length === limit) {
+        await scanForPolls(offset + limit);
       }
     }
+  } catch (err) {
+    console.log('Error scanning polls:', err);
   }
-
 }
 
+async function addGeneralLimits(items) {
+  if (items && items.length) {
+    const transaction = await database.transaction();
 
+    try {
+      for (const item of items) {
+        if (!item.generalLimit) {
+          // Update the poll
+          await Poll.update(
+            { generalLimit: -1 },
+            {
+              where: { id: item.id },
+              transaction,
+            }
+          );
+
+          // Fetch the updated record to match DynamoDB's ReturnValues: "ALL_NEW" behavior
+          const updatedPoll = await Poll.findByPk(item.id, {
+            transaction,
+            raw: true,
+          });
+
+          console.log('Updated poll:', updatedPoll);
+        }
+      }
+
+      await transaction.commit();
+    } catch (err) {
+      await transaction.rollback();
+      console.log('Error updating polls:', err);
+    }
+  }
+}

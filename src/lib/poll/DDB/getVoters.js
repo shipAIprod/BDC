@@ -1,20 +1,15 @@
-import connection from '../../../modules/DDBConnection';
+import PollVoter from '../../../models/poll_voter';
 
-export default function(pollId, source) {
+export default function (pollId, source) {
   if (!pollId || isNaN(Number(pollId))) {
     throw new Error('pollId is required');
   }
 
-  return connection.query({
-    TableName: 'poll-voters',
-    IndexName: 'pollId-index',
-    KeyConditionExpression: 'pollId = :pollId and #s = :source',
-    ExpressionAttributeNames: {
-      '#s': 'source',
+  return PollVoter.findAll({
+    where: {
+      pollId: +pollId,
+      source: source,
     },
-    ExpressionAttributeValues: {
-      ':pollId': +pollId,
-      ':source': source
-    },
-  }).promise();
+    raw: true,
+  });
 }
