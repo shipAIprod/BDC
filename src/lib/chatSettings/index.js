@@ -1,5 +1,5 @@
 import { isUndefined } from 'lodash';
-import ddb from '../../modules/DDBConnection';
+import ChatSetting from '../../models/chat_setting';
 import BallotError from '../errors/BallotError';
 
 export const DEFAULT_CHAT_SETTINGS = {
@@ -29,36 +29,53 @@ export const DEFAULT_CHAT_SETTINGS = {
   publicMode: true,
   chatProfanityFilter: true,
   enableProtectedDomains: false,
-  protectedDomains: []
+  protectedDomains: [],
 };
 
 export const updateSettings = async ({ accountName, settings }) => {
   try {
     if (settings.protectedDomains) {
-      settings.protectedDomains = settings.protectedDomains.map((domain) => domain.trim());
+      settings.protectedDomains = settings.protectedDomains.map((domain) =>
+        domain.trim()
+      );
       // remove empty strings and duplicates
-      settings.protectedDomains = settings.protectedDomains.filter((domain, index, self) => domain && self.indexOf(domain) === index);
+      settings.protectedDomains = settings.protectedDomains.filter(
+        (domain, index, self) => domain && self.indexOf(domain) === index
+      );
     }
-    const ExpressionAttributeValues = {};
+
+    // Prepare update data by merging with defaults
+    const updateData = {};
     for (const key in DEFAULT_CHAT_SETTINGS) {
-      ExpressionAttributeValues[`:${key}`] = isUndefined(settings[key]) ? DEFAULT_CHAT_SETTINGS[key] : settings[key];
+      updateData[key] = isUndefined(settings[key])
+        ? DEFAULT_CHAT_SETTINGS[key]
+        : settings[key];
     }
-    const { Attributes: newSettings } = await ddb.update({
-      TableName: 'chat-settings',
-      Key: {
-        chatId: accountName
-      },
-      UpdateExpression: `SET ${Object.keys(DEFAULT_CHAT_SETTINGS).map((setting) => `${setting} = :${setting}`)}`,
-      ExpressionAttributeValues,
-      ReturnValues: 'ALL_NEW'
-    }).promise();
-    delete newSettings.chatId;
-    return newSettings;
+
+    // Use findOrCreate to handle both new and existing records
+    const [chatSetting, created] = await ChatSetting.findOrCreate({
+      where: { chatId: accountName },
+      defaults: updateData,
+    });
+
+    if (!created) {
+      // Update existing record
+      await chatSetting.update(updateData);
+    }
+
+    // Get the updated record
+    const updatedSetting = await ChatSetting.findByPk(accountName);
+
+    // Convert to plain object and remove chatId to match original return format
+    const result = updatedSetting.get({ plain: true });
+    delete result.chatId;
+
+    return result;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'UPDATE_CHAT_SETTINGS',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
