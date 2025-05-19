@@ -3,7 +3,7 @@ import { body as checkBody } from 'express-validator';
 import { Op } from 'sequelize';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import connection from '../../modules/DDBConnection';
-import User from './user.model';
+import User from '../../models/user';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
@@ -32,7 +32,7 @@ import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
 import track from '../../lib/providers/tracking';
 import { sendEmail } from '../../api/email/email.controller';
-const jwt = require("jsonwebtoken");
+const jwt = require('jsonwebtoken');
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
   'feedbackUpvotingEnabled',
@@ -40,10 +40,11 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'profanityFilterEnabled',
   'anonymityEnabled',
   'chat',
-  'autoShowRepliesEnabled'
+  'autoShowRepliesEnabled',
 ]);
 const HAS_SPECIAL_CHARACTER_PATTERN = /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/;
-const hasSpecialCharacter = (str) => HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
+const hasSpecialCharacter = (str) =>
+  HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
@@ -60,26 +61,24 @@ export const index = async (req, res, next) => {
  * @return {User}   User model
  */
 export const create = [
-  checkBody('password').isLength({ min: 8, max: 72 }).matches(HAS_SPECIAL_CHARACTER_PATTERN, 'g'),
+  checkBody('password')
+    .isLength({ min: 8, max: 72 })
+    .matches(HAS_SPECIAL_CHARACTER_PATTERN, 'g'),
   checkBody('email').isEmail(),
   checkBody('name').isString().not().isEmpty(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
-      const {
-        password,
-        email,
-        name,
-        socialId,
-        provider
-      } = req.data || req.body;
+      const { password, email, name, socialId, provider } =
+        req.data || req.body;
+      console.log('🚀 ~ req.body:', req.body);
       const user = await User.create({
         password,
         email,
         name,
         verified: false,
-        socialId: (socialId && provider) ? socialId : undefined,
-        provider: (socialId && provider) ? provider : undefined,
+        socialId: socialId && provider ? socialId : undefined,
+        provider: socialId && provider ? provider : undefined,
       });
       req.data = req.data || {};
       req.data.accountName = null;
@@ -92,8 +91,8 @@ export const create = [
         user_id: email,
         event_properties: {
           userId: user.id,
-          name
-        }
+          name,
+        },
       });
       next();
     } catch (err) {
@@ -101,57 +100,61 @@ export const create = [
         let message = '';
         const fieldName = (err.errors[0] || { path: '' }).path;
         if (['email', 'accountName', 'phoneNumber'].includes(fieldName)) {
-          const processFieldName = (str = '') => str
-            .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // this regex split camel case text: phoneNumber -> phone Number
-            .toLowerCase();
-          message = `User with the specified ${processFieldName(fieldName)} exists`;
+          const processFieldName = (str = '') =>
+            str
+              .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // this regex split camel case text: phoneNumber -> phone Number
+              .toLowerCase();
+          message = `User with the specified ${processFieldName(
+            fieldName
+          )} exists`;
         }
-        next(new BallotError({
-          id: 'CREATE_USER_EXISTS',
-          message,
-          statusCode: 409
-        }));
+        next(
+          new BallotError({
+            id: 'CREATE_USER_EXISTS',
+            message,
+            statusCode: 409,
+          })
+        );
       } else {
-        next(new BallotError({
-          id: 'CREATE_USER',
-          message: err,
-          statusCode: 500
-        }));
+        next(
+          new BallotError({
+            id: 'CREATE_USER',
+            message: err,
+            statusCode: 500,
+          })
+        );
       }
     }
-  }
+  },
 ];
 export const sendVerificationEmail = async (req, res, next) => {
   try {
-    const {
-      email,
-      name,
-    } = req.body;
+    const { email, name } = req.body;
     const token = generateUserToken(email, name);
     const link = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
-    const body = `Hello ${name},<br/>You have created an account on Engage.<br/>Please click <a href="${link}">here</a> to verify your account. <br/><br/>Thank you, <br/>Digital Joy Team`; 
+    const body = `Hello ${name},<br/>You have created an account on Engage.<br/>Please click <a href="${link}">here</a> to verify your account. <br/><br/>Thank you, <br/>Digital Joy Team`;
     sendEmail({
       subject: `Verify your account on Engage`,
       body,
-      email
+      email,
     });
     return res.json({ status: 'success' });
   } catch (err) {
     throw new BallotError({
       id: 'SEND_VERIFICATION_EMAIL',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
-const generateUserToken = (email, name ) => {
+const generateUserToken = (email, name) => {
   try {
     const token = jwt.sign(
       {
         email,
-        name
+        name,
       },
-      'secret',
+      'secret'
     );
     return token;
   } catch (e) {
@@ -163,9 +166,7 @@ const generateUserToken = (email, name ) => {
 export const verifyUser = async (req, res, next) => {
   try {
     const {
-      query: {
-        token
-      }
+      query: { token },
     } = req;
     const decoded = jwt.verify(token, 'secret');
     const user = await User.findOne({ where: { email: decoded.email } });
@@ -173,12 +174,17 @@ export const verifyUser = async (req, res, next) => {
       throw new BallotError({
         message: 'User not found',
         id: 'USER_NOT_FOUND',
-        statusCode: 404
+        statusCode: 404,
       });
     } else {
-      await User.update({ verified: true }, { where: { email: decoded.email } });
-      const verifyURL = (`${process.env.NODE_ENV}` === 'local' ? 
-        `${process.env.FRONTEND_ORIGIN}` : `${process.env.SERVER_ORIGIN}/`) + 'auth/verifySuccess';
+      await User.update(
+        { verified: true },
+        { where: { email: decoded.email } }
+      );
+      const verifyURL =
+        (`${process.env.NODE_ENV}` === 'local'
+          ? `${process.env.FRONTEND_ORIGIN}`
+          : `${process.env.SERVER_ORIGIN}/`) + 'auth/verifySuccess';
       return res.redirect(verifyURL);
     }
   } catch (err) {
@@ -188,12 +194,10 @@ export const verifyUser = async (req, res, next) => {
 export const setEventCode = async (req, res, next) => {
   try {
     const {
-      data: {
-        userId
-      }
+      data: { userId },
     } = req;
     await userEventCode.assignNew({
-      userId
+      userId,
     });
     next();
   } catch (e) {
@@ -204,10 +208,8 @@ export const getUserTour = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     const tour = await userTourLib.getUserTour(userId);
     if (tour) {
@@ -224,14 +226,10 @@ export const saveUserTour = [
   async (req, res, next) => {
     try {
       const {
-        body: {
-          tour
-        },
+        body: { tour },
         data: {
-          user: {
-            id: userId
-          }
-        }
+          user: { id: userId },
+        },
       } = req;
       console.log('ENTREEE');
       const expectedProps = Object.keys(Tour.get());
@@ -242,32 +240,32 @@ export const saveUserTour = [
         if (typeof rawData !== 'object') {
           throw new Error('invalid type');
         }
-        expectedProps.forEach(function(prop) {
+        expectedProps.forEach(function (prop) {
           if (rawData.hasOwnProperty(prop)) {
             tourData[prop] = rawData[prop];
           }
         });
       } catch (e) {
-        throw new BallotError({ message: e, id: 'USER_SAVE_TOUR_CORRUPT', statusCode: 400 });
+        throw new BallotError({
+          message: e,
+          id: 'USER_SAVE_TOUR_CORRUPT',
+          statusCode: 400,
+        });
       }
       await userTourLib.saveUserTour(userId, JSON.stringify(tourData));
       res.sendStatus(200);
     } catch (e) {
       next(e);
     }
-  }
+  },
 ];
 export const getUserTemplates = async (req, res, next) => {
   try {
     const {
-      query: {
-        type
-      },
+      query: { type },
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     const templates = await UserTemplate.findAll({
       where: {
@@ -301,7 +299,9 @@ export const getUserTemplates = async (req, res, next) => {
         templateCriteria.class = pollTypeToTemplateType[type].class;
       }
     }
-    templateCriteria.templateId = { [Op.in]: templates.map(({templateId}) => templateId) };
+    templateCriteria.templateId = {
+      [Op.in]: templates.map(({ templateId }) => templateId),
+    };
     const templatesData = await Template.findAll({
       where: templateCriteria,
     });
@@ -309,12 +309,14 @@ export const getUserTemplates = async (req, res, next) => {
       throw new BallotError({
         message: 'template data not found',
         id: 'USERS_GET_TEMPLATES_NOT_FOUND',
-        statusCode: 404
+        statusCode: 404,
       });
     }
     let count = 0;
     for (const templateData of templatesData) {
-      const asset = await Asset.findOne({ where: { id: templateData.assetId } });
+      const asset = await Asset.findOne({
+        where: { id: templateData.assetId },
+      });
       templateData.dataValues.image = asset.uri;
       if (count === templatesData.length - 1) {
         break;
@@ -330,16 +332,13 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId,
-          groups
-        }
-      }
+        user: { id: userId, groups },
+      },
     } = req;
     const excludedBackgroundLabels = [
       'American Flag Light',
       'Big Game',
-      'White House'
+      'White House',
     ];
     const backgrounds = [];
     const getGroupIds = (groups) => {
@@ -350,16 +349,21 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
       return groupIds;
     };
     const appendBackgrounds = (newbackgrounds = [], owner) =>
-      newbackgrounds.filter((background) =>
-        !excludedBackgroundLabels.some((label) =>
-          label.includes(background.label)
+      newbackgrounds
+        .filter(
+          (background) =>
+            !excludedBackgroundLabels.some((label) =>
+              label.includes(background.label)
+            )
         )
-      ).forEach((background) => {
-        background.owner = owner;
-        backgrounds.push(background);
-      });
+        .forEach((background) => {
+          background.owner = owner;
+          backgrounds.push(background);
+        });
     appendBackgrounds(await assetLib.getUserBackgrounds(userId), 'user');
-    const groupBackgrounds = await assetLib.getGroupBackgrounds(getGroupIds(groups));
+    const groupBackgrounds = await assetLib.getGroupBackgrounds(
+      getGroupIds(groups)
+    );
     appendBackgrounds(groupBackgrounds, 'group');
     if (!groupBackgrounds || !groupBackgrounds.length) {
       appendBackgrounds(await assetLib.getPublicBackgrounds(), 'public');
@@ -375,15 +379,14 @@ export const findUserByEmail = (req, res, next) => {
     res.status(404).json({ error: 'User not found', code: 'EMPTY_EMAIL' });
     return;
   }
-  return User.findOne({ where: { email: req.body.email } })
-    .then((user) => {
-      if (!user) {
-        res.status(404).json({ error: 'User not found', code: 'NO_USER' });
-        return;
-      }
-      req.user = user;
-      next();
-    });
+  return User.findOne({ where: { email: req.body.email } }).then((user) => {
+    if (!user) {
+      res.status(404).json({ error: 'User not found', code: 'NO_USER' });
+      return;
+    }
+    req.user = user;
+    next();
+  });
 };
 //TODO: IMPLEMENT TRY/CATCH NEXT(E) PATTERN
 export const updateUserPasswordById = async (req, res, next) => {
@@ -392,10 +395,15 @@ export const updateUserPasswordById = async (req, res, next) => {
     if (!password || !req.userId) {
       return next(new BadRequestError({ error: 'missing data' }));
     }
-    if (typeof password !== 'string' || password.length < 8 || password.length > 72 || !hasSpecialCharacter(password)) {
+    if (
+      typeof password !== 'string' ||
+      password.length < 8 ||
+      password.length > 72 ||
+      !hasSpecialCharacter(password)
+    ) {
       return res.status(400).json({
         error: INVALID_PASSWORD_ERROR_MESSAGE,
-        code: 'INVALID_PASSWORD'
+        code: 'INVALID_PASSWORD',
       });
     }
     await User.update(
@@ -403,8 +411,8 @@ export const updateUserPasswordById = async (req, res, next) => {
       {
         individualHooks: true,
         where: {
-          id: req.userId
-        }
+          id: req.userId,
+        },
       }
     );
     next();
@@ -417,9 +425,7 @@ export const updateUserPasswordById = async (req, res, next) => {
 export const isFreeAccount = (req, res, next) => {
   try {
     const {
-      data: {
-        user
-      }
+      data: { user },
     } = req;
     res.json({ freeUser: userLib.isFreeAccount(user) });
   } catch (e) {
@@ -430,10 +436,8 @@ export const getUserSettings = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     res.json(await UserSettings.findOne({ where: { userId } }));
   } catch (e) {
@@ -444,20 +448,20 @@ export const getUserTransactions = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     const customerId = await Customer.getExistingCustomerId(userId);
     if (!customerId) {
       throw new BallotError({
         message: 'customer id not found',
         id: 'USER_GET_TRANSACTIONS_CUSTOMER_ID',
-        statusCode: 400
+        statusCode: 400,
       });
     }
-    const payments = await stripePaymentProviderLib.getPaymentIntentsList(customerId);
+    const payments = await stripePaymentProviderLib.getPaymentIntentsList(
+      customerId
+    );
     payments.data.forEach((payment) => {
       payment.card = (payment.payment_method_details || {}).card;
     });
@@ -469,6 +473,7 @@ export const getUserTransactions = async (req, res, next) => {
 export const changeAccountEmail = async (req, res) => {
   const { id: userId } = req.user;
   const { email } = req.body;
+
   if (!email) {
     return res.status(400).json({ err: 'You should specify email.' });
   }
@@ -477,27 +482,18 @@ export const changeAccountEmail = async (req, res) => {
     raw: true,
   });
   if (user) {
-    return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
+    return res
+      .status(400)
+      .json({ err: 'User with this email exists. Please try to sign in' });
   }
   user = await User.findByPk(userId);
   if (!user) return res.status(404).json({ err: 'User not found' });
-  let updateUser = await User.update(
-    { email },
-    { where: { userId } },
-  );
+  let updateUser = await User.update({ email }, { where: { userId } });
   if (!updateUser) return res.json(updateUser);
-  updateUser = await connection.update({
-    TableName: 'user-info',
-    Key: {
-      userId: +userId,
-    },
-    UpdateExpression: 'set email = :email',
-    ExpressionAttributeValues: {
-      ':email': email,
-    },
-    ReturnValues: 'ALL_NEW',
-  }).promise();
-  res.json(updateUser);
+  const updatedUser = await User.findByPk(userId);
+  res.json({
+    Attributes: updatedUser.get({ plain: true }),
+  });
 };
 export const isUserDeletionAuthTokenValid = (req, res, next) => {
   const token = hash.sha256().update(req.get('token')).digest('hex');
@@ -510,10 +506,8 @@ export const getUserFeatures = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     const features = await FeaturesController.getUserFeatures(userId);
     res.json(features);
@@ -526,10 +520,8 @@ export const getFeatures = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     req.data.features = await featureLib.getFeaturesByUserId(userId);
     next();
@@ -544,48 +536,44 @@ export const setProperty = [
   async (req, res, next) => {
     try {
       const {
-        body: {
-          propertyName,
-          key,
-          value
-        },
-        user: {
-          id: userId
-        }
+        body: { propertyName, key, value },
+        user: { id: userId },
       } = req;
       await FeaturesController.setProperty({
         propertyName,
         key,
         value,
         userId,
-        allowedProperties: SET_PROPERTY_ALLOWED_KEYS
+        allowedProperties: SET_PROPERTY_ALLOWED_KEYS,
       });
       clients.broadcast('/user', req.user.accountName, 'feedback', {
         delta: true,
-        set: [{
-          action: 'featureChange',
-          propertyName,
-          key,
-          value
-        }]
+        set: [
+          {
+            action: 'featureChange',
+            propertyName,
+            key,
+            value,
+          },
+        ],
       });
       res.sendStatus(200);
     } catch (e) {
       next(e);
     }
-  }
+  },
 ];
 export const getStayTunedBackgrounds = async (req, res, next) => {
   try {
     const {
-      user: {
-        id: userId
-      }
+      user: { id: userId },
     } = req;
-    res.json(await assetLib.getUserImagesByType({
-      userId,
-      type: 'stay-tuned'
-    }));
+    res.json(
+      await assetLib.getUserImagesByType({
+        userId,
+        type: 'stay-tuned',
+      })
+    );
   } catch (err) {
     err.status = 500;
     next(err);
@@ -594,14 +582,14 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
 export const getUserHeaderImages = async (req, res, next) => {
   try {
     const {
-      user: {
-        id: userId
-      }
+      user: { id: userId },
     } = req;
-    res.json(await assetLib.getUserImagesByType({
-      userId,
-      type: 'headerImage'
-    }));
+    res.json(
+      await assetLib.getUserImagesByType({
+        userId,
+        type: 'headerImage',
+      })
+    );
   } catch (err) {
     next(err);
   }
@@ -610,10 +598,8 @@ export const getPlan = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     req.data.plan = await planLib.getByUserId(userId);
     next();
@@ -627,12 +613,9 @@ export const deleteUserPhoneNumbers = async (req, res, next) => {
       data: {
         user: {
           id: userId,
-          user_setting: {
-            phoneSID,
-            messagingSid
-          }
-        }
-      }
+          user_setting: { phoneSID, messagingSid },
+        },
+      },
     } = req;
     if (!phoneSID) return next();
     await userController.updatePhoneNumber({
@@ -640,7 +623,7 @@ export const deleteUserPhoneNumbers = async (req, res, next) => {
       newFullPhoneNumber: null,
       newCountryCode: null,
       newPhoneSID: null,
-      userId
+      userId,
     });
     await twilioController.deleteUserPhoneNumbers({ messagingSid, phoneSID });
     next();
@@ -652,12 +635,11 @@ export const checkPlanMedium = (req, res, next) => {
   try {
     const {
       data: {
-        plan: {
-          plan_medium_config: planMedium
-        }
-      }
+        plan: { plan_medium_config: planMedium },
+      },
     } = req;
-    if (!planMedium.sms) { // @todo check whether this is the new plan
+    if (!planMedium.sms) {
+      // @todo check whether this is the new plan
       res.sendStatus(200);
     }
     next();
@@ -667,13 +649,11 @@ export const checkPlanMedium = (req, res, next) => {
 };
 export const saveUserInfo = async (req, res, next) => {
   try {
-    const {
-      userId
-    } = req.data;
+    const { userId } = req.data;
     await userInfoDDBLib.add({
       ...req.data,
       planActivatingDate: new Date().toISOString(),
-      planLengthName: 'month'
+      planLengthName: 'month',
     });
     next();
   } catch (e) {
@@ -683,26 +663,37 @@ export const saveUserInfo = async (req, res, next) => {
 export const attachToRequest = async (req, res, next, userId) => {
   try {
     const {
-      user: {
-        id: authUserId
-      }
+      user: { id: authUserId },
     } = req;
     req.data = req.data || {};
     req.data.user = await userLib.getOne(userId === 'me' ? authUserId : userId);
     if (!req.data.user) {
-      throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
+      throw new BallotError({
+        message: 'user not found',
+        id: 'USER_NOT_FOUND',
+        statusCode: 404,
+      });
     }
     next();
   } catch (e) {
     next(e);
   }
 };
-export const attachToRequestByAccountName = async (req, res, next, accountName) => {
+export const attachToRequestByAccountName = async (
+  req,
+  res,
+  next,
+  accountName
+) => {
   try {
     req.data = req.data || {};
     req.data.user = await userLib.getUserByAccountNameAsync(accountName);
     if (!req.data.user) {
-      throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
+      throw new BallotError({
+        message: 'user not found',
+        id: 'USER_NOT_FOUND',
+        statusCode: 404,
+      });
     }
     next();
   } catch (e) {
@@ -716,70 +707,60 @@ export const addInboundVoters = [
     try {
       const {
         data: {
-          user: {
-            id: userId
-          }
+          user: { id: userId },
         },
-        body: {
-          phoneNumbers
-        }
+        body: { phoneNumbers },
       } = req;
       await inboundVotersLib.batchAdd(userId, phoneNumbers);
       res.sendStatus(200);
     } catch (e) {
       next(e);
     }
-  }
+  },
 ];
 export const attachVoter = async (req, res, next) => {
   try {
     const {
-      params: {
-        phoneNumber
-      },
+      params: { phoneNumber },
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     req.params.voterId = inboundVotersLib.getVoterId({ userId, phoneNumber });
     next();
   } catch (e) {
-    return next(new BallotError({
-      message: e,
-      id: 'ATTACH_VOTER',
-      statusCode: 400
-    }));
+    return next(
+      new BallotError({
+        message: e,
+        id: 'ATTACH_VOTER',
+        statusCode: 400,
+      })
+    );
   }
 };
 export const allowedToRemoveVoter = async (req, res, next) => {
   try {
     const {
-      params: {
-        voterId
-      },
+      params: { voterId },
       data: {
-        user: {
-          id: userId
-        }
-      }
+        user: { id: userId },
+      },
     } = req;
     await inboundVotersLib.checkOwner(userId, voterId);
     next();
   } catch (e) {
-    return next(new BallotError({
-      message: e,
-      id: 'ALLOWED_TO_REMOVE_VOTER',
-      statusCode: 400
-    }));
+    return next(
+      new BallotError({
+        message: e,
+        id: 'ALLOWED_TO_REMOVE_VOTER',
+        statusCode: 400,
+      })
+    );
   }
 };
 export const removeInboundVoter = async (req, res, next) => {
   try {
-    const {
-      voterId
-    } = req.params;
+    const { voterId } = req.params;
     res.sendStatus(200);
     await inboundVotersLib.removeVoter(voterId);
   } catch (e) {
@@ -816,19 +797,16 @@ export const remove = async (req, res, next) => {
   try {
     const {
       data: {
-        user: {
-          id: userId,
-          email
-        }
-      }
+        user: { id: userId, email },
+      },
     } = req;
     await track({
       event_type: 'remove_user',
       user_id: email,
       user_properties: {
         userId,
-        deleted: true
-      }
+        deleted: true,
+      },
     });
     res.sendStatus(200);
     await adminDeleteUserController.process(userId);
@@ -838,12 +816,14 @@ export const remove = async (req, res, next) => {
 };
 export const attachToObject = async (req, res, next) => {
   try {
-    const {
-      userId
-    } = req.body;
+    const { userId } = req.body;
     req.user = await userLib.getOne(userId);
     if (!req.user) {
-      throw new BallotError({ message: 'user not found', id: 'USER_NOT_FOUND', statusCode: 404 });
+      throw new BallotError({
+        message: 'user not found',
+        id: 'USER_NOT_FOUND',
+        statusCode: 404,
+      });
     }
     next();
   } catch (e) {
@@ -852,10 +832,7 @@ export const attachToObject = async (req, res, next) => {
 };
 export const toJSON = (req, res) => {
   const {
-    data: {
-      user,
-      users
-    }
+    data: { user, users },
   } = req;
   if (user) {
     return res.json(userLib.toJSON(user.get()));
