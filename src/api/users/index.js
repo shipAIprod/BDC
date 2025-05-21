@@ -69,9 +69,17 @@ export const create = [
   handleValidationErrors,
   async (req, res, next) => {
     try {
-      const { password, email, name, socialId, provider } =
-        req.data || req.body;
-      console.log('🚀 ~ req.body:', req.body);
+      const {
+        password,
+        email,
+        name,
+        socialId,
+        provider
+      } = req.data || req.body;
+
+      console.log(req.data);
+      console.log(req.body);
+
       const user = await User.create({
         password,
         email,

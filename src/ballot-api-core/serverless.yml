@@ -1,0 +1,1003 @@
+service: ballot-api-core
+
+useDotenv: true
+
+plugins:
+  - serverless-plugin-split-stacks
+  - serverless-offline
+  - serverless-prune-plugin
+  - serverless-api-gateway-caching
+provider:
+  name: aws
+  runtime: nodejs16.x
+  stage: local
+  region: ${self:custom.${self:custom.activeStage}.DEFAULT_REGION}
+  memorySize: 256
+  timeout: 10
+  iamRoleStatements:
+    - Effect: "Deny"
+      Action:
+        - "dynamodb:DeleteTable"
+      Resource:
+        - "*"
+    - Effect: "Allow"
+      Action:
+        - "dynamodb:*"
+        - "sns:*"
+      Resource:
+        - "arn:aws:dynamodb:${self:provider.region}:${self:custom.AWSAccountId}:table/*"
+        - "arn:aws:dynamodb:${self:provider.region}:${self:custom.AWSAccountId}:table/*/index/*"
+    - Effect: "Allow"
+      Action:
+        - "SNS:Publish"
+      Resource:
+        - "arn:aws:sns:${self:provider.region}:${self:custom.AWSAccountId}:Vote"
+        - "arn:aws:sns:${self:provider.region}:${self:custom.AWSAccountId}:Feedback"
+        - "arn:aws:sns:${self:provider.region}:${self:custom.AWSAccountId}:ballotWebsocketMessage"
+        - "arn:aws:sns:${self:provider.region}:${self:custom.AWSAccountId}:ballotWebsocketEvent"
+        - "arn:aws:sns:${self:provider.region}:${self:custom.AWSAccountId}:sendEmail"
+        - "arn:aws:sns:${self:provider.region}:${self:custom.AWSAccountId}:FBPullerTrigger"
+    - Effect: "Allow"
+      Action:
+        - "dax:*"
+      Resource:
+        - "arn:aws:dax:${self:provider.region}:${self:custom.AWSAccountId}:cache/*"
+    - Effect: "Allow"
+      Action:
+        - "s3:PutObject"
+        - "s3:PutObjectAcl"
+      Resource:
+        - "arn:aws:s3:::*"
+    - Effect: "Allow"
+      Action:
+        - lambda:InvokeFunction
+      Resource:
+        - "*"
+  environment:
+    SLS_DEBUG: "*"
+    API_URL: "https://${self:custom.${self:custom.activeStage}.VOTING_LINK}/api/"
+    TWILIO_ACCOUNT_SID: AC5a150dbb030c2d146da4836404399fce
+    TWILIO_AUTH_TOKEN: d3da24755a5d0820cc7fce5f64eb641c
+    TWILIO_VIDEO_CHAT_SID: SK211895b7f5882b467dda634f2e2f2d0e
+    TWILIO_VIDEO_CHAT_SECRET: O10gvZOY3t2NO3vteBwi1hIcO9wJ0Su6
+    FB_APP_ID: 337844709614597
+    VOTER_JWT_SECRET: ${self:custom.${self:custom.activeStage}.VOTER_JWT_SECRET} # @todo: move this to secrets manager, as it's used by multiple repos
+    DB_CACHE_TTL: ${self:custom.${self:custom.activeStage}.DB_CACHE_TTL}
+    JWT_EXPIRATION_TIME: 2d
+    SALT_ROUNDS: 12
+    SENTRY_URL: "https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130"
+    GRECAPTCHA_SECRET_KEY: "6LdGZKUUAAAAAMxMAi42I4X7HIMPHV3udTZWxFQs"
+    FB_APP_SECRET: ebd3c834034bdc8a6726a40ca444567f
+    AWS_ACCOUNT_ID: ${self:custom.AWSAccountId}
+    SERVICE_NAME: ${self:service}-${self:custom.activeStage}
+    AWS_STAGE: ${self:custom.activeStage}
+    AWS_REGION_ID: ${self:provider.region}
+    VOTING_LINK: ${self:custom.${self:custom.activeStage}.VOTING_LINK}
+    SERVER_LINK: ${self:custom.${self:custom.activeStage}.SERVER_LINK}
+    NEXTGEN_CDN_ORIGIN: ${self:custom.${self:custom.activeStage}.NEXTGEN_CDN_ORIGIN}
+    ENCRYPTION_SECRET_KEY: ${self:custom.${self:custom.activeStage}.ENCRYPTION_SECRET_KEY}
+    TWILIO_MESSAGING_SID: ${self:custom.${self:custom.activeStage}.TWILIO_MESSAGING_SID}
+    APP_USER_JWT_SECRET: ${self:custom.${self:custom.activeStage}.APP_USER_JWT_SECRET} # @todo: move this to secrets manager, as it's used by multiple repos
+    SENDGRID_API_KEY: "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"
+    SENDGRID_FROM_EMAIL: "support@digitaljoy.media"
+    SENDGRID_FROM_LABEL: "Digital Joy Support"
+    INFO_EMAIL: "hello@digitaljoy.media"
+    DAX_URL: ${self:custom.${self:custom.activeStage}.DAX_URL}
+    PUBNUB_PUBLISH_KEY: ${self:custom.${self:custom.activeStage}.PUBNUB_PUBLISH_KEY}
+    PUBNUB_SUBSCRIBE_KEY: ${self:custom.${self:custom.activeStage}.PUBNUB_SUBSCRIBE_KEY}
+    CHAT_S3_URL: "https://ballot-chat.s3.amazonaws.com/"
+  logs:
+    websocket: ${self:custom.${self:custom.activeStage}.LOGGING}
+  websocketsApiName: ballot-websocket-api
+custom:
+  apiGatewayCaching:
+    enabled: true
+  splitStacks:
+    perFunction: true
+    perType: false
+  AWSAccountId: "882163635758"
+  parentStackName: "ballot"
+  activeStage: ${opt:stage, self:provider.stage}
+  serverless-offline:
+    disableCookieValidation: true
+    noPrependStageInUrl: false
+    bodyParser:
+      json:
+        limit: '10mb'
+  dev:
+    DEFAULT_REGION: "us-east-1"
+    VOTING_LINK: "vote.digitaljoy.media"
+    SERVER_LINK: "https://engage.digitaljoy.media/s"
+    ENCRYPTION_SECRET_KEY: "d1MewqU6K5cIoYerVGvoKQTPITZWuYVG"
+    PUBNUB_PUBLISH_KEY: "pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909"
+    PUBNUB_SUBSCRIBE_KEY: "sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95"
+    APP_USER_JWT_SECRET: "Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd"
+    VOTER_JWT_SECRET: "iF%oYIR8Wej2OWVJ@mutvjOsD^nLiHJ9iWgM*m!knMh6pc%nIE"
+    NEXTGEN_CDN_ORIGIN: "https://play.digitaljoy.media"
+    TWILIO_MESSAGING_SID: "MG04d655a630101e9e6c56055c36eea8b2"
+    AUTH_CACHE_TTL: 180
+    DB_CACHE_TTL: 120
+    DAX_URL: ""
+    LOGGING: false
+  staging:
+    DEFAULT_REGION: "us-east-2"
+    VOTING_LINK: "voteqa.digitaljoy.media"
+    SERVER_LINK: "https://engageqa.digitaljoy.media/s"
+    ENCRYPTION_SECRET_KEY: "HGrSvtVsqLu2pLqb2tFA0ksWHZitNAsr"
+    PUBNUB_PUBLISH_KEY: "pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c"
+    PUBNUB_SUBSCRIBE_KEY: "sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274"
+    APP_USER_JWT_SECRET: "QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%"
+    VOTER_JWT_SECRET: "byDKxroeLbe@cY%LE4pkMQH#Aim1VJW0MXgJ3%it4mm&5lGMUL"
+    NEXTGEN_CDN_ORIGIN: "https://playqa.digitaljoy.media"
+    TWILIO_MESSAGING_SID: "MG7acdba56301aad3d5b8ab5ef17674c0a"
+    AUTH_CACHE_TTL: 30
+    DB_CACHE_TTL: 60
+    DAX_URL: ""
+    LOGGING: true
+  preprod:
+    DEFAULT_REGION: "us-west-2"
+    VOTING_LINK: "votepre.digitaljoy.media"
+    SERVER_LINK: "https://engagepre.digitaljoy.media/s"
+    ENCRYPTION_SECRET_KEY: "bzZvztlyj4LEtB2DSe5iQWwAulTNxcCO"
+    PUBNUB_PUBLISH_KEY: "pub-c-32411b0e-39eb-4e41-b9bf-6a2d0ff8151a"
+    PUBNUB_SUBSCRIBE_KEY: "sub-c-ed78acce-33fd-11eb-bb60-1afa7ba42f78"
+    APP_USER_JWT_SECRET: "oggngq3qGQih*Yc@5HavDq0kx0RR^#eI4TEI&gFnTDMLc!qvm0"
+    VOTER_JWT_SECRET: "l!q64x6tX^zi9feDUY1BAdH%t3iU3L*atG#Z@260$&i#4UcQ0l"
+    NEXTGEN_CDN_ORIGIN: "https://playpre.digitaljoy.media"
+    TWILIO_MESSAGING_SID: "MGbe5cb26f456917413f8ec105aaf333c4"
+    AUTH_CACHE_TTL: 60
+    DB_CACHE_TTL: 120
+    DAX_URL: ""
+    LOGGING: true
+  local:
+    DEFAULT_REGION: "us-west-1"
+    VOTING_LINK: "localhost:3000/local"
+    SERVER_LINK: "http://localhost:9000"
+    ENCRYPTION_SECRET_KEY: "v2zvE1PekYZAWP36Yi1QvWowQSwMLHpF"
+    PUBNUB_PUBLISH_KEY: "pub-c-bbd9252c-884e-418f-8dc2-d80b60c88bc5"
+    PUBNUB_SUBSCRIBE_KEY: "sub-c-dff5215e-33fd-11eb-9930-aefdff59d667"
+    APP_USER_JWT_SECRET: "&fjNaVMPxIG0TGf%mNYAx5Es&GSU51v*2HBb3TqsrkFkv*82ar"
+    VOTER_JWT_SECRET: "m$Yn1SHP&LuP7ODDRLSJgRliOK#haYOelAeN2uqN4VYqJOePa!"
+    NEXTGEN_CDN_ORIGIN: "https://playl.digitaljoy.media"
+    TWILIO_MESSAGING_SID: "MG07fe2bcffdaae502b12dfd0e74bd4930"
+    AUTH_CACHE_TTL: 5
+    DB_CACHE_TTL: 60
+    DAX_URL: ""
+    LOGGING: true
+functions:
+  upTime:
+    handler: upTime.checkDomains
+    timeout: 50
+    events:
+      - schedule: rate(1 minute)
+  authorizeAppUser:
+    handler: auth/authorize.appUserHandler
+  authorizeVoter:
+    handler: auth/authorize.voterHandler
+  authorizeVoterOptional:
+    handler: auth/authorize.voterHandlerOptional
+  authorizeCustomer:
+    handler: auth/authorizeCustomer.handler
+  receiveTwilioSMS:
+    handler: handler.receiveTwilioSMS
+    events:
+      - http:
+          path: api/receiveSMS
+          method: post
+          integration: lambda
+          cors: true
+          response:
+            headers:
+              Content-Type: "'application/xml'"
+            template: $input.path('$')
+            statusCodes:
+              200:
+                pattern: ""
+                template:
+                  application/xml: $input.path('$')
+                headers:
+                  Content-Type: "'application/xml'"
+  receiveTwilioSMSGatedAccess:
+    handler: handler.receiveTwilioSMSGatedAccess
+    events:
+      - http:
+          path: api/receiveSMSGatedAccess
+          method: post
+          integration: lambda
+          cors: true
+          response:
+            headers:
+              Content-Type: "'application/xml'"
+            template: $input.path('$')
+            statusCodes:
+              200:
+                pattern: ""
+                template:
+                  application/xml: $input.path('$')
+                headers:
+                  Content-Type: "'application/xml'"
+  receiveTwilioCallGatedAccess:
+    handler: handler.receiveTwilioCallGatedAccess
+    events:
+      - http:
+          path: api/receiveCallGatedAccess
+          method: post
+          integration: lambda
+          cors: true
+          response:
+            headers:
+              Content-Type: "'application/xml'"
+            template: $input.path('$')
+            statusCodes:
+              200:
+                pattern: ""
+                template:
+                  application/xml: $input.path('$')
+                headers:
+                  Content-Type: "'application/xml'"
+  receiveTwilioCall:
+    handler: handler.receiveTwilioCall
+    events:
+      - http:
+          path: api/receiveCall
+          method: post
+          integration: lambda
+          cors: true
+          response:
+            headers:
+              Content-Type: "'application/xml'"
+            template: $input.path('$')
+            statusCodes:
+              200:
+                pattern: ""
+                template:
+                  application/xml: $input.path('$')
+                headers:
+                  Content-Type: "'application/xml'"
+  receiveMCSMS:
+    handler: mobileCommons/handler.receiveShortCodeSMS
+    events:
+      - http:
+          path: api/mobileCommons/receiveSMS
+          method: post
+          integration: lambda
+          cors: true
+  MediaTrigger:
+    handler: trigger.handler
+    timeout: 60
+    events:
+      - schedule: rate(1 minute)
+  PingEndPoint:
+    handler: ping.handler
+    timeout: 30
+    events:
+      - schedule: rate(1 minute)
+  receiveWebVote:
+    handler: webVoting.receiveWebVote
+    events:
+      - http:
+          path: api/receiveWebVote
+          method: post
+          integration: lambda
+          cors: true
+  voteAllowed:
+    handler: webVoting.voteAllowed
+    events:
+      - http:
+          path: api/vote-allowed
+          method: post
+          integration: lambda
+          cors: true
+  logWebFeedback:
+    handler: handler.logWebFeedback
+    events:
+      - http:
+          path: api/logWebFeedback
+          method: post
+          integration: lambda
+          cors: true
+  logAudienceQuestion:
+    handler: handler.logAudienceQuestion
+    events:
+      - http:
+          path: api/logAudienceQuestion
+          method: post
+          integration: lambda
+          cors: true
+  replyToQuestion:
+    handler: audienceQa/handler.replyToQuestion
+    events:
+      - http:
+          path: api/feedback/reply
+          method: post
+          cors: true
+  getRepliesForFeedback:
+    handler: audienceQa/handler.getRepliesForFeedback
+    events:
+      - http:
+          path: api/feedback/{feedbackId}/reply
+          method: get
+          cors: true
+  getVoterQuestionsWithReplies:
+    handler: audienceQa/handler.getVoterQuestionsWithReplies
+    events:
+      - http:
+          path: api/user/{accountName}/voter/{voterId}/qa # @todo: shouldn't this be protected by an authorizer?
+          method: get
+          cors: true
+  voteFeedback:
+    handler: audienceQa/handler.voteForFeedback
+    events:
+      - http:
+          path: api/feedback/vote
+          method: put
+          cors: true
+  feedbackListVotedByUser:
+    handler: audienceQa/handler.feedbackListVotedByUser
+    events:
+      - http:
+          path: api/feedbacks/voted/{voterId}
+          method: get
+          cors: true
+  audienceQAListCustomer:
+    handler: audienceQa/handler.getList
+    events:
+      - http:
+          path: api/open/qa
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+              - X-Amz-User-Agent
+          authorizer:
+            name: authorizeCustomer
+            identitySource: method.request.header.authorization
+  audienceQAListPublic:
+    handler: audienceQa/handler.getList
+    events:
+      - http:
+          path: api/public/qa/{accountName}
+          method: get
+          cors: true
+  wordCloudList:
+    handler: feedback/handler.getWordCloudList
+    events:
+      - http:
+          path: api/user/{accountName}/poll/{pollId}/wordcloud
+          method: get
+          cors: true
+  QAList:
+    handler: feedback/handler.getQaList
+    events:
+      - http:
+          path: api/user/{accountName}/poll/{pollId}/qa
+          method: get
+          cors: true
+  websocketConnect:
+    handler: websocket.onConnect
+    events:
+      - websocket:
+          route: $connect
+          #authorizer: websocketAuth # @todo: Future use
+  websocketJoinGroup:
+    handler: websocket.joinGroup
+    events:
+      - websocket:
+          route: join
+  websocketLeaveGroup:
+    handler: websocket.leaveGroup
+    events:
+      - websocket:
+          route: leave
+  websocketDisconnect:
+    handler: websocket.onDisconnect
+    events:
+      - websocket:
+          route: $disconnect
+  websocketBroadcast:
+    handler: websocket.broadcast
+    memorySize: 1024
+    timeout: 30
+    events:
+      - sqs:
+          arn:
+            Fn::ImportValue: websocketEventsSQSArn
+          batchSize: 1
+          enabled: true
+  websocketMessages:
+    handler: websocket.sendMessages
+    memorySize: 1024
+    events:
+      - sqs:
+          arn:
+            Fn::ImportValue: websocketMessagesSQSArn
+          batchSize: 1
+          enabled: true
+  getFeedbackCount:
+    handler: audienceQa/handler.getFeedbackCount
+    events:
+      - http:
+          path: api/users/{accountName}/qa/count
+          method: get
+          cors: true
+  getVoterQuestionCount:
+    handler: audienceQa/handler.getVoterQuestionCount
+    events:
+      - http:
+          path: api/user/{accountName}/voter/{voterId}/qa/count # @todo: shouldn't this be protected by an authorizer?
+          method: get
+          cors: true
+  sendSMS:
+    handler: handler.sendSMS
+    timeout: 30
+    events:
+      - http:
+          path: api/sendSMS
+          method: post
+          integration: lambda
+          cors: true
+  forgotPassword:
+    handler: password/forgot.handler
+    events:
+      - http:
+          path: password/forgot
+          method: post
+          integration: lambda
+          cors: true
+  resetPassword:
+    handler: password/reset.handler
+    events:
+      - http:
+          path: password/reset
+          method: put
+          integration: lambda
+          cors: true
+  register:
+    handler: auth/signup.handler
+    events:
+      - http:
+          path: user/signup
+          method: post
+          integration: lambda
+          cors: true
+  registerAndGenerateToken:
+    handler: auth/signup.registerAndGenerateToken
+    events:
+      - http:
+          path: user/signup/token
+          method: post
+          cors: true
+  login:
+    handler: auth/signin.handler
+    events:
+      - http:
+          path: user/signin
+          method: post
+          integration: lambda
+          cors: true
+  loginByExternalToken:
+    handler: auth/signin.loginByExternalToken
+    events:
+      - http:
+          path: user/signin/token
+          method: post
+          integration: lambda
+          cors: true
+          headers:
+            - Authorization
+  loginVeevUser:
+    handler: auth/veevSignin.loginByEncryptedData
+    events:
+      - http:
+          path: user/{accountName}/signin/{group}
+          method: post
+          integration: lambda
+          cors: true
+  receiveWebVoteCustomerUrl:
+    handler: webVoting.receiveWebVoteCustomerUrl
+    events:
+      - http:
+          path: poll/vote
+          method: post
+          integration: lambda
+          cors: true
+          response:
+            headers:
+              Content-Type: "integration.response.body.headers.Content-Type"
+            template: $input.path('$.body')
+  # getViewInfo:
+  #   handler: views.getViewInfo
+  #   events:
+  #     - http:
+  #         path: api/view
+  #         method: get
+  #         integration: lambda
+  #         cors: true
+  sendEmail:
+    handler: handler.sendEmail
+    events:
+      - sns: sendEmail
+  gameVote:
+    handler: userVotes.registerVote
+    events:
+      - http:
+          path: api/voter/vote/{voteId}
+          method: post
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+              - X-Amz-User-Agent
+          authorizer:
+            name: authorizeVoterOptional
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  getVoterData:
+    handler: handler.getVoterData
+    events:
+      - http:
+          path: api/voter
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeVoter
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  getVoterRank:
+    handler: handler.getVoterRank
+    memorySize: 1024
+    timeout: 30
+    events:
+      - http:
+          path: api/voter/rank
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeVoter
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  voterPolls:
+    handler: userVotes.votedPolls
+    events:
+      - http:
+          path: api/voter/polls
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+              - X-Amz-User-Agent
+          authorizer:
+            name: authorizeVoter
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  getVoterVotes:
+    handler: handler.getUserVotes
+    events:
+      - http:
+          path: api/voter/votes
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeVoter
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  # combine with getVoterVotes
+  getUserVotesSummary:
+    handler: handler.getUserVotesSummary
+    events:
+      - http:
+          path: api/voter/votessummary/{pollGroupId}
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeVoterOptional
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  getLeaderboard:
+    handler: handler.getLeaderboard
+    memorySize: 1024
+    timeout: 30
+    events:
+      - http:
+          path: api/user/{accountName}/leaderboard
+          method: get
+          integration: lambda
+          cors: true
+  getUserVotingHistory:
+    handler: handler.getUserVotingHistory
+    events:
+      - http:
+          path: api/pollgroup/{pollGroupId}/voting-history/me
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+              - X-Amz-User-Agent
+          authorizer:
+            name: authorizeVoter
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  getLeaderBoardByPollGroup:
+    handler: handler.getLeaderBoardByPollGroup
+    events:
+      - http:
+          path: api/user/{accountName}/pollgroup/{pollGroupId}/leaderboard
+          method: get
+          integration: lambda
+          cors: true
+  getVoterDirectory:
+    handler: handler.getVoterDirectory
+    memorySize: 1024
+    timeout: 30
+    events:
+      - http:
+          path: api/voters
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeAppUser
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  # getPollLeaderboard: # @todo: is this still in use or unmaintained?
+  #   handler: userVotes.getPollLeaderboard
+  #   events:
+  #     - http:
+  #         path: api/poll/{pollId}/leaderboard
+  #         method: get
+  #         integration: lambda
+  #         cors: true
+  #         caching:
+  #           enabled: true
+  #           ttlInSeconds: 60
+  #           cacheKeyParameters:
+  #             - name: request.path.pollId
+  #             - name: request.querystring.usersOnly
+  getRandomWinner:
+    handler: handler.getRandomWinner
+    memorySize: 1024
+    timeout: 30
+    events:
+      - http:
+          path: api/winner
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeAppUser
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  getActivePollIdByAccountName:
+    handler: handler.getActivePollIdByAccountName
+    events:
+      - http:
+          path: api/poll/active/{accountName} # @todo: accountName should come earlier in the path, and it should be preceded with /user
+          method: get
+          integration: lambda
+          cors: true
+  getUserFeatures:
+    handler: handler.getUserFeatures
+    events:
+      - http:
+          path: api/user/{accountName}/features
+          method: get
+          integration: lambda
+          cors: true
+  getPollFeatures:
+    handler: handler.getPollFeatures
+    events:
+      - http:
+          path: api/poll/{pollId}/features
+          method: get
+          integration: lambda
+          cors: true
+  getPollResultsById:
+    handler: handler.getPollResultsById
+    events:
+      - http:
+          path: api/poll/{pollId}/results
+          method: get
+          integration: lambda
+          cors: true
+  getPollSettings:
+    handler: handler.getPollSettings
+    events:
+      - http:
+          path: api/poll/{pollId}/settings
+          method: get
+          integration: lambda
+          cors: true
+  updateStartTimeStamp:
+    handler: handler.updateStartTimeStamp
+    events:
+      - http:
+          path: api/poll/start
+          method: put
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeVoter
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  getPollGroupSettings:
+    handler: handler.getPollGroupSettings
+    events:
+      - http:
+          path: api/pollGroup/{pollGroupId}/settings
+          method: get
+          cors: true
+  getActivePollGroupSettings:
+    handler: handler.getActivePollGroupSettings
+    events:
+      - http:
+          path: api/pollGroup/active/{accountName}
+          method: get
+          cors: true
+  getPollSettingsByAccountName:
+    handler: handler.getPollSettingsByAccountName
+    events:
+      - http:
+          path: api/user/{accountName}/poll/active/settings
+          method: get
+          integration: lambda
+          cors: true
+  generateUserToken:
+    handler: handler.generateUserToken
+    events:
+      - http:
+          path: api/user/{accountName}/token
+          method: post
+          integration: lambda
+          cors: true
+  getTokenByAccountName:
+    handler: handler.getTokenByAccountName
+    events:
+      - http:
+          path: api/user/{accountName}/token
+          method: get
+          integration: lambda
+          cors: true
+  getUserToken:
+    handler: handler.getUserToken
+    events:
+      - http:
+          path: api/token/{token}
+          method: get
+          integration: lambda
+          cors: true
+  deleteUserToken:
+    handler: handler.deleteUserToken
+    events:
+      - http:
+          path: api/user/{accountName}/token/{userTokenId}
+          method: delete
+          integration: lambda
+          cors: true
+  getUserGamingSettings:
+    handler: handler.getUserGamingSettings
+    events:
+      - http:
+          path: api/user/{accountName}/game/settings
+          method: get
+          integration: lambda
+          cors: true
+  getUserIdByEmail:
+    handler: auth/get.userId
+    events:
+      - http:
+          path: api/user/email/{email}/userId
+          method: get
+          cors: true
+  getGamificationUserByExternalId:
+    handler: auth/get.userInfoByExternalId
+    events:
+      - http:
+          path: api/voter/externalToken/{token}
+          method: get
+          cors: true
+  getVideoToken:
+    handler: video/handler.getToken
+    events:
+      - http:
+          path: api/user/{accountName}/video/token
+          method: get
+          cors: true
+  getChannelList:
+    handler: chat/handler.listChannels
+    events:
+      - http:
+          path: api/user/{accountName}/chat/channels
+          method: get
+          cors: true
+  getAllChatUsers:
+    handler: chat/handler.getAllUsers
+    timeout: 30
+    events:
+      - http:
+          path: api/user/{accountName}/chat/guests
+          method: get
+          cors: true
+  loginGuest:
+    handler: chat/handler.loginGuest
+    events:
+      - http:
+          path: api/user/{accountName}/chat/guest
+          method: post
+          cors: true
+  updateChatUser:
+    handler: chat/handler.updateChatUser
+    events:
+      - http:
+          path: api/user/{accountName}/chat/guest/{guestId}
+          method: put
+          cors: true
+  createChatReaction:
+    handler: chat/handler.createChatReaction
+    events:
+      - http:
+          path: api/user/{accountName}/chat/channel/{channelId}/message/{messageId}/action
+          method: post
+          cors: true
+  removeChatReaction:
+    handler: chat/handler.removeChatReaction
+    events:
+      - http:
+          path: api/user/{accountName}/chat/channel/{channelId}/message/{messageId}/action/{actionId}
+          method: delete
+          cors: true
+  getChatSettings:
+    handler: chat/handler.getChatSettings
+    events:
+      - http:
+          path: api/user/{accountName}/chat/settings
+          method: get
+          cors: true
+  getTrustedDomains:
+    handler: handler.getTrustedDomains
+    events:
+      - http:
+          path: api/domains/trusted
+          method: get
+          cors: true
+  getStreamingPollByAccountName:
+    handler: handler.getStreamingPollByAccountName
+    events:
+      - http:
+          path: api/poll/streaming/{accountName}/duration/{duration}
+          method: get
+          cors: true
+  csvExportJob:
+    handler: csv/handler.csvExportJob
+    timeout: 600
+    events:
+      - stream:
+          type: dynamodb
+          filterPatterns:
+            - eventName: [INSERT]
+          maximumRetryAttempts: 1
+          batchSize: 1
+          arn:
+            Fn::ImportValue: csvTaskStreamArn
+  checkPollAccessByWhitelist:
+    handler: functions/check-poll-access-by-whitelist.handler
+    events:
+      - http:
+          path: api/poll/{pollId}/whitelist-access
+          method: get
+          cors:
+            origins:
+              - "*"
+            headers:
+              - Content-Type
+              - X-Amz-Date
+              - Authorization
+              - X-Api-Key
+              - X-Amz-Security-Token
+          authorizer:
+            name: authorizeVoterOptional
+            resultTtlInSeconds: self:custom.${self:custom.activeStage}.AUTH_CACHE_TTL
+            identitySource: method.request.header.authorization
+  notifyChannelUsers:
+    handler: notifications/handler.notifyUsersByChatIdWithinChannel
+    events:
+      - http:
+          method: post
+          path: /api/notifications/chats/{chatId}/channels/{channelId}
+          cors: true
+  testDb:
+    handler: functions/test-db.handler
+    events:
+      - http:
+          path: test-db
+          method: get
+          cors: true
+resources:
+  # Raw AWS Cloudformation template from here
+  AWSTemplateFormatVersion: "2010-09-09"
+  Resources:
+    AuthorizerApiGatewayResponse:
+      Type: "AWS::ApiGateway::GatewayResponse"
+      Properties:
+        ResponseParameters:
+          "gatewayresponse.header.Access-Control-Allow-Headers": "'*'"
+          "gatewayresponse.header.Access-Control-Allow-Origin": "'*'"
+          "gatewayresponse.header.Access-Control-Allow-Methods": "'*'"
+        RestApiId: { "Ref": "ApiGatewayRestApi" }
+        ResponseType: UNAUTHORIZED
+        StatusCode: "401"

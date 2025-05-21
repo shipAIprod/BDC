@@ -32,6 +32,7 @@ export default function(app) {
   const publicPaths = [
     {url: /\/favicon\.ico/ig, methods: ['GET']},
     {url: /\/play\//ig, methods: ['GET']},
+    {url: /\/api\//ig, methods: ['GET', 'POST', 'PUT', 'DELETE']},
     {url: /\/questionAnswer\//ig, methods: ['GET']},
     {url: /\/presentation\/(poll|user|login|custom|qr-code)/ig, methods: ['GET', 'POST', 'PUT']},
     {url: /\/auth\//ig, methods: ['POST', 'GET']},
