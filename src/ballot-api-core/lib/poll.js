@@ -1,6 +1,9 @@
-const ddb = require('./ddb');
-const BallotError = require('../lib/BallotError');
-const ddbUtils = require('../ddbUtlis');
+const { Op } = require("sequelize");
+const BallotError = require("../lib/BallotError");
+const ActivePollId = require("../../models/active_poll_id");
+const AnalyticsOptionSource = require("../../models/analytics_option_source");
+const Poll = require("../../models/poll");
+const WebPoll = require("../../models/web_poll");
 
 /**
  * @typedef {Object} Poll
@@ -96,49 +99,53 @@ const ddbUtils = require('../ddbUtlis');
 
 exports.getActivePollIdByUserId = async (userId) => {
   try {
-    const poll = await ddb.query({
-      TableName: 'active-poll-ids',
-      KeyConditionExpression: 'userId = :userId',
-      IndexName: 'user-id',
-      ExpressionAttributeValues: {
-        ':userId': userId
-      }
-    }).promise();
-    return ((poll || {}).Items || [null])[0];
+    const poll = await ActivePollId.findOne({
+      where: { userId },
+    });
+    return poll ? poll.get({ plain: true }) : null;
   } catch (e) {
-    throw new BallotError({ message: e, id: 'GET_ACTIVE_POLL_ID_BY_USER_ID', statusCode: 400 });
+    throw new BallotError({
+      message: e,
+      id: "GET_ACTIVE_POLL_ID_BY_USER_ID",
+      statusCode: 400,
+    });
   }
 };
 
 exports.getResults = async (pollId) => {
   try {
-    const {
-      Item: data
-    } = await ddb.get({
-      TableName: "analytics-option-source",
-      Key: {
-        pollId: +pollId
-      }
-    }).promise();
-    const rawData = data.Overall;
+    const data = await AnalyticsOptionSource.findOne({
+      where: { pollId: +pollId },
+    });
+
+    if (!data) {
+      return { percentages: {}, total: 0 };
+    }
+
+    const rawData = data.get({ plain: true }).Overall;
     const results = {};
     let totalVotes = 0;
-    for(let optionId in rawData) {
-      results[+optionId.replace('id', '')] = rawData[optionId];
+
+    for (let optionId in rawData) {
+      results[+optionId.replace("id", "")] = rawData[optionId];
       totalVotes += rawData[optionId];
     }
-    for(let optionId in results) {
-      results[optionId] =  totalVotes ? Math.round((results[optionId] / totalVotes * 100) * 100) / 100 : 0;
+
+    for (let optionId in results) {
+      results[optionId] = totalVotes
+        ? Math.round((results[optionId] / totalVotes) * 100 * 100) / 100
+        : 0;
     }
+
     return {
       percentages: results,
-      total: totalVotes
+      total: totalVotes,
     };
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_POLL_RESULTS',
-      statusCode: 400
+      id: "GET_POLL_RESULTS",
+      statusCode: 400,
     });
   }
 };
@@ -150,18 +157,13 @@ exports.getResults = async (pollId) => {
  */
 exports.getById = async (pollId) => {
   try {
-    const { Item: data } = await ddb.get({
-      TableName: 'poll',
-      Key: {
-        pollId: +pollId
-      }
-    }).promise();
-    return data || null;
+    const data = await Poll.findByPk(+pollId);
+    return data ? data.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_POLL_BY_ID',
-      statusCode: 400
+      id: "GET_POLL_BY_ID",
+      statusCode: 400,
     });
   }
 };
@@ -184,7 +186,7 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
       WEBCorrectAnswerText: webPoll.correctAnswerText,
       WEBNextType: webPoll.nextType,
       WEBNextPollId: webPoll.nextPollId,
-      anonymousVoting: poll ? poll.anonymityEnabled : false, // @todo fix this
+      anonymousVoting: poll ? poll.anonymityEnabled : false,
       WEBTemplateName: webPoll.templateName,
       WEBStoryLinkURL: webPoll.storyLinkURL,
       WEBStoryLinkImage: webPoll.storyLinkImage,
@@ -206,38 +208,37 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
       fontProvider: webPoll.fontProvider,
       stayTunedBackground: webPoll.stayTunedBackground,
       stayTunedTemplate: webPoll.stayTunedTemplate,
-      authenticationMethods: poll ? (poll.authenticationMethods || {}) : {},
+      authenticationMethods: poll ? poll.authenticationMethods || {} : {},
       isOptInEnabled: webPoll.isOptInEnabled,
-      optInText: webPoll.optInText
+      optInText: webPoll.optInText,
     },
-    poll_questions: [{
-      question: webPoll.questions[0].text,
-      description: webPoll.questions[0].description,
-      poll_options: webPoll.questions[0].options.map(({
-        id,
-        text,
-        image,
-        nextLink,
-        nextLinkType
-      }) => ({
-        id,
-        optionText: text,
-        percentage: 0,
-        image,
-        nextLink,
-        nextLinkType
-      }))
-    }]
+    poll_questions: [
+      {
+        question: webPoll.questions[0].text,
+        description: webPoll.questions[0].description,
+        poll_options: webPoll.questions[0].options.map(
+          ({ id, text, image, nextLink, nextLinkType }) => ({
+            id,
+            optionText: text,
+            percentage: 0,
+            image,
+            nextLink,
+            nextLinkType,
+          })
+        ),
+      },
+    ],
   };
 
   if ((webPoll || {}).keywordsEnabled) {
-    keywords.length && data.poll_questions[0].poll_options.map(option => {
-      keywords.map(item => {
-        if (option.optionText === item.optionText) {
-          option.keyword = item.keyword;
-        }
+    keywords.length &&
+      data.poll_questions[0].poll_options.map((option) => {
+        keywords.map((item) => {
+          if (option.optionText === item.optionText) {
+            option.keyword = item.keyword;
+          }
+        });
       });
-    });
   }
 
   return data;
@@ -248,10 +249,14 @@ exports.getViewModel = ({ poll, webPoll, keywords, viewType }) => {
   if (!webPoll) {
     return templateDescriptor;
   }
-  if (viewType === 'dynamic' && webPoll.onPollClosing === 'hide' && !webPoll.isActive) {
-    templateDescriptor.templateName = 'awaitNewActivePoll';
+  if (
+    viewType === "dynamic" &&
+    webPoll.onPollClosing === "hide" &&
+    !webPoll.isActive
+  ) {
+    templateDescriptor.templateName = "awaitNewActivePoll";
   } else {
-    templateDescriptor.templateName = webPoll.templateName || 'general';
+    templateDescriptor.templateName = webPoll.templateName || "general";
   }
   templateDescriptor.initPollId = (webPoll || {}).pollId;
   templateDescriptor.pollLink = `${process.env.SERVER_LINK}/play/${webPoll.pollId}`;
@@ -266,28 +271,17 @@ exports.getViewModel = ({ poll, webPoll, keywords, viewType }) => {
  */
 exports.getPollsByUserId = async (userId) => {
   try {
-    const params = {
-      TableName: 'web-poll',
-      IndexName: 'userId-stopTimeStamp-index',
-      KeyConditionExpression: 'userId = :userId',
-      ExpressionAttributeValues: {
-        ':userId': userId
-      }
-    };
-
-    const webPolls = [];
-
-    do {
-      const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-      webPolls.push(...Items);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey)
+    const webPolls = await WebPoll.findAll({
+      where: { userId },
+      order: [["stopTimeStamp", "DESC"]],
+      raw: true,
+    });
 
     return webPolls;
   } catch (err) {
     throw new BallotError({
       message: err,
-      id: 'GET_POLLS_BY_USER_ID'
+      id: "GET_POLLS_BY_USER_ID",
     });
   }
 };

@@ -1,19 +1,17 @@
-const ddb = require('./ddb');
-const BallotError = require('./BallotError');
+const TrustedDomain = require("../../models/trusted_domain");
+const BallotError = require("./BallotError");
 
 exports.getAll = async () => {
   try {
-    const {
-      Items: domains
-    } = await ddb.scan({
-      TableName: 'trusted-domains'
-    }).promise();
+    const domains = await TrustedDomain.findAll({
+      raw: true,
+    });
     return domains;
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_ALL_TRUSTED_DOMAINS',
-      statusCode: 500
+      id: "GET_ALL_TRUSTED_DOMAINS",
+      statusCode: 500,
     });
   }
 };

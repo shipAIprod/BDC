@@ -1,14 +1,10 @@
-const request = require('axios');
-const ddb = require('./ddb');
-const BallotError = require('./BallotError');
+const request = require("axios");
+const UptimeDomain = require("../../models/uptime_domain");
+const BallotError = require("./BallotError");
 
-const TABLE_NAME = 'uptime-domains';
-
-const hit = async ({ url, method = 'get' }) => {
+const hit = async ({ url, method = "get" }) => {
   try {
-    const {
-      status
-    } = await request[method](url);
+    const { status } = await request[method](url);
     return status;
   } catch (e) {
     return e.response.status;
@@ -17,39 +13,64 @@ const hit = async ({ url, method = 'get' }) => {
 
 const getAll = async () => {
   try {
-    const {
-      Items: domains
-    } = await ddb.scan({
-      TableName: TABLE_NAME
-    }).promise();
+    const domains = await UptimeDomain.findAll({
+      raw: true,
+    });
     return domains;
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_ALL_DOMAINS',
-      statusCode: 500
+      id: "GET_ALL_DOMAINS",
+      statusCode: 500,
     });
   }
 };
 
 const updateStatus = async ({ url, httpStatus }) => {
   try {
-    await ddb.update({
-      TableName: TABLE_NAME,
-      Key: {
-        url
-      },
-      UpdateExpression: 'SET httpStatus = :status, requestDateTime = :requestDateTime',
-      ExpressionAttributeValues: {
-        ':status': httpStatus,
-        ':requestDateTime': new Date().toUTCString()
+    // Use a transaction to ensure atomicity
+    const result = await UptimeDomain.sequelize.transaction(async (t) => {
+      // Update the record
+      const [affectedCount] = await UptimeDomain.update(
+        {
+          httpStatus,
+          requestDateTime: new Date(),
+        },
+        {
+          where: { url },
+          transaction: t,
+        }
+      );
+
+      // If no rows were affected, the domain doesn't exist
+      if (affectedCount === 0) {
+        throw new BallotError({
+          message: `Domain ${url} not found`,
+          id: "DOMAIN_NOT_FOUND",
+          statusCode: 404,
+        });
       }
-    }).promise();
+
+      // Fetch the updated record to match DynamoDB's behavior
+      const updatedDomain = await UptimeDomain.findByPk(url, {
+        transaction: t,
+        raw: true,
+      });
+
+      return updatedDomain;
+    });
+
+    return result;
   } catch (e) {
+    // If it's already a BallotError, rethrow it
+    if (e instanceof BallotError) {
+      throw e;
+    }
+
     throw new BallotError({
       message: e,
-      id: 'SAVE_DOMAIN_STATUS',
-      statusCode: 500
+      id: "SAVE_DOMAIN_STATUS",
+      statusCode: 500,
     });
   }
 };
@@ -57,5 +78,5 @@ const updateStatus = async ({ url, httpStatus }) => {
 module.exports = {
   hit,
   getAll,
-  updateStatus
+  updateStatus,
 };

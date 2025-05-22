@@ -1,30 +1,25 @@
-const { get, isNumber } = require('lodash');
-const BallotError = require('./BallotError');
-const ddb = require('./ddb');
-const voterLib = require('./voter');
-const TableName = 'voter-points';
+const { get, isNumber } = require("lodash");
+const BallotError = require("./BallotError");
+const VoterPoint = require("../../models/voter_point");
+const User = require("../../models/user");
+const { Op } = require("sequelize");
 
 /**
  * Get voter points record
- * @param {String} voterId 
+ * @param {String} voterId
  * @returns {Promise<VoterHistory | undefined>}
  */
 exports.getVoterPoints = async (voterId) => {
   try {
-    const {
-      Item: voterPoints
-    } = await ddb.get({
-      TableName,
-      Key: {
-        voterId
-      }
-    }).promise();
-    return voterPoints;
+    const voterPoints = await VoterPoint.findOne({
+      where: { voterId },
+    });
+    return voterPoints ? voterPoints.get({ plain: true }) : undefined;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_VOTER',
-      statusCode: 500
+      id: "GET_VOTER",
+      statusCode: 500,
     });
   }
 };
@@ -44,7 +39,7 @@ exports.getVoterPoints = async (voterId) => {
 
 /**
  * @typedef {Object} VoterHistory
- * @property {String} voterld
+ * @property {String} voterId
  * @property {String} accountId
  * @property {VoteHistory[]} history
  * @property {Object} pollGroupsPoints
@@ -61,29 +56,26 @@ exports.getVoterPoints = async (voterId) => {
  */
 const insertVoterPoints = async ({ voterId, accountName }, voteInfo) => {
   try {
-    await ddb
-      .put({
-        TableName,
-        Item: {
-          voterId,
-          points: voteInfo.points || 0,
-          accountName,
-          lastUpdated: new Date().toUTCString(),
-          history: [{
-            ...voteInfo,
-            timestamp: voteInfo.timestamp || Date.now(),
-          }],
-          pollGroupsPoints: {
-            [voteInfo.pollGroupId]: voteInfo.points || 0,
-          },
+    await VoterPoint.create({
+      voterId,
+      points: voteInfo.points || 0,
+      accountName,
+      lastUpdatedAt: new Date(),
+      history: [
+        {
+          ...voteInfo,
+          timestamp: voteInfo.timestamp || Date.now(),
         },
-      })
-      .promise();
+      ],
+      pollGroupsPoints: {
+        [voteInfo.pollGroupId]: voteInfo.points || 0,
+      },
+    });
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'INSERT_VOTER_POINTS',
-      statusCode: 500
+      id: "INSERT_VOTER_POINTS",
+      statusCode: 500,
     });
   }
 };
@@ -95,34 +87,41 @@ const insertVoterPoints = async ({ voterId, accountName }, voteInfo) => {
  */
 const updateVoterPoints = async (voteInfo, voterHistory) => {
   try {
-    /** @type {VoterHistory} */
-    const updatedRecord = { ...voterHistory };
-    if (!updatedRecord.history) updatedRecord.history = [];
-    if (!updatedRecord.pollGroupsPoints) updatedRecord.pollGroupsPoints = {};
-  
-    if (updatedRecord.pollGroupsPoints[voteInfo.pollGroupId]) {
-      updatedRecord.pollGroupsPoints[voteInfo.pollGroupId] += voteInfo.points;
-    } else {
-      updatedRecord.pollGroupsPoints[voteInfo.pollGroupId] = voteInfo.points;
-    }
+    const transaction = await VoterPoint.sequelize.transaction();
+    try {
+      /** @type {VoterHistory} */
+      const updatedRecord = { ...voterHistory };
+      if (!updatedRecord.history) updatedRecord.history = [];
+      if (!updatedRecord.pollGroupsPoints) updatedRecord.pollGroupsPoints = {};
 
-    updatedRecord.points += voteInfo.points;
-    updatedRecord.history.push({
-      ...voteInfo,
-      timestamp: voteInfo.timestamp || Date.now(),
-    });
-    updatedRecord.lastUpdated = new Date().toUTCString();
-    await ddb
-      .put({
-        TableName,
-        Item: updatedRecord,
-      })
-      .promise();
+      if (updatedRecord.pollGroupsPoints[voteInfo.pollGroupId]) {
+        updatedRecord.pollGroupsPoints[voteInfo.pollGroupId] += voteInfo.points;
+      } else {
+        updatedRecord.pollGroupsPoints[voteInfo.pollGroupId] = voteInfo.points;
+      }
+
+      updatedRecord.points += voteInfo.points;
+      updatedRecord.history.push({
+        ...voteInfo,
+        timestamp: voteInfo.timestamp || Date.now(),
+      });
+      updatedRecord.lastUpdatedAt = new Date();
+
+      await VoterPoint.update(updatedRecord, {
+        where: { voterId: voterHistory.voterId },
+        transaction,
+      });
+
+      await transaction.commit();
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'UPDATE_VOTER_POINTS',
-      statusCode: 500
+      id: "UPDATE_VOTER_POINTS",
+      statusCode: 500,
     });
   }
 };
@@ -138,10 +137,13 @@ exports.saveVoterPoints = async ({ voterId, accountName }, voteInfo) => {
   try {
     const data = await exports.getVoterPoints(voterId);
     if (!data) {
-      await insertVoterPoints({
-        voterId,
-        accountName
-      }, voteInfo);
+      await insertVoterPoints(
+        {
+          voterId,
+          accountName,
+        },
+        voteInfo
+      );
     } else {
       await updateVoterPoints(voteInfo, data);
     }
@@ -166,33 +168,19 @@ exports.saveVoterPoints = async ({ voterId, accountName }, voteInfo) => {
  * @param {String} accountName
  * @returns {Promise<VoterPoints[]>}
  */
- exports.getVotersRanked = async (accountName) => {
+exports.getVotersRanked = async (accountName) => {
   try {
-    const params = {
-      TableName,
-      IndexName: 'account-name-index',
-      ProjectionExpression: 'voterId, points, lastUpdated, pollGroupsPoints',
-      KeyConditionExpression: 'accountName = :accountName',
-      ExpressionAttributeValues: {
-        ':accountName': accountName
-      },
-      ScanIndexForward: false
-    };
-    const result = [];
-    do {
-      const {
-        Items: newVoters,
-        LastEvaluatedKey
-      } = await ddb.query(params).promise();
-      result.push(...newVoters);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey);
-    return result;
+    const voters = await VoterPoint.findAll({
+      where: { accountName },
+      order: [["points", "DESC"]],
+      raw: true,
+    });
+    return voters;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_VOTERS',
-      statusCode: 500
+      id: "GET_VOTERS",
+      statusCode: 500,
     });
   }
 };
@@ -201,7 +189,9 @@ exports.getUserVotingHistory = async (voterId, pollGroupId) => {
   try {
     const voterHistory = await exports.getVoterPoints(voterId);
     if (!voterHistory) return null;
-    const history = voterHistory.history.filter(h => h.pollGroupId === pollGroupId);
+    const history = voterHistory.history.filter(
+      (h) => h.pollGroupId === pollGroupId
+    );
     return {
       ...voterHistory,
       history,
@@ -219,52 +209,52 @@ exports.getUserVotingHistory = async (voterId, pollGroupId) => {
  * @param {Number} limit
  * @returns {Promise}
  */
-exports.getLeaderBoardByPollGroup = async (accountName, pollGroupId, limit = 10) => {
+exports.getLeaderBoardByPollGroup = async (
+  accountName,
+  pollGroupId,
+  limit = 10
+) => {
   try {
-    const params = {
-      TableName,
-      IndexName: 'account-name-index',
-      KeyConditionExpression: 'accountName = :accountName',
-      ExpressionAttributeValues: {
-        ':accountName': accountName
-      },
-    };
+    const voters = await VoterPoint.findAll({
+      where: { accountName },
+      raw: true,
+    });
 
-    const voters = [];
-    do {
-      const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-      voters.push(...Items);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey);
-    
     const topVoters = voters
       .reduce((list, voter) => {
         const points = get(voter, `pollGroupsPoints.${pollGroupId}`);
         if (isNumber(points)) {
-          const groupHistory = get(voter, 'history', []).filter(h => h.pollGroupId === pollGroupId);
-          const time = groupHistory.length ? Math.round(groupHistory.reduce((sum, h) => sum + h.time, 0) / 1000) : 0;
+          const groupHistory = get(voter, "history", []).filter(
+            (h) => h.pollGroupId === pollGroupId
+          );
+          const time = groupHistory.length
+            ? Math.round(
+                groupHistory.reduce((sum, h) => sum + h.time, 0) / 1000
+              )
+            : 0;
           list.push({
             voterId: voter.voterId,
             points,
             totalAnswers: groupHistory.length,
-            correctAnswers: groupHistory.filter(h => h.isCorrect).length,
+            correctAnswers: groupHistory.filter((h) => h.isCorrect).length,
             time,
           });
         }
-
         return list;
       }, [])
       .sort((v1, v2) => v2.points - v1.points)
       .slice(0, limit);
 
-
     const usersInfo = await Promise.all(
-      topVoters.map(({ voterId }) => voterLib.getVoterById(voterId))
+      topVoters.map(({ voterId }) =>
+        User.findOne({ where: { userId: voterId }, raw: true })
+      )
     );
+
     topVoters.forEach((voter) => {
       const user = usersInfo.find(({ userId }) => userId === voter.voterId);
       Object.assign(voter, {
-        name: get(user, 'name', 'Anonymous')
+        name: get(user, "name", "Anonymous"),
       });
     });
 

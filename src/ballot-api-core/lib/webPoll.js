@@ -1,5 +1,6 @@
-const ddb = require('./ddb');
-const BallotError = require('../lib/BallotError');
+const { Op } = require("sequelize");
+const WebPoll = require("../../models/web_poll");
+const BallotError = require("../lib/BallotError");
 
 /**
  * @typedef {Object} WebPoll
@@ -76,66 +77,59 @@ const BallotError = require('../lib/BallotError');
  */
 exports.getByPollId = async (pollId) => {
   try {
-    const { Item: data } = await ddb.get({
-      TableName: 'web-poll',
-      Key: {
-        pollId: +pollId
-      }
-    }).promise();
-    return data || null;
+    const data = await WebPoll.findOne({
+      where: {
+        pollId: +pollId,
+      },
+    });
+    return data ? data.get({ plain: true }) : null;
   } catch (e) {
-    throw new BallotError({ message: e, id: 'GET_WEB_POLL_BY_ID', statusCode: 400 });
+    throw new BallotError({
+      message: e,
+      id: "GET_WEB_POLL_BY_ID",
+      statusCode: 400,
+    });
   }
 };
 
 exports.getLastActivePoll = async (userId) => {
   try {
-    const { Items: [ data ] } = await ddb.query({
-      TableName: 'web-poll',
-      Limit: 1,
-      ScanIndexForward: false,
-      KeyConditionExpression: 'userId = :userId',
-      FilterExpression: 'isActive = :isActive',
-      IndexName: 'userId-stopTimeStamp-index',
-      ExpressionAttributeValues: {
-        ':userId': userId,
-        ':isActive': false
-      }
-    }).promise();
-    return data || null;
+    const data = await WebPoll.findOne({
+      where: {
+        userId: userId,
+        isActive: false,
+      },
+      order: [["stopTimeStamp", "DESC"]],
+      limit: 1,
+    });
+    return data ? data.get({ plain: true }) : null;
   } catch (e) {
-    throw new BallotError({ message: e, id: 'GET_LAST_ACTIVE_POLL', statusCode: 400 });
+    throw new BallotError({
+      message: e,
+      id: "GET_LAST_ACTIVE_POLL",
+      statusCode: 400,
+    });
   }
 };
 
 exports.getStreamingPoll = async ({ userId, streamingDuration }) => {
   try {
-    const now = (new Date()).getTime();
+    const now = new Date().getTime();
     const before = now - streamingDuration;
-    const {
-      Items: [
-        data
-      ]
-    } = await ddb.query({
-      TableName: 'web-poll',
-      IndexName: 'userId-stopTimeStamp-index',
-      KeyConditionExpression: '#userId = :userId',
-      FilterExpression: `streamingStart BETWEEN :before AND :now`,
-      ExpressionAttributeValues: {
-        ':before': before,
-        ':now': now,
-        ':userId': userId
+    const data = await WebPoll.findOne({
+      where: {
+        userId: userId,
+        streamingStart: {
+          [Op.between]: [before, now],
+        },
       },
-      ExpressionAttributeNames: {
-        '#userId': 'userId'
-      }
-    }).promise();
-    return data || null;
+    });
+    return data ? data.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_STREAMING_POLL',
-      statusCode: 500
+      id: "GET_STREAMING_POLL",
+      statusCode: 500,
     });
   }
 };

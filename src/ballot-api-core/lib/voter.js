@@ -1,160 +1,128 @@
-const ddb = require('./ddb');
-const BallotError = require('./BallotError');
+const { Op } = require("sequelize");
+const AuthenticationUser = require("../../models/authentication_user");
+const BallotError = require("./BallotError");
 
 exports.getVoterByEmail = async (email) => {
   try {
-    const user = await ddb.query({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      IndexName: 'email',
-      KeyConditionExpression: 'email = :email',
-      ExpressionAttributeValues: {
-        ':email': email
-      },
-    }).promise();
-    return (user || {}).Items[0];
+    const user = await AuthenticationUser.findOne({
+      where: { email },
+    });
+    return user ? user.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_VOTER_BY_EMAIL',
-      statusCode: 400
+      id: "GET_VOTER_BY_EMAIL",
+      statusCode: 400,
     });
   }
 };
 
 exports.getVoterById = async (voterId) => {
   try {
-    const user = await ddb.get({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      Key: {
-        userId: voterId
-      }
-    }).promise();
-    return user.Item || {};
+    const user = await AuthenticationUser.findByPk(voterId);
+    return user ? user.get({ plain: true }) : {};
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_VOTER_BY_ID',
-      statusCode: 400
+      id: "GET_VOTER_BY_ID",
+      statusCode: 400,
     });
   }
 };
 
 exports.getVotersByIds = async (voterIds) => {
   try {
-    const {
-      Items: voters
-    } = await ddb.query({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      KeyConditionExpression: 'voterId IN :voterIds',
-      ExpressionAttributeValues: {
-        ':voterIds': voterIds
-      }
-    }).promise();
-    return voters || [];
+    const voters = await AuthenticationUser.findAll({
+      where: {
+        userId: {
+          [Op.in]: voterIds,
+        },
+      },
+    });
+    return voters.map((voter) => voter.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_VOTERS_BY_ID',
-      statusCode: 400
+      id: "GET_VOTERS_BY_ID",
+      statusCode: 400,
     });
   }
 };
 
 exports.saveLastLoginDate = async (userId) => {
   try {
-    const now = Date.now();
-    return await ddb.update({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      Key: {
-        userId
-      },
-      UpdateExpression: 'set lastLoginDate = :now',
-      ExpressionAttributeValues: {
-        ':now': now,
-      },
-      ReturnValues: 'UPDATED_NEW'
-    }).promise();
+    const now = new Date();
+    await AuthenticationUser.update(
+      { lastLoginDate: now },
+      { where: { userId } }
+    );
+    const updatedUser = await AuthenticationUser.findByPk(userId);
+    return updatedUser ? updatedUser.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'SAVE_LOGIN_DATE',
-      statusCode: 400
+      id: "SAVE_LOGIN_DATE",
+      statusCode: 400,
     });
   }
 };
 
 exports.updateOptIn = async (userId, value) => {
   try {
-    const now = Date.now();
-    return await ddb.update({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      Key: {
-        userId
-      },
-      UpdateExpression: 'set optIn = :value',
-      ExpressionAttributeValues: {
-        ':value': value,
-      },
-      ReturnValues: 'UPDATED_NEW'
-    }).promise();
+    await AuthenticationUser.update({ optIn: value }, { where: { userId } });
+    const updatedUser = await AuthenticationUser.findByPk(userId);
+    return updatedUser ? updatedUser.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'UPDATE_OPTIN',
-      statusCode: 400
+      id: "UPDATE_OPTIN",
+      statusCode: 400,
     });
   }
 };
 
 exports.createVoter = async (userInfo) => {
   try {
-    await ddb.put({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      Item: userInfo
-    }).promise();
+    await AuthenticationUser.create(userInfo);
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'CREATE_VOTER',
-      statusCode: 500
+      id: "CREATE_VOTER",
+      statusCode: 500,
     });
   }
 };
 
 exports.findVoterByExternalToken = async (token) => {
   try {
-    const user = await ddb.query({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      IndexName: 'external-token-index',
-      KeyConditionExpression: 'externalToken = :token',
-      ExpressionAttributeValues: {
-        ':token': token
-      },
-    }).promise();
-    return (user || {}).Items[0];
+    const user = await AuthenticationUser.findOne({
+      where: { externalToken: token },
+    });
+    return user ? user.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'FIND_USER_BY_EXTERNAL_TOKEN',
-      statusCode: 404
+      id: "FIND_USER_BY_EXTERNAL_TOKEN",
+      statusCode: 404,
     });
   }
 };
 
 exports.checkDuplicateNames = async (name) => {
   try {
-    const { Items: data } = await ddb.scan({
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      FilterExpression: 'begins_with(#name, :name)',
-      ExpressionAttributeNames: { '#name': 'name' },
-      ExpressionAttributeValues: { ':name' : name }
-    }).promise();
-    return data;
+    const users = await AuthenticationUser.findAll({
+      where: {
+        name: {
+          [Op.like]: `${name}%`,
+        },
+      },
+    });
+    return users.map((user) => user.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'CHECK_DUPLICATE_NAMES',
-      statusCode: 404
+      id: "CHECK_DUPLICATE_NAMES",
+      statusCode: 404,
     });
   }
 };
@@ -166,35 +134,26 @@ exports.checkDuplicateNames = async (name) => {
  */
 exports.getVotersByAccountName = async (accountName) => {
   try {
-    const params = {
-      TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-      IndexName: 'account-name-index',
-      KeyConditionExpression: 'accountName = :accountName',
-      ProjectionExpression: 'userId, #name, #email, picture, provider, lastLoginDate, birthday, extras, optIn',
-      ExpressionAttributeNames: {
-        '#name': 'name',
-        '#email': 'email'
-      },
-      ExpressionAttributeValues: {
-        ':accountName': accountName
-      }
-    };
-
-    const result = [];
-    do {
-      const {
-        Items,
-        LastEvaluatedKey
-      } = await ddb.query(params).promise();
-      result.push(...Items);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey);
-    return result;
+    const users = await AuthenticationUser.findAll({
+      where: { accountName },
+      attributes: [
+        "userId",
+        "name",
+        "email",
+        "picture",
+        "provider",
+        "lastLoginDate",
+        "birthday",
+        "extras",
+        "optIn",
+      ],
+    });
+    return users.map((user) => user.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_VOTERS_BY_ACCOUNTNAME',
-      statusCode: 500
+      id: "GET_VOTERS_BY_ACCOUNTNAME",
+      statusCode: 500,
     });
   }
 };

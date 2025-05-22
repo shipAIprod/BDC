@@ -1,45 +1,48 @@
-const ddb = require('./ddb');
-const BallotError = require('./BallotError');
-const tableName = 'db-cache';
+const BallotError = require("./BallotError");
+const DBCache = require("../../models/db-cache");
+const { Op } = require("sequelize");
 
-exports.addItem = async ({ cacheId, version = 0, data, ttl = process.env.DB_CACHE_TTL }) => {
+exports.addItem = async ({
+  cacheId,
+  version = 0,
+  data,
+  ttl = process.env.DB_CACHE_TTL,
+}) => {
   try {
-    await ddb.put({
-      TableName: tableName,
-      Item: {
-        cacheId,
-        cacheVersion: version,
-        data,
-        createdAt: Date.now(),
-        expires: Math.floor((Date.now() + (ttl * 1000)) / 1000)
-      }
-    }).promise();
+    await DBCache.create({
+      cacheId,
+      cacheVersion: version,
+      data,
+      createdAt: new Date(),
+      expires: new Date(Date.now() + ttl * 1000),
+    });
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'DB_CACHE_ADD',
-      statusCode: 400
+      id: "DB_CACHE_ADD",
+      statusCode: 400,
     });
   }
 };
 
 exports.getData = async ({ cacheId, version = 0 }) => {
   try {
-    const {
-      Item
-    } = await ddb.get({
-      TableName: tableName,
-      Key: {
+    const cache = await DBCache.findOne({
+      where: {
         cacheId,
-        cacheVersion: version
-      }
-    }).promise();
-    return (Item || {}).data;
-  } catch(e) {
+        cacheVersion: version,
+        expires: {
+          [Op.gt]: new Date(),
+        },
+      },
+      raw: true,
+    });
+    return cache ? cache.data : null;
+  } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'DB_CACHE_GET',
-      statusCode: 500
+      id: "DB_CACHE_GET",
+      statusCode: 500,
     });
   }
 };
