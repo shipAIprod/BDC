@@ -147,7 +147,7 @@ const updateChatUser = async (event, res) => {
   } = event;
 
   if (!user) {
-    return res.json(response.failure());
+    res.send(response.failure());
   }
 
   const {
@@ -188,7 +188,7 @@ const updateChatUser = async (event, res) => {
 
   await chatLib.setMetaData(user);
   await broadcastUserUpdate({ ...user, action: 'update' });
-  return res.json(response.success({ uuid: user.userId }));
+  res.send(response.success({ uuid: user.userId }));
 };
 
 const createChatUser = async (event, res) => {
@@ -222,7 +222,7 @@ const createChatUser = async (event, res) => {
     chatId
   });
   chatId && await broadcastUserUpdate({ action: 'create', chatId, name, email, avatar, bio, phone, facebookUrl, title, externalId, userId });
-  return res.json(response.success({ uuid: userId }));
+  res.send(response.success({ uuid: userId }));
 };
 
 const createChatReaction = async (event, res) => {
@@ -246,7 +246,7 @@ const createChatReaction = async (event, res) => {
     value
   });
 
-  return res.json(response.success({}));
+  res.send(response.success({}));
 };
 
 const removeChatReaction = async (event, res) => {
@@ -264,7 +264,7 @@ const removeChatReaction = async (event, res) => {
     actionTimeToken
   });
 
-  return res.json(response.success({}));
+  res.send(response.success({}));
 };
 
 const validateProtectedDomain = async (event) => {
@@ -324,7 +324,7 @@ exports.listChannels = middlewareLib.chain(
         })
       });
     }
-    return res.json(response.success(Cache.get(cacheKey)));
+    res.send(response.success(Cache.get(cacheKey)));
   }
 );
 
@@ -336,7 +336,7 @@ exports.getAllUsers = middlewareLib.chain(
         accountName: chatId
       }
     } = event;
-    return res.json(response.success(await chatLib.getAllUsers(chatId)));
+    res.send(response.success(await chatLib.getAllUsers(chatId)));
   }
 );
 
@@ -382,6 +382,6 @@ exports.getChatSettings = middlewareLib.chain(
         value: await chatSettingsLib.getAll(accountName)
       });
     }
-    return res.json(response.success(Cache.get(cacheKey)));
+    res.send(response.success(Cache.get(cacheKey)));
   }
 );

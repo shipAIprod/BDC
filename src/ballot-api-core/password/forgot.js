@@ -82,5 +82,5 @@ exports.handler = async (event, res) => {
     message: body,
   });
 
-  return res.json(response.success({}));
+  res.send(response.success({}));
 };

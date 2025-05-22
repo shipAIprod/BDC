@@ -116,7 +116,7 @@ exports.notifyUsersByChatIdWithinChannel = async (event, res) => {
 
     const userInformationToNotify = await getUserInformationToNotify(chatId);
     if (!userInformationToNotify) {
-      return res.json(response.success());
+      res.send(response.success());
     }
 
     const senderUser = await chatLib.getOneUser({ userId: senderId, chatId });
@@ -137,7 +137,7 @@ exports.notifyUsersByChatIdWithinChannel = async (event, res) => {
         .filter((user) => user.userId !== senderId));
 
       if (channelUsers.length === 0) {
-        return res.json(response.success());
+        res.send(response.success());
       }
 
       usersToNotify.push(...channelUsers);
@@ -151,9 +151,9 @@ exports.notifyUsersByChatIdWithinChannel = async (event, res) => {
       userInformationToNotify
     });
 
-    return res.json(response.success());
+    res.send(response.success());
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure({ status: 400 }));
+    res.send(response.failure({ status: 400 }));
   }
 };

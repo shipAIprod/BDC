@@ -48,9 +48,9 @@ module.exports.loginByEncryptedData = async (event, res) => {
     } = await cryptoLib.decrypt(query);
 
     const fullName = `${firstName} ${lastName}`;
-    return res.json(response.success(await loginOrSignUp({ email, group, fullName, accountName })));
+    res.send(response.success(await loginOrSignUp({ email, group, fullName, accountName })));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };

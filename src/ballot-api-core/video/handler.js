@@ -31,6 +31,6 @@ exports.getToken = middlewareLib.chain(
       });
     }
 
-    return res.json(response.success(videoLib.getToken(identity)));
+    res.send(response.success(videoLib.getToken(identity)));
   }
 );

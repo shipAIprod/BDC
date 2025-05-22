@@ -28,12 +28,12 @@ exports.votedPolls = async (event, res) => {
         }
       }
     } = event;
-    return res.json(createResponse(200, {
+    res.send(createResponse(200, {
       data: await voteLogsLib.getPollsByVoterId(voterId)
     }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(createResponse(400, {
+    res.send(createResponse(400, {
       error: e.code || 'Failed to get polls'
     }));
   }
@@ -220,10 +220,10 @@ exports.registerVote = async (event, res) => {
         text: poll.correctAnswerText
       };
     }
-    return res.json(createResponse(200, response));
+    res.send(createResponse(200, response));
   } catch (e) {
     await errorHandler(e);
-    return res.json(createResponse(400, {
+    res.send(createResponse(400, {
       error: e.message || 'Unable to record vote'
     }));
   }

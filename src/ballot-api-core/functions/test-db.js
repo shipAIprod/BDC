@@ -18,7 +18,7 @@ exports.handler = async (event, res) => {
     }).promise();
 
     if (!userResult.Items || !userResult.Items.length) {
-      return res.json(response.failure({ message: 'Test user not found' }));
+      res.send(response.failure({ message: 'Test user not found' }));
     }
 
     const testUser = userResult.Items[0];
@@ -59,7 +59,7 @@ exports.handler = async (event, res) => {
       });
     });
 
-    return res.json(response.success({
+    res.send(response.success({
       message: 'Test completed successfully',
       data: {
         userId: testUser.userId,
@@ -70,6 +70,6 @@ exports.handler = async (event, res) => {
     }));
   } catch (err) {
     console.error('Test failed:', err);
-    return res.json(response.failure(err));
+    res.send(response.failure(err));
   }
 };

@@ -33,7 +33,7 @@ module.exports.handler = async (event, res) => {
         });
 
         voterLib.saveLastLoginDate(existingUser.userId);
-        return res.json(response.success({
+        res.send(response.success({
           authorization_token: token,
           id: existingUser.userId
         }));
@@ -53,10 +53,10 @@ module.exports.handler = async (event, res) => {
     userInfo.provider = 'email';
 
     await voterLib.createVoter(userInfo);
-    return res.json(response.success(await login(userInfo.email, password, userInfo.accountName)));
+    res.send(response.success(await login(userInfo.email, password, userInfo.accountName)));
   }
   catch (e) {
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -99,7 +99,7 @@ const createUser = async (event, res) => {
     };
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 

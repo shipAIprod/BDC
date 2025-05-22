@@ -76,7 +76,7 @@ const getFeedbacksVotedByUser = (voterId) =>
 exports.voteForFeedback = async function (event, res) {
   try {
     if (!event.body) {
-      return res.json(response.success({}));
+      res.send(response.success({}));
     }
     const {
       voterId,
@@ -135,10 +135,10 @@ exports.voteForFeedback = async function (event, res) {
         ...returnData
       }]
     }});
-    return res.json(response.success(returnData));
+    res.send(response.success(returnData));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -153,10 +153,10 @@ exports.feedbackListVotedByUser = async (event, res) => {
       });
     }
     const list = await getFeedbacksVotedByUser(voterId);
-    return res.json(response.success(list));
+    res.send(response.success(list));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -227,10 +227,10 @@ exports.getList = async (event, res) => {
         }
       }));
     }
-    return res.json(response.success(feedbacks));
+    res.send(response.success(feedbacks));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -379,7 +379,7 @@ exports.getFeedbackCount = async (event, res) => {
       userId,
       feedbackModerationEnabled: moderationEnabled
     } = user;
-    return res.json(response.success(await getCount({
+    res.send(response.success(await getCount({
       userId,
       pollId,
       moderationEnabled,
@@ -390,7 +390,7 @@ exports.getFeedbackCount = async (event, res) => {
     })));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -447,10 +447,10 @@ exports.replyToQuestion = async (event, res) => {
       type: ['Feedback'],
     }, null);
     await feedbackLib.markHasReply(feedbackId);
-    return res.json(response.success());
+    res.send(response.success());
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -467,10 +467,10 @@ exports.getRepliesForFeedback = async (event, res) => {
         statusCode: 400
       });
     }
-    return res.json(response.success(await feedbackLib.getRepliesForFeedback(feedbackId)));
+    res.send(response.success(await feedbackLib.getRepliesForFeedback(feedbackId)));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -501,10 +501,10 @@ exports.getVoterQuestionsWithReplies = async (event, res) => {
         question.children = await feedbackLib.getRepliesForFeedback(question.feedbackId);
       }
     }));
-    return res.json(response.success(questions));
+    res.send(response.success(questions));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -531,9 +531,9 @@ exports.getVoterQuestionCount = async (event, res) => {
         statusCode: 404
       });
     }
-    return res.json(response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })));
+    res.send(response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };

@@ -40,10 +40,10 @@ module.exports.handler = async (event, res) => {
       ? !!participants.find(p => p.email.toLowerCase() === user.email.toLowerCase())
       : true;
     
-    return res.json(response.success({ voteAllowed }));
+    res.send(response.success({ voteAllowed }));
   } catch (err) {
     console.error(`Failed to get whitelist by pollId`, err);
 
-    return res.json(response.failure(err));
+    res.send(response.failure(err));
   }
 };
