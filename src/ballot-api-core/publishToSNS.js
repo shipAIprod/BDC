@@ -1,6 +1,9 @@
 const aws = require('aws-sdk');
 const sns = new aws.SNS();
-const docClient = require('./lib/ddb');
+const User = require('../models/user');
+const WebPoll = require('../models/web_poll');
+const PollVoter = require('../models/poll_voter');
+const { Op } = require('sequelize');
 
 let lambdaCallback;
 let numPublishes;
@@ -14,7 +17,7 @@ function publishToSNS(data, poll, cb) {
   numPublishes = data.type.length;
 
   console.log('publishToSNS', 1);
-  data.type.forEach(function(responseType) {
+  data.type.forEach(function (responseType) {
     let message = JSON.parse(JSON.stringify(data));
     message.type = responseType;
     console.log('publishToSNS', 1);
@@ -25,7 +28,7 @@ function publishToSNS(data, poll, cb) {
       return pushToSNS(message, responseType);
     }
     console.log('publishToSNS', 3);
-    getUserInfo(message, function(userInfo) {
+    getUserInfo(message, function (userInfo) {
       console.log('getUserInfo response', userInfo);
       if (!userInfo) return cb(null);
       message.userInfo = userInfo;
@@ -38,8 +41,8 @@ function publishToSNS(data, poll, cb) {
         console.log('checkResponseCount', err);
         if (err) {
           return cb({
-            'message': 'Response Limit reached. Not publishing to SNS',
-            'type': 'responseLimit'
+            message: 'Response Limit reached. Not publishing to SNS',
+            type: 'responseLimit',
           });
         }
         pushToSNS(message, responseType);
@@ -51,19 +54,22 @@ function publishToSNS(data, poll, cb) {
 function pushToSNS(message, responseType) {
   console.log('pushToSNS', message);
 
-  sns.publish({
-    Message: JSON.stringify(message),
-    TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${responseType}`,
-  }, (error, data) => {
-    if (error) {
-      console.error(error);
-      return lambdaCallback({
-        message: 'Failed to publish @ publishToSNS'
-      });
-    }
-    console.log('SNS push sent', message);
-    donePublishing();
-  });
+  sns.publish(
+    {
+      Message: JSON.stringify(message),
+      TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${responseType}`,
+    },
+    (error, data) => {
+      if (error) {
+        console.error(error);
+        return lambdaCallback({
+          message: 'Failed to publish @ publishToSNS',
+        });
+      }
+      console.log('SNS push sent', message);
+      donePublishing();
+    },
+  );
 }
 
 function donePublishing() {
@@ -97,16 +103,12 @@ const getMonthlyLimit = (planLimit) => {
  */
 const getMonthlyResponseCount = async (userId, planActivatingDate) => {
   try {
-    // TODO: verify if this is the only table we have to fetch polls from
-    // 1. First get all polls created by this user
-    const { Items: userPolls } = await docClient.query({
-      TableName: 'web-poll',
-      IndexName: 'userId-stopTimeStamp-index',
-      KeyConditionExpression: 'userId = :userId',
-      ExpressionAttributeValues: {
-        ':userId': +userId
-      }
-    }).promise();
+    // Get all polls created by this user
+    const userPolls = await WebPoll.findAll({
+      where: {
+        userId: +userId,
+      },
+    });
 
     if (!userPolls || userPolls.length === 0) {
       console.log('No polls found for user');
@@ -115,65 +117,62 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
 
     console.log('planActivatingDate:', planActivatingDate);
 
-
     // Calculate current billing period
     const planStartDate = new Date(planActivatingDate);
     const today = new Date();
 
     // Calculate how many months have passed since plan start
-    const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
-      + (today.getMonth() - planStartDate.getMonth());
+    const monthsDiff =
+      (today.getFullYear() - planStartDate.getFullYear()) * 12 +
+      (today.getMonth() - planStartDate.getMonth());
 
     // Set period dates using UTC to match database timestamps
-    const currentPeriodStart = new Date(Date.UTC(
-      planStartDate.getUTCFullYear(),
-      planStartDate.getUTCMonth() + monthsDiff,
-      planStartDate.getUTCDate(),
-      0, 0, 0, 0
-    ));
+    const currentPeriodStart = new Date(
+      Date.UTC(
+        planStartDate.getUTCFullYear(),
+        planStartDate.getUTCMonth() + monthsDiff,
+        planStartDate.getUTCDate(),
+        0,
+        0,
+        0,
+        0,
+      ),
+    );
 
     // If we haven't reached the start day this month, use previous period
     if (today.getUTCDate() < planStartDate.getUTCDate()) {
       currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
     }
 
-    const currentPeriodEnd = new Date(Date.UTC(
-      currentPeriodStart.getUTCFullYear(),
-      currentPeriodStart.getUTCMonth() + 1,
-      currentPeriodStart.getUTCDate(),
-      23, 59, 59, 999
-    ));
-
-    const pollIds = userPolls.map((p) => p.pollId);
-    const queries = pollIds.map((pollId) =>
-      docClient.query({
-        TableName: 'poll-voters',
-        IndexName: 'pollId-index',
-        KeyConditionExpression: 'pollId = :pollId',
-        ExpressionAttributeValues: {
-          ':pollId': pollId,
-        },
-      }).promise()
+    const currentPeriodEnd = new Date(
+      Date.UTC(
+        currentPeriodStart.getUTCFullYear(),
+        currentPeriodStart.getUTCMonth() + 1,
+        currentPeriodStart.getUTCDate(),
+        23,
+        59,
+        59,
+        999,
+      ),
     );
 
-    const results = await Promise.all(queries);
-    const allItems = results.flatMap((result) => result.Items);
+    const pollIds = userPolls.map((p) => p.pollId);
 
-    console.log('allItems', allItems);
-
-    // 2. Count votes for all user's polls in current period
-    // TODO: Filter in memory by now. Need to filter in ddb but not working
-    const filteredItems = allItems.filter((item) => {
-      const voteDate = new Date(item.dateTime);
-      return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
+    // Get all votes for these polls in the current period
+    const votes = await PollVoter.findAll({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+        dateTime: {
+          [Op.between]: [currentPeriodStart, currentPeriodEnd],
+        },
+      },
     });
 
-    console.log('filteredItems', filteredItems);
+    console.log('votes', votes);
 
-    let totalCount = 0;
-    totalCount += filteredItems.length;
-
-    return totalCount;
+    return votes.length;
   } catch (e) {
     console.error('Error getting monthly count:', e);
     throw e;
@@ -182,8 +181,12 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
 
 async function checkResponseCount({ userInfo }, callback) {
   console.log('Checking response count for user:', userInfo.userId);
-  const monthlyLimit = userInfo.planLengthName === 'year' ? getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
-  const monthlyResponseCount = await getMonthlyResponseCount(userInfo.userId, userInfo.planActivatingDate);
+  const monthlyLimit =
+    userInfo.planLengthName === 'year' ? getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
+  const monthlyResponseCount = await getMonthlyResponseCount(
+    userInfo.userId,
+    userInfo.planActivatingDate,
+  );
   console.log('monthlyLimit', monthlyLimit);
   console.log('monthlyResponseCount', monthlyResponseCount);
   var atLimit = false;
@@ -195,7 +198,7 @@ async function checkResponseCount({ userInfo }, callback) {
   checkResponsePercent({
     ...userInfo,
     responseCount: monthlyResponseCount,
-    planLimit: monthlyLimit
+    planLimit: monthlyLimit,
   });
 }
 
@@ -203,7 +206,7 @@ function checkResponsePercent({ responseCount, planLimit, email, userId, notific
   let data = {
     emailTo: email,
     type: ['sendEmail'],
-    userId: userId
+    userId: userId,
   };
 
   if (notification) {
@@ -219,7 +222,7 @@ function checkResponsePercent({ responseCount, planLimit, email, userId, notific
   }
 
   if (!data.emailType) return;
-  publishToSNS(data, null, function(err) {
+  publishToSNS(data, null, function (err) {
     if (err) {
       console.log(err);
       return;
@@ -241,38 +244,38 @@ function getUserInfo(data, callback) {
 
 function getUserInfoByUserId(userId, cb) {
   console.log('getUserInfoByUserId', userId);
-  docClient.get({
-    TableName: 'user-info',
-    Key: {
-      userId: +userId
-    }
-  }, (err, data) => {
-    console.log('getUserInfoByUserId response', err, data);
-    if (err || !data || !data.Item) {
+  User.findByPk(+userId)
+    .then((user) => {
+      if (!user) {
+        cb(null);
+      } else {
+        cb(user.get({ plain: true }));
+      }
+    })
+    .catch((err) => {
+      console.error('Error in getUserInfoByUserId:', err);
       cb(null);
-    } else {
-      cb(data.Item);
-    }
-  });
+    });
 }
 
 const getUserInfoByPhoneNumber = (phoneNumber, cb) => {
-  console.log('getUserInfoByPhoneNumber', phoneNumber, docClient);
-  docClient.query({
-    TableName: 'user-info',
-    KeyConditionExpression: 'phoneNumber = :phoneNumber',
-    IndexName: 'user-phone-number',
-    ExpressionAttributeValues: {
-      ':phoneNumber': +phoneNumber
-    }
-  }, function(err, data) {
-    console.log('getUserInfoByPhoneNumber response', err, data);
-    if (err || !data || !data.Items || !data.Items.length) {
+  console.log('getUserInfoByPhoneNumber', phoneNumber);
+  User.findOne({
+    where: {
+      phoneNumber: +phoneNumber,
+    },
+  })
+    .then((user) => {
+      if (!user) {
+        cb(null);
+      } else {
+        cb(user.get({ plain: true }));
+      }
+    })
+    .catch((err) => {
+      console.error('Error in getUserInfoByPhoneNumber:', err);
       cb(null);
-    } else {
-      cb(data.Items[0]);
-    }
-  });
+    });
 };
 
 module.exports = Object.assign(publishToSNS, { checkResponseCount });

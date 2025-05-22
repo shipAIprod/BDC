@@ -1,4 +1,4 @@
-const docClient = require('../lib/ddb');
+const User = require('../../models/user');
 const response = require('../lib/response');
 const publishToSNS = require('../publishToSNS');
 const { checkResponseCount } = require('../publishToSNS');
@@ -8,38 +8,33 @@ exports.handler = async (event, res) => {
     console.log('Testing monthly count implementation...');
 
     // Find specific user by email
-    const userResult = await docClient.query({
-      TableName: 'user-info',
-      IndexName: 'email',
-      KeyConditionExpression: 'email = :email',
-      ExpressionAttributeValues: {
-        ':email': 'julian.test.billing.6@gmail.com'
-      }
-    }).promise();
+    const testUser = await User.findOne({
+      where: {
+        email: 'julian.test.billing.6@gmail.com',
+      },
+    });
 
-    if (!userResult.Items || !userResult.Items.length) {
+    if (!testUser) {
       return res.json(response.failure({ message: 'Test user not found' }));
     }
 
-    const testUser = userResult.Items[0];
-
-    console.log('testUser', testUser);
+    console.log('testUser', testUser.get({ plain: true }));
 
     // Test checkResponseCount
     const mockUserInfo = {
       userInfo: {
-        userId: testUser.userId,
+        userId: testUser.id,
         email: testUser.email,
         planLimit: testUser.planLimit || 100, // Default value if not set
         notification: testUser.notification || {},
         planActivatingDate: testUser.planActivatingDate || new Date().toISOString(),
-        planLengthName: testUser.planLengthName || 'monthly'
-      }
+        planLengthName: testUser.planLengthName || 'monthly',
+      },
     };
     const checkResponseCountResult = await new Promise((resolve) => {
       checkResponseCount(mockUserInfo, (atLimit) => {
         resolve({
-          atLimit
+          atLimit,
         });
       });
     });
@@ -49,25 +44,27 @@ exports.handler = async (event, res) => {
     const publishToSNSResult = await new Promise((resolve) => {
       const testMessage = {
         type: ['Vote'], // This is required by publishToSNS
-        ...mockUserInfo.userInfo // Spread the user info directly
+        ...mockUserInfo.userInfo, // Spread the user info directly
       };
 
       publishToSNS(testMessage, null, (err) => {
         resolve({
-          err
+          err,
         });
       });
     });
 
-    return res.json(response.success({
-      message: 'Test completed successfully',
-      data: {
-        userId: testUser.userId,
-        email: testUser.email,
-        responseLimit: checkResponseCountResult,
-        publishResult: publishToSNSResult
-      }
-    }));
+    return res.json(
+      response.success({
+        message: 'Test completed successfully',
+        data: {
+          userId: testUser.id,
+          email: testUser.email,
+          responseLimit: checkResponseCountResult,
+          publishResult: publishToSNSResult,
+        },
+      }),
+    );
   } catch (err) {
     console.error('Test failed:', err);
     return res.json(response.failure(err));

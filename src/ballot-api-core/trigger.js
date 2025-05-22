@@ -1,10 +1,10 @@
 const AWS = require('aws-sdk');
-
-const docClient = require('./lib/ddb');
+const ActivePollId = require('../models/active_poll_id');
 const period = 20; // the period of calling the next update in seconds;
 let scanCount = 0;
 
-let finalCLB, lastTime = false;
+let finalCLB,
+  lastTime = false;
 
 module.exports.handler = (event, context, callback) => {
   finalCLB = callback;
@@ -20,23 +20,25 @@ let callScanPeriodically = () => {
   scanForPolls();
 };
 
-let scanForPolls = (ExclusiveStartKey) => {
-  let params = {
-    TableName: 'active-poll-ids',
-  };
-  if (ExclusiveStartKey) {
-    params.ExclusiveStartKey = ExclusiveStartKey;
-  }
-  docClient.scan(params, function(err, data) {
-    if (err) {
-      scanForPolls(ExclusiveStartKey);
-      console.log('err', err);
-      return;
-    } else if (data.LastEvaluatedKey) {
-      scanForPolls(data.LastEvaluatedKey);
+let scanForPolls = async (offset = 0) => {
+  try {
+    const limit = 100;
+    const items = await ActivePollId.findAll({
+      limit,
+      offset,
+      raw: true,
+    });
+
+    if (items.length === limit) {
+      // If we got a full batch, there might be more
+      await scanForPolls(offset + limit);
     }
-    callForMedias(data.Items);
-  });
+
+    callForMedias(items);
+  } catch (err) {
+    console.log('err', err);
+    scanForPolls(offset);
+  }
 };
 
 let callForMedias = (items) => {
@@ -46,7 +48,7 @@ let callForMedias = (items) => {
       item = items[index];
       console.log(item.FB);
       if (item.FB) {
-        publishToSNS(JSON.stringify({pollId: item.pollId, type: 'FBPullerTrigger'}), function() {
+        publishToSNS(JSON.stringify({ pollId: item.pollId, type: 'FBPullerTrigger' }), function () {
           console.log('fb sns push sent');
         });
       }
@@ -75,6 +77,6 @@ function publishToSNS(data, clb) {
       console.log('push sent');
       console.log(data);
     }
-    typeof(clb) === 'function' && clb();
+    typeof clb === 'function' && clb();
   });
 }

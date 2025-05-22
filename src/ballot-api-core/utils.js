@@ -1,71 +1,58 @@
 const { promisify } = require('util');
-const docClient = require('./lib/ddb');
+const WebPoll = require('../models/web_poll');
+const Poll = require('../models/poll');
+const AuthenticationUser = require('../models/authentication_user');
 const publishToSNS = require('./publishToSNS');
 
 const getWebPollByPollId = async (pollId) => {
   try {
-    const {
-      Item: data
-    } = await docClient.get({
-      TableName: 'web-poll',
-      Key: {
-        pollId
-      }
-    }).promise();
-    return data || null;
+    const data = await WebPoll.findOne({
+      where: { pollId },
+    });
+    return data ? data.get({ plain: true }) : null;
   } catch (e) {
     return null;
   }
 };
 
 async function getPollByPollId(pollId) {
-  const pollData = await docClient.get({
-    TableName: 'poll',
-    Key: { pollId }
-  }).promise();
-  return pollData && pollData.Item ? pollData.Item : null;
+  const pollData = await Poll.findByPk(pollId);
+  return pollData ? pollData.get({ plain: true }) : null;
 }
 
 function compare(a, b) {
-  if (a.points === b.points && a.avgReactionTimeDelta < b.avgReactionTimeDelta)
-    return -1;
-  if (a.points < b.points || (a.points === b.points && a.avgReactionTimeDelta > b.avgReactionTimeDelta))
+  if (a.points === b.points && a.avgReactionTimeDelta < b.avgReactionTimeDelta) return -1;
+  if (
+    a.points < b.points ||
+    (a.points === b.points && a.avgReactionTimeDelta > b.avgReactionTimeDelta)
+  )
     return 1;
   return 0;
 }
 
 async function findUserByEmail(email) {
-  const data = await docClient.query({
-    TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-    IndexName: 'email',
-    KeyConditionExpression: 'email = :email',
-    ExpressionAttributeValues: {
-      ':email': email
-    },
-  }).promise();
-  if (!data || !data.Items || !data.Items.length) {
-      console.log('Unknown user', data);
-      return null;
+  const data = await AuthenticationUser.findOne({
+    where: { email },
+  });
+  if (!data) {
+    console.log('Unknown user', data);
+    return null;
   }
-  return data.Items[0];
+  return data.get({ plain: true });
 }
 
 async function findUserByEmailAndAccount(email, accountName) {
-  const data = await docClient.query({
-    TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
-    IndexName: 'email',
-    KeyConditionExpression: 'email = :email',
-    FilterExpression: 'accountName = :accountName',
-    ExpressionAttributeValues: {
-      ':email': email,
-      ':accountName': accountName
+  const data = await AuthenticationUser.findOne({
+    where: {
+      email,
+      accountName,
     },
-  }).promise();
-  if (!data || !data.Items || !data.Items.length) {
-      console.log('Unknown user', data);
-      return null;
+  });
+  if (!data) {
+    console.log('Unknown user', data);
+    return null;
   }
-  return data.Items[0];
+  return data.get({ plain: true });
 }
 
 function daysFromNow(days) {
@@ -83,5 +70,5 @@ module.exports = {
   findUserByEmail,
   daysFromNow,
   publishToSNSPromise,
-  findUserByEmailAndAccount
+  findUserByEmailAndAccount,
 };

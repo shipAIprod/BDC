@@ -1,5 +1,6 @@
 const BallotError = require('./BallotError');
 const PollGroup = require('../../models/poll_group');
+const Poll = require('../../models/poll');
 
 /**
  * @typedef {Object} PollGroup
@@ -23,8 +24,26 @@ const PollGroup = require('../../models/poll_group');
  */
 exports.getPollGroupById = async (pollGroupId) => {
   try {
-    const pollGroup = await PollGroup.findByPk(pollGroupId);
-    return pollGroup ? pollGroup.get({ plain: true }) : null;
+    const pollGroup = await PollGroup.findByPk(pollGroupId, {
+      include: [
+        {
+          model: Poll,
+          attributes: ['pollId'],
+        },
+      ],
+    });
+
+    if (!pollGroup) {
+      return null;
+    }
+
+    const plainPollGroup = pollGroup.get({ plain: true });
+    // Extract pollIds from the related polls
+    plainPollGroup.pollIds = plainPollGroup.polls.map((poll) => poll.pollId);
+    // Remove the polls array since we only need the IDs
+    delete plainPollGroup.polls;
+
+    return plainPollGroup;
   } catch (e) {
     throw new BallotError({
       message: e,
