@@ -73,10 +73,10 @@ const getFeedbacksVotedByUser = (voterId) =>
     },
   }).promise();
 
-exports.voteForFeedback = async function (event) {
+exports.voteForFeedback = async function (event, res) {
   try {
     if (!event.body) {
-      return response.success({});
+      return res.json(response.success({}));
     }
     const {
       voterId,
@@ -135,14 +135,14 @@ exports.voteForFeedback = async function (event) {
         ...returnData
       }]
     }});
-    return response.success(returnData);
+    return res.json(response.success(returnData));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
-exports.feedbackListVotedByUser = async (event) => {
+exports.feedbackListVotedByUser = async (event, res) => {
   try {
     const { voterId } = event.pathParameters;
     if (!voterId) {
@@ -153,14 +153,14 @@ exports.feedbackListVotedByUser = async (event) => {
       });
     }
     const list = await getFeedbacksVotedByUser(voterId);
-    return response.success(list);
+    return res.json(response.success(list));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
-exports.getList = async (event) => {
+exports.getList = async (event, res) => {
   try {
     console.log('event', event);
     const authData = (event.requestContext || {}).authorizer || {};
@@ -198,7 +198,7 @@ exports.getList = async (event) => {
       stateExpression.sortBy = sortBy;
     }
 
-    if(!userId && accountName) {
+    if (!userId && accountName) {
       const user = await userLib.getByAccountName(accountName);
       userId = +user.userId;
     }
@@ -227,14 +227,22 @@ exports.getList = async (event) => {
         }
       }));
     }
-    return response.success(feedbacks);
+    return res.json(response.success(feedbacks));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
-const getCountQueryParams = ({ userId, pollId, type, checkProfanity, checkArchived, hasVote, moderationEnabled, LastEvaluatedKey }) => {
+const getCountQueryParams = ({ 
+  userId, 
+  pollId, 
+  type, 
+  checkProfanity, 
+  checkArchived, 
+  hasVote, 
+  moderationEnabled, 
+  LastEvaluatedKey }) => {
   const params = {
     TableName: 'feedback',
     IndexName: 'userId-receivedTimeStamp-index',
@@ -345,7 +353,7 @@ const getCount = async ({ userId, pollId, type, checkProfanity, checkArchived, h
   }
 };
 
-exports.getFeedbackCount = async (event) => {
+exports.getFeedbackCount = async (event, res) => {
   try {
     const {
       pathParameters: {
@@ -371,7 +379,7 @@ exports.getFeedbackCount = async (event) => {
       userId,
       feedbackModerationEnabled: moderationEnabled
     } = user;
-    return response.success(await getCount({
+    return res.json(response.success(await getCount({
       userId,
       pollId,
       moderationEnabled,
@@ -379,10 +387,10 @@ exports.getFeedbackCount = async (event) => {
       checkProfanity: checkProfanity || true,
       checkArchived: checkArchived || true,
       hasVote: hasVote === 'true' || false
-    }));
+    })));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
@@ -402,7 +410,7 @@ const allowedToReply = async (feedbackId, accountId) => {
   }
 };
 
-exports.replyToQuestion = async (event) => {
+exports.replyToQuestion = async (event, res) => {
   try {
     const {
       message,
@@ -439,14 +447,14 @@ exports.replyToQuestion = async (event) => {
       type: ['Feedback'],
     }, null);
     await feedbackLib.markHasReply(feedbackId);
-    return response.success();
+    return res.json(response.success());
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
-exports.getRepliesForFeedback = async (event) => {
+exports.getRepliesForFeedback = async (event, res) => {
   try {
     const {
       feedbackId
@@ -459,14 +467,14 @@ exports.getRepliesForFeedback = async (event) => {
         statusCode: 400
       });
     }
-    return response.success(await feedbackLib.getRepliesForFeedback(feedbackId));
+    return res.json(response.success(await feedbackLib.getRepliesForFeedback(feedbackId)));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
-exports.getVoterQuestionsWithReplies = async (event) => {
+exports.getVoterQuestionsWithReplies = async (event, res) => {
   try {
     const {
       pathParameters: {
@@ -493,13 +501,14 @@ exports.getVoterQuestionsWithReplies = async (event) => {
         question.children = await feedbackLib.getRepliesForFeedback(question.feedbackId);
       }
     }));
-    return response.success(questions);
+    return res.json(response.success(questions));
   } catch (e) {
-    return await errorHandler(e);
+    await errorHandler(e);
+    return res.json(response.failure(e));
   }
 };
 
-exports.getVoterQuestionCount = async (event) => {
+exports.getVoterQuestionCount = async (event, res) => {
   try {
     const {
       pathParameters: {
@@ -522,9 +531,9 @@ exports.getVoterQuestionCount = async (event) => {
         statusCode: 404
       });
     }
-    return response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId }));
+    return res.json(response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };

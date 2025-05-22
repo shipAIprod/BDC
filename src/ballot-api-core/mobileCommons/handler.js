@@ -2,7 +2,7 @@ const Utils = require('../utils');
 const docClient = require('../lib/ddb');
 const publishToSNS = require('../publishToSNS');
 const responseAction = require('../responseAction');
-
+const response = require('../lib/response');
 
 const getPollsByKeyword = async (keyword) => {
   try {
@@ -49,16 +49,18 @@ const getKeywordData = async (keyword) => {
   }
 };
 
-exports.receiveShortCodeSMS  = (event, context) =>
+exports.receiveShortCodeSMS = (event, context, res) =>
   new Promise(async (resolve, reject) => {
     // @todo validate request (need to find headers sent from mobile commons
     let keyword, from;
     try {
       ({ keyword, from } = event.body);
       if (typeof from !== 'string' || typeof keyword !== 'string') {
-        reject('Missing parameters');
+        res.json(response.failure({ status: 400, message: 'Missing parameters' }));
+        return reject('Missing parameters');
       }
     } catch (error) {
+      res.json(response.failure({ status: 400, message: 'Missing parameters' }));
       return reject('Missing parameters');
     }
     try {
@@ -69,18 +71,27 @@ exports.receiveShortCodeSMS  = (event, context) =>
         let voteData = responseAction.getForTextInput(poll, { To: null, From: from, Body: optionText });
         voteData.userId = userId;
         publishToSNS(voteData, poll, function (err) {
-          if (err) return reject(`Could not collect the vote ${keyword}`);
-          resolve({
+          if (err) {
+            res.json(response.failure({ status: 400, message: `Could not collect the vote ${keyword}` }));
+            return reject(`Could not collect the vote ${keyword}`);
+          }
+          const responseData = {
             phoneNumber: poll.phoneNumber,
             question: poll.question,
             options: poll.options.map(option => option.text),
             votedOption: optionText
-          });
+          };
+          res.json(response.success(responseData));
+          resolve(responseData);
         });
       } else {
-        reject(`Could not find a poll associated with this keyword ${keyword}`);
+        const errorMsg = `Could not find a poll associated with this keyword ${keyword}`;
+        res.json(response.failure({ status: 400, message: errorMsg }));
+        reject(errorMsg);
       }
     } catch (error) {
-      return reject(`Could not find a poll associated with this keyword ${keyword}`);
+      const errorMsg = `Could not find a poll associated with this keyword ${keyword}`;
+      res.json(response.failure({ status: 400, message: errorMsg }));
+      return reject(errorMsg);
     }
   });

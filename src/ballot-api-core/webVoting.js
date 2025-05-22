@@ -69,7 +69,7 @@ const isVoteAllowed = async ({ pollId, voterId, userId = null }) => {
 
 exports.isVoteAllowed = isVoteAllowed;
 
-exports.voteAllowed = async (event) => {
+exports.voteAllowed = async (event, res) => {
   console.log('Received event', event);
   const { pollId, voterId, accountName } = event.body;
   const user = accountName
@@ -77,10 +77,10 @@ exports.voteAllowed = async (event) => {
     : null;
 
   const canVote = await isVoteAllowed({ pollId, voterId, userId: (user || {}).userId });
-  return { canVote };
+  return res.json(response.success({ canVote }));
 };
 
-exports.receiveWebVote = async (event) => {
+exports.receiveWebVote = async (event, res) => {
   console.log('-----receiveWebVote-----: ' + JSON.stringify(event.body));
   const {
     body: {
@@ -97,7 +97,7 @@ exports.receiveWebVote = async (event) => {
 
   const pollId = _pollId && Number(_pollId);
   if (service === 'ping') {
-    return response.success();
+    return res.json(response.success());
   }
   try {
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
@@ -145,10 +145,10 @@ exports.receiveWebVote = async (event) => {
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
     await Utils.publishToSNSPromise(voteRequest, poll);
-    return response.success();
+    return res.json(response.success({ message: 'Vote received successfully' }));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
@@ -190,7 +190,7 @@ function checkPollOption(pollId, optionId, cb) {
   });
 }
 
-exports.receiveWebVoteCustomerUrl = function (event, context, callback) {
+exports.receiveWebVoteCustomerUrl = function (event, context, callback, res) {
   outputType = event.query.output ? event.query.output : outputType;
   const token = event.query.token;
   const email = event.query.email ;
@@ -199,21 +199,33 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback) {
 
   if (!token) {
     callback(null, constructResponse(320, 'Token is required!'));
-    return;
+    return res.json(response.failure({
+      status: 400,
+      message: 'Token is required!'
+    }));
   }
   if (!email) {
     callback(null, constructResponse(321, 'E_mail is required!'));
-    return;
+    return res.json(response.failure({
+      status: 400,
+      message: 'E_mail is required!'
+    }));
   }
 
   if (!optionId) {
     callback(null, constructResponse(402, 'Vote value is required!'));
-    return;
+    return res.json(response.failure({
+      status: 400,
+      message: 'Vote value is required!'
+    }));
   }
   checkTokenAuthentication(token, email, (data) => {
     if (!data) {
       callback(null, constructResponse(325, 'No user matched!'));
-      return;
+      return res.json(response.failure({
+        status: 400,
+        message: 'No user matched!'
+      }));
     }
     let voteRequest = {
       optionId,
@@ -225,7 +237,11 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback) {
     if (pollId) {
       checkPollOwner(data.userId, pollId, (err) => {
         if (err) {
-          return callback(null, constructResponse(400, 'Not authorized to access this poll!'));
+          callback(null, constructResponse(400, 'Not authorized to access this poll!'));
+          return res.json(response.failure({
+            status: 400,
+            message: 'Not authorized to access this poll!'
+          }));
         }
         doPublishing(pollId);
       });
@@ -234,7 +250,10 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback) {
       getActivePollByUserId(data.userId, (data) => {
         if (!data) {
           callback(null, constructResponse(401, 'There is no active poll for this account!'));
-          return;
+          return res.json(response.failure({
+            status: 401,
+            message: 'There is no active poll for this account!'
+          }));
         }
         doPublishing(data.pollId);
       });
@@ -243,15 +262,26 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback) {
     function doPublishing(pollId) {
       checkPollOption(pollId, optionId, (err) => {
         if (err) {
-          return callback(null, constructResponse(403, 'Invalid vote value!'));
+          callback(null, constructResponse(403, 'Invalid vote value!'));
+          return res.json(response.failure({
+            status: 403,
+            message: 'Invalid vote value!'
+          }));
         }
         voteRequest.pollId = pollId;
         publishToSNS(voteRequest, null, function(err) {
           if (err) {
             callback(null, constructResponse(200, 'Voter has hit limit'));
-            return;
+            return res.json(response.success({
+              status: 400,
+              message: 'Voter has hit limit'
+            }));
           }
           callback(null, constructResponse(200, 'Vote has been submitted successfully'));
+          return res.json(response.success({
+            status: 200,
+            message: 'Vote has been submitted successfully'
+          }));
         });
       });
     }

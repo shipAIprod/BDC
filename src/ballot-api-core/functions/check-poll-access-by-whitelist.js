@@ -4,7 +4,7 @@ const response = require('../lib/response');
 const pollLib = require('../lib/poll');
 const pollGroupLib = require('../lib/pollGroup');
 
-module.exports.handler = async (event) => {
+module.exports.handler = async (event, res) => {
   try {
     const {
       requestContext: {
@@ -40,10 +40,10 @@ module.exports.handler = async (event) => {
       ? !!participants.find(p => p.email.toLowerCase() === user.email.toLowerCase())
       : true;
     
-    return response.success({ voteAllowed });
+    return res.json(response.success({ voteAllowed }));
   } catch (err) {
     console.error(`Failed to get whitelist by pollId`, err);
 
-    return response.success({ voteAllowed: true });
+    return res.json(response.failure(err));
   }
 };

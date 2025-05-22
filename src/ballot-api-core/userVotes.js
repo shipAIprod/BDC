@@ -19,7 +19,7 @@ const createResponse = (statusCode, payload) => ({
   body: JSON.stringify(payload),
 });
 
-exports.votedPolls = async (event) => {
+exports.votedPolls = async (event, res) => {
   try {
     const {
       requestContext: {
@@ -28,18 +28,18 @@ exports.votedPolls = async (event) => {
         }
       }
     } = event;
-    return createResponse(200, {
+    return res.json(createResponse(200, {
       data: await voteLogsLib.getPollsByVoterId(voterId)
-    });
+    }));
   } catch (e) {
     await errorHandler(e);
-    return createResponse(400, {
+    return res.json(createResponse(400, {
       error: e.code || 'Failed to get polls'
-    });
+    }));
   }
 };
 
-exports.registerVote = async (event) => {
+exports.registerVote = async (event, res) => {
   try {
     const {
       requestContext: {
@@ -220,12 +220,12 @@ exports.registerVote = async (event) => {
         text: poll.correctAnswerText
       };
     }
-    return createResponse(200, response);
+    return res.json(createResponse(200, response));
   } catch (e) {
     await errorHandler(e);
-    return createResponse(400, {
+    return res.json(createResponse(400, {
       error: e.message || 'Unable to record vote'
-    });
+    }));
   }
 };
 

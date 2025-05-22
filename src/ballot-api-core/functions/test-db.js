@@ -3,7 +3,7 @@ const response = require('../lib/response');
 const publishToSNS = require('../publishToSNS');
 const { checkResponseCount } = require('../publishToSNS');
 
-exports.handler = async (event) => {
+exports.handler = async (event, res) => {
   try {
     console.log('Testing monthly count implementation...');
 
@@ -18,7 +18,7 @@ exports.handler = async (event) => {
     }).promise();
 
     if (!userResult.Items || !userResult.Items.length) {
-      return response.failure({ message: 'Test user not found' });
+      return res.json(response.failure({ message: 'Test user not found' }));
     }
 
     const testUser = userResult.Items[0];
@@ -59,7 +59,7 @@ exports.handler = async (event) => {
       });
     });
 
-    return response.success({
+    return res.json(response.success({
       message: 'Test completed successfully',
       data: {
         userId: testUser.userId,
@@ -67,9 +67,9 @@ exports.handler = async (event) => {
         responseLimit: checkResponseCountResult,
         publishResult: publishToSNSResult
       }
-    });
+    }));
   } catch (err) {
     console.error('Test failed:', err);
-    return response.failure(err);
+    return res.json(response.failure(err));
   }
 };

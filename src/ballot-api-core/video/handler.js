@@ -6,7 +6,7 @@ const userLib = require('../lib/user');
 const { chatCallsEnabled } = require('../lib/chat');
 
 exports.getToken = middlewareLib.chain(
-  async (event) => {
+  async (event, res) => {
     const {
       queryStringParameters: {
         identity
@@ -31,6 +31,6 @@ exports.getToken = middlewareLib.chain(
       });
     }
 
-    return response.success(videoLib.getToken(identity));
+    return res.json(response.success(videoLib.getToken(identity)));
   }
 );

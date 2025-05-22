@@ -105,7 +105,7 @@ const notifyUsers = async ({
   return response.data;
 };
 
-exports.notifyUsersByChatIdWithinChannel = async (event, context, callback) => {
+exports.notifyUsersByChatIdWithinChannel = async (event, res) => {
   try {
     const { chatId, channelId } = event.pathParameters;
     const { message, senderId } = JSON.parse(event.body);
@@ -116,7 +116,7 @@ exports.notifyUsersByChatIdWithinChannel = async (event, context, callback) => {
 
     const userInformationToNotify = await getUserInformationToNotify(chatId);
     if (!userInformationToNotify) {
-      return response.success();
+      return res.json(response.success());
     }
 
     const senderUser = await chatLib.getOneUser({ userId: senderId, chatId });
@@ -137,7 +137,7 @@ exports.notifyUsersByChatIdWithinChannel = async (event, context, callback) => {
         .filter((user) => user.userId !== senderId));
 
       if (channelUsers.length === 0) {
-        return response.success();
+        return res.json(response.success());
       }
 
       usersToNotify.push(...channelUsers);
@@ -151,9 +151,9 @@ exports.notifyUsersByChatIdWithinChannel = async (event, context, callback) => {
       userInformationToNotify
     });
 
-    return response.success();
+    return res.json(response.success());
   } catch (e) {
     await errorHandler(e);
-    return response.failure({ status: 400 });
+    return res.json(response.failure({ status: 400 }));
   }
 };

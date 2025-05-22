@@ -3,7 +3,7 @@ const errorHandler = require('../lib/errorHandler');
 const response = require('../lib/response');
 const voterLib = require('../lib/voter');
 
-exports.userId = async (event) => {
+exports.userId = async (event, res) => {
   try {
     const {
       pathParameters: {
@@ -18,10 +18,10 @@ exports.userId = async (event) => {
       });
     }
     const user = await voterLib.getVoterByEmail(email);
-    return response.success({ id: user.userId });
+    return res.json(response.success({ id: user.userId }));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
@@ -47,7 +47,7 @@ exports.userInfo = async (event) => {
   }
 };
 
-exports.userInfoByExternalId = async (event) => {
+exports.userInfoByExternalId = async (event, res) => {
   try {
     const {
       pathParameters: {
@@ -78,9 +78,9 @@ exports.userInfoByExternalId = async (event) => {
         statusCode: 400
       });
     }
-    return response.success({ email, name, accountName, birthday, token });
+    return res.json(response.success({ email, name, accountName, birthday, token }));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };

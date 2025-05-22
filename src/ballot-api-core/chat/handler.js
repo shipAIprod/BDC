@@ -139,7 +139,7 @@ const validateSchema = (event) => {
   }
 };
 
-const updateChatUser = async (event) => {
+const updateChatUser = async (event, res) => {
   const {
     data: {
       user
@@ -147,7 +147,7 @@ const updateChatUser = async (event) => {
   } = event;
 
   if (!user) {
-    return;
+    return res.json(response.failure());
   }
 
   const {
@@ -188,10 +188,10 @@ const updateChatUser = async (event) => {
 
   await chatLib.setMetaData(user);
   await broadcastUserUpdate({ ...user, action: 'update' });
-  return response.success({ uuid: user.userId });
+  return res.json(response.success({ uuid: user.userId }));
 };
 
-const createChatUser = async (event) => {
+const createChatUser = async (event, res) => {
   const {
     pathParameters: {
       accountName: chatId
@@ -222,10 +222,10 @@ const createChatUser = async (event) => {
     chatId
   });
   chatId && await broadcastUserUpdate({ action: 'create', chatId, name, email, avatar, bio, phone, facebookUrl, title, externalId, userId });
-  return response.success({ uuid: userId });
+  return res.json(response.success({ uuid: userId }));
 };
 
-const createChatReaction = async (event) => {
+const createChatReaction = async (event, res) => {
   const {
     pathParameters: {
       channelId,
@@ -246,10 +246,10 @@ const createChatReaction = async (event) => {
     value
   });
 
-  return {};
+  return res.json(response.success({}));
 };
 
-const removeChatReaction = async (event) => {
+const removeChatReaction = async (event, res) => {
   const {
     pathParameters: {
       channelId,
@@ -264,7 +264,7 @@ const removeChatReaction = async (event) => {
     actionTimeToken
   });
 
-  return {};
+  return res.json(response.success({}));
 };
 
 const validateProtectedDomain = async (event) => {
@@ -300,7 +300,7 @@ const validateProtectedDomain = async (event) => {
 
 exports.listChannels = middlewareLib.chain(
   validatePlan,
-  async (event) => {
+  async (event, res) => {
     const {
       pathParameters: {
         accountName
@@ -324,19 +324,19 @@ exports.listChannels = middlewareLib.chain(
         })
       });
     }
-    return response.success(Cache.get(cacheKey));
+    return res.json(response.success(Cache.get(cacheKey)));
   }
 );
 
 exports.getAllUsers = middlewareLib.chain(
   validatePlan,
-  async (event) => {
+  async (event, res) => {
     const {
       pathParameters: {
         accountName: chatId
       }
     } = event;
-    return response.success(await chatLib.getAllUsers(chatId));
+    return res.json(response.success(await chatLib.getAllUsers(chatId)));
   }
 );
 
@@ -369,7 +369,7 @@ exports.removeChatReaction = middlewareLib.chain(
 
 exports.getChatSettings = middlewareLib.chain(
   validatePlan,
-  async (event) => {
+  async (event, res) => {
     const {
       pathParameters: {
         accountName
@@ -382,6 +382,6 @@ exports.getChatSettings = middlewareLib.chain(
         value: await chatSettingsLib.getAll(accountName)
       });
     }
-    return response.success(Cache.get(cacheKey));
+    return res.json(response.success(Cache.get(cacheKey)));
   }
 );

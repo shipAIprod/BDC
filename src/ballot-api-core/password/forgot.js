@@ -3,6 +3,7 @@ const ddb = require('../lib/ddb');
 const utils = require('../utils');
 const emailLib = require('../lib/providers/email');
 const BallotError = require('../lib/BallotError');
+const response = require('../lib/response');
 
 const saveForgetPasswordResetCode = async (userId) => {
   const resetCode = uuid.v4();
@@ -22,7 +23,7 @@ const saveForgetPasswordResetCode = async (userId) => {
   return resetCode;
 };
 
-exports.handler = async (event) => {
+exports.handler = async (event, res) => {
   const { email, accountName, codeOnly } = event.body;
 
   const isValidEmail =
@@ -81,5 +82,5 @@ exports.handler = async (event) => {
     message: body,
   });
 
-  return {};
+  return res.json(response.success({}));
 };
