@@ -1,4 +1,4 @@
-const ddb = require('./ddb');
+const ChatSetting = require('../../models/chat_setting');
 const BallotError = require('../lib/BallotError');
 
 const DEFAULT_CHAT_SETTINGS = {
@@ -27,23 +27,21 @@ const DEFAULT_CHAT_SETTINGS = {
   messageQuickReactions: ['👍', '😀', '❤️', '🎉'],
   publicMode: true,
   enableProtectedDomains: false,
-  protectedDomains: []
+  protectedDomains: [],
 };
 
 exports.getAll = async (chatId) => {
   try {
-    const { Item: data } = await ddb.get({
-      TableName: 'chat-settings',
-      Key: {
-        chatId
-      }
-    }).promise();
-    return { ...DEFAULT_CHAT_SETTINGS, ...data };
+    const data = await ChatSetting.findByPk(chatId);
+    return {
+      ...DEFAULT_CHAT_SETTINGS,
+      ...(data ? data.get({ plain: true }) : {}),
+    };
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_CHAT_SETTINGS',
-      statusCode: 500
+      statusCode: 500,
     });
   }
-}
+};

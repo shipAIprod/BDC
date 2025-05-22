@@ -1,5 +1,4 @@
 const uuid = require('uuid');
-const docClient = require('../lib/ddb');
 const publishToSNS = require('../publishToSNS');
 const BallotError = require('../lib/BallotError');
 const errorHandler = require('../lib/errorHandler');
@@ -8,87 +7,99 @@ const feedbackLib = require('../lib/feedback');
 const featureLib = require('../lib/feature');
 const client = require('../lib/client');
 const response = require('../lib/response');
+const Feedback = require('../../models/feedback');
+const FeedbackVoter = require('../../models/feedback_voter');
+const { Op } = require('sequelize');
 
-const publishToSNSPromise = (action, poll) => new Promise((y, n) =>
-  publishToSNS(action, poll, (err) =>
-    err ? n(err) : y()
-  )
-);
+const publishToSNSPromise = (action, poll) =>
+  new Promise((y, n) => publishToSNS(action, poll, (err) => (err ? n(err) : y())));
 
-const getFeedbackVotes = (feedbackId, voterId) =>
-  docClient.query({
-    TableName: 'feedback-voters',
-    IndexName: 'voterId-feedbackId-index',
-    KeyConditionExpression: 'voterId = :voterId AND feedbackId = :feedbackId',
-    ExpressionAttributeValues: {
-      ':voterId': voterId,
-      ':feedbackId': feedbackId
-    },
-  }).promise();
-
-const updateVoteCount = (voterId, feedbackId, voteCount = 1) => {
-  voteCount = !isNaN(+voteCount) && [-1, 1].indexOf(+voteCount) !== -1 ? +voteCount : 0;
-  return docClient.update({
-    TableName: 'feedback',
-    Key: {
-      feedbackId
-    },
-    UpdateExpression: 'SET voteCount = voteCount + :incr',
-    ConditionExpression: 'author <> :voterId and voteCount >= :l',
-    ExpressionAttributeValues: {
-      ':incr': voteCount,
-      ':voterId': voterId,
-      ':l': voteCount === -1 ? 1 : -1
-    },
-    ReturnValues: 'ALL_NEW'
-  }).promise();
-};
-
-const saveVoter = (voterId, feedbackId) =>
-  docClient.put({
-    TableName: 'feedback-voters',
-    Item: {
-      voteId: uuid.v4(),
+const getFeedbackVotes = async (feedbackId, voterId) => {
+  const votes = await FeedbackVoter.findAll({
+    where: {
       voterId,
       feedbackId,
-      dateTime: (new Date()).toUTCString()
-    }
-  }).promise();
-
-const removeVote = (voteId) =>
-  docClient.delete({
-    TableName: 'feedback-voters',
-    Key: {
-      voteId
-    }
-  }).promise();
-
-const getFeedbacksVotedByUser = (voterId) =>
-  docClient.query({
-    TableName: 'feedback-voters',
-    IndexName: 'voterId-feedbackId-index',
-    KeyConditionExpression: 'voterId = :voterId',
-    ExpressionAttributeValues: {
-      ':voterId': voterId
     },
-  }).promise();
+  });
+  return {
+    Count: votes.length,
+    Items: votes.map((vote) => vote.get({ plain: true })),
+  };
+};
+
+const updateVoteCount = async (voterId, feedbackId, voteCount = 1) => {
+  voteCount = !isNaN(+voteCount) && [-1, 1].indexOf(+voteCount) !== -1 ? +voteCount : 0;
+
+  const feedback = await Feedback.findByPk(feedbackId);
+  if (!feedback || feedback.author === voterId) {
+    throw new BallotError({
+      message: 'Invalid feedback or author voting for own feedback',
+      id: 'UPDATE_VOTE_COUNT',
+      statusCode: 400,
+    });
+  }
+
+  if (voteCount === -1 && feedback.voteCount < 1) {
+    throw new BallotError({
+      message: 'Cannot remove vote when count is 0',
+      id: 'UPDATE_VOTE_COUNT',
+      statusCode: 400,
+    });
+  }
+
+  await Feedback.update(
+    { voteCount: feedback.voteCount + voteCount },
+    {
+      where: {
+        feedbackId,
+        author: { [Op.ne]: voterId },
+      },
+    },
+  );
+
+  const updatedFeedback = await Feedback.findByPk(feedbackId);
+  return {
+    Attributes: updatedFeedback.get({ plain: true }),
+  };
+};
+
+const saveVoter = async (voterId, feedbackId) => {
+  await FeedbackVoter.create({
+    voteId: uuid.v4(),
+    voterId,
+    feedbackId,
+    dateTime: new Date(),
+  });
+};
+
+const removeVote = async (voteId) => {
+  await FeedbackVoter.destroy({
+    where: { voteId },
+  });
+};
+
+const getFeedbacksVotedByUser = async (voterId) => {
+  const votes = await FeedbackVoter.findAll({
+    where: { voterId },
+  });
+  return {
+    Count: votes.length,
+    Items: votes.map((vote) => vote.get({ plain: true })),
+  };
+};
 
 exports.voteForFeedback = async function (event, res) {
   try {
     if (!event.body) {
       res.send(response.success({}));
     }
-    const {
-      voterId,
-      feedbackId,
-      voteCount
-    } = JSON.parse(event.body);
+    const { voterId, feedbackId, voteCount } = JSON.parse(event.body);
     const returnData = {};
     if (!voterId || !feedbackId || !voteCount) {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'VOTE_FOR_FEEDBACK',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const feedback = await feedbackLib.getFeedbackById(feedbackId);
@@ -96,14 +107,14 @@ exports.voteForFeedback = async function (event, res) {
       throw new BallotError({
         message: 'Feedback not found',
         id: 'VOTE_FOR_FEEDBACK',
-        statusCode: 404
+        statusCode: 404,
       });
     }
     if (feedback.author === voterId) {
       throw new BallotError({
         message: 'You are not allowed to vote for your own question',
         id: 'VOTE_FOR_FEEDBACK',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const feedbackVotes = await getFeedbackVotes(feedbackId, voterId);
@@ -111,7 +122,7 @@ exports.voteForFeedback = async function (event, res) {
       throw new BallotError({
         message: 'You are allowed to vote only once',
         id: 'VOTE_FOR_FEEDBACK',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const { accountName } = feedback.userId ? await userLib.getById(feedback.userId) : '';
@@ -149,7 +160,7 @@ exports.feedbackListVotedByUser = async (event, res) => {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'FEEDBACK_LIST_VOTED_BY_USER',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const list = await getFeedbacksVotedByUser(voterId);
@@ -170,32 +181,24 @@ exports.getList = async (event, res) => {
       throw new BallotError({
         message: 'Unauthorized',
         id: 'AUDIENCE_QA_GET_LIST',
-        statusCode: 401
+        statusCode: 401,
       });
     }
-    const {
-      pollId,
-      refDateTime,
-      order,
-      type,
-      sortBy,
-      checkModeration,
-      limit,
-      selected,
-      replies
-    } = event.queryStringParameters || {};
+    const { pollId, refDateTime, order, type, sortBy, checkModeration, limit, selected, replies } =
+      event.queryStringParameters || {};
 
-    const stateExpression = selected ? { selected } : {};
+    const where = {};
+    if (selected) {
+      where.selected = selected;
+    }
     if (pollId && !isNaN(+pollId)) {
-      stateExpression.pollId = +pollId;
+      where.pollId = +pollId;
     }
-
     if (type) {
-      stateExpression.type = type;
+      where.type = type;
     }
-
     if (sortBy) {
-      stateExpression.sortBy = sortBy;
+      where.sortBy = sortBy;
     }
 
     if (!userId && accountName) {
@@ -203,29 +206,42 @@ exports.getList = async (event, res) => {
       userId = +user.userId;
     }
 
-    // @todo: Doesn't this allow the enduser to override moderation?
     if (checkModeration === 'true') {
       const moderationEnabled = await featureLib.isFeatureEnabled({
         name: 'feedbackModerationEnabled',
-        userId
+        userId,
       });
       if (moderationEnabled) {
-        stateExpression.selected = 'starred';
+        where.selected = 'starred';
       }
     }
-    const feedbacks = await feedbackLib.list({
-      userId,
-      properties: stateExpression,
-      refDateTime: refDateTime,
-      order,
-      limit
-    });
+
+    const options = {
+      where: {
+        ...where,
+        userId,
+      },
+      order: order ? [[order, 'DESC']] : undefined,
+      limit: limit ? +limit : undefined,
+    };
+
+    if (refDateTime) {
+      options.where.receivedTimeStamp = {
+        [Op.lt]: new Date(refDateTime),
+      };
+    }
+
+    const feedbacks = await Feedback.findAll(options);
+    const plainFeedbacks = feedbacks.map((f) => f.get({ plain: true }));
+
     if (replies) {
-      await Promise.all(feedbacks.map(async (feedback) => {
-        if (feedback.hasReply) {
-          feedback.children = await feedbackLib.getRepliesForFeedback(feedback.feedbackId);
-        }
-      }));
+      await Promise.all(
+        plainFeedbacks.map(async (feedback) => {
+          if (feedback.hasReply) {
+            feedback.children = await feedbackLib.getRepliesForFeedback(feedback.feedbackId);
+          }
+        }),
+      );
     }
     res.send(response.success(feedbacks));
   } catch (e) {
@@ -234,54 +250,31 @@ exports.getList = async (event, res) => {
   }
 };
 
-const getCountQueryParams = ({ 
-  userId, 
-  pollId, 
-  type, 
-  checkProfanity, 
-  checkArchived, 
-  hasVote, 
-  moderationEnabled, 
-  LastEvaluatedKey }) => {
-  const params = {
-    TableName: 'feedback',
-    IndexName: 'userId-receivedTimeStamp-index',
-    Select: 'COUNT',
-    KeyConditionExpression: 'userId = :userId',
-    ExpressionAttributeValues: {
-      ':userId': +userId,
-    },
-    ExpressionAttributeNames: {},
-    ConditionExpression: "attribute_not_exists(parentFeedbackId)",
+const getCountQueryParams = ({
+  userId,
+  pollId,
+  type,
+  checkProfanity,
+  checkArchived,
+  hasVote,
+  moderationEnabled,
+  LastEvaluatedKey,
+}) => {
+  const where = {
+    userId: +userId,
+    parentFeedbackId: null,
   };
-  if (LastEvaluatedKey) {
-    params.ExclusiveStartKey = LastEvaluatedKey;
-  }
 
   if (pollId && !isNaN(+pollId)) {
-    params.FilterExpression = '#pollId = :pollId';
-    params.ExpressionAttributeNames['#pollId'] = 'pollId';
-    params.ExpressionAttributeValues[':pollId'] = +pollId;
+    where.pollId = +pollId;
   }
 
   if (type) {
-    if (params.FilterExpression) {
-      params.FilterExpression += ' AND #type = :type';
-    } else {
-      params.FilterExpression = '#type = :type';
-    }
-    params.ExpressionAttributeNames['#type'] = 'type';
-    params.ExpressionAttributeValues[':type'] = type;
+    where.type = type;
   }
 
   if (moderationEnabled) {
-    if (params.FilterExpression) {
-      params.FilterExpression += ' AND #state = :st';
-    } else {
-      params.FilterExpression = '#state = :st';
-    }
-    params.ExpressionAttributeNames['#state'] = 'state';
-    params.ExpressionAttributeValues[':st'] = 'starred';
+    where.state = 'starred';
   } else {
     const excludedStates = [];
     if (checkProfanity) {
@@ -290,33 +283,36 @@ const getCountQueryParams = ({
     if (checkArchived) {
       excludedStates.push('archived');
     }
-    if (excludedStates) {
-      const filterExpressionArray = [];
-      excludedStates.forEach((state, index) => {
-        filterExpressionArray.push(`#state <> :st${index+1}`);
-        params.ExpressionAttributeValues[`:st${index+1}`] = state;
-      });
-      params.FilterExpression = `${params.FilterExpression ? `${params.FilterExpression} AND `: ''}${filterExpressionArray.join(' AND ')}`;
-      params.ExpressionAttributeNames['#state'] = 'state';
+    if (excludedStates.length > 0) {
+      where.state = {
+        [Op.notIn]: excludedStates,
+      };
     }
   }
 
   if (hasVote) {
-    if (params.FilterExpression) {
-      params.FilterExpression += ' AND #voteCount > :voteCount';
-    } else {
-      params.FilterExpression = '#voteCount > voteCount';
-    }
-    params.ExpressionAttributeNames['#voteCount'] = 'voteCount';
-    params.ExpressionAttributeValues[':voteCount'] = 0;
+    where.voteCount = {
+      [Op.gt]: 0,
+    };
   }
-  if (Object.keys(params).length === 0 && params.constructor === Object) {
-    delete params.ExpressionAttributeNames;
-  }
-  return params;
+
+  return {
+    where,
+    limit: LastEvaluatedKey ? 1 : undefined,
+    offset: LastEvaluatedKey ? LastEvaluatedKey : undefined,
+  };
 };
 
-const getCountService = async ({ userId, pollId, type, checkProfanity, checkArchived, hasVote, moderationEnabled, continueKey }) => {
+const getCountService = async ({
+  userId,
+  pollId,
+  type,
+  checkProfanity,
+  checkArchived,
+  hasVote,
+  moderationEnabled,
+  continueKey,
+}) => {
   try {
     const params = getCountQueryParams({
       userId,
@@ -326,28 +322,44 @@ const getCountService = async ({ userId, pollId, type, checkProfanity, checkArch
       checkArchived,
       hasVote,
       moderationEnabled,
-      LastEvaluatedKey: continueKey
+      LastEvaluatedKey: continueKey,
     });
-    return (await docClient.query(params).promise());
+    const count = await Feedback.count(params);
+    return { Count: count };
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_COUNT', statusCode: 400 });
   }
 };
 
-const getCount = async ({ userId, pollId, type, checkProfanity, checkArchived, hasVote, moderationEnabled, continueKey }, count = 0) => {
-  const data = await getCountService({ userId, pollId, type, checkProfanity, checkArchived, hasVote, moderationEnabled, continueKey });
-  count += (!data || !data.Count) ? 0 : +data.Count;
+const getCount = async (
+  { userId, pollId, type, checkProfanity, checkArchived, hasVote, moderationEnabled, continueKey },
+  count = 0,
+) => {
+  const data = await getCountService({
+    userId,
+    pollId,
+    type,
+    checkProfanity,
+    checkArchived,
+    hasVote,
+    moderationEnabled,
+    continueKey,
+  });
+  count += !data || !data.Count ? 0 : +data.Count;
   if (data.LastEvaluatedKey) {
-    await getCount({
-      userId,
-      pollId,
-      type,
-      checkProfanity,
-      checkArchived,
-      hasVote,
-      moderationEnabled,
-      continueKey: data.LastEvaluatedKey
-    }, count);
+    await getCount(
+      {
+        userId,
+        pollId,
+        type,
+        checkProfanity,
+        checkArchived,
+        hasVote,
+        moderationEnabled,
+        continueKey: data.LastEvaluatedKey,
+      },
+      count,
+    );
   } else {
     return count;
   }
@@ -356,22 +368,14 @@ const getCount = async ({ userId, pollId, type, checkProfanity, checkArchived, h
 exports.getFeedbackCount = async (event, res) => {
   try {
     const {
-      pathParameters: {
-        accountName
-      },
-      queryStringParameters: {
-        pollId,
-        type,
-        checkProfanity,
-        checkArchived,
-        hasVote
-      }
+      pathParameters: { accountName },
+      queryStringParameters: { pollId, type, checkProfanity, checkArchived, hasVote },
     } = event;
     if (!accountName || typeof accountName !== 'string') {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'GET_FEEDBACK_COUNT',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const user = await userLib.getByAccountName(accountName);
@@ -396,12 +400,12 @@ exports.getFeedbackCount = async (event, res) => {
 
 const allowedToReply = async (feedbackId, accountId) => {
   try {
-    const feedback = await feedbackLib.getFeedbackById(feedbackId);
-    if ((feedback || {}).accountId !== +accountId) {
+    const feedback = await Feedback.findByPk(feedbackId);
+    if (!feedback || feedback.accountId !== +accountId) {
       throw new BallotError({
         message: 'Unauthorized',
         id: 'NOT_ALLOWED_TO_REPLY',
-        statusCode: 401
+        statusCode: 401,
       });
     }
   } catch (e) {
@@ -412,40 +416,38 @@ const allowedToReply = async (feedbackId, accountId) => {
 
 exports.replyToQuestion = async (event, res) => {
   try {
-    const {
-      message,
-      feedbackId,
-      accountId,
-      accountName
-    } = JSON.parse(event.body);
+    const { message, feedbackId, accountId, accountName } = JSON.parse(event.body);
 
     if (!accountId || isNaN(Number(accountId))) {
       throw new BallotError({
         message: 'Unauthorized',
         id: 'REPLY_TO_QUESTION',
-        statusCode: 401
+        statusCode: 401,
       });
     }
     if (!feedbackId || !message) {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'REPLY_TO_QUESTION',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     await allowedToReply(feedbackId, accountId);
-    await publishToSNSPromise({
-      accountId,
-      userId: accountId,
-      voterId: accountId,
-      accountIdType: 'userId',
-      pollId: -1,
-      accountName,
-      source: 'source',
-      parentFeedbackId: feedbackId,
-      feedback: message,
-      type: ['Feedback'],
-    }, null);
+    await publishToSNSPromise(
+      {
+        accountId,
+        userId: accountId,
+        voterId: accountId,
+        accountIdType: 'userId',
+        pollId: -1,
+        accountName,
+        source: 'source',
+        parentFeedbackId: feedbackId,
+        feedback: message,
+        type: ['Feedback'],
+      },
+      null,
+    );
     await feedbackLib.markHasReply(feedbackId);
     res.send(response.success());
   } catch (e) {
@@ -456,15 +458,13 @@ exports.replyToQuestion = async (event, res) => {
 
 exports.getRepliesForFeedback = async (event, res) => {
   try {
-    const {
-      feedbackId
-    } = event.pathParameters;
+    const { feedbackId } = event.pathParameters;
 
     if (!feedbackId) {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'GET_REPLY_FOR_FEEDBACK',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     res.send(response.success(await feedbackLib.getRepliesForFeedback(feedbackId)));
@@ -477,14 +477,8 @@ exports.getRepliesForFeedback = async (event, res) => {
 exports.getVoterQuestionsWithReplies = async (event, res) => {
   try {
     const {
-      pathParameters: {
-        accountName,
-        voterId
-      },
-      queryStringParameters: {
-        receivedTimeStamp,
-        limit
-      }
+      pathParameters: { accountName, voterId },
+      queryStringParameters: { receivedTimeStamp, limit },
     } = event;
 
     const pageLimit = !limit || isNaN(+limit) ? 20 : +limit;
@@ -492,7 +486,7 @@ exports.getVoterQuestionsWithReplies = async (event, res) => {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'GET_VOTER_QUESTIONS_WITH_REPLIES',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const questions = await feedbackLib.getVoterQuestions({ voterId, limit: pageLimit, receivedTimeStamp: +receivedTimeStamp });
@@ -511,16 +505,13 @@ exports.getVoterQuestionsWithReplies = async (event, res) => {
 exports.getVoterQuestionCount = async (event, res) => {
   try {
     const {
-      pathParameters: {
-        accountName,
-        voterId
-      }
+      pathParameters: { accountName, voterId },
     } = event;
     if (!accountName || typeof accountName !== 'string' || !voterId) {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'GET_VOTER_QUESTION_COUNT',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const user = await userLib.getByAccountName(accountName);
@@ -528,7 +519,7 @@ exports.getVoterQuestionCount = async (event, res) => {
       throw new BallotError({
         message: 'User not found',
         id: 'GET_VOTER_QUESTION_COUNT',
-        statusCode: 404
+        statusCode: 404,
       });
     }
     res.send(response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })));

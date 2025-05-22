@@ -32,9 +32,9 @@ const checkVoteRecaptchaToken = async (token) => {
       statusCode: 400
     });
   }
-}
+};
 
 module.exports = {
   verify,
   checkVoteRecaptchaToken
-}
+};

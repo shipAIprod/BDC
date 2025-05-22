@@ -1,6 +1,5 @@
 const publishToSNS = require('./publishToSNS');
 const js2xmlparser = require('js2xmlparser');
-const docClient = require('./lib/ddb');
 const Utils = require('./utils');
 const BallotError = require('./lib/BallotError');
 const recaptchaLib = require('./lib/recaptcha');
@@ -11,43 +10,36 @@ const feedbackLib = require('./lib/feedback');
 const userLib = require('./lib/user');
 const errorHandler = require('./lib/errorHandler');
 const response = require('./lib/response');
+const ActivePollId = require('../models/active_poll_id');
+const WebPoll = require('../models/web_poll');
+const AnalyticsOptionSource = require('../models/analytics_option_source');
+const User = require('../models/user');
 
 let outputType = 'xml';
 
-function getActivePollByUserId (userId, callback) {
-  docClient.query({
-    TableName: "active-poll-ids",
-    KeyConditionExpression: "userId = :userId",
-    IndexName: "user-id",
-    ExpressionAttributeValues: {
-      ":userId": userId
-    }
-  }, (err, data) => {
-    if (err || !data || !data.Items || !data.Items[0]) {
-      callback(null);
-    } else {
-      callback(data.Items[0]);
-    }
-  });
+async function getActivePollByUserId(userId, callback) {
+  try {
+    const activePoll = await ActivePollId.findOne({
+      where: { userId },
+    });
+    callback(activePoll ? activePoll.get({ plain: true }) : null);
+  } catch (err) {
+    callback(null);
+  }
 }
 
-function checkPollOwner(userId, pollId, callback) {
-  docClient.query({
-    TableName: "web-poll",
-    KeyConditionExpression: "pollId = :pollId",
-    ExpressionAttributeValues: {
-      ":pollId": pollId
-    },
-  }, function(err, data) {
-    if (err || !data || !data.Items || !data.Items.length) {
+async function checkPollOwner(userId, pollId, callback) {
+  try {
+    const poll = await WebPoll.findOne({
+      where: { pollId },
+    });
+    if (!poll) {
       return callback(true);
     }
-    if (data.Items[0].userId === userId) {
-      callback(false);
-    } else {
-      callback(true);
-    }
-  });
+    callback(poll.userId !== userId);
+  } catch (err) {
+    callback(true);
+  }
 }
 
 const isVoteAllowed = async ({ pollId, voterId, userId = null }) => {
@@ -56,13 +48,14 @@ const isVoteAllowed = async ({ pollId, voterId, userId = null }) => {
     throw new BallotError({
       message: 'Poll not found',
       id: 'NOT_FOUND',
-      statusCode: 404
+      statusCode: 404,
     });
   }
 
-  const totalVotes = poll.type === 'qa'
-    ? await feedbackLib.getVoterAnswersCount({ voterId, userId, pollId })
-    : await pollVoterLib.getPollVotesCount({ pollId, voterId, source: 'WEB' });
+  const totalVotes =
+    poll.type === 'qa'
+      ? await feedbackLib.getVoterAnswersCount({ voterId, userId, pollId })
+      : await pollVoterLib.getPollVotesCount({ pollId, voterId, source: 'WEB' });
 
   return poll.generalLimit === -1 || totalVotes < poll.generalLimit;
 };
@@ -72,9 +65,7 @@ exports.isVoteAllowed = isVoteAllowed;
 exports.voteAllowed = async (event, res) => {
   console.log('Received event', event);
   const { pollId, voterId, accountName } = event.body;
-  const user = accountName
-    ? await userLib.getByAccountName(accountName)
-    : null;
+  const user = accountName ? await userLib.getByAccountName(accountName) : null;
 
   const canVote = await isVoteAllowed({ pollId, voterId, userId: (user || {}).userId });
   res.send(response.success({ canVote }));
@@ -83,16 +74,8 @@ exports.voteAllowed = async (event, res) => {
 exports.receiveWebVote = async (event, res) => {
   console.log('-----receiveWebVote-----: ' + JSON.stringify(event.body));
   const {
-    body: {
-      pollId: _pollId,
-      id: optionId,
-      userCookie,
-      count,
-      recaptchaToken
-    },
-    headers: {
-      service
-    }
+    body: { pollId: _pollId, id: optionId, userCookie, count, recaptchaToken },
+    headers: { service },
   } = event;
 
   const pollId = _pollId && Number(_pollId);
@@ -106,17 +89,21 @@ exports.receiveWebVote = async (event, res) => {
       throw new BallotError({
         message: 'Already voted',
         id: 'VOTE_NOT_ALLOWED',
-        statusCode: 403
+        statusCode: 403,
       });
     }
 
-    if (isNaN(pollId) ||
-      !optionId || isNaN(Number(optionId)) ||
-      !userCookie || !userCookie.trim().length) {
+    if (
+      isNaN(pollId) ||
+      !optionId ||
+      isNaN(Number(optionId)) ||
+      !userCookie ||
+      !userCookie.trim().length
+    ) {
       throw new BallotError({
         message: 'Unable to find poll.',
         id: 'RECEIVE_WEB_VOTE',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -127,14 +114,14 @@ exports.receiveWebVote = async (event, res) => {
       optionId: +optionId,
       source: 'WEB',
       type: ['Vote'],
-      dateTime: (new Date()).toUTCString()
+      dateTime: new Date().toUTCString(),
     };
     const poll = await webPollLib.getByPollId(pollId);
     if (!poll) {
       throw new BallotError({
         message: 'There is no poll with this ID',
         id: 'RECEIVE_WEB_VOTE',
-        statusCode: 404
+        statusCode: 404,
       });
     }
 
@@ -152,48 +139,45 @@ exports.receiveWebVote = async (event, res) => {
   }
 };
 
-function checkTokenAuthentication(token, email, callback) {
-  docClient.query({
-    TableName: "user-info",
-    KeyConditionExpression: "email = :email",
-    IndexName: "email",
-    ExpressionAttributeValues: {
-      ":email": email
-    }
-  }, (err, data) => {
-    if (err || !data || !data.Items || !data.Items[0] || data.Items[0].token !== token) {
+async function checkTokenAuthentication(token, email, callback) {
+  try {
+    const user = await User.findOne({
+      where: { email },
+    });
+    if (!user || user.token !== token) {
       typeof callback === 'function' && callback(null);
     } else {
-      typeof callback === 'function' && callback(data.Items[0]);
+      typeof callback === 'function' && callback(user.get({ plain: true }));
     }
-  });
+  } catch (err) {
+    typeof callback === 'function' && callback(null);
+  }
 }
 
-function checkPollOption(pollId, optionId, cb) {
-  const params = {
-    TableName: 'analytics-option-source',
-    Key: {
-      pollId,
-    },
-  };
-
-  docClient.get(params, (err, data) => {
-    if (err) {
+async function checkPollOption(pollId, optionId, cb) {
+  try {
+    const analyticsOption = await AnalyticsOptionSource.findOne({
+      where: { pollId },
+    });
+    if (!analyticsOption) {
       cb(true);
-    } else {
-      if (data.Item && 'id' + optionId in data.Item.WEB) {
-        cb(false);
-      } else {
-        cb(true);
-      }
+      return;
     }
-  });
+    const webData = analyticsOption.get('WEB');
+    if (!webData || typeof webData !== 'object') {
+      cb(true);
+      return;
+    }
+    cb(!(`id${optionId}` in webData));
+  } catch (err) {
+    cb(true);
+  }
 }
 
 exports.receiveWebVoteCustomerUrl = function (event, context, callback, res) {
   outputType = event.query.output ? event.query.output : outputType;
   const token = event.query.token;
-  const email = event.query.email ;
+  const email = event.query.email;
   const pollId = event.query.pollId && Number(event.query.pollId);
   const optionId = event.query.optionId && Number(event.query.optionId);
 
@@ -231,7 +215,7 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback, res) {
       optionId,
       source: 'WEB',
       type: ['Vote'],
-      userId: data.userId
+      userId: data.userId,
     };
 
     if (pollId) {
@@ -245,7 +229,6 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback, res) {
         }
         doPublishing(pollId);
       });
-
     } else {
       getActivePollByUserId(data.userId, (data) => {
         if (!data) {
@@ -269,7 +252,7 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback, res) {
           }));
         }
         voteRequest.pollId = pollId;
-        publishToSNS(voteRequest, null, function(err) {
+        publishToSNS(voteRequest, null, function (err) {
           if (err) {
             callback(null, constructResponse(200, 'Voter has hit limit'));
             res.send(response.success({
@@ -285,26 +268,25 @@ exports.receiveWebVoteCustomerUrl = function (event, context, callback, res) {
         });
       });
     }
-
   });
 };
 
-function constructResponse (code, message) {
+function constructResponse(code, message) {
   let output;
   let header;
   if (outputType === 'xml') {
-      output = js2xmlparser.parse('Response', {
+    output = js2xmlparser.parse('Response', {
       code,
-      message
+      message,
     });
-    header = {'Content-Type': 'application/xml'};
+    header = { 'Content-Type': 'application/xml' };
   } else {
-    output = JSON.stringify({response: {code, message}});
-    header = {'Content-Type': 'application/json'};
+    output = JSON.stringify({ response: { code, message } });
+    header = { 'Content-Type': 'application/json' };
   }
   const response = {
     headers: header,
-    body: output
+    body: output,
   };
   return response;
 }

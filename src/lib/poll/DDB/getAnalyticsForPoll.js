@@ -1,21 +1,24 @@
-import connection from '../../../modules/DDBConnection';
+import AnalyticsOptionSource from '../../../models/analytics_option_source';
 
-export default function(pollId, successCallback, errorCallback) {
-  if (!pollId || isNaN(Number(pollId)) || typeof successCallback !== 'function') {
-    return typeof errorCallback === "function" && errorCallback();
+export default function (pollId, successCallback, errorCallback) {
+  if (
+    !pollId ||
+    isNaN(Number(pollId)) ||
+    typeof successCallback !== 'function'
+  ) {
+    return typeof errorCallback === 'function' && errorCallback();
   }
 
-  const params = {
-    Key: {
+  AnalyticsOptionSource.findOne({
+    where: {
       pollId: +pollId,
     },
-    TableName: 'analytics-option-source'
-  };
-  connection.get(params, (err, data) => {
-    if (err) {
+  })
+    .then((data) => {
+      successCallback(data ? data.get({ plain: true }) : null);
+    })
+    .catch((err) => {
       console.log(err);
-      return typeof errorCallback === "function" && errorCallback();
-    }
-    successCallback(data.Item);
-  });
+      return typeof errorCallback === 'function' && errorCallback();
+    });
 }

@@ -141,7 +141,7 @@ const broadcast = async (event) => {
     const batchLength = 250;
     const connections = await websocket.getConnections(groupName);
     const batches = [];
-    while(connections.length) {
+    while (connections.length) {
       batches.push(connections.splice(0, batchLength));
     }
     // @todo: Stress test this (in case of 2M clients, we have 8k requests here, theoretical max is 30k overall for SNS in this region)

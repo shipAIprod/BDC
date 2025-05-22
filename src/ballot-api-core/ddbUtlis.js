@@ -4,7 +4,7 @@ const ddb = require('./lib/ddb');
 const getItems = async (params) => {
   try {
     return await ddb.query(params).promise();
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_ITEMS',
@@ -16,7 +16,7 @@ const getItems = async (params) => {
 const scanItems = async (params) => {
   try {
     return await ddb.scan(params).promise();
-  } catch(e) {
+  } catch (e) {
     throw new BallotError({
       message: e,
       id: 'SCAN_ITEMS',

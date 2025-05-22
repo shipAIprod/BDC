@@ -1,0 +1,18 @@
+import Sequelize from 'sequelize';
+import database from '../lib/database.js';
+
+const VoterPoint = database.define('voter_point', {
+  id: {
+    type: Sequelize.INTEGER,
+    primaryKey: true,
+    autoIncrement: true,
+  },
+  voterId: Sequelize.STRING,
+  accountName: Sequelize.STRING,
+  history: Sequelize.JSON,
+  lastUpdatedAt: Sequelize.DATE,
+  points: Sequelize.FLOAT,
+  pollGroupsPoints: Sequelize.JSON,
+});
+
+export default VoterPoint;

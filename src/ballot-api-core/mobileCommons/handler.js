@@ -1,20 +1,18 @@
 const Utils = require('../utils');
-const docClient = require('../lib/ddb');
+const { Op } = require('sequelize');
+const Keywords = require('../../models/keywords');
+const ActivePollId = require('../../models/active_poll_id');
 const publishToSNS = require('../publishToSNS');
 const responseAction = require('../responseAction');
 const response = require('../lib/response');
 
 const getPollsByKeyword = async (keyword) => {
   try {
-    const params = {
-      TableName: 'keyword',
-      KeyConditionExpression: 'keyword = :keyword',
-      ExpressionAttributeValues: {
-        ':keyword': keyword
-      }
-    };
-    const data = await docClient.query(params).promise();
-    return (data || {}).Items;
+    const polls = await Keywords.findAll({
+      where: { keyword },
+      raw: true,
+    });
+    return polls;
   } catch (error) {
     return null;
   }
@@ -22,17 +20,17 @@ const getPollsByKeyword = async (keyword) => {
 
 const findActivePollFromList = async (polls) => {
   try {
-    const attributeValues = {};
-    polls.forEach((item, index) => attributeValues[`:poll${index}`] =  item.pollId);
-
-    const activePoll = await docClient.scan({
-      TableName: 'active-poll-ids',
-      FilterExpression: `pollId IN ( ${Object.keys(attributeValues).join(',')} )`,
-      ProjectionExpression: 'pollId',
-      ExpressionAttributeValues: attributeValues
-    }).promise();
-
-    return (activePoll || {}).Items[0];
+    const pollIds = polls.map((poll) => poll.pollId);
+    const activePoll = await ActivePollId.findOne({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+      },
+      attributes: ['pollId'],
+      raw: true,
+    });
+    return activePoll;
   } catch (error) {
     return null;
   }
@@ -43,7 +41,7 @@ const getKeywordData = async (keyword) => {
     const polls = await getPollsByKeyword(keyword);
     if (!polls || !polls.length) return null;
     const activePoll = await findActivePollFromList(polls);
-    return polls.find(poll => poll.pollId === activePoll.pollId);
+    return polls.find((poll) => poll.pollId === activePoll.pollId);
   } catch (error) {
     return null;
   }
@@ -68,18 +66,24 @@ exports.receiveShortCodeSMS = (event, context, res) =>
       const { pollId, optionText, userId } = await getKeywordData(keyword);
       const poll = await Utils.getPollByPollId(pollId);
       if (poll) {
-        let voteData = responseAction.getForTextInput(poll, { To: null, From: from, Body: optionText });
+        let voteData = responseAction.getForTextInput(poll, {
+          To: null,
+          From: from,
+          Body: optionText,
+        });
         voteData.userId = userId;
         publishToSNS(voteData, poll, function (err) {
           if (err) {
-            res.json(response.failure({ status: 400, message: `Could not collect the vote ${keyword}` }));
+            res.json(
+              response.failure({ status: 400, message: `Could not collect the vote ${keyword}` }),
+            );
             return reject(`Could not collect the vote ${keyword}`);
           }
           const responseData = {
             phoneNumber: poll.phoneNumber,
             question: poll.question,
-            options: poll.options.map(option => option.text),
-            votedOption: optionText
+            options: poll.options.map((option) => option.text),
+            votedOption: optionText,
           };
           res.json(response.success(responseData));
           resolve(responseData);

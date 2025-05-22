@@ -1,18 +1,11 @@
-const ddb = require('./ddb');
+const Whitelist = require('../../models/whitelist');
 const BallotError = require('./BallotError');
 const jwt = require('jsonwebtoken');
 
 exports.getById = async (id) => {
   try {
-    const { Items:  [ whitelist ] }  = await ddb.query({
-    TableName: 'whitelist',
-      KeyConditionExpression: 'id = :id',
-      IndexName: 'whitelist-id-index',
-      ExpressionAttributeValues: {
-        ':id': id
-      }
-    }).promise();
-    return whitelist;
+    const whitelist = await Whitelist.findByPk(id);
+    return whitelist ? whitelist.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_WHITELIST' });
   }
@@ -24,4 +17,4 @@ exports.parseToken = async (token) => {
   }
   const decode = jwt.verify(token, 'secret');
   return decode;
-}
+};

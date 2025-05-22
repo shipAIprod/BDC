@@ -2,7 +2,6 @@ import _ from 'lodash';
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
 import * as security from '../lib/security';
-import Plan from './plan';
 import * as phoneNumberLib from '../lib/phoneNumber';
 import * as userLib from '../lib/users';
 import hashGen from 'hash.js';
@@ -14,87 +13,102 @@ const User = database.define(
       type: Sequelize.INTEGER,
       field: 'userId',
       primaryKey: true,
-      autoIncrement: true
+      autoIncrement: true,
     },
     name: {
-      type: Sequelize.STRING
+      type: Sequelize.STRING,
     },
     email: {
       type: Sequelize.STRING,
       unique: true,
-      allowNull: false
+      allowNull: false,
     },
     accountName: {
       type: Sequelize.STRING,
       unique: true,
-      allowNull: true
+      allowNull: true,
     },
     eventCode: {
       type: Sequelize.STRING,
       unique: true,
-      allowNull: true
+      allowNull: true,
     },
     phoneNumber: {
       type: Sequelize.BIGINT,
       unique: true,
-      allowNull: true
+      allowNull: true,
     },
     countryCode: {
       type: Sequelize.STRING,
-      allowNull: true
+      allowNull: true,
     },
     password: {
       type: Sequelize.CHAR(255),
-      allowNull: false
+      allowNull: false,
     },
     salt: {
       type: Sequelize.CHAR(64),
-      allowNull: false
+      allowNull: false,
     },
     active: {
       type: Sequelize.BOOLEAN(),
       allowNull: false,
-      defaultValue: false
+      defaultValue: false,
     },
     logo: {
       type: Sequelize.STRING,
-      allowNull: true
+      allowNull: true,
     },
     planId: {
-      type: Sequelize.INTEGER
+      type: Sequelize.INTEGER,
     },
     socialId: {
       type: Sequelize.STRING,
-      allowNull: true
+      allowNull: true,
     },
     provider: {
       type: Sequelize.STRING,
-      allowNull: true
+      allowNull: true,
     },
     revision: {
-      type: Sequelize.INTEGER
+      type: Sequelize.INTEGER,
     },
     ownerUserId: {
       type: Sequelize.DataTypes.VIRTUAL,
       get() {
         return this.id;
-      }
+      },
     },
     formattedPhoneNumber: {
       type: Sequelize.DataTypes.VIRTUAL,
       get() {
         return phoneNumberLib.format(this.phoneNumber, this.countryCode);
-      }
+      },
     },
     source: {
       type: Sequelize.STRING,
-      allowNull: true
+      allowNull: true,
     },
     verified: {
       type: Sequelize.BOOLEAN,
       allowNull: false,
-      defaultValue: true
-    }
+      defaultValue: true,
+    },
+    gamingAuthMethods: Sequelize.JSON,
+    gamingPollGroups: Sequelize.JSON,
+    gamingScoringAlgorithm: Sequelize.STRING,
+    inviteLimit: Sequelize.INTEGER,
+    isChatExpired: Sequelize.BOOLEAN,
+    lastActiveTemplate: Sequelize.STRING,
+    lastWebPollId: Sequelize.INTEGER,
+    notification: Sequelize.JSON,
+    numPollGroups: Sequelize.INTEGER,
+    planActivatingDate: Sequelize.DATE,
+    planLengthName: Sequelize.STRING,
+    planLimit: Sequelize.INTEGER,
+    responseCount: Sequelize.INTEGER,
+    timeZone: Sequelize.STRING,
+    serviceSid: Sequelize.STRING,
   },
   {
     freezeTableName: true,
@@ -107,14 +121,15 @@ const User = database.define(
         }
       },
       beforeCreate: beforeSave,
-      beforeUpdate: beforeSave
-    }
+      beforeUpdate: beforeSave,
+    },
   }
 );
 
 function beforeSave(user) {
   if (user.changed('password')) {
-    return security.hashPassword(user.password, user.salt)
+    return security
+      .hashPassword(user.password, user.salt)
       .then((passwordHash) => {
         user.password = passwordHash;
         user.revision = user.revision ? user.revision + 1 : 1;

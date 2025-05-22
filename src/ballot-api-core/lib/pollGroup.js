@@ -1,6 +1,6 @@
 const BallotError = require('./BallotError');
-const ddb = require('./ddb');
-const TableName = 'poll-groups';
+const PollGroup = require('../../models/poll_group');
+const Poll = require('../../models/poll');
 
 /**
  * @typedef {Object} PollGroup
@@ -24,51 +24,50 @@ const TableName = 'poll-groups';
  */
 exports.getPollGroupById = async (pollGroupId) => {
   try {
-    const {
-      Item: pollGroup
-    } = await ddb.get({
-      TableName,
-      Key: {
-        pollGroupId
-      }
-    }).promise();
-    return pollGroup || null;
+    const pollGroup = await PollGroup.findByPk(pollGroupId, {
+      include: [
+        {
+          model: Poll,
+          attributes: ['pollId'],
+        },
+      ],
+    });
+
+    if (!pollGroup) {
+      return null;
+    }
+
+    const plainPollGroup = pollGroup.get({ plain: true });
+    // Extract pollIds from the related polls
+    plainPollGroup.pollIds = plainPollGroup.polls.map((poll) => poll.pollId);
+    // Remove the polls array since we only need the IDs
+    delete plainPollGroup.polls;
+
+    return plainPollGroup;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_POLL_GROUP_BY_ID',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 exports.getPollGroupsByUserId = async (userId) => {
   try {
-    const params = {
-      TableName,
-      IndexName: 'user-poll-groups-index',
-      KeyConditionExpression: 'userId = :userId',
-      ExpressionAttributeValues: {
-        ':userId': +userId
-      }
-    };
+    const pollGroups = await PollGroup.findAll({
+      where: {
+        userId: +userId,
+      },
+      raw: true,
+    });
 
-    const result = [];
-
-    do {
-      const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-
-      result.push(...Items);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-
-    } while(params.ExclusiveStartKey);
-
-    return result;
+    return pollGroups;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_POLL_GROUP_BY_USER_ID',
-      statusCode: 500
+      statusCode: 500,
     });
   }
-}
+};

@@ -1,38 +1,34 @@
-import connection from '../../../modules/DDBConnection';
+import Keywords from '../../../models/keywords';
+import database from '../../../lib/database';
 
-const getKeywords = (pollId) =>
-  connection.query({
-    TableName: 'keyword',
-    IndexName: 'pollId-index',
-    KeyConditionExpression: 'pollId = :pollId',
-    ExpressionAttributeValues: {
-      ':pollId': +pollId,
-    }
-  }).promise();
+const getKeywords = async (pollId) => {
+  return await Keywords.findAll({
+    where: {
+      pollId: +pollId,
+    },
+  });
+};
 
 export default async (req, res, next) => {
   try {
     const pollId = +req.query.pollId;
     const keywords = await getKeywords(pollId);
-    const itemsArray = [];
-    if (!keywords.Items.length) return res.json({ pollId });
-    keywords.Items.map(item => itemsArray.push({
-      DeleteRequest: {
-        Key : {
-          'pollId': item.pollId,
-          'keyword': item.keyword
-        }
-      }
-    }));
 
-    await connection.batchWrite({
-      RequestItems : {
-        'keyword' : itemsArray
-      }
-    }).promise();
+    if (!keywords.length) return res.json({ pollId });
+
+    // Use transaction to ensure atomicity
+    await database.transaction(async (t) => {
+      await Keywords.destroy({
+        where: {
+          pollId: +pollId,
+        },
+        transaction: t,
+      });
+    });
+
     res.json({ pollId });
   } catch (error) {
     error.status = 400;
     next(error);
   }
-}
+};

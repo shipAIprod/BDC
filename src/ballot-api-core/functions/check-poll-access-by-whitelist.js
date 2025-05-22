@@ -37,12 +37,12 @@ module.exports.handler = async (event, res) => {
     console.log(`Participants: [${JSON.stringify(participants)}]`);
     
     const voteAllowed = whitelist && user
-      ? !!participants.find(p => p.email.toLowerCase() === user.email.toLowerCase())
+      ? !!participants.find((p) => p.email.toLowerCase() === user.email.toLowerCase())
       : true;
     
     res.send(response.success({ voteAllowed }));
   } catch (err) {
-    console.error(`Failed to get whitelist by pollId`, err);
+    console.error('Failed to get whitelist by pollId', err);
 
     res.send(response.failure(err));
   }

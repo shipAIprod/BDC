@@ -1,4 +1,4 @@
-const docClient = require('./ddb');
+const User = require('../../models/user');
 const BallotError = require('./BallotError');
 
 /**
@@ -52,20 +52,13 @@ const ENTERPRISE_PLAN_ID = 12;
  */
 exports.getById = async (userId) => {
   try {
-    const {
-      Item: userInfo
-    } = await docClient.get({
-      TableName: 'user-info',
-      Key: {
-        'userId': +userId
-      }
-    }).promise();
-    return userInfo || {};
+    const userInfo = await User.findByPk(+userId);
+    return userInfo ? userInfo.get({ plain: true }) : {};
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_USER_BY_ID',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -77,68 +70,50 @@ exports.getById = async (userId) => {
  */
 exports.isEnterprise = async (userId) => {
   const user = await this.getById(userId);
-
   return ((user || {}).planId || -1) === ENTERPRISE_PLAN_ID;
 };
 
 exports.getByPhoneNumber = async (phoneNumber) => {
   try {
-    const userInfo =  await docClient.query({
-      TableName: 'user-info',
-      KeyConditionExpression: 'phoneNumber = :phoneNumber',
-      IndexName: 'user-phone-number',
-      ExpressionAttributeValues: {
-        ':phoneNumber': +phoneNumber
-      }
-    }).promise();
-    return (userInfo || {}).Items[0];
+    const userInfo = await User.findOne({
+      where: { phoneNumber: +phoneNumber },
+    });
+    return userInfo ? userInfo.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_USER_BY_PHONE_NUMBER',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 exports.getByServiceSid = async (serviceSid) => {
   try {
-    const {
-      Items: [userInfo]
-    } =  await docClient.query({
-      TableName: 'user-info',
-      KeyConditionExpression: 'serviceSid = :serviceSid',
-      IndexName: 'user-sid-index',
-      ExpressionAttributeValues: {
-        ':serviceSid': serviceSid
-      }
-    }).promise();
-    return userInfo;
+    const userInfo = await User.findOne({
+      where: { serviceSid },
+    });
+    return userInfo ? userInfo.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_USER_BY_SERVICE_SID',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 exports.getByAccountName = async (accountName) => {
   try {
-    const user = await docClient.query({
-      TableName: 'user-info',
-      KeyConditionExpression: 'accountName = :accountName',
-      IndexName: 'user-account-name',
-      ExpressionAttributeValues: {
-        ':accountName': accountName
-      }
-    }).promise();
-    return ((user || {}).Items || [null])[0];
+    const user = await User.findOne({
+      where: { accountName },
+    });
+    return user ? user.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_USER_BY_ACCOUNT_NAME',
-      statusCode: 400
+      statusCode: 400,
     });
   }
 };
@@ -150,7 +125,7 @@ exports.isFreeAccount = (user) => {
     throw new BallotError({
       message: e,
       id: 'IS_FREE_ACCOUNT',
-      statusCode: 400
+      statusCode: 400,
     });
   }
 };

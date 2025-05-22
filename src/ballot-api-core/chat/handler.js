@@ -82,7 +82,7 @@ const attachChatUserByEmail = async (event) => {
     ...event.data,
     user
   };
-}
+};
 
 const checkCode = async (event) => {
   const {
@@ -279,7 +279,7 @@ const validateProtectedDomain = async (event) => {
     });
   }
 
-  const chatSettings = await chatSettingsLib.getAll(accountName)
+  const chatSettings = await chatSettingsLib.getAll(accountName);
   const { enableProtectedDomains } = chatSettings;
 
   if (enableProtectedDomains) {
@@ -315,7 +315,7 @@ exports.listChannels = middlewareLib.chain(
           if (channel.custom.avatar) {
             channel.avatar = channel.custom.avatar.includes('/static') || channel.custom.avatar.includes(process.env.CHAT_S3_URL)
               ? channel.custom.avatar
-              : `${process.env.CHAT_S3_URL}${channel.custom.avatar}`
+              : `${process.env.CHAT_S3_URL}${channel.custom.avatar}`;
           }
           if (channel.custom.banner) {
             channel.banner = `${process.env.CHAT_S3_URL}${channel.custom.banner}`;

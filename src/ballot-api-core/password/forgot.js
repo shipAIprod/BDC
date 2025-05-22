@@ -1,24 +1,19 @@
 const uuid = require('uuid');
-const ddb = require('../lib/ddb');
 const utils = require('../utils');
 const emailLib = require('../lib/providers/email');
 const BallotError = require('../lib/BallotError');
 const response = require('../lib/response');
+const PasswordResetCode = require('../../models/password_reset_code');
 
 const saveForgetPasswordResetCode = async (userId) => {
   const resetCode = uuid.v4();
-  const expireDate = Date.now() + 24 * 60 * 60 * 1000;
+  const expireDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-  await ddb
-    .put({
-      TableName: 'password-reset-code',
-      Item: {
-        userId,
-        resetCode,
-        expireDate,
-      },
-    })
-    .promise();
+  await PasswordResetCode.create({
+    userId,
+    resetCode,
+    expireDate,
+  });
 
   return resetCode;
 };
@@ -26,8 +21,7 @@ const saveForgetPasswordResetCode = async (userId) => {
 exports.handler = async (event, res) => {
   const { email, accountName, codeOnly } = event.body;
 
-  const isValidEmail =
-    email && email.match(/^[a-z0-9'._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+  const isValidEmail = email && email.match(/^[a-z0-9'._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
 
   if (!isValidEmail) {
     throw new BallotError({

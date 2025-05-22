@@ -1,7 +1,7 @@
 const moment = require('moment-timezone');
 const Pubnub = require('./pubnub');
 const BallotError = require('./BallotError');
-const ddb = require('./ddb');
+const database = require('../lib/database');
 const feedbackLib = require('./feedback');
 const featureLib = require('./feature');
 const emailLib = require('./providers/email');
@@ -13,6 +13,8 @@ const webPollLib = require('./webPoll');
 const gameVoter = require('../game/voter');
 const voterLib = require('../lib/voter');
 const chatLib = require('../lib/chat');
+const ScheduledTask = require('../../models/scheduled_tasks');
+const PollVoter = require('../../models/poll_voter');
 
 const TASK_TYPE = {
   AUDIENCE_QA: 'AUDIENCE_QA',
@@ -25,7 +27,7 @@ const TASK_TYPE = {
 
 const TABLES = {
   SCHEDULED_TASKS: 'scheduled-tasks',
-  POLL_VOTERS: 'poll-voters'
+  POLL_VOTERS: 'poll-voters',
 };
 
 /**
@@ -61,16 +63,12 @@ const TABLES = {
  */
 const getAvailableTasks = async () => {
   try {
-    const { Items: data } = await ddb
-      .scan({
-        TableName: TABLES.SCHEDULED_TASKS,
-        FilterExpression: 'isProcessed = :isProcessed',
-        // KeyConditionExpression: 'isProcessed = :isProcessed',
-        ExpressionAttributeValues: {
-          ':isProcessed': 0
-        }
-      })
-      .promise();
+    const data = await ScheduledTask.findAll({
+      where: {
+        isProcessed: 0,
+      },
+      raw: true,
+    });
 
     return data || [];
   } catch (err) {
@@ -93,7 +91,7 @@ const getCSVBuilder = (headers = [], splitter = ',') => {
     },
     getCSV() {
       return csv.trim();
-    }
+    },
   };
 };
 
@@ -113,16 +111,16 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
       feedbackLib.list({
         userId,
         properties: {
-          type: 'audienceQa'
-        }
+          type: 'audienceQa',
+        },
       }),
       feedbackLib.list({
         userId,
         properties: {
           selected: 'archived',
-          type: 'audienceQa'
-        }
-      })
+          type: 'audienceQa',
+        },
+      }),
     ]);
 
     feedbacks.push(...archivedFeedbacks);
@@ -132,29 +130,31 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
         userId,
         properties: {
           selected: 'profane',
-          type: 'audienceQa'
-        }
+          type: 'audienceQa',
+        },
       });
 
-      feedbacks.push(...profaneFeedbacks.map((feedback) => ({
-        ...feedback,
-        message: `${feedback.message} (Filtered)`,
-      })));
+      feedbacks.push(
+        ...profaneFeedbacks.map((feedback) => ({
+          ...feedback,
+          message: `${feedback.message} (Filtered)`,
+        }))
+      );
     }
 
     const headers = [
       'Ask question',
-      'Respondent’s name',
+      'Respondent\'s name',
       'Email',
       'Delivery Time',
       'Social upvotes (number of upvotes)',
       'State',
       'Reply',
-      'Reply Time'
+      'Reply Time',
     ];
     const builder = getCSVBuilder(headers);
 
-    const getState = (state) => state === 'starred' ? 'approved' : state;
+    const getState = (state) => (state === 'starred' ? 'approved' : state);
 
     for (const feedback of feedbacks) {
       const {
@@ -165,12 +165,12 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
         receivedTimeStamp,
         voteCount,
         state,
-        hasReply
+        hasReply,
       } = feedback;
 
       if (
-        (from ? receivedTimeStamp >= new Date(from).getTime() : true)
-        && (to ? receivedTimeStamp <= new Date(to).getTime() : true)
+        (from ? receivedTimeStamp >= new Date(from).getTime() : true) &&
+        (to ? receivedTimeStamp <= new Date(to).getTime() : true)
       ) {
         const votingDate = timezone
           ? moment.tz(receivedTimeStamp, timezone).toLocaleString()
@@ -181,7 +181,7 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
           authorEmail || '',
           votingDate,
           voteCount,
-          getState(state)
+          getState(state),
         ];
 
         if (hasReply) {
@@ -199,7 +199,7 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
 
     return builder.getCSV();
   } catch (err) {
-    throw new BallotError({ message: err, id: 'GET_AUDIENCE_QA_CSV' })
+    throw new BallotError({ message: err, id: 'GET_AUDIENCE_QA_CSV' });
   }
 };
 
@@ -222,12 +222,12 @@ const getChatCSV = async ({ channel, accountName }) => {
     'senderEmail',
     'senderRole',
     'senderAvatar',
-    'senderExternalId'
+    'senderExternalId',
   ];
   const csvBuilder = getCSVBuilder(headers);
   const [users, messages] = await Promise.all([
     chatLib.getAllUsers(accountName),
-    chatLib.getChannelMessages(channel)
+    chatLib.getChannelMessages(channel),
   ]);
 
   messages.forEach(({ timetoken, entry, meta }) => {
@@ -239,11 +239,12 @@ const getChatCSV = async ({ channel, accountName }) => {
     const senderEmail = sender && sender.email ? sender.email : '';
     const senderRole = sender && sender.sponsor ? 'Sponsor' : 'Guest';
     const senderAvatar = sender && sender.avatar ? sender.avatar : '';
-    const senderExternalId = sender && sender.externalId ? sender.externalId : '';
+    const senderExternalId =
+      sender && sender.externalId ? sender.externalId : '';
     const type = entry.file ? 'attachment' : 'message';
     const text = entry.file ? entry.message.text : entry.text;
     const attachment = entry.file
-      ? pubnub.getFileUrl({ channel, id: entry.file.id, name: entry.file.name})
+      ? pubnub.getFileUrl({ channel, id: entry.file.id, name: entry.file.name })
       : '';
 
     csvBuilder.addLine([
@@ -256,7 +257,7 @@ const getChatCSV = async ({ channel, accountName }) => {
       senderEmail,
       senderRole,
       senderAvatar,
-      senderExternalId
+      senderExternalId,
     ]);
   });
 
@@ -271,18 +272,13 @@ const getChatCSV = async ({ channel, accountName }) => {
  */
 const getVotersByPollId = async (pollId, source) => {
   try {
-    const { Items: data } = await ddb.query({
-      TableName: TABLES.POLL_VOTERS,
-      IndexName: 'pollId-index',
-      KeyConditionExpression: 'pollId = :pollId and #s = :source',
-      ExpressionAttributeNames: {
-        '#s': 'source'
+    const data = await PollVoter.findAll({
+      where: {
+        pollId: +pollId,
+        source: source,
       },
-      ExpressionAttributeValues: {
-        ':pollId': +pollId,
-        ':source': source
-      },
-    }).promise();
+      raw: true,
+    });
     return data || [];
   } catch (err) {
     throw new BallotError({ id: 'VOTERS_BY_POLL_ID', message: err });
@@ -291,7 +287,7 @@ const getVotersByPollId = async (pollId, source) => {
 
 const getFormattedDateTime = (date = new Date()) => {
   return moment(date).tz('America/New_York').format('LL HH:mm');
-}
+};
 
 /**
  * Get poll CSV
@@ -303,35 +299,51 @@ const getFormattedDateTime = (date = new Date()) => {
  * @param {Array} params.options
  * @returns {Promise<String>}
  */
-const getPollCSV = async ({ userId, pollId, source, question: questionText, options }) => {
+const getPollCSV = async ({
+  userId,
+  pollId,
+  source,
+  question: questionText,
+  options,
+}) => {
   const [isEnterprise, voters, _analytics] = await Promise.all([
     userLib.isEnterprise(userId),
     getVotersByPollId(pollId, source),
-    analyticsLib.getByPollId(pollId)
+    analyticsLib.getByPollId(pollId),
   ]);
 
-  const poll = options ? {
-    questions: [{
-      text: questionText,
-      options
-    }]
-  } : await webPollLib.getByPollId(pollId);
+  const poll = options
+    ? {
+        questions: [
+          {
+            text: questionText,
+            options,
+          },
+        ],
+      }
+    : await webPollLib.getByPollId(pollId);
 
   const [question] = poll.questions;
-  const optionsMap = question.options.reduce((map, option) => ({
-    ...map,
-    [option.id]: option.text || option.optionText
-  }), {});
+  const optionsMap = question.options.reduce(
+    (map, option) => ({
+      ...map,
+      [option.id]: option.text || option.optionText,
+    }),
+    {}
+  );
 
-  const { analytics, headers: _headers } = analyticsLib.processAnalytics(_analytics, optionsMap);
+  const { analytics, headers: _headers } = analyticsLib.processAnalytics(
+    _analytics,
+    optionsMap
+  );
 
   const analyticData = isEnterprise
     ? analytics.map(({ FB, ...analytic }) => analytic)
     : analytics.map(({ TW, FB, ...analytic }) => analytic);
 
   const headers = isEnterprise
-    ? _headers.filter(header => !['FB'].includes(header))
-    : _headers.filter(header => !['TW', 'FB'].includes(header));
+    ? _headers.filter((header) => !['FB'].includes(header))
+    : _headers.filter((header) => !['TW', 'FB'].includes(header));
 
   const csvBuilder = getCSVBuilder();
 
@@ -340,30 +352,43 @@ const getPollCSV = async ({ userId, pollId, source, question: questionText, opti
   csvBuilder.addLine(headers);
 
   analyticData
-    .map(analytic => headers.reduce((row, header) => [...row, analytic[header]], []))
+    .map((analytic) =>
+      headers.reduce((row, header) => [...row, analytic[header]], [])
+    )
     .forEach(csvBuilder.addLine);
 
   csvBuilder.addLine([
-    ...headers
-      .map((fieldName) => {
-        switch (fieldName) {
-          case 'Percent':
-            return '100%';
-          case 'Option Text':
-            return 'Cumulative Figures';
-          default:
-            return analyticData.reduce((sum, row) => sum + row[fieldName], 0).toString();
-        }
-      })
+    ...headers.map((fieldName) => {
+      switch (fieldName) {
+        case 'Percent':
+          return '100%';
+        case 'Option Text':
+          return 'Cumulative Figures';
+        default:
+          return analyticData
+            .reduce((sum, row) => sum + row[fieldName], 0)
+            .toString();
+      }
+    }),
   ]);
 
   if (voters.length) {
     csvBuilder.addLine(['']);
     csvBuilder.addLine(['Participant Data']);
-    csvBuilder.addLine(['Note: These are the phone numbers of those who participated through SMS']);
-    csvBuilder.addLine(['Option Voted For', 'Participant Phone Number', 'Submission Date']);
+    csvBuilder.addLine([
+      'Note: These are the phone numbers of those who participated through SMS',
+    ]);
+    csvBuilder.addLine([
+      'Option Voted For',
+      'Participant Phone Number',
+      'Submission Date',
+    ]);
     voters
-      .map(v => [`Response ${v.optionText}`, v.isAnonymous ? 'Anonymous' : v.voterId, getFormattedDateTime(new Date(v.dateTime)).replace(',', '')])
+      .map((v) => [
+        `Response ${v.optionText}`,
+        v.isAnonymous ? 'Anonymous' : v.voterId,
+        getFormattedDateTime(new Date(v.dateTime)).replace(',', ''),
+      ])
       .forEach(csvBuilder.addLine);
   }
 
@@ -378,20 +403,13 @@ const getPollCSV = async ({ userId, pollId, source, question: questionText, opti
  * @returns {Promise<String>}
  */
 const getLeaderboardCSV = async ({ userId, limit = 5 }) => {
-  const {
-    accountName
-  } = await userLib.getById(userId);
+  const { accountName } = await userLib.getById(userId);
   const voters = await gameVoter.getAll(accountName, true);
   const csvBuilder = getCSVBuilder(['Name', 'Email', 'Points', 'Opt-In']);
 
   let i = 0;
   while (i < limit && i < voters.length) {
-    const {
-      name,
-      email,
-      points,
-      optIn
-    } = voters[i];
+    const { name, email, points, optIn } = voters[i];
     csvBuilder.addLine([name, email, points, optIn]);
     i++;
   }
@@ -408,17 +426,25 @@ const getLeaderboardCSV = async ({ userId, limit = 5 }) => {
 const getVoteLogs = async ({ userId }) => {
   const [user, polls] = await Promise.all([
     userLib.getById(userId),
-    pollLib.getPollsByUserId(userId)
+    pollLib.getPollsByUserId(userId),
   ]);
 
   const pollVoters = await voterLib.getVotersByAccountName(user.accountName);
 
-  const voterByVoterId = pollVoters.reduce((res, voter) => ({
-    ...res,
-    [voter.userId]: voter,
-  }), {});
+  const voterByVoterId = pollVoters.reduce(
+    (res, voter) => ({
+      ...res,
+      [voter.userId]: voter,
+    }),
+    {}
+  );
 
-  const csvBuilder = getCSVBuilder(['email', 'question', 'optionText', 'dateTime']);
+  const csvBuilder = getCSVBuilder([
+    'email',
+    'question',
+    'optionText',
+    'dateTime',
+  ]);
 
   for (const poll of polls) {
     const [webPollVoters, smsPollVoters] = await Promise.all([
@@ -435,16 +461,20 @@ const getVoteLogs = async ({ userId }) => {
     for (const voter of voters) {
       if (!voter.optionId) continue;
 
-      const option = questionOptions.find(qo => qo.id === voter.optionId);
+      const option = questionOptions.find((qo) => qo.id === voter.optionId);
 
       if (!option) continue;
-
 
       const userIdentity = voterByVoterId[voter.voterId]
         ? voterByVoterId[voter.voterId].email
         : 'Anonymous';
 
-      csvBuilder.addLine([userIdentity, questionText, option.text, voter.dateTime]);
+      csvBuilder.addLine([
+        userIdentity,
+        questionText,
+        option.text,
+        voter.dateTime,
+      ]);
     }
   }
 
@@ -459,21 +489,34 @@ const getVoteLogs = async ({ userId }) => {
  * @param {Array} params.options
  * @returns {Promise<String>}
  */
-const getOeWcCSV = async ({ pollId , question, options}) => {
-  const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
-  const [
-    feedbacks
-  ] = await Promise.all([
-    feedbackLib.getFeedbacksByPollId(pollId)
+const getOeWcCSV = async ({ pollId, question, options }) => {
+  const headers = [
+    'Question',
+    'Message',
+    'Author',
+    'DateTime',
+    'State',
+    'Source',
+  ];
+  const [feedbacks] = await Promise.all([
+    feedbackLib.getFeedbacksByPollId(pollId),
   ]);
 
   const csvBuilder = getCSVBuilder(headers);
-  for (const { isAnonymous, accountIdType, author, message, receivedTimeStamp, state, source } of feedbacks) {
+  for (const {
+    isAnonymous,
+    accountIdType,
+    author,
+    message,
+    receivedTimeStamp,
+    state,
+    source,
+  } of feedbacks) {
     const feedbackAuthor = isAnonymous
-        ? 'Anonymous'
-        : accountIdType === 'phoneNumber'
-          ? author
-          : 'Web User';
+      ? 'Anonymous'
+      : accountIdType === 'phoneNumber'
+      ? author
+      : 'Web User';
 
     const feedbackDate = moment(receivedTimeStamp).toLocaleString();
     csvBuilder.addLine([
@@ -482,7 +525,7 @@ const getOeWcCSV = async ({ pollId , question, options}) => {
       feedbackAuthor,
       feedbackDate,
       state,
-      source
+      source,
     ]);
   }
 
@@ -494,7 +537,7 @@ const getOeWcCSV = async ({ pollId , question, options}) => {
  * @param {Task} task
  * @returns {Promise<String>}
  */
- const getCSV = (task) => {
+const getCSV = (task) => {
   switch (task.type) {
     case TASK_TYPE.AUDIENCE_QA:
       return getAudienceQACSV(task.payload);
@@ -511,27 +554,37 @@ const getOeWcCSV = async ({ pollId , question, options}) => {
     default:
       throw new BallotError({
         message: `Invalid type: [${task.type}]`,
-        id: 'GET_CSV'
+        id: 'GET_CSV',
       });
   }
-}
+};
 
 /**
  * Mark task as complete
  * @param {String} taskId
  */
 const markTaskAsComplete = async (taskId) => {
-  return await ddb.update({
-    TableName: TABLES.SCHEDULED_TASKS,
-    Key: {
-      taskId
-    },
-    UpdateExpression: 'set isProcessed = :isProcessed', // add ttl after testing
-    ExpressionAttributeValues: {
-      ':isProcessed': 1
-    },
-    ReturnValues: 'UPDATED_NEW'
-  }).promise();
+  const transaction = await database.transaction();
+  try {
+    await ScheduledTask.update(
+      { isProcessed: 1 },
+      {
+        where: { taskId },
+        transaction,
+      }
+    );
+
+    const updatedTask = await ScheduledTask.findByPk(taskId, {
+      transaction,
+      raw: true,
+    });
+
+    await transaction.commit();
+    return updatedTask;
+  } catch (err) {
+    await transaction.rollback();
+    throw new BallotError({ message: err, id: 'MARK_TASK_AS_COMPLETE' });
+  }
 };
 
 /**
@@ -548,11 +601,17 @@ const processTask = async (task) => {
       message: 'Please check attached file',
       attachment: {
         data: csv,
-        type: 'csv'
-      }
+        type: 'csv',
+      },
     });
   } catch (err) {
-    console.error(`Failed to process task: [${task.taskId}]. Type: [${task.type}]. Payload: [${JSON.stringify(task.payload)}]. Error message: [${err.message}]`);
+    console.error(
+      `Failed to process task: [${task.taskId}]. Type: [${
+        task.type
+      }]. Payload: [${JSON.stringify(task.payload)}]. Error message: [${
+        err.message
+      }]`
+    );
   } finally {
     await markTaskAsComplete(task.taskId);
   }
@@ -560,5 +619,5 @@ const processTask = async (task) => {
 
 module.exports = {
   getAvailableTasks,
-  processTask
+  processTask,
 };

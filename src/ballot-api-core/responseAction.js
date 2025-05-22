@@ -9,7 +9,7 @@ function getDirectOptionTextMatches(poll, text) {
     return option.text.trim().toLowerCase() === text;
   });
   if (matches.length) {
-    return [matches, "full"];
+    return [matches, 'full'];
   }
   // Then a partial match (must be at the beginning of a string, otherwise this goes to fuzzy match or feedback)
   return [
@@ -17,7 +17,7 @@ function getDirectOptionTextMatches(poll, text) {
       return text.indexOf(option.text.trim().toLowerCase()) === 0 &&
         partialStringSeparator.indexOf(text.substr(option.text.trim().toLowerCase().length, 1)) !== -1;
     }),
-    "partial"
+    'partial'
   ];
 }
 

@@ -1,7 +1,7 @@
 const uuid = require('uuid');
 const BallotError = require('./BallotError');
-const ddb = require('./ddb');
-const ddbUtils = require('../ddbUtlis');
+const { Op } = require('sequelize');
+const Feedback = require('../../models/feedback');
 
 /**
  * @typedef {Object} Feedback
@@ -24,96 +24,78 @@ const ddbUtils = require('../ddbUtlis');
  */
 
 const getFeedbackQueryParams = ({
-    pollId,
-    userId,
-    properties,
-    refDateTime,
-    order
-  }) => {
+  pollId,
+  userId,
+  properties,
+  refDateTime,
+  order,
+}) => {
   let key;
   let sortField;
 
-  key = userId ? 'userId': 'pollId';
+  key = userId ? 'userId' : 'pollId';
   if (properties.selected === 'starred') {
-    sortField = properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
+    sortField =
+      properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
   } else if (properties.sortBy === 'popularity') {
     sortField = 'voteCount';
   } else {
     sortField = 'receivedTimeStamp';
   }
 
-  const params = {
-    TableName: 'feedback',
-    IndexName: `${key}-${sortField}-index`,
-    ScanIndexForward: false,
-    KeyConditionExpression: `${key} = :${key} and ${sortField}`,
-    ExpressionAttributeValues: {
-      [`:${key}`]: userId || pollId,
-      ':dTime': refDateTime,
-      ':cacheBreakParam': (new Date).getTime().toString(16),
-    },
-    ExpressionAttributeNames: {}
-  };
+  const where = {};
+  where[key] = userId || pollId;
 
-  params.FilterExpression = '';
   if (properties.selected) {
-    params.FilterExpression = '#state = :st';
-    params.ExpressionAttributeNames['#state'] = 'state';
-    params.ExpressionAttributeValues[':st'] = properties.selected;
+    where.state = properties.selected;
   } else {
     properties.excludedStates = ['profane', 'archived'];
   }
 
   if (properties.excludedStates) {
-    const filterExpressionArray = [];
-    properties.excludedStates.forEach((state, index) => {
-      filterExpressionArray.push(`#state <> :st${index+1}`);
-      params.ExpressionAttributeValues[`:st${index+1}`] = state;
-    });
-    params.FilterExpression = `${params.FilterExpression ? `${params.FilterExpression} AND `: ''}${filterExpressionArray.join(' AND ')}`;
-    params.ExpressionAttributeNames['#state'] = 'state';
+    where.state = {
+      [Op.notIn]: properties.excludedStates,
+    };
   }
 
   if (properties.type) {
-    params.FilterExpression = `${params.FilterExpression ? `${params.FilterExpression} AND `: ''}#type = :type`;
-    params.ExpressionAttributeNames['#type'] = 'type';
-    params.ExpressionAttributeValues[':type'] = properties.type;
+    where.type = properties.type;
   }
+
   if (properties.pollId) {
-    params.FilterExpression = `${params.FilterExpression ? `${params.FilterExpression} AND `: ''}#pollId = :pollId`;
-    params.ExpressionAttributeNames['#pollId'] = 'pollId';
-    params.ExpressionAttributeValues[':pollId'] = properties.pollId;
+    where.pollId = properties.pollId;
   }
 
   if (order && order === 'oldest') {
-    params.KeyConditionExpression += ' < :dTime';
+    where.receivedTimeStamp = {
+      [Op.lt]: refDateTime,
+    };
   } else {
-    params.KeyConditionExpression += ' > :dTime';
+    where.receivedTimeStamp = {
+      [Op.gt]: refDateTime,
+    };
   }
 
-  const cacheBreakExpression = 'author <> :cacheBreakParam';
-  if(params.FilterExpression) {
-    params.FilterExpression += ' AND ';
-  }
-  params.FilterExpression += cacheBreakExpression;
+  // Add cache break condition
+  where.author = {
+    [Op.ne]: new Date().getTime().toString(16),
+  };
 
-  if (Object.keys(params).length === 0 && params.constructor === Object) {
-    delete params.ExpressionAttributeNames;
-  }
-  return params;
+  return {
+    where,
+    order: [[sortField, 'DESC']],
+  };
 };
 
 const getFeedback = async (params) => {
   try {
-    const {
-      Items: data
-    } = await ddb.query(params).promise();
-    return data;
-  } catch(e) {
+    const data = await Feedback.findAll(params);
+    return data.map((item) => item.get({ plain: true }));
+  } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_FEEDBACK_DDB_QUERY',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -129,9 +111,16 @@ const getFeedback = async (params) => {
  * @param {Number=} params.limit
  * @returns {Promise<Feedback[]>}
  */
-exports.list = async ({ pollId, userId, properties, refDateTime, order, limit }) => {
+exports.list = async ({
+  pollId,
+  userId,
+  properties,
+  refDateTime,
+  order,
+  limit,
+}) => {
   try {
-    if(!pollId && !userId) {
+    if (!pollId && !userId) {
       throw new Error('Missing inputs');
     }
 
@@ -140,62 +129,53 @@ exports.list = async ({ pollId, userId, properties, refDateTime, order, limit })
     limit = limit || 100;
     order = order || false;
 
-    const params = getFeedbackQueryParams({
+    const queryParams = getFeedbackQueryParams({
       pollId,
       userId,
       properties,
       refDateTime,
-      order
+      order,
     });
 
-    return await ddbUtils.collectDDBItems({ params, limit });
-  } catch(e) {
+    const feedbacks = await Feedback.findAll({
+      ...queryParams,
+      limit,
+    });
+
+    return feedbacks.map((item) => item.get({ plain: true }));
+  } catch (e) {
     throw new BallotError({
       message: e,
       id: 'FEEDBACK_LIST',
-      statusCode: 400
+      statusCode: 400,
     });
   }
 };
 
 exports.getFeedbackById = async (feedbackId) => {
   try {
-    const {
-      Item: data
-    } = await ddb.get({
-      TableName: 'feedback',
-      Key: {
-        feedbackId
-      }
-    }).promise();
-    return data;
+    const feedback = await Feedback.findByPk(feedbackId);
+    return feedback ? feedback.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_FEEDBACK_ID',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 exports.markHasReply = async (feedbackId) => {
   try {
-    return await ddb.update({
-      TableName: 'feedback',
-      Key: {
-        feedbackId
-      },
-      UpdateExpression: 'SET hasReply = :hasReply',
-      ExpressionAttributeValues: {
-        ':hasReply': 1
-      },
-      ReturnValues: 'ALL_NEW'
-    }).promise();
+    await Feedback.update({ hasReply: 1 }, { where: { feedbackId } });
+
+    const updatedFeedback = await Feedback.findByPk(feedbackId);
+    return updatedFeedback ? updatedFeedback.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'MARK_HAS_REPLY',
-      statusCode: 400
+      statusCode: 400,
     });
   }
 };
@@ -204,122 +184,107 @@ exports.getRepliesForFeedback = async (feedbackId) => {
   try {
     if (!feedbackId) return [];
 
-    const params = {
-      TableName: 'feedback',
-      IndexName: 'parentFeedbackId-receivedTimeStamp-index',
-      KeyConditionExpression: `parentFeedbackId = :feedbackId`,
-      ExpressionAttributeValues: {
-        ':feedbackId': feedbackId
-      }
-    };
+    const replies = await Feedback.findAll({
+      where: { parentFeedbackId: feedbackId },
+      order: [['receivedTimeStamp', 'ASC']],
+    });
 
-    const replies = [];
-
-    do {
-      const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-
-      replies.push(...Items);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey);
-
-    return replies;
+    return replies.map((reply) => reply.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_REPLIES_FOR_FEEDBACK',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 exports.saveReply = async ({ parentFeedbackId, accountId, message }) => {
   try {
-    return await ddb.put({
-      TableName: 'feedback',
-      Item: {
-        feedbackId: uuid.v4(),
-        parentFeedbackId,
-        accountId,
-        message,
-        receivedTimeStamp: new Date().getTime()
-      }
-    }).promise();
+    const reply = await Feedback.create({
+      feedbackId: uuid.v4(),
+      parentFeedbackId,
+      accountId,
+      message,
+      receivedTimeStamp: new Date().getTime(),
+    });
+
+    return reply.get({ plain: true });
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'SAVE_REPLY',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-exports.getVoterQuestions = async ({ voterId, limit, receivedTimeStamp = 0 }) => {
+exports.getVoterQuestions = async ({
+  voterId,
+  limit,
+  receivedTimeStamp = 0,
+}) => {
   try {
-    const params = {
-      TableName: 'feedback',
-      IndexName: 'author-receivedTimeStamp-index',
-      KeyConditionExpression: 'author = :voterId AND receivedTimeStamp > :dTime',
-      ScanIndexForward: false,
-      ExpressionAttributeValues: {
-        ':voterId': voterId,
-        ':dTime': receivedTimeStamp
-      }
-    };
-    return await ddbUtils.collectDDBItems({ params, limit });
+    const questions = await Feedback.findAll({
+      where: {
+        author: voterId,
+        receivedTimeStamp: {
+          [Op.gt]: receivedTimeStamp,
+        },
+      },
+      order: [['receivedTimeStamp', 'DESC']],
+      limit,
+    });
+
+    return questions.map((question) => question.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_VOTER_QUESTIONS',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 exports.getVoterQuestionCount = async ({ voterId, userId }) => {
   try {
-    const { Count: count } = await ddb.query({
-      TableName: 'feedback',
-      IndexName: 'userId-receivedTimeStamp-index',
-      Select: 'COUNT',
-      KeyConditionExpression: 'userId = :userId AND receivedTimeStamp > :dTime',
-      FilterExpression: 'author = :voterId',
-      ExpressionAttributeValues: {
-        ':userId': userId,
-        ':voterId': voterId,
-        ':dTime': 0
+    const count = await Feedback.count({
+      where: {
+        userId,
+        author: voterId,
+        receivedTimeStamp: {
+          [Op.gt]: 0,
+        },
       },
-    }).promise();
+    });
     return count || 0;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_VOTER_QUESTION_COUNT',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 exports.getVoterAnswersCount = async ({ voterId, userId, pollId }) => {
   try {
-    const { Count: count } = await ddb.query({
-      TableName: 'feedback',
-      IndexName: 'userId-receivedTimeStamp-index',
-      Select: 'COUNT',
-      KeyConditionExpression: 'userId = :userId AND receivedTimeStamp > :dTime',
-      FilterExpression: 'author = :voterId AND pollId = :pollId',
-      ExpressionAttributeValues: {
-        ':userId': userId,
-        ':voterId': voterId,
-        ':dTime': 0,
-        ':pollId': +pollId
-      }
-    }).promise();
+    const count = await Feedback.count({
+      where: {
+        userId,
+        author: voterId,
+        pollId: +pollId,
+        receivedTimeStamp: {
+          [Op.gt]: 0,
+        },
+      },
+    });
     return count || 0;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_VOTER_ANSWERS_COUNT',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -331,54 +296,17 @@ exports.getVoterAnswersCount = async ({ voterId, userId, pollId }) => {
  */
 exports.getFeedbacksByPollId = async (pollId) => {
   try {
-    const params = {
-      TableName: 'feedback',
-      IndexName: 'pollId-receivedTimeStamp-index',
-      KeyConditionExpression: 'pollId = :pollId',
-      ExpressionAttributeValues: {
-      ':pollId': +pollId,
-      },
-    };
+    const feedbacks = await Feedback.findAll({
+      where: { pollId: +pollId },
+      order: [['receivedTimeStamp', 'ASC']],
+    });
 
-    const feedbacks = [];
-
-    do {
-      const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-      feedbacks.push(...Items);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey)
-
-    return feedbacks;
+    return feedbacks.map((feedback) => feedback.get({ plain: true }));
   } catch (err) {
     throw new BallotError({
       message: err,
       id: 'GET_FEEDBACKS_BY_POLL_ID',
-      statusCode: 500
-    });
-  }
-};
-
-exports.getVoterAnswersCount = async ({ voterId, userId, pollId }) => {
-  try {
-    const { Count: count } = await ddb.query({
-      TableName: 'feedback',
-      IndexName: 'userId-receivedTimeStamp-index',
-      Select: 'COUNT',
-      KeyConditionExpression: 'userId = :userId AND receivedTimeStamp > :dTime',
-      FilterExpression: 'author = :voterId AND pollId = :pollId',
-      ExpressionAttributeValues: {
-        ':userId': userId,
-        ':voterId': voterId,
-        ':dTime': 0,
-        ':pollId': +pollId
-      }
-    }).promise();
-    return count || 0;
-  } catch (e) {
-    throw new BallotError({
-      message: e,
-      id: 'GET_VOTER_ANSWERS_COUNT',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
