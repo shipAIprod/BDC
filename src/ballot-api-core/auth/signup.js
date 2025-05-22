@@ -11,7 +11,7 @@ const response = require('../lib/response');
 const { sha256 } = require('../utils/hash');
 const jwt = require('jsonwebtoken');
 
-module.exports.handler = async (event) => {
+module.exports.handler = async (event, res) => {
   try {
     const userInfo = loadUserFields(event.body);
     if (userInfo.error) {
@@ -33,10 +33,10 @@ module.exports.handler = async (event) => {
         });
 
         voterLib.saveLastLoginDate(existingUser.userId);
-        return {
+        return res.json(response.success({
           authorization_token: token,
           id: existingUser.userId
-        };
+        }));
       }
       else {
         throw new BallotError({
@@ -53,18 +53,15 @@ module.exports.handler = async (event) => {
     userInfo.provider = 'email';
 
     await voterLib.createVoter(userInfo);
-    return await login(userInfo.email, password, userInfo.accountName);
+    return res.json(response.success(await login(userInfo.email, password, userInfo.accountName)));
   }
   catch (e) {
-    return { errorMessage: e.message,
-      id: e.id,
-      name: e.name 
-    };
+    return res.json(response.failure(e));
   }
 };
 
 // @todo use async function also for simple signup
-const createUser = async (event) => {
+const createUser = async (event, res) => {
   try {
     const userInfo = loadUserFields(JSON.parse(event.body));
     if (userInfo.error) {
@@ -102,7 +99,7 @@ const createUser = async (event) => {
     };
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
@@ -207,8 +204,8 @@ const attachGenerateRequest = async (event) => {
 exports.registerAndGenerateToken = middlewareLib.chain(
   attachGenerateRequest,
   createUser,
-  (event) =>
-    response.success({
+  (event, res) =>
+    res.json(response.success({
       token: (event.data || {}).externalToken || null
-    })
+    }))
 );

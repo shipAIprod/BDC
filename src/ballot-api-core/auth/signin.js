@@ -36,7 +36,7 @@ const loginAsync = async (email, password, accountName) => {
   }
 };
 
-module.exports.handler = async (event) => {
+module.exports.handler = async (event, res) => {
   try {
     if (!event.body || typeof event.body.email !== 'string' ||
       typeof event.body.password !== 'string' ) {
@@ -50,7 +50,7 @@ module.exports.handler = async (event) => {
     try {
       const { email, password, accountName } = event.body;
       const res = await loginAsync(email, password, accountName);
-      return res;
+      return res.json(response.success(res));
     } catch (e) {
       throw new BallotError({
         message: 'Incorrect email or password',
@@ -60,10 +60,7 @@ module.exports.handler = async (event) => {
     }
   }
   catch (e) {
-    return { errorMessage: e.message,
-            id: e.id,
-            name: e.name
-          };
+    return res.json(response.failure(e));
   }
 };
 
@@ -79,7 +76,7 @@ const extractToken = (headers) => {
   return type === 'Bearer' ? token : null;
 };
 
-module.exports.loginByExternalToken = async (event) => {
+module.exports.loginByExternalToken = async (event, res) => {
   try {
     const externalToken = extractToken(event.headers);
     if (!externalToken) {
@@ -142,14 +139,14 @@ module.exports.loginByExternalToken = async (event) => {
     });
 
     await voterLib.saveLastLoginDate(user.userId);
-    return response.success({
+    return res.json(response.success({
       authorization_token: token,
       id: user.userId,
       loginType
-    });
+    }));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 

@@ -1,8 +1,9 @@
 const aws = require('aws-sdk');
 const docClient = new aws.DynamoDB.DocumentClient({ region: process.env.AWS_REGION_ID });
 const bcrypt = require('bcryptjs');
+const response = require('../lib/response');
 
-exports.handler = function(event, context, callback) {
+exports.handler = function(event, context, callback, res) {
   const {
     body: {
       token: resetCode,
@@ -11,23 +12,39 @@ exports.handler = function(event, context, callback) {
   } = event;
   if (!resetCode) {
     callback('Reset token was not provided');
+    return res.json(response.failure({
+      status: 400,
+      message: 'Reset token was not provided'
+    }));
   }
   if (!password) {
     callback('New password was not provided');
+    return res.json(response.failure({
+      status: 400,
+      message: 'New password was not provided'
+    }));
   }
 
   findUserByResetCode(resetCode, (user) => {
     const now = (new Date()).getTime();
     if (!user || user.expireDate < now) {
-      return callback('This link is invalid or has expired, please request another one');
+      callback('This link is invalid or has expired, please request another one');
+      return res.json(response.failure({
+        status: 400,
+        message: 'This link is invalid or has expired, please request another one'
+      }));
     }
 
     changePassword(user.userId, password, (err, response) => {
-      if(err) {
-        return callback(err);
+      if (err) {
+        callback(err);
+        return res.json(response.failure(err));
       }
       removeResetToken(resetCode, () => {
         callback(null, 'password reset');
+        return res.json(response.success({
+          message: 'password reset'
+        }));
       });
     });
   });

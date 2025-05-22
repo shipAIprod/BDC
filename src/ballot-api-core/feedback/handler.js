@@ -7,7 +7,7 @@ const feedbackLib = require('../lib/feedback');
 const featureLib = require('../lib/feature');
 const response = require('../lib/response');
 
-const validateParams = async (event) => {
+const validateParams = async (event, res) => {
   try {
     const {
       pathParameters: {
@@ -40,7 +40,7 @@ const validateParams = async (event) => {
     };
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
@@ -94,9 +94,9 @@ const getList = async (event) => {
   }
 };
 
-const getWordCloudWeightedList = async (event) => {
+const getWordCloudWeightedList = async (event, res) => {
   try {
-    return response.success(Object.values((await getList(event)).reduce((r, e) => {
+    return res.json(response.success(Object.values((await getList(event)).reduce((r, e) => {
       const key = e.message.trim();
       if (!r[key]) {
         r[key] = { tag: e.message.trim(), weight: 1 };
@@ -104,19 +104,19 @@ const getWordCloudWeightedList = async (event) => {
         r[key].weight += 1;
       }
       return r;
-    }, {})));
+    }, {}))));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 
-const getQuestionAnswerList = async (event) => {
+const getQuestionAnswerList = async (event, res) => {
   try {
-    return response.success(await getList(event));
+    return res.json(response.success(await getList(event)));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
 

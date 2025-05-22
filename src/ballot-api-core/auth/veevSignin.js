@@ -24,7 +24,7 @@ const loginOrSignUp = async ({ email, group, fullName, accountName }) => {
   }
 };
 
-module.exports.loginByEncryptedData = async (event) => {
+module.exports.loginByEncryptedData = async (event, res) => {
   try {
     const {
       query
@@ -48,9 +48,9 @@ module.exports.loginByEncryptedData = async (event) => {
     } = await cryptoLib.decrypt(query);
 
     const fullName = `${firstName} ${lastName}`;
-    return await loginOrSignUp({ email, group, fullName, accountName });
+    return res.json(response.success(await loginOrSignUp({ email, group, fullName, accountName })));
   } catch (e) {
     await errorHandler(e);
-    return response.failure(e);
+    return res.json(response.failure(e));
   }
 };
