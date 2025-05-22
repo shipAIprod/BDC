@@ -91,7 +91,7 @@ const getFeedbacksVotedByUser = async (voterId) => {
 exports.voteForFeedback = async function (event, res) {
   try {
     if (!event.body) {
-      return res.json(response.success({}));
+      res.send(response.success({}));
     }
     const { voterId, feedbackId, voteCount } = JSON.parse(event.body);
     const returnData = {};
@@ -136,28 +136,20 @@ exports.voteForFeedback = async function (event, res) {
         returnData.voteRemoved = true;
       }
     }
-    accountName &&
-      (await client.broadcast({
-        resource: 'user',
-        instance: accountName,
-        event: 'feedback',
-        data: {
-          delta: true,
-          set: [
-            {
-              action: 'vote',
-              feedbackId,
-              voterId,
-              feedback: data,
-              ...returnData,
-            },
-          ],
-        },
-      }));
-    return res.json(response.success(returnData));
+    accountName && await client.broadcast({ resource: 'user', instance: accountName, event: 'feedback', data: {
+      delta: true,
+      set: [{
+        action: 'vote',
+        feedbackId,
+        voterId,
+        feedback: data,
+        ...returnData
+      }]
+    }});
+    res.send(response.success(returnData));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -172,10 +164,10 @@ exports.feedbackListVotedByUser = async (event, res) => {
       });
     }
     const list = await getFeedbacksVotedByUser(voterId);
-    return res.json(response.success(list));
+    res.send(response.success(list));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -251,10 +243,10 @@ exports.getList = async (event, res) => {
         }),
       );
     }
-    return res.json(response.success(plainFeedbacks));
+    res.send(response.success(feedbacks));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -387,23 +379,22 @@ exports.getFeedbackCount = async (event, res) => {
       });
     }
     const user = await userLib.getByAccountName(accountName);
-    const { userId, feedbackModerationEnabled: moderationEnabled } = user;
-    return res.json(
-      response.success(
-        await getCount({
-          userId,
-          pollId,
-          moderationEnabled,
-          type: type || '',
-          checkProfanity: checkProfanity || true,
-          checkArchived: checkArchived || true,
-          hasVote: hasVote === 'true' || false,
-        }),
-      ),
-    );
+    const {
+      userId,
+      feedbackModerationEnabled: moderationEnabled
+    } = user;
+    res.send(response.success(await getCount({
+      userId,
+      pollId,
+      moderationEnabled,
+      type: type || '',
+      checkProfanity: checkProfanity || true,
+      checkArchived: checkArchived || true,
+      hasVote: hasVote === 'true' || false
+    })));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -458,10 +449,10 @@ exports.replyToQuestion = async (event, res) => {
       null,
     );
     await feedbackLib.markHasReply(feedbackId);
-    return res.json(response.success());
+    res.send(response.success());
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -476,10 +467,10 @@ exports.getRepliesForFeedback = async (event, res) => {
         statusCode: 400,
       });
     }
-    return res.json(response.success(await feedbackLib.getRepliesForFeedback(feedbackId)));
+    res.send(response.success(await feedbackLib.getRepliesForFeedback(feedbackId)));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -498,22 +489,16 @@ exports.getVoterQuestionsWithReplies = async (event, res) => {
         statusCode: 400,
       });
     }
-    const questions = await feedbackLib.getVoterQuestions({
-      voterId,
-      limit: pageLimit,
-      receivedTimeStamp: +receivedTimeStamp,
-    });
-    await Promise.all(
-      questions.map(async (question) => {
-        if (question.hasReply) {
-          question.children = await feedbackLib.getRepliesForFeedback(question.feedbackId);
-        }
-      }),
-    );
-    return res.json(response.success(questions));
+    const questions = await feedbackLib.getVoterQuestions({ voterId, limit: pageLimit, receivedTimeStamp: +receivedTimeStamp });
+    await Promise.all(questions.map(async (question) => {
+      if (question.hasReply) {
+        question.children = await feedbackLib.getRepliesForFeedback(question.feedbackId);
+      }
+    }));
+    res.send(response.success(questions));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -537,11 +522,9 @@ exports.getVoterQuestionCount = async (event, res) => {
         statusCode: 404,
       });
     }
-    return res.json(
-      response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })),
-    );
+    res.send(response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };

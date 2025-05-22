@@ -14,8 +14,8 @@ exports.handler = async (event, res) => {
       },
     });
 
-    if (!testUser) {
-      return res.json(response.failure({ message: 'Test user not found' }));
+    if (!userResult.Items || !userResult.Items.length) {
+      res.send(response.failure({ message: 'Test user not found' }));
     }
 
     console.log('testUser', testUser.get({ plain: true }));
@@ -54,19 +54,17 @@ exports.handler = async (event, res) => {
       });
     });
 
-    return res.json(
-      response.success({
-        message: 'Test completed successfully',
-        data: {
-          userId: testUser.id,
-          email: testUser.email,
-          responseLimit: checkResponseCountResult,
-          publishResult: publishToSNSResult,
-        },
-      }),
-    );
+    res.send(response.success({
+      message: 'Test completed successfully',
+      data: {
+        userId: testUser.userId,
+        email: testUser.email,
+        responseLimit: checkResponseCountResult,
+        publishResult: publishToSNSResult
+      }
+    }));
   } catch (err) {
     console.error('Test failed:', err);
-    return res.json(response.failure(err));
+    res.send(response.failure(err));
   }
 };

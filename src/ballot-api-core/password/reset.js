@@ -9,47 +9,39 @@ exports.handler = function (event, context, callback, res) {
   } = event;
   if (!resetCode) {
     callback('Reset token was not provided');
-    return res.json(
-      response.failure({
-        status: 400,
-        message: 'Reset token was not provided',
-      }),
-    );
+    res.send(response.failure({
+      status: 400,
+      message: 'Reset token was not provided'
+    }));
   }
   if (!password) {
     callback('New password was not provided');
-    return res.json(
-      response.failure({
-        status: 400,
-        message: 'New password was not provided',
-      }),
-    );
+    res.send(response.failure({
+      status: 400,
+      message: 'New password was not provided'
+    }));
   }
 
   findUserByResetCode(resetCode, (user) => {
     const now = new Date().getTime();
     if (!user || user.expireDate < now) {
       callback('This link is invalid or has expired, please request another one');
-      return res.json(
-        response.failure({
-          status: 400,
-          message: 'This link is invalid or has expired, please request another one',
-        }),
-      );
+      res.send(response.failure({
+        status: 400,
+        message: 'This link is invalid or has expired, please request another one'
+      }));
     }
 
     changePassword(user.userId, password, (err, response) => {
       if (err) {
         callback(err);
-        return res.json(response.failure(err));
+        res.send(response.failure(err));
       }
       removeResetToken(resetCode, () => {
         callback(null, 'password reset');
-        return res.json(
-          response.success({
-            message: 'password reset',
-          }),
-        );
+        res.send(response.success({
+          message: 'password reset'
+        }));
       });
     });
   });

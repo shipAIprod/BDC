@@ -50,7 +50,7 @@ module.exports.handler = async (event, res) => {
     try {
       const { email, password, accountName } = event.body;
       const res = await loginAsync(email, password, accountName);
-      return res.json(response.success(res));
+      res.send(response.success(res));
     } catch (e) {
       throw new BallotError({
         message: 'Incorrect email or password',
@@ -60,7 +60,7 @@ module.exports.handler = async (event, res) => {
     }
   }
   catch (e) {
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -139,14 +139,14 @@ module.exports.loginByExternalToken = async (event, res) => {
     });
 
     await voterLib.saveLastLoginDate(user.userId);
-    return res.json(response.success({
+    res.send(response.success({
       authorization_token: token,
       id: user.userId,
       loginType
     }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 

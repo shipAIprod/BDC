@@ -309,12 +309,10 @@ exports.receiveTwilioCallGatedAccess = async (event, context, callback, res) => 
 
     if (!(await isClearedPhoneNumber({ recipientNumber, senderNumber, serviceSid }))) {
       callback(null, sendCallText(defaultGatingText));
-      return res.json(
-        response.failure({
-          status: 403,
-          message: 'Gated access denied',
-        }),
-      );
+      res.send(response.failure({ 
+        status: 403, 
+        message: 'Gated access denied' 
+      }));
     }
 
     await processTwilioCall(event, callback);
@@ -340,20 +338,16 @@ exports.sendSMS = async function (event, context, callback, res) {
     !event.body.from.trim().length
   ) {
     callback('Missing parameters');
-    return res.json(
-      response.failure({
-        status: 400,
-        message: 'Missing parameters',
-      }),
-    );
+    res.send(response.failure({
+      status: 400,
+      message: 'Missing parameters'
+    }));
   }
   const message = await twilioService.sendSMS(event.body.from, event.body.to, event.body.message);
   callback(null, message.sid);
-  return res.json(
-    response.success({
-      message: message.sid,
-    }),
-  );
+  res.send(response.success({
+    message: message.sid
+  }));
 };
 
 const validateTwilioInbound = (event, url) =>
@@ -486,12 +480,10 @@ exports.receiveTwilioSMSGatedAccess = async (event, context, callback, res) => {
 
     if (!(await isClearedPhoneNumber({ recipientNumber, senderNumber, serviceSid }))) {
       await twilioService.sendSMS(recipientNumber, senderNumber, defaultGatingText);
-      return res.json(
-        response.failure({
-          status: 403,
-          message: 'Gated access denied',
-        }),
-      );
+      res.send(response.failure({ 
+        status: 403, 
+        message: 'Gated access denied' 
+      }));
     }
 
     await processTwilioSMS(event, context, callback);
@@ -603,13 +595,15 @@ exports.logWebFeedback = async (event, res) => {
     console.log('logWebFeedback: ', JSON.stringify(event.body));
     const { pollId: _pollId, message, voterId, recaptchaToken } = event.body;
     const pollId = _pollId && Number(_pollId);
-    if (isNaN(pollId) || !message || !message.trim().length || !voterId || !voterId.trim().length) {
-      return res.json(
-        response.failure({
-          status: 400,
-          message: 'Missing parameters',
-        }),
-      );
+    if (
+      isNaN(pollId)
+      || !message || !message.trim().length
+      || !voterId || !voterId.trim().length
+    ) {
+      res.send(response.failure({
+        status: 400,
+        message: 'Missing parameters'
+      }));
     }
 
     const request = {
@@ -634,12 +628,10 @@ exports.logWebFeedback = async (event, res) => {
     }
 
     if (!poll) {
-      return res.json(
-        response.failure({
-          status: 404,
-          message: 'Poll not found',
-        }),
-      );
+      res.send(response.failure({
+        status: 404,
+        message: 'Poll not found'
+      }));
     }
 
     request.userId = poll.userId;
@@ -650,20 +642,16 @@ exports.logWebFeedback = async (event, res) => {
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
     await Utils.publishToSNSPromise(request, poll);
-    return res.json(
-      response.success({
-        status: 200,
-        message: 'Received web feedback',
-      }),
-    );
+    res.send(response.success({
+      status: 200,
+      message: 'Received web feedback'
+    }));
   } catch (err) {
     console.error(`Failed to log web feedback: [${err.message}]`, err);
-    return res.json(
-      response.failure({
-        status: 500,
-        message: err.message,
-      }),
-    );
+    res.send(response.failure({
+      status: 500,
+      message: err.message
+    }));
   }
 };
 
@@ -671,19 +659,12 @@ exports.logAudienceQuestion = async function (event, context, callback, res) {
   try {
     const { feedback, voterId, accountName, authorName, authorEmail } = event.body;
 
-    if (
-      !accountName ||
-      !feedback ||
-      !feedback.trim().length ||
-      !voterId ||
-      !voterId.trim().length
-    ) {
-      return res.json(
-        response.failure({
-          status: 400,
-          message: 'Missing parameters',
-        }),
-      );
+    if (!accountName || !feedback || !feedback.trim().length ||
+      !voterId || !voterId.trim().length) {
+      res.send(response.failure({
+        status: 400,
+        message: 'Missing parameters'
+      }));
     }
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
@@ -709,10 +690,10 @@ exports.logAudienceQuestion = async function (event, context, callback, res) {
       accountName,
     };
     await publishToSNSPromise(request, null);
-    return res.json(response.success({ voterId }));
+    res.send(response.success({ voterId }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -732,10 +713,10 @@ exports.getVoterRank = async (event, res) => {
         return true;
       }
     });
-    return res.json(response.success((voter || {}).rank));
+    res.send(response.success((voter || {}).rank));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -756,19 +737,17 @@ exports.getVoterData = async (event, res) => {
     const { name, email, picture, accountName } = await voterLib.getVoterById(voterId);
     const voterPoints = await voterPointsLib.getVoterPoints(voterId);
 
-    return res.json(
-      response.success({
-        voterId,
-        name,
-        email,
-        picture,
-        points: (voterPoints || { points: 0 }).points,
-        accountName,
-      }),
-    );
+    res.send(response.success({
+      voterId,
+      name,
+      email,
+      picture,
+      points: (voterPoints || { points: 0 }).points,
+      accountName
+    }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -786,17 +765,15 @@ exports.getUserVotes = async (event, res) => {
         id: 'GET_USER_VOTES',
         statusCode: 400,
       });
-    return res.json(
-      response.success(
-        await voteLogsLib.getUserVotesByPollId({
-          voterId,
-          pollId: +pollId,
-        }),
-      ),
-    );
+    res.send(response.success(
+      await voteLogsLib.getUserVotesByPollId({
+        voterId,
+        pollId: +pollId
+      })
+    ));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -876,47 +853,46 @@ exports.getUserVotesSummary = async (event, res) => {
     const quizPosition = quizVoters.findIndex((x) => x.voterId === voterId) + 1;
     const quizParticipants = quizVoters.length;
 
-    return res.json(
-      response.success({
-        detail: summary.sort((a, b) => a.pollId - b.pollId),
-        quizPosition: quizPosition,
-        quizParticipants: quizParticipants,
-        totalPosition: totalPosition,
-        totalParticipants: totalParticipants,
-      }),
-    );
+    res.send(response.success({
+      'detail': summary.sort((a, b) => a.pollId - b.pollId),
+      'quizPosition': quizPosition,
+      'quizParticipants': quizParticipants,
+      'totalPosition': totalPosition,
+      'totalParticipants': totalParticipants
+    }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
-exports.getLeaderboard = async (event, res) => {
+exports.getLeaderboard = async (req, res) => {
   try {
     const {
-      path: { accountName },
-      query: { pageNumber = 1, limit = 5 },
-      headers: { service },
-    } = event;
+      params: {
+        accountName
+      },
+      query: {
+        pageNumber = 1,
+        limit = 5
+      },
+      headers: {
+        service
+      }
+    } = req;
     if (service === 'ping') {
       return [];
     }
     const voters = await gameVoter.getAll(accountName, true);
-    return res.json(
-      response.success(
-        voters
-          .slice((pageNumber - 1) * limit, pageNumber * limit)
-          .map(({ name, points, voterId, picture }) => ({
-            name,
-            points,
-            picture,
-            voterId,
-          })),
-      ),
-    );
+    res.send(response.success(voters.slice((pageNumber - 1) * limit, pageNumber * limit).map(({ name, points, voterId, picture }) => ({
+      name,
+      points,
+      picture,
+      voterId
+    }))));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -934,39 +910,23 @@ exports.getVoterDirectory = async (event, res) => {
 
     const voters = await gameVoter.getAll(accountName);
     const votersCount = voters.length;
-    return res.json(
-      response.success({
-        count: votersCount,
-        voters: voters
-          .slice((pageNumber - 1) * limit, pageNumber * limit)
-          .map(
-            ({
-              name,
-              email,
-              extras,
-              points,
-              voterId,
-              picture,
-              provider,
-              lastLoginDate,
-              birthday,
-            }) => ({
-              name,
-              email,
-              extras,
-              points,
-              voterId,
-              picture,
-              provider,
-              lastLoginDate,
-              birthday,
-            }),
-          ),
-      }),
-    );
+    res.send(response.success({
+      count: votersCount,
+      voters: voters.slice((pageNumber - 1) * limit, pageNumber * limit).map(({ name, email, extras, points, voterId, picture, provider, lastLoginDate, birthday }) => ({
+        name,
+        email,
+        extras,
+        points,
+        voterId,
+        picture,
+        provider,
+        lastLoginDate,
+        birthday
+      }))
+    }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -997,18 +957,14 @@ exports.getRandomWinner = async (event, res) => {
     }
 
     const voters = await gameVoter.getAll(accountName);
-    return res.json(
-      response.success(
-        gamingLib.getWinner({
-          voters,
-          strategy,
-          dateStart,
-        }),
-      ),
-    );
+    res.send(response.success(gamingLib.getWinner({
+      voters,
+      strategy,
+      dateStart
+    })));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1035,7 +991,7 @@ const getAccountName = (path) => {
 
 exports.getActivePollIdByAccountName = async (event, res) => {
   try {
-    const accountName = getAccountName(event.path);
+    const accountName = getAccountName(event.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1048,16 +1004,16 @@ exports.getActivePollIdByAccountName = async (event, res) => {
     const { whitelistId } = await pollLib.getById(poll.pollId);
     poll.whitelistId = whitelistId;
 
-    return res.json(response.success(poll));
+    res.send(response.success(poll));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
 exports.getUserFeatures = async (event, res) => {
   try {
-    const accountName = getAccountName(event.path);
+    const accountName = getAccountName(event.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1066,10 +1022,10 @@ exports.getUserFeatures = async (event, res) => {
         statusCode: 404,
       });
     }
-    return res.json(response.success(await featureLib.getByUserId(+user.userId)));
+    res.send(response.success(await featureLib.getByUserId(+user.userId)));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1081,7 +1037,7 @@ const getEnabledLinks = (token, permissions) => {
 
 exports.generateUserToken = async (event, res) => {
   try {
-    const accountName = getAccountName(event.path);
+    const accountName = getAccountName(event.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1094,15 +1050,13 @@ exports.generateUserToken = async (event, res) => {
       producerMode: true,
     };
     const userToken = await userTokenLib.generateUserToken(+user.userId, permissions);
-    return res.json(
-      response.success({
-        userTokenId: userToken.userTokenId,
-        enabledLinks: userToken.token && getEnabledLinks(userToken.token, permissions),
-      }),
-    );
+    res.send(response.success({
+      userTokenId: userToken.userTokenId,
+      enabledLinks: userToken.token && getEnabledLinks(userToken.token, permissions)
+    }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1146,7 +1100,7 @@ exports.getUserToken = async (event) => {
 
 exports.getTokenByAccountName = async (event, res) => {
   try {
-    const accountName = getAccountName(event.path);
+    const accountName = getAccountName(event.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1156,29 +1110,21 @@ exports.getTokenByAccountName = async (event, res) => {
       });
     }
     const userToken = await userTokenLib.getTokenByUser(+user.userId);
-    return res.json(
-      response.success(
-        !userToken
-          ? {}
-          : {
-              producerMode: userToken.producerMode,
-              userTokenId: userToken.userTokenId,
-              enabledLinks:
-                userToken.token &&
-                getEnabledLinks(userToken.token, { producerMode: userToken.producerMode }),
-              expired: new Date().getTime() > new Date(userToken.expiresAt).getTime(),
-            },
-      ),
-    );
+    res.send(response.success(!userToken ? {} : {
+      producerMode: userToken.producerMode,
+      userTokenId: userToken.userTokenId,
+      enabledLinks: userToken.token && getEnabledLinks(userToken.token, { producerMode: userToken.producerMode }),
+      expired: (new Date()).getTime() > (new Date(userToken.expiresAt)).getTime()
+    }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
 exports.deleteUserToken = async (event, res) => {
   try {
-    const accountName = getAccountName(event.path);
+    const accountName = getAccountName(event.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1203,12 +1149,10 @@ exports.deleteUserToken = async (event, res) => {
         statusCode: 404,
       });
     }
-    return res.json(
-      response.success(await userTokenLib.deleteUserToken(+user.userId, userToken.token)),
-    );
+    res.send(response.success(await userTokenLib.deleteUserToken(+user.userId, userToken.token)));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1222,20 +1166,24 @@ exports.getPollResultsById = async (event, res) => {
         statusCode: 400,
       });
     }
-    return res.json(response.success(await pollLib.getResults(pollId)));
+    res.send(response.success(await pollLib.getResults(pollId)));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
-exports.getPollSettings = async (event, res) => {
+exports.getPollSettings = async (req, res) => {
   try {
     const {
-      path: { pollId },
-      query: { voterId },
-    } = event;
-
+      params: {
+        pollId
+      },
+      query: {
+        voterId
+      }
+    } = req;
+    
     if (isNaN(Number(pollId))) {
       throw new BallotError({
         message: 'Missing parameters',
@@ -1274,10 +1222,10 @@ exports.getPollSettings = async (event, res) => {
           accountName: userInfo.accountName,
         });
     data.voteId = voteId;
-    return res.json(response.success(data));
+    res.send(response.success(data));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1305,23 +1253,20 @@ exports.updateStartTimeStamp = async (event, res) => {
       });
     }
 
-    voterId &&
-      (await voteLogsLib.updateVoteStartTimeStamp({
-        voterId,
-        voteId,
-      }));
-    return res.json(response.success({ voterId }));
+    voterId && await voteLogsLib.updateVoteStartTimeStamp({
+      voterId,
+      voteId
+    });
+    res.send(response.success({ voterId }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
-exports.getPollGroupSettings = async (event, res) => {
+exports.getPollGroupSettings = async (req, res) => {
   try {
-    const {
-      pathParameters: { pollGroupId },
-    } = event;
+    const { pollGroupId } = req.params;
 
     const {
       pollIds,
@@ -1340,27 +1285,26 @@ exports.getPollGroupSettings = async (event, res) => {
       authenticationMethods,
     } = await pollGroupLib.getPollGroupById(pollGroupId);
 
-    return res.json(
-      response.success({
-        pollIds,
-        groupArticles,
-        groupResults,
-        label,
-        brandingName,
-        brandingImage,
-        brandingLink,
-        badgeImage,
-        timingContext,
-        userId,
-        showCongrats,
-        leaderboardEnabled,
-        scoring,
-        authenticationMethods,
-      }),
-    );
+    return res.send({
+      pollIds,
+      groupArticles,
+      groupResults,
+      label,
+      brandingName,
+      brandingImage,
+      brandingLink,
+      badgeImage,
+      timingContext,
+      userId,
+      showCongrats,
+      leaderboardEnabled,
+      scoring,
+      authenticationMethods
+    });
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    console.error('Error:', e);
+    return { error: e.message };
   }
 };
 
@@ -1377,41 +1321,39 @@ exports.getActivePollGroupSettings = async (event, res) => {
         statusCode: 400,
       });
     }
-    const { gamingPollGroups = [] } = await userLib.getByAccountName(accountName);
-    return res.json(
-      response.success(
-        await Promise.all(
-          gamingPollGroups.map(async (id) => {
-            const {
-              pollIds,
-              groupArticles,
-              groupResults,
-              label,
-              brandingName,
-              badgeImage,
-              timingContext,
-              showCongrats,
-              authenticationMethods,
-            } = await pollGroupLib.getPollGroupById(id);
-            return {
-              pollGroupId: id,
-              pollIds,
-              groupArticles,
-              groupResults,
-              label,
-              brandingName,
-              badgeImage,
-              timingContext,
-              showCongrats,
-              authenticationMethods,
-            };
-          }),
-        ),
-      ),
-    );
+    const {
+      gamingPollGroups = []
+    } = await userLib.getByAccountName(accountName);
+    res.send(response.success(
+      await Promise.all(gamingPollGroups.map(async (id) => {
+        const {
+          pollIds,
+          groupArticles,
+          groupResults,
+          label,
+          brandingName,
+          badgeImage,
+          timingContext,
+          showCongrats,
+          authenticationMethods
+        } = await pollGroupLib.getPollGroupById(id);
+        return {
+          pollGroupId: id,
+          pollIds,
+          groupArticles,
+          groupResults,
+          label,
+          brandingName,
+          badgeImage,
+          timingContext,
+          showCongrats,
+          authenticationMethods
+        };
+      }))
+    ));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1420,7 +1362,7 @@ exports.getPollSettingsByAccountName = async (event, res) => {
     const {
       query: { voterId },
     } = event;
-    const accountName = getAccountName(event.path);
+    const accountName = getAccountName(event.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1458,10 +1400,10 @@ exports.getPollSettingsByAccountName = async (event, res) => {
           accountName: accountName,
         });
     data.voteId = voteId;
-    return res.json(response.success(data));
+    res.send(response.success(data));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1532,19 +1474,19 @@ exports.getPollFeatures = async (event, res) => {
         statusCode: 400,
       });
     }
-    return res.json(response.success(await featureLib.getByPollId(+pollId)));
+    res.send(response.success(await featureLib.getByPollId(+pollId)));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
 exports.getTrustedDomains = async (event, res) => {
   try {
-    return res.json(response.success(await trustedDomainLib.getAll()));
+    res.send(response.success(await trustedDomainLib.getAll()));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1560,16 +1502,12 @@ exports.getStreamingPollByAccountName = async (event, res) => {
       });
     }
     const streamingDuration = duration * 1000;
-    return res.json(
-      response.success(
-        await webPollLib.getStreamingPoll({
-          userId: +user.userId,
-          streamingDuration,
-        }),
-      ),
-    );
+    res.send(response.success(await webPollLib.getStreamingPoll({
+      userId: +user.userId,
+      streamingDuration
+    })));
   } catch (e) {
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -1579,10 +1517,10 @@ exports.getUserVotingHistory = async (event, res) => {
     const { principalId: voterId } = event.requestContext.authorizer;
 
     const voterHistory = await voterPointsLib.getUserVotingHistory(voterId, pollGroupId);
-    return res.json(response.success(voterHistory));
+    res.send(response.success(voterHistory));
   } catch (err) {
     console.error(err);
-    return res.json(response.failure(err));
+    res.send(response.failure(err));
   }
 };
 
@@ -1591,14 +1529,10 @@ exports.getLeaderBoardByPollGroup = async (event, res) => {
     console.log('Received event:', event);
     const { accountName, pollGroupId } = event.path;
     const limit = get(event, 'queryStringParameters.limit');
-    const votersHistory = await voterPointsLib.getLeaderBoardByPollGroup(
-      accountName,
-      pollGroupId,
-      limit,
-    );
-    return res.json(response.success(votersHistory));
+    const votersHistory = await voterPointsLib.getLeaderBoardByPollGroup(accountName, pollGroupId, limit);
+    res.send(response.success(votersHistory));
   } catch (err) {
     console.error(err);
-    return res.json(response.failure(err));
+    res.send(response.failure(err));
   }
 };

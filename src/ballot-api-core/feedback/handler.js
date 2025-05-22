@@ -40,7 +40,7 @@ const validateParams = async (event, res) => {
     };
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -96,7 +96,7 @@ const getList = async (event) => {
 
 const getWordCloudWeightedList = async (event, res) => {
   try {
-    return res.json(response.success(Object.values((await getList(event)).reduce((r, e) => {
+    res.send(response.success(Object.values((await getList(event)).reduce((r, e) => {
       const key = e.message.trim();
       if (!r[key]) {
         r[key] = { tag: e.message.trim(), weight: 1 };
@@ -107,16 +107,16 @@ const getWordCloudWeightedList = async (event, res) => {
     }, {}))));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
 const getQuestionAnswerList = async (event, res) => {
   try {
-    return res.json(response.success(await getList(event)));
+    res.send(response.success(await getList(event)));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 

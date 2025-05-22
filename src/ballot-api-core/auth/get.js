@@ -18,10 +18,10 @@ exports.userId = async (event, res) => {
       });
     }
     const user = await voterLib.getVoterByEmail(email);
-    return res.json(response.success({ id: user.userId }));
+    res.send(response.success({ id: user.userId }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
 
@@ -78,9 +78,9 @@ exports.userInfoByExternalId = async (event, res) => {
         statusCode: 400
       });
     }
-    return res.json(response.success({ email, name, accountName, birthday, token }));
+    res.send(response.success({ email, name, accountName, birthday, token }));
   } catch (e) {
     await errorHandler(e);
-    return res.json(response.failure(e));
+    res.send(response.failure(e));
   }
 };
