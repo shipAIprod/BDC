@@ -28,6 +28,7 @@ const ChatGuest = database.define('chat_guest', {
   phone: Sequelize.STRING,
   sponsor: Sequelize.BOOLEAN,
   title: Sequelize.STRING,
+  codeHash: Sequelize.STRING,
 });
 
 export default ChatGuest;

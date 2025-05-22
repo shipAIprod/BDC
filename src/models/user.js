@@ -108,6 +108,7 @@ const User = database.define(
     planLimit: Sequelize.INTEGER,
     responseCount: Sequelize.INTEGER,
     timeZone: Sequelize.STRING,
+    serviceSid: Sequelize.STRING,
   },
   {
     freezeTableName: true,
