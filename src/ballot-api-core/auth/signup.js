@@ -46,7 +46,7 @@ module.exports.handler = async (event, res) => {
         });        
       }
     }
-    const hash = await bcrypt.hash(userInfo.password, +process.env.SALT_ROUNDS)
+    const hash = await bcrypt.hash(userInfo.password, +process.env.SALT_ROUNDS);
     userInfo.userId = uuid.v4();
     const password = userInfo.password;
     userInfo.password = hash;
@@ -159,37 +159,37 @@ function loadUserFields(data = {}) {
       response.birthday = birthday;
     },
     () => {
-      if(zipCode && isNaN(+zipCode)) {
+      if (zipCode && isNaN(+zipCode)) {
         return 'Zip code must be an integer';
       }
       response.extras.zipCode = +zipCode;
     },
     () => {
-      if(phoneNumber && isNaN(+phoneNumber)) {
+      if (phoneNumber && isNaN(+phoneNumber)) {
         return 'Phone number must be an integer';
       }
       response.extras.phoneNumber = +phoneNumber;
     },
     () => {
       const maxOptIns = 5;
-      if(!optIns) return;
+      if (!optIns) return;
       try {
         optIns = JSON.parse(optIns);
-        if(typeof optIns !== 'object' ||
+        if (typeof optIns !== 'object' ||
           !Array.isArray(optIns)) {
           return 'optIns format invalid';
         }
         response.extras.optIns = optIns.slice(0, maxOptIns);
-      } catch(e) {
+      } catch (e) {
         console.log('corrupted optIns JSON');
         return 'optIns format invalid';
       }
     },
   ];
 
-  for(let i = 0; i < checks.length; ++i) {
+  for (let i = 0; i < checks.length; ++i) {
     response.error = checks[i]();
-    if(response.error) break;
+    if (response.error) break;
   }
   return response;
 }

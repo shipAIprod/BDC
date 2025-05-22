@@ -1,8 +1,8 @@
-const request = require("axios");
-const UptimeDomain = require("../../models/uptime_domain");
-const BallotError = require("./BallotError");
+const request = require('axios');
+const UptimeDomain = require('../../models/uptime_domain');
+const BallotError = require('./BallotError');
 
-const hit = async ({ url, method = "get" }) => {
+const hit = async ({ url, method = 'get' }) => {
   try {
     const { status } = await request[method](url);
     return status;
@@ -20,7 +20,7 @@ const getAll = async () => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_ALL_DOMAINS",
+      id: 'GET_ALL_DOMAINS',
       statusCode: 500,
     });
   }
@@ -46,7 +46,7 @@ const updateStatus = async ({ url, httpStatus }) => {
       if (affectedCount === 0) {
         throw new BallotError({
           message: `Domain ${url} not found`,
-          id: "DOMAIN_NOT_FOUND",
+          id: 'DOMAIN_NOT_FOUND',
           statusCode: 404,
         });
       }
@@ -69,7 +69,7 @@ const updateStatus = async ({ url, httpStatus }) => {
 
     throw new BallotError({
       message: e,
-      id: "SAVE_DOMAIN_STATUS",
+      id: 'SAVE_DOMAIN_STATUS',
       statusCode: 500,
     });
   }

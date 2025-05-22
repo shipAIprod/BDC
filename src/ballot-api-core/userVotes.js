@@ -106,11 +106,11 @@ exports.registerVote = async (event, res) => {
     const votes = (await voteLogsLib.getUserVotesByPollId({
       voterId,
       pollId: +pollId
-    })).filter(log => log.optionId);
+    })).filter((log) => log.optionId);
 
     const pollGroups = await pollGroupLib.getPollGroupsByUserId(poll.userId);
     const pollGroupSettingsByPollId = pollGroups.reduce((res, pollGroup) => {
-      pollGroup.pollIds.forEach(pollId => {
+      pollGroup.pollIds.forEach((pollId) => {
         res[pollId] = {
           gamingScoringAlgorithm: pollGroup.scoring || 'none',
           leaderboardEnabled: !!pollGroup.leaderboardEnabled,
@@ -191,10 +191,10 @@ exports.registerVote = async (event, res) => {
 
     /** @type {import('./lib/voterPoints').VoteHistory} */
     const voteInfo = {
-      answer: answer || options.find(o => o.id === optionId).text,
+      answer: answer || options.find((o) => o.id === optionId).text,
       correctAnswer:
         correctAnswerText
-        || (correctOptionId ? options.find(o => o.id === correctOptionId).text : null),
+        || (correctOptionId ? options.find((o) => o.id === correctOptionId).text : null),
       isCorrect: earnedPoints > 0,
       points: earnedPoints || 0,
       pollGroupId,

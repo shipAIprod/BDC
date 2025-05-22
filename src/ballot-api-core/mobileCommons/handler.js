@@ -43,7 +43,7 @@ const getKeywordData = async (keyword) => {
     const polls = await getPollsByKeyword(keyword);
     if (!polls || !polls.length) return null;
     const activePoll = await findActivePollFromList(polls);
-    return polls.find(poll => poll.pollId === activePoll.pollId);
+    return polls.find((poll) => poll.pollId === activePoll.pollId);
   } catch (error) {
     return null;
   }
@@ -78,7 +78,7 @@ exports.receiveShortCodeSMS = (event, context, res) =>
           const responseData = {
             phoneNumber: poll.phoneNumber,
             question: poll.question,
-            options: poll.options.map(option => option.text),
+            options: poll.options.map((option) => option.text),
             votedOption: optionText
           };
           res.json(response.success(responseData));

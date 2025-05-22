@@ -1,8 +1,8 @@
-const { get, isNumber } = require("lodash");
-const BallotError = require("./BallotError");
-const VoterPoint = require("../../models/voter_point");
-const User = require("../../models/user");
-const { Op } = require("sequelize");
+const { get, isNumber } = require('lodash');
+const BallotError = require('./BallotError');
+const VoterPoint = require('../../models/voter_point');
+const User = require('../../models/user');
+const { Op } = require('sequelize');
 
 /**
  * Get voter points record
@@ -18,7 +18,7 @@ exports.getVoterPoints = async (voterId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTER",
+      id: 'GET_VOTER',
       statusCode: 500,
     });
   }
@@ -74,7 +74,7 @@ const insertVoterPoints = async ({ voterId, accountName }, voteInfo) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "INSERT_VOTER_POINTS",
+      id: 'INSERT_VOTER_POINTS',
       statusCode: 500,
     });
   }
@@ -120,7 +120,7 @@ const updateVoterPoints = async (voteInfo, voterHistory) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "UPDATE_VOTER_POINTS",
+      id: 'UPDATE_VOTER_POINTS',
       statusCode: 500,
     });
   }
@@ -172,14 +172,14 @@ exports.getVotersRanked = async (accountName) => {
   try {
     const voters = await VoterPoint.findAll({
       where: { accountName },
-      order: [["points", "DESC"]],
+      order: [['points', 'DESC']],
       raw: true,
     });
     return voters;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTERS",
+      id: 'GET_VOTERS',
       statusCode: 500,
     });
   }
@@ -224,7 +224,7 @@ exports.getLeaderBoardByPollGroup = async (
       .reduce((list, voter) => {
         const points = get(voter, `pollGroupsPoints.${pollGroupId}`);
         if (isNumber(points)) {
-          const groupHistory = get(voter, "history", []).filter(
+          const groupHistory = get(voter, 'history', []).filter(
             (h) => h.pollGroupId === pollGroupId
           );
           const time = groupHistory.length
@@ -254,7 +254,7 @@ exports.getLeaderBoardByPollGroup = async (
     topVoters.forEach((voter) => {
       const user = usersInfo.find(({ userId }) => userId === voter.voterId);
       Object.assign(voter, {
-        name: get(user, "name", "Anonymous"),
+        name: get(user, 'name', 'Anonymous'),
       });
     });
 

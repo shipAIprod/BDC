@@ -1,33 +1,33 @@
-const moment = require("moment-timezone");
-const Pubnub = require("./pubnub");
-const BallotError = require("./BallotError");
-const database = require("../lib/database");
-const feedbackLib = require("./feedback");
-const featureLib = require("./feature");
-const emailLib = require("./providers/email");
-const userLib = require("./user");
-const pollLib = require("./poll");
-const voteLogsLib = require("./voteLogs");
-const analyticsLib = require("./analyticsOptionSource");
-const webPollLib = require("./webPoll");
-const gameVoter = require("../game/voter");
-const voterLib = require("../lib/voter");
-const chatLib = require("../lib/chat");
-const ScheduledTask = require("../../models/scheduled_tasks");
-const PollVoter = require("../../models/poll_voter");
+const moment = require('moment-timezone');
+const Pubnub = require('./pubnub');
+const BallotError = require('./BallotError');
+const database = require('../lib/database');
+const feedbackLib = require('./feedback');
+const featureLib = require('./feature');
+const emailLib = require('./providers/email');
+const userLib = require('./user');
+const pollLib = require('./poll');
+const voteLogsLib = require('./voteLogs');
+const analyticsLib = require('./analyticsOptionSource');
+const webPollLib = require('./webPoll');
+const gameVoter = require('../game/voter');
+const voterLib = require('../lib/voter');
+const chatLib = require('../lib/chat');
+const ScheduledTask = require('../../models/scheduled_tasks');
+const PollVoter = require('../../models/poll_voter');
 
 const TASK_TYPE = {
-  AUDIENCE_QA: "AUDIENCE_QA",
-  POLL: "POLL",
-  LEADERBOARD: "LEADERBOARD",
-  VOTE_LOGS: "VOTE_LOGS",
-  OE: "OE",
-  CHAT: "CHAT",
+  AUDIENCE_QA: 'AUDIENCE_QA',
+  POLL: 'POLL',
+  LEADERBOARD: 'LEADERBOARD',
+  VOTE_LOGS: 'VOTE_LOGS',
+  OE: 'OE',
+  CHAT: 'CHAT',
 };
 
 const TABLES = {
-  SCHEDULED_TASKS: "scheduled-tasks",
-  POLL_VOTERS: "poll-voters",
+  SCHEDULED_TASKS: 'scheduled-tasks',
+  POLL_VOTERS: 'poll-voters',
 };
 
 /**
@@ -72,18 +72,18 @@ const getAvailableTasks = async () => {
 
     return data || [];
   } catch (err) {
-    throw new BallotError({ message: err, id: "GET_AVAILABLE_TASKS" });
+    throw new BallotError({ message: err, id: 'GET_AVAILABLE_TASKS' });
   }
 };
 
-const getCSVBuilder = (headers = [], splitter = ",") => {
-  const wrapString = (str = "") => `"${str}"`;
+const getCSVBuilder = (headers = [], splitter = ',') => {
+  const wrapString = (str = '') => `"${str}"`;
   let csv = headers.join(splitter);
 
   return {
     addLine(values = []) {
       if (headers.length > values.length) {
-        values.push(...new Array(headers.length - values.length).fill(""));
+        values.push(...new Array(headers.length - values.length).fill(''));
       }
       const textLine = values.map(wrapString).join(splitter);
       csv += `\n${textLine}`;
@@ -111,14 +111,14 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
       feedbackLib.list({
         userId,
         properties: {
-          type: "audienceQa",
+          type: 'audienceQa',
         },
       }),
       feedbackLib.list({
         userId,
         properties: {
-          selected: "archived",
-          type: "audienceQa",
+          selected: 'archived',
+          type: 'audienceQa',
         },
       }),
     ]);
@@ -129,8 +129,8 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
       const profaneFeedbacks = await feedbackLib.list({
         userId,
         properties: {
-          selected: "profane",
-          type: "audienceQa",
+          selected: 'profane',
+          type: 'audienceQa',
         },
       });
 
@@ -143,18 +143,18 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
     }
 
     const headers = [
-      "Ask question",
-      "Respondent's name",
-      "Email",
-      "Delivery Time",
-      "Social upvotes (number of upvotes)",
-      "State",
-      "Reply",
-      "Reply Time",
+      'Ask question',
+      'Respondent\'s name',
+      'Email',
+      'Delivery Time',
+      'Social upvotes (number of upvotes)',
+      'State',
+      'Reply',
+      'Reply Time',
     ];
     const builder = getCSVBuilder(headers);
 
-    const getState = (state) => (state === "starred" ? "approved" : state);
+    const getState = (state) => (state === 'starred' ? 'approved' : state);
 
     for (const feedback of feedbacks) {
       const {
@@ -178,7 +178,7 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
         const dataRow = [
           message,
           authorName,
-          authorEmail || "",
+          authorEmail || '',
           votingDate,
           voteCount,
           getState(state),
@@ -199,7 +199,7 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
 
     return builder.getCSV();
   } catch (err) {
-    throw new BallotError({ message: err, id: "GET_AUDIENCE_QA_CSV" });
+    throw new BallotError({ message: err, id: 'GET_AUDIENCE_QA_CSV' });
   }
 };
 
@@ -213,16 +213,16 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
 const getChatCSV = async ({ channel, accountName }) => {
   const pubnub = Pubnub();
   const headers = [
-    "date",
-    "type",
-    "text",
-    "attachment",
-    "senderId",
-    "senderName",
-    "senderEmail",
-    "senderRole",
-    "senderAvatar",
-    "senderExternalId",
+    'date',
+    'type',
+    'text',
+    'attachment',
+    'senderId',
+    'senderName',
+    'senderEmail',
+    'senderRole',
+    'senderAvatar',
+    'senderExternalId',
   ];
   const csvBuilder = getCSVBuilder(headers);
   const [users, messages] = await Promise.all([
@@ -234,18 +234,18 @@ const getChatCSV = async ({ channel, accountName }) => {
     const { senderUuid: senderId } = meta;
     const sender = users.find(({ userId }) => senderId === userId);
 
-    const date = moment(timetoken / 10000).format("MM/DD/YYYY h:mm:ss a");
-    const senderName = sender && sender.name ? sender.name : "";
-    const senderEmail = sender && sender.email ? sender.email : "";
-    const senderRole = sender && sender.sponsor ? "Sponsor" : "Guest";
-    const senderAvatar = sender && sender.avatar ? sender.avatar : "";
+    const date = moment(timetoken / 10000).format('MM/DD/YYYY h:mm:ss a');
+    const senderName = sender && sender.name ? sender.name : '';
+    const senderEmail = sender && sender.email ? sender.email : '';
+    const senderRole = sender && sender.sponsor ? 'Sponsor' : 'Guest';
+    const senderAvatar = sender && sender.avatar ? sender.avatar : '';
     const senderExternalId =
-      sender && sender.externalId ? sender.externalId : "";
-    const type = entry.file ? "attachment" : "message";
+      sender && sender.externalId ? sender.externalId : '';
+    const type = entry.file ? 'attachment' : 'message';
     const text = entry.file ? entry.message.text : entry.text;
     const attachment = entry.file
       ? pubnub.getFileUrl({ channel, id: entry.file.id, name: entry.file.name })
-      : "";
+      : '';
 
     csvBuilder.addLine([
       date,
@@ -281,12 +281,12 @@ const getVotersByPollId = async (pollId, source) => {
     });
     return data || [];
   } catch (err) {
-    throw new BallotError({ id: "VOTERS_BY_POLL_ID", message: err });
+    throw new BallotError({ id: 'VOTERS_BY_POLL_ID', message: err });
   }
 };
 
 const getFormattedDateTime = (date = new Date()) => {
-  return moment(date).tz("America/New_York").format("LL HH:mm");
+  return moment(date).tz('America/New_York').format('LL HH:mm');
 };
 
 /**
@@ -342,13 +342,13 @@ const getPollCSV = async ({
     : analytics.map(({ TW, FB, ...analytic }) => analytic);
 
   const headers = isEnterprise
-    ? _headers.filter((header) => !["FB"].includes(header))
-    : _headers.filter((header) => !["TW", "FB"].includes(header));
+    ? _headers.filter((header) => !['FB'].includes(header))
+    : _headers.filter((header) => !['TW', 'FB'].includes(header));
 
   const csvBuilder = getCSVBuilder();
 
-  csvBuilder.addLine(["Poll Results"]);
-  csvBuilder.addLine(["Question:", question.text || ""]);
+  csvBuilder.addLine(['Poll Results']);
+  csvBuilder.addLine(['Question:', question.text || '']);
   csvBuilder.addLine(headers);
 
   analyticData
@@ -360,10 +360,10 @@ const getPollCSV = async ({
   csvBuilder.addLine([
     ...headers.map((fieldName) => {
       switch (fieldName) {
-        case "Percent":
-          return "100%";
-        case "Option Text":
-          return "Cumulative Figures";
+        case 'Percent':
+          return '100%';
+        case 'Option Text':
+          return 'Cumulative Figures';
         default:
           return analyticData
             .reduce((sum, row) => sum + row[fieldName], 0)
@@ -373,21 +373,21 @@ const getPollCSV = async ({
   ]);
 
   if (voters.length) {
-    csvBuilder.addLine([""]);
-    csvBuilder.addLine(["Participant Data"]);
+    csvBuilder.addLine(['']);
+    csvBuilder.addLine(['Participant Data']);
     csvBuilder.addLine([
-      "Note: These are the phone numbers of those who participated through SMS",
+      'Note: These are the phone numbers of those who participated through SMS',
     ]);
     csvBuilder.addLine([
-      "Option Voted For",
-      "Participant Phone Number",
-      "Submission Date",
+      'Option Voted For',
+      'Participant Phone Number',
+      'Submission Date',
     ]);
     voters
       .map((v) => [
         `Response ${v.optionText}`,
-        v.isAnonymous ? "Anonymous" : v.voterId,
-        getFormattedDateTime(new Date(v.dateTime)).replace(",", ""),
+        v.isAnonymous ? 'Anonymous' : v.voterId,
+        getFormattedDateTime(new Date(v.dateTime)).replace(',', ''),
       ])
       .forEach(csvBuilder.addLine);
   }
@@ -405,7 +405,7 @@ const getPollCSV = async ({
 const getLeaderboardCSV = async ({ userId, limit = 5 }) => {
   const { accountName } = await userLib.getById(userId);
   const voters = await gameVoter.getAll(accountName, true);
-  const csvBuilder = getCSVBuilder(["Name", "Email", "Points", "Opt-In"]);
+  const csvBuilder = getCSVBuilder(['Name', 'Email', 'Points', 'Opt-In']);
 
   let i = 0;
   while (i < limit && i < voters.length) {
@@ -440,22 +440,22 @@ const getVoteLogs = async ({ userId }) => {
   );
 
   const csvBuilder = getCSVBuilder([
-    "email",
-    "question",
-    "optionText",
-    "dateTime",
+    'email',
+    'question',
+    'optionText',
+    'dateTime',
   ]);
 
   for (const poll of polls) {
     const [webPollVoters, smsPollVoters] = await Promise.all([
-      getVotersByPollId(poll.pollId, "WEB"),
-      getVotersByPollId(poll.pollId, "SMS"),
+      getVotersByPollId(poll.pollId, 'WEB'),
+      getVotersByPollId(poll.pollId, 'SMS'),
     ]);
 
     const voters = [...webPollVoters, ...smsPollVoters];
 
     const [question] = poll.questions;
-    const questionText = question ? question.text : "";
+    const questionText = question ? question.text : '';
     const questionOptions = question ? question.options : [];
 
     for (const voter of voters) {
@@ -467,7 +467,7 @@ const getVoteLogs = async ({ userId }) => {
 
       const userIdentity = voterByVoterId[voter.voterId]
         ? voterByVoterId[voter.voterId].email
-        : "Anonymous";
+        : 'Anonymous';
 
       csvBuilder.addLine([
         userIdentity,
@@ -491,12 +491,12 @@ const getVoteLogs = async ({ userId }) => {
  */
 const getOeWcCSV = async ({ pollId, question, options }) => {
   const headers = [
-    "Question",
-    "Message",
-    "Author",
-    "DateTime",
-    "State",
-    "Source",
+    'Question',
+    'Message',
+    'Author',
+    'DateTime',
+    'State',
+    'Source',
   ];
   const [feedbacks] = await Promise.all([
     feedbackLib.getFeedbacksByPollId(pollId),
@@ -513,10 +513,10 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
     source,
   } of feedbacks) {
     const feedbackAuthor = isAnonymous
-      ? "Anonymous"
-      : accountIdType === "phoneNumber"
+      ? 'Anonymous'
+      : accountIdType === 'phoneNumber'
       ? author
-      : "Web User";
+      : 'Web User';
 
     const feedbackDate = moment(receivedTimeStamp).toLocaleString();
     csvBuilder.addLine([
@@ -554,7 +554,7 @@ const getCSV = (task) => {
     default:
       throw new BallotError({
         message: `Invalid type: [${task.type}]`,
-        id: "GET_CSV",
+        id: 'GET_CSV',
       });
   }
 };
@@ -583,7 +583,7 @@ const markTaskAsComplete = async (taskId) => {
     return updatedTask;
   } catch (err) {
     await transaction.rollback();
-    throw new BallotError({ message: err, id: "MARK_TASK_AS_COMPLETE" });
+    throw new BallotError({ message: err, id: 'MARK_TASK_AS_COMPLETE' });
   }
 };
 
@@ -598,10 +598,10 @@ const processTask = async (task) => {
     await emailLib.send({
       to: task.email,
       subject: `Requested data export for ${task.type}`,
-      message: "Please check attached file",
+      message: 'Please check attached file',
       attachment: {
         data: csv,
-        type: "csv",
+        type: 'csv',
       },
     });
   } catch (err) {

@@ -1,19 +1,19 @@
-const { Op } = require("sequelize");
-const uuid = require("uuid");
-const BallotError = require("./BallotError");
-const VoteLog = require("../../models/vote_log");
-const database = require("../../lib/database");
+const { Op } = require('sequelize');
+const uuid = require('uuid');
+const BallotError = require('./BallotError');
+const VoteLog = require('../../models/vote_log');
+const database = require('../../lib/database');
 
 exports.getPollsByVoterId = async (voterId) => {
   try {
     const logs = await VoteLog.findAll({
-      attributes: ["pollId"],
+      attributes: ['pollId'],
       where: { voterId },
     });
     return logs.map((log) => log.get({ plain: true })) || [];
   } catch (e) {
     throw new BallotError({
-      id: "GET_POLLS_BY_VOTER_ID",
+      id: 'GET_POLLS_BY_VOTER_ID',
       message: e,
       statusCode: 500,
     });
@@ -33,7 +33,7 @@ exports.insertVoteStartTimeStamp = async ({ voterId, pollId, accountName }) => {
     return voteId;
   } catch (e) {
     throw new BallotError({
-      id: "INSERT_VOTE_START_TIMESTAMP",
+      id: 'INSERT_VOTE_START_TIMESTAMP',
       message: e,
       statusCode: 500,
     });
@@ -53,7 +53,7 @@ exports.updateVoteStartTimeStamp = async ({ voterId, voteId }) => {
       );
 
       if (affectedCount === 0) {
-        throw new Error("Vote not found");
+        throw new Error('Vote not found');
       }
 
       await transaction.commit();
@@ -64,7 +64,7 @@ exports.updateVoteStartTimeStamp = async ({ voterId, voteId }) => {
     }
   } catch (e) {
     throw new BallotError({
-      id: "UPDATE_VOTE_START_TIMESTAMP",
+      id: 'UPDATE_VOTE_START_TIMESTAMP',
       message: e,
       statusCode: 500,
     });
@@ -79,7 +79,7 @@ exports.getLogEntry = async ({ voterId, voteId }) => {
     return log ? log.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
-      id: "GET_LOG_ENTRY",
+      id: 'GET_LOG_ENTRY',
       message: e,
       statusCode: 500,
     });
@@ -97,7 +97,7 @@ exports.hasVotedForOption = async ({ voterId, optionId }) => {
     return !!log;
   } catch (e) {
     throw new BallotError({
-      id: "HAS_VOTED_FOR_OPTION",
+      id: 'HAS_VOTED_FOR_OPTION',
       message: e,
       statusCode: 500,
     });
@@ -135,7 +135,7 @@ exports.log = async ({
       });
 
       if (affectedCount === 0) {
-        throw new Error("Vote not found");
+        throw new Error('Vote not found');
       }
 
       await transaction.commit();
@@ -146,7 +146,7 @@ exports.log = async ({
     }
   } catch (e) {
     throw new BallotError({
-      id: "LOG_VOTE",
+      id: 'LOG_VOTE',
       message: e,
       statusCode: 500,
     });
@@ -160,14 +160,14 @@ exports.getTopVotesForPoll = async ({ pollId, limit }) => {
         pollId: +pollId,
         points: { [Op.gt]: 0 },
       },
-      order: [["points", "DESC"]],
+      order: [['points', 'DESC']],
       limit,
     });
     return logs.map((log) => log.get({ plain: true })) || [];
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_TOP_VOTES_FOR_POLL",
+      id: 'GET_TOP_VOTES_FOR_POLL',
       statusCode: 400,
     });
   }
@@ -185,7 +185,7 @@ exports.getUserVotesByPollId = async ({ voterId, pollId }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTE_LOGS_BY_POLL_ID",
+      id: 'GET_VOTE_LOGS_BY_POLL_ID',
       statusCode: 500,
     });
   }
@@ -198,7 +198,7 @@ exports.getUserLastVoteByPollId = async ({ voterId, pollId }) => {
         voterId,
         pollId: +pollId,
       },
-      order: [["endTimeStamp", "DESC"]],
+      order: [['endTimeStamp', 'DESC']],
     });
 
     const filteredVotes = votes
@@ -209,7 +209,7 @@ exports.getUserLastVoteByPollId = async ({ voterId, pollId }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTE_LOGS_BY_POLL_ID",
+      id: 'GET_VOTE_LOGS_BY_POLL_ID',
       statusCode: 500,
     });
   }
@@ -219,13 +219,13 @@ exports.getVoteLogs = async (pollId) => {
   try {
     const logs = await VoteLog.findAll({
       where: { pollId: +pollId },
-      attributes: ["voterId", "pollId", "optionId", "dateTime"],
+      attributes: ['voterId', 'pollId', 'optionId', 'dateTime'],
     });
     return logs.map((log) => log.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_POLL_VOTERS",
+      id: 'GET_POLL_VOTERS',
       statusCode: 500,
     });
   }
@@ -240,7 +240,7 @@ exports.getVoteLogsByAccountName = async (accountName) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_POLL_VOTERS",
+      id: 'GET_POLL_VOTERS',
       statusCode: 500,
     });
   }

@@ -1,6 +1,6 @@
-const BallotError = require("./BallotError");
-const OptionPoint = require("../../models/option_point");
-const WebPoll = require("../../models/web_poll");
+const BallotError = require('./BallotError');
+const OptionPoint = require('../../models/option_point');
+const WebPoll = require('../../models/web_poll');
 
 const getOptionPoints = async (optionId) => {
   try {

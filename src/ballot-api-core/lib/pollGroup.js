@@ -1,5 +1,5 @@
-const BallotError = require("./BallotError");
-const PollGroup = require("../../models/poll_group");
+const BallotError = require('./BallotError');
+const PollGroup = require('../../models/poll_group');
 
 /**
  * @typedef {Object} PollGroup
@@ -28,7 +28,7 @@ exports.getPollGroupById = async (pollGroupId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_POLL_GROUP_BY_ID",
+      id: 'GET_POLL_GROUP_BY_ID',
       statusCode: 500,
     });
   }
@@ -47,7 +47,7 @@ exports.getPollGroupsByUserId = async (userId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_POLL_GROUP_BY_USER_ID",
+      id: 'GET_POLL_GROUP_BY_USER_ID',
       statusCode: 500,
     });
   }

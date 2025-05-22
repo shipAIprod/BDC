@@ -1,7 +1,7 @@
-const uuid = require("uuid");
-const BallotError = require("./BallotError");
-const { Op } = require("sequelize");
-const Feedback = require("../../models/feedback");
+const uuid = require('uuid');
+const BallotError = require('./BallotError');
+const { Op } = require('sequelize');
+const Feedback = require('../../models/feedback');
 
 /**
  * @typedef {Object} Feedback
@@ -33,14 +33,14 @@ const getFeedbackQueryParams = ({
   let key;
   let sortField;
 
-  key = userId ? "userId" : "pollId";
-  if (properties.selected === "starred") {
+  key = userId ? 'userId' : 'pollId';
+  if (properties.selected === 'starred') {
     sortField =
-      properties.sortBy === "popularity" ? "voteCount" : "starredTimeStamp";
-  } else if (properties.sortBy === "popularity") {
-    sortField = "voteCount";
+      properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
+  } else if (properties.sortBy === 'popularity') {
+    sortField = 'voteCount';
   } else {
-    sortField = "receivedTimeStamp";
+    sortField = 'receivedTimeStamp';
   }
 
   const where = {};
@@ -49,7 +49,7 @@ const getFeedbackQueryParams = ({
   if (properties.selected) {
     where.state = properties.selected;
   } else {
-    properties.excludedStates = ["profane", "archived"];
+    properties.excludedStates = ['profane', 'archived'];
   }
 
   if (properties.excludedStates) {
@@ -66,7 +66,7 @@ const getFeedbackQueryParams = ({
     where.pollId = properties.pollId;
   }
 
-  if (order && order === "oldest") {
+  if (order && order === 'oldest') {
     where.receivedTimeStamp = {
       [Op.lt]: refDateTime,
     };
@@ -83,7 +83,7 @@ const getFeedbackQueryParams = ({
 
   return {
     where,
-    order: [[sortField, "DESC"]],
+    order: [[sortField, 'DESC']],
   };
 };
 
@@ -94,7 +94,7 @@ const getFeedback = async (params) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_FEEDBACK_DDB_QUERY",
+      id: 'GET_FEEDBACK_DDB_QUERY',
       statusCode: 500,
     });
   }
@@ -121,7 +121,7 @@ exports.list = async ({
 }) => {
   try {
     if (!pollId && !userId) {
-      throw new Error("Missing inputs");
+      throw new Error('Missing inputs');
     }
 
     refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
@@ -146,7 +146,7 @@ exports.list = async ({
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "FEEDBACK_LIST",
+      id: 'FEEDBACK_LIST',
       statusCode: 400,
     });
   }
@@ -159,7 +159,7 @@ exports.getFeedbackById = async (feedbackId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_FEEDBACK_ID",
+      id: 'GET_FEEDBACK_ID',
       statusCode: 500,
     });
   }
@@ -174,7 +174,7 @@ exports.markHasReply = async (feedbackId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "MARK_HAS_REPLY",
+      id: 'MARK_HAS_REPLY',
       statusCode: 400,
     });
   }
@@ -186,14 +186,14 @@ exports.getRepliesForFeedback = async (feedbackId) => {
 
     const replies = await Feedback.findAll({
       where: { parentFeedbackId: feedbackId },
-      order: [["receivedTimeStamp", "ASC"]],
+      order: [['receivedTimeStamp', 'ASC']],
     });
 
     return replies.map((reply) => reply.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_REPLIES_FOR_FEEDBACK",
+      id: 'GET_REPLIES_FOR_FEEDBACK',
       statusCode: 500,
     });
   }
@@ -213,7 +213,7 @@ exports.saveReply = async ({ parentFeedbackId, accountId, message }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "SAVE_REPLY",
+      id: 'SAVE_REPLY',
       statusCode: 500,
     });
   }
@@ -232,7 +232,7 @@ exports.getVoterQuestions = async ({
           [Op.gt]: receivedTimeStamp,
         },
       },
-      order: [["receivedTimeStamp", "DESC"]],
+      order: [['receivedTimeStamp', 'DESC']],
       limit,
     });
 
@@ -240,7 +240,7 @@ exports.getVoterQuestions = async ({
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTER_QUESTIONS",
+      id: 'GET_VOTER_QUESTIONS',
       statusCode: 500,
     });
   }
@@ -261,7 +261,7 @@ exports.getVoterQuestionCount = async ({ voterId, userId }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTER_QUESTION_COUNT",
+      id: 'GET_VOTER_QUESTION_COUNT',
       statusCode: 500,
     });
   }
@@ -283,7 +283,7 @@ exports.getVoterAnswersCount = async ({ voterId, userId, pollId }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTER_ANSWERS_COUNT",
+      id: 'GET_VOTER_ANSWERS_COUNT',
       statusCode: 500,
     });
   }
@@ -298,14 +298,14 @@ exports.getFeedbacksByPollId = async (pollId) => {
   try {
     const feedbacks = await Feedback.findAll({
       where: { pollId: +pollId },
-      order: [["receivedTimeStamp", "ASC"]],
+      order: [['receivedTimeStamp', 'ASC']],
     });
 
     return feedbacks.map((feedback) => feedback.get({ plain: true }));
   } catch (err) {
     throw new BallotError({
       message: err,
-      id: "GET_FEEDBACKS_BY_POLL_ID",
+      id: 'GET_FEEDBACKS_BY_POLL_ID',
       statusCode: 500,
     });
   }

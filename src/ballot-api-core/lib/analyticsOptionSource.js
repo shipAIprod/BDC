@@ -1,5 +1,5 @@
-const AnalyticsOptionSource = require("../../models/analytics_option_source");
-const BallotError = require("../lib/BallotError");
+const AnalyticsOptionSource = require('../../models/analytics_option_source');
+const BallotError = require('../lib/BallotError');
 
 exports.getByPollId = async (pollId) => {
   try {
@@ -10,7 +10,7 @@ exports.getByPollId = async (pollId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_ANALYTICS_OPTION_SOURCE_BY_POLL_ID",
+      id: 'GET_ANALYTICS_OPTION_SOURCE_BY_POLL_ID',
       statusCode: 400,
     });
   }
@@ -51,17 +51,17 @@ exports.processAnalytics = (analyticData, optionsMap) => {
     const analytic = statsMap[key];
     const y = Object.values(analytic).reduce((sum, item) => sum + item, 0);
     const percent = calcPercentage(y, overall);
-    const optionId = +key.replace("id", "");
+    const optionId = +key.replace('id', '');
 
     return {
       ...analytic,
       Percent: `${percent}%`,
-      "Option Text": optionsMap[optionId],
+      'Option Text': optionsMap[optionId],
     };
   });
 
   return {
     analytics,
-    headers: ["Option Text", "WEB", "SMS", "TW", "FB", "Percent"],
+    headers: ['Option Text', 'WEB', 'SMS', 'TW', 'FB', 'Percent'],
   };
 };

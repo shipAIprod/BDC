@@ -1,6 +1,6 @@
-const { Op } = require("sequelize");
-const BallotError = require("./BallotError");
-const PollVoter = require("../../models/poll_voter");
+const { Op } = require('sequelize');
+const BallotError = require('./BallotError');
+const PollVoter = require('../../models/poll_voter');
 
 exports.getVoteEntry = async ({ voterId, pollId }) => {
   try {
@@ -14,7 +14,7 @@ exports.getVoteEntry = async ({ voterId, pollId }) => {
     return votes || [];
   } catch (e) {
     throw new BallotError({
-      id: "GET_VOTE_ENTRY",
+      id: 'GET_VOTE_ENTRY',
       message: e,
       statusCode: 500,
     });
@@ -29,7 +29,7 @@ exports.getVoteEntry = async ({ voterId, pollId }) => {
  * @param {'SMS'|'WEB'=} param.source
  * @returns
  */
-exports.getPollVotesCount = async ({ voterId, pollId, source = "SMS" }) => {
+exports.getPollVotesCount = async ({ voterId, pollId, source = 'SMS' }) => {
   try {
     const count = await PollVoter.count({
       where: {
@@ -42,7 +42,7 @@ exports.getPollVotesCount = async ({ voterId, pollId, source = "SMS" }) => {
     return count;
   } catch (e) {
     throw new BallotError({
-      id: "GET_POLL_VOTES_COUNT",
+      id: 'GET_POLL_VOTES_COUNT',
       message: e,
       statusCode: 500,
     });

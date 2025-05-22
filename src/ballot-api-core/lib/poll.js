@@ -1,9 +1,9 @@
-const { Op } = require("sequelize");
-const BallotError = require("../lib/BallotError");
-const ActivePollId = require("../../models/active_poll_id");
-const AnalyticsOptionSource = require("../../models/analytics_option_source");
-const Poll = require("../../models/poll");
-const WebPoll = require("../../models/web_poll");
+const { Op } = require('sequelize');
+const BallotError = require('../lib/BallotError');
+const ActivePollId = require('../../models/active_poll_id');
+const AnalyticsOptionSource = require('../../models/analytics_option_source');
+const Poll = require('../../models/poll');
+const WebPoll = require('../../models/web_poll');
 
 /**
  * @typedef {Object} Poll
@@ -106,7 +106,7 @@ exports.getActivePollIdByUserId = async (userId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_ACTIVE_POLL_ID_BY_USER_ID",
+      id: 'GET_ACTIVE_POLL_ID_BY_USER_ID',
       statusCode: 400,
     });
   }
@@ -127,7 +127,7 @@ exports.getResults = async (pollId) => {
     let totalVotes = 0;
 
     for (let optionId in rawData) {
-      results[+optionId.replace("id", "")] = rawData[optionId];
+      results[+optionId.replace('id', '')] = rawData[optionId];
       totalVotes += rawData[optionId];
     }
 
@@ -144,7 +144,7 @@ exports.getResults = async (pollId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_POLL_RESULTS",
+      id: 'GET_POLL_RESULTS',
       statusCode: 400,
     });
   }
@@ -162,7 +162,7 @@ exports.getById = async (pollId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_POLL_BY_ID",
+      id: 'GET_POLL_BY_ID',
       statusCode: 400,
     });
   }
@@ -250,13 +250,13 @@ exports.getViewModel = ({ poll, webPoll, keywords, viewType }) => {
     return templateDescriptor;
   }
   if (
-    viewType === "dynamic" &&
-    webPoll.onPollClosing === "hide" &&
+    viewType === 'dynamic' &&
+    webPoll.onPollClosing === 'hide' &&
     !webPoll.isActive
   ) {
-    templateDescriptor.templateName = "awaitNewActivePoll";
+    templateDescriptor.templateName = 'awaitNewActivePoll';
   } else {
-    templateDescriptor.templateName = webPoll.templateName || "general";
+    templateDescriptor.templateName = webPoll.templateName || 'general';
   }
   templateDescriptor.initPollId = (webPoll || {}).pollId;
   templateDescriptor.pollLink = `${process.env.SERVER_LINK}/play/${webPoll.pollId}`;
@@ -273,7 +273,7 @@ exports.getPollsByUserId = async (userId) => {
   try {
     const webPolls = await WebPoll.findAll({
       where: { userId },
-      order: [["stopTimeStamp", "DESC"]],
+      order: [['stopTimeStamp', 'DESC']],
       raw: true,
     });
 
@@ -281,7 +281,7 @@ exports.getPollsByUserId = async (userId) => {
   } catch (err) {
     throw new BallotError({
       message: err,
-      id: "GET_POLLS_BY_USER_ID",
+      id: 'GET_POLLS_BY_USER_ID',
     });
   }
 };

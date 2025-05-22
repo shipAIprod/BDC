@@ -252,7 +252,7 @@ const getCountQueryParams = ({
       ':userId': +userId,
     },
     ExpressionAttributeNames: {},
-    ConditionExpression: "attribute_not_exists(parentFeedbackId)",
+    ConditionExpression: 'attribute_not_exists(parentFeedbackId)',
   };
   if (LastEvaluatedKey) {
     params.ExclusiveStartKey = LastEvaluatedKey;

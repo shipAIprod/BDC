@@ -7,7 +7,7 @@ const getWebPollByPollId = async (pollId) => {
     const {
       Item: data
     } = await docClient.get({
-      TableName: "web-poll",
+      TableName: 'web-poll',
       Key: {
         pollId
       }
@@ -40,7 +40,7 @@ async function findUserByEmail(email) {
     IndexName: 'email',
     KeyConditionExpression: 'email = :email',
     ExpressionAttributeValues: {
-      ":email": email
+      ':email': email
     },
   }).promise();
   if (!data || !data.Items || !data.Items.length) {
@@ -54,11 +54,11 @@ async function findUserByEmailAndAccount(email, accountName) {
   const data = await docClient.query({
     TableName: `serverless-authentication-users-${process.env.AWS_STAGE}`,
     IndexName: 'email',
-    KeyConditionExpression: "email = :email",
+    KeyConditionExpression: 'email = :email',
     FilterExpression: 'accountName = :accountName',
     ExpressionAttributeValues: {
-      ":email": email,
-      ":accountName": accountName
+      ':email': email,
+      ':accountName': accountName
     },
   }).promise();
   if (!data || !data.Items || !data.Items.length) {

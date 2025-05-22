@@ -1,6 +1,6 @@
-const { Op } = require("sequelize");
-const AuthenticationUser = require("../../models/authentication_user");
-const BallotError = require("./BallotError");
+const { Op } = require('sequelize');
+const AuthenticationUser = require('../../models/authentication_user');
+const BallotError = require('./BallotError');
 
 exports.getVoterByEmail = async (email) => {
   try {
@@ -11,7 +11,7 @@ exports.getVoterByEmail = async (email) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTER_BY_EMAIL",
+      id: 'GET_VOTER_BY_EMAIL',
       statusCode: 400,
     });
   }
@@ -24,7 +24,7 @@ exports.getVoterById = async (voterId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTER_BY_ID",
+      id: 'GET_VOTER_BY_ID',
       statusCode: 400,
     });
   }
@@ -43,7 +43,7 @@ exports.getVotersByIds = async (voterIds) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTERS_BY_ID",
+      id: 'GET_VOTERS_BY_ID',
       statusCode: 400,
     });
   }
@@ -61,7 +61,7 @@ exports.saveLastLoginDate = async (userId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "SAVE_LOGIN_DATE",
+      id: 'SAVE_LOGIN_DATE',
       statusCode: 400,
     });
   }
@@ -75,7 +75,7 @@ exports.updateOptIn = async (userId, value) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "UPDATE_OPTIN",
+      id: 'UPDATE_OPTIN',
       statusCode: 400,
     });
   }
@@ -87,7 +87,7 @@ exports.createVoter = async (userInfo) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "CREATE_VOTER",
+      id: 'CREATE_VOTER',
       statusCode: 500,
     });
   }
@@ -102,7 +102,7 @@ exports.findVoterByExternalToken = async (token) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "FIND_USER_BY_EXTERNAL_TOKEN",
+      id: 'FIND_USER_BY_EXTERNAL_TOKEN',
       statusCode: 404,
     });
   }
@@ -121,7 +121,7 @@ exports.checkDuplicateNames = async (name) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "CHECK_DUPLICATE_NAMES",
+      id: 'CHECK_DUPLICATE_NAMES',
       statusCode: 404,
     });
   }
@@ -137,22 +137,22 @@ exports.getVotersByAccountName = async (accountName) => {
     const users = await AuthenticationUser.findAll({
       where: { accountName },
       attributes: [
-        "userId",
-        "name",
-        "email",
-        "picture",
-        "provider",
-        "lastLoginDate",
-        "birthday",
-        "extras",
-        "optIn",
+        'userId',
+        'name',
+        'email',
+        'picture',
+        'provider',
+        'lastLoginDate',
+        'birthday',
+        'extras',
+        'optIn',
       ],
     });
     return users.map((user) => user.get({ plain: true }));
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_VOTERS_BY_ACCOUNTNAME",
+      id: 'GET_VOTERS_BY_ACCOUNTNAME',
       statusCode: 500,
     });
   }

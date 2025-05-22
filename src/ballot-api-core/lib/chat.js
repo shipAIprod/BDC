@@ -1,15 +1,15 @@
-const { sha256 } = require("../utils/hash");
-const Pubnub = require("./pubnub");
-const BallotError = require("./BallotError");
-const emailLib = require("./providers/email");
-const ChatGuest = require("../../models/chat_guest");
+const { sha256 } = require('../utils/hash');
+const Pubnub = require('./pubnub');
+const BallotError = require('./BallotError');
+const emailLib = require('./providers/email');
+const ChatGuest = require('../../models/chat_guest');
 
 const MESSAGE_HISTORY_COUNT = 100;
 
 const getPubnubError = (e) => {
   const error = ((e.status || {}).errorData || {}).error;
   if (!error) {
-    return "";
+    return '';
   }
 
   let message = error.message;
@@ -32,8 +32,8 @@ const listChannels = async (channelGroup) => {
     return response.data;
   } catch (e) {
     throw new BallotError({
-      message: getPubnubError(e) || "Failed to get channel list",
-      id: "LIST_CHANNELS",
+      message: getPubnubError(e) || 'Failed to get channel list',
+      id: 'LIST_CHANNELS',
       statusCode: 400,
     });
   }
@@ -49,7 +49,7 @@ const getAllUsers = async (chatId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_META_DATA",
+      id: 'GET_USER_META_DATA',
       statusCode: 400,
     });
   }
@@ -65,7 +65,7 @@ const getOneUser = async ({ userId, chatId }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_ONE_USER",
+      id: 'GET_ONE_USER',
       statusCode: 500,
     });
   }
@@ -119,7 +119,7 @@ const setMetaData = async ({
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "SET_META_DATA",
+      id: 'SET_META_DATA',
       statusCode: 500,
     });
   }
@@ -135,7 +135,7 @@ const getUserByEmail = async ({ chatId, email }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_SPONSOR",
+      id: 'GET_SPONSOR',
       statusCode: 500,
     });
   }
@@ -153,7 +153,7 @@ const setCode = async ({ userId, chatId }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "SET_CODE",
+      id: 'SET_CODE',
       statusCode: 500,
     });
   }
@@ -179,7 +179,7 @@ const addMessageAction = async ({
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "CHAT_ADD_MESSAGE_ACTION",
+      id: 'CHAT_ADD_MESSAGE_ACTION',
       statusCode: 500,
     });
   }
@@ -200,7 +200,7 @@ const removeMessageAction = async ({
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "CHAT_REMOVE_MESSAGE_ACTION",
+      id: 'CHAT_REMOVE_MESSAGE_ACTION',
       statusCode: 500,
     });
   }
@@ -216,7 +216,7 @@ const sendCode = async ({ email, code }) => {
     Digital Joy Support`;
   await emailLib.send({
     to: email,
-    subject: "Your Chat Verification Code",
+    subject: 'Your Chat Verification Code',
     message,
   });
 };
@@ -253,7 +253,7 @@ const getChannelMessages = async (channel) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "CHAT_GET_CHANNEL_MESSAGES",
+      id: 'CHAT_GET_CHANNEL_MESSAGES',
       statusCode: 400,
     });
   }

@@ -12,7 +12,7 @@ const BallotError = require('../../BallotError');
  */
 const send = async ({ to, subject, message, attachment, provider = 'sendgrid' }) => {
   try {
-    switch(provider) {
+    switch (provider) {
       case 'sendgrid':
         await sendGrid.email({
           to,

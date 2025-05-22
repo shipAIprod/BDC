@@ -1,6 +1,6 @@
-const BallotError = require("./BallotError");
-const DBCache = require("../../models/db-cache");
-const { Op } = require("sequelize");
+const BallotError = require('./BallotError');
+const DBCache = require('../../models/db-cache');
+const { Op } = require('sequelize');
 
 exports.addItem = async ({
   cacheId,
@@ -19,7 +19,7 @@ exports.addItem = async ({
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "DB_CACHE_ADD",
+      id: 'DB_CACHE_ADD',
       statusCode: 400,
     });
   }
@@ -41,7 +41,7 @@ exports.getData = async ({ cacheId, version = 0 }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "DB_CACHE_GET",
+      id: 'DB_CACHE_GET',
       statusCode: 500,
     });
   }

@@ -42,7 +42,7 @@ let scanForPolls = (ExclusiveStartKey) => {
 let callForMedias = (items) => {
   if (items && items.length) {
     let item;
-    for(let index in items) {
+    for (let index in items) {
       item = items[index];
       console.log(item.FB);
       if (item.FB) {

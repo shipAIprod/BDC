@@ -5,7 +5,7 @@ const domainLib = require('./lib/domain');
 const checkDomains = async (event) => {
   try {
     const domains = await domainLib.getAll();
-    for(const {
+    for (const {
       url,
       method,
       httpStatus: oldStatus
@@ -14,7 +14,7 @@ const checkDomains = async (event) => {
         url,
         method
       });
-      if(newStatus !== oldStatus) {
+      if (newStatus !== oldStatus) {
         await emailLib.send({
           to: process.env.INFO_EMAIL,
           subject: `Domain status changed: ${url} -> ${newStatus}`,

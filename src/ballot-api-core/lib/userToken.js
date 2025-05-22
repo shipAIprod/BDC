@@ -1,8 +1,8 @@
-const uuid = require("uuid");
-const { sha256 } = require("../utils/hash");
-const BallotError = require("./BallotError");
-const utils = require("../utils");
-const UserToken = require("../../models/user_token");
+const uuid = require('uuid');
+const { sha256 } = require('../utils/hash');
+const BallotError = require('./BallotError');
+const utils = require('../utils');
+const UserToken = require('../../models/user_token');
 
 exports.getUserTokenById = async (userTokenId) => {
   try {
@@ -13,7 +13,7 @@ exports.getUserTokenById = async (userTokenId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_TOKEN_BY_ID",
+      id: 'GET_USER_TOKEN_BY_ID',
       statusCode: 400,
     });
   }
@@ -28,7 +28,7 @@ exports.getUserToken = async (token) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_TOKEN",
+      id: 'GET_USER_TOKEN',
       statusCode: 400,
     });
   }
@@ -43,7 +43,7 @@ exports.getTokenByUser = async (userId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_TOKEN",
+      id: 'GET_USER_TOKEN',
       statusCode: 400,
     });
   }
@@ -65,7 +65,7 @@ exports.generateUserToken = async (userId, { producerMode }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GENERATE_USER_TOKEN",
+      id: 'GENERATE_USER_TOKEN',
       statusCode: 400,
     });
   }
@@ -83,7 +83,7 @@ exports.deleteUserToken = async (userId, token) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "DELETE_USER_TOKEN",
+      id: 'DELETE_USER_TOKEN',
       statusCode: 500,
     });
   }

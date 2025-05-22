@@ -93,7 +93,7 @@ module.exports.loginByExternalToken = async (event, res) => {
       const whitelist = await whitelistLib.getById(userTokenInfo.whitelistId);
       const participants = JSON.parse(whitelist.participants);
       const found = participants.filter((p) => p.email == userTokenInfo.userEmail);
-      if(!found) {
+      if (!found) {
         throw new BallotError({
           message: 'No user found',
           id: 'LOGIN_BY_EXTERNAL_TOKEN_NOT_FOUND',
@@ -106,7 +106,7 @@ module.exports.loginByExternalToken = async (event, res) => {
       if (!user) {
         const body = JSON.stringify({
           email: userTokenInfo.userEmail,
-          password: `pass-for-whitelist-token`,
+          password: 'pass-for-whitelist-token',
           name: userTokenInfo.userEmail,
           birthday: '1970-01-01',
           accountName: userTokenInfo.accountName
@@ -115,7 +115,7 @@ module.exports.loginByExternalToken = async (event, res) => {
         await createUser({ body });
         user = await voterLib.getVoterByEmail(userTokenInfo.userEmail);
 
-        if(!user){
+        if (!user){
           throw new BallotError({
             message: 'No user found',
             id: 'LOGIN_BY_EXTERNAL_TOKEN_NOT_FOUND',

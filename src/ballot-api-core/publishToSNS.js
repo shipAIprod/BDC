@@ -29,7 +29,7 @@ function publishToSNS(data, poll, cb) {
       console.log('getUserInfo response', userInfo);
       if (!userInfo) return cb(null);
       message.userInfo = userInfo;
-      console.log("message.userInfo", message.userInfo);
+      console.log('message.userInfo', message.userInfo);
       message.userId = message.userInfo.userId;
       message.planActivatingDate = message.userInfo.planActivatingDate;
       message.planLengthName = message.userInfo.planLengthName;
@@ -113,7 +113,7 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
       return 0;
     }
 
-    console.log("planActivatingDate:", planActivatingDate);
+    console.log('planActivatingDate:', planActivatingDate);
 
 
     // Calculate current billing period
@@ -159,7 +159,7 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
     const results = await Promise.all(queries);
     const allItems = results.flatMap((result) => result.Items);
 
-    console.log("allItems", allItems);
+    console.log('allItems', allItems);
 
     // 2. Count votes for all user's polls in current period
     // TODO: Filter in memory by now. Need to filter in ddb but not working
@@ -168,7 +168,7 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
       return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
     });
 
-    console.log("filteredItems", filteredItems);
+    console.log('filteredItems', filteredItems);
 
     let totalCount = 0;
     totalCount += filteredItems.length;
@@ -181,7 +181,7 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
 };
 
 async function checkResponseCount({ userInfo }, callback) {
-  console.log("Checking response count for user:", userInfo.userId);
+  console.log('Checking response count for user:', userInfo.userId);
   const monthlyLimit = userInfo.planLengthName === 'year' ? getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
   const monthlyResponseCount = await getMonthlyResponseCount(userInfo.userId, userInfo.planActivatingDate);
   console.log('monthlyLimit', monthlyLimit);
@@ -207,12 +207,12 @@ function checkResponsePercent({ responseCount, planLimit, email, userId, notific
   };
 
   if (notification) {
-    if(responseCount + 1 >= planLimit) {
-      if(!notification['100percent']) {
+    if (responseCount + 1 >= planLimit) {
+      if (!notification['100percent']) {
         data.emailType = '100percent';
       }
-    } else if(responseCount + 1 >= Math.ceil(planLimit * 0.75)) {
-      if(!notification['75percent']) {
+    } else if (responseCount + 1 >= Math.ceil(planLimit * 0.75)) {
+      if (!notification['75percent']) {
         data.emailType = '75percent';
       }
     }
@@ -242,7 +242,7 @@ function getUserInfo(data, callback) {
 function getUserInfoByUserId(userId, cb) {
   console.log('getUserInfoByUserId', userId);
   docClient.get({
-    TableName: "user-info",
+    TableName: 'user-info',
     Key: {
       userId: +userId
     }
@@ -259,11 +259,11 @@ function getUserInfoByUserId(userId, cb) {
 const getUserInfoByPhoneNumber = (phoneNumber, cb) => {
   console.log('getUserInfoByPhoneNumber', phoneNumber, docClient);
   docClient.query({
-    TableName: "user-info",
-    KeyConditionExpression: "phoneNumber = :phoneNumber",
-    IndexName: "user-phone-number",
+    TableName: 'user-info',
+    KeyConditionExpression: 'phoneNumber = :phoneNumber',
+    IndexName: 'user-phone-number',
     ExpressionAttributeValues: {
-      ":phoneNumber": +phoneNumber
+      ':phoneNumber': +phoneNumber
     }
   }, function(err, data) {
     console.log('getUserInfoByPhoneNumber response', err, data);

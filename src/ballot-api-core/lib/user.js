@@ -1,5 +1,5 @@
-const User = require("../../models/user");
-const BallotError = require("./BallotError");
+const User = require('../../models/user');
+const BallotError = require('./BallotError');
 
 /**
  * @typedef {Object} User
@@ -57,7 +57,7 @@ exports.getById = async (userId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_BY_ID",
+      id: 'GET_USER_BY_ID',
       statusCode: 500,
     });
   }
@@ -82,7 +82,7 @@ exports.getByPhoneNumber = async (phoneNumber) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_BY_PHONE_NUMBER",
+      id: 'GET_USER_BY_PHONE_NUMBER',
       statusCode: 500,
     });
   }
@@ -97,7 +97,7 @@ exports.getByServiceSid = async (serviceSid) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_BY_SERVICE_SID",
+      id: 'GET_USER_BY_SERVICE_SID',
       statusCode: 500,
     });
   }
@@ -112,7 +112,7 @@ exports.getByAccountName = async (accountName) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_USER_BY_ACCOUNT_NAME",
+      id: 'GET_USER_BY_ACCOUNT_NAME',
       statusCode: 400,
     });
   }
@@ -124,7 +124,7 @@ exports.isFreeAccount = (user) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "IS_FREE_ACCOUNT",
+      id: 'IS_FREE_ACCOUNT',
       statusCode: 400,
     });
   }

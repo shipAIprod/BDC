@@ -1,5 +1,5 @@
-const Keywords = require("../../models/keywords");
-const BallotError = require("../lib/BallotError");
+const Keywords = require('../../models/keywords');
+const BallotError = require('../lib/BallotError');
 
 exports.getByPollId = async (pollId) => {
   try {
@@ -12,7 +12,7 @@ exports.getByPollId = async (pollId) => {
   } catch (error) {
     throw new BallotError({
       message: error,
-      id: "GET_BY_POLL_ID",
+      id: 'GET_BY_POLL_ID',
       statusCode: 400,
     });
   }

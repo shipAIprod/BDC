@@ -1,66 +1,66 @@
 const axios = require('axios');
 const uuid = require('uuid');
-const { Lambda } = require("aws-sdk");
+const { Lambda } = require('aws-sdk');
 
 const USER_ID = uuid.v4();
 const POLL_ID = Math.random();
 
 const Ping = {
   receiveTwilioSMS: {
-    url: "/api/receiveSMS",
-    method: "post",
+    url: '/api/receiveSMS',
+    method: 'post',
   },
   receiveTwilioCall: {
-    url: "/api/receiveCall",
-    method: "post",
+    url: '/api/receiveCall',
+    method: 'post',
   },
   receiveWebVote: {
-    url: "/api/receiveWebVote",
-    method: "post",
+    url: '/api/receiveWebVote',
+    method: 'post',
   },
   gameVote: {
     url: `/api/voter/vote/${USER_ID}`,
-    method: "post",
+    method: 'post',
   },
   logWebFeedback: {
-    url: "/api/logWebFeedback",
-    method: "post",
+    url: '/api/logWebFeedback',
+    method: 'post',
   },
   sendSMS: {
-    url: "/api/sendSMS",
-    method: "post",
+    url: '/api/sendSMS',
+    method: 'post',
   },
   receiveWebVoteCustomerUrl: {
-    url: "/poll/vote",
-    method: "post",
+    url: '/poll/vote',
+    method: 'post',
   },
   voteFeedback: {
-    url: "/api/feedback/vote",
-    method: "put",
+    url: '/api/feedback/vote',
+    method: 'put',
   },
   register: {
-    url: "/user/signup",
-    method: "post",
+    url: '/user/signup',
+    method: 'post',
   },
   login: {
-    url: "/user/signin",
-    method: "post",
+    url: '/user/signin',
+    method: 'post',
   },
   getLeaderboard: {
     url: `/api/user/${USER_ID}/leaderboard`,
-    method: "get",
+    method: 'get',
   },
   getPollSettings: {
-    url: "/api/poll/1/settings",
-    method: "get",
+    url: '/api/poll/1/settings',
+    method: 'get',
   },
   getPollSettingsByAccountName: {
     url: `/api/user/${USER_ID}/poll/active/settings`,
-    method: "get",
+    method: 'get',
   },
   getUserGamingSettings: {
     url: `/api/user/${USER_ID}/game/settings`,
-    method: "get",
+    method: 'get',
   },
   voteAllowed: {
     url: '/api/vote-allowed',
@@ -75,7 +75,7 @@ const Ping = {
     method: 'get'
   },
   getVoterData: {
-    url: `/api/voter`,
+    url: '/api/voter',
     method: 'get',
   },
 };
@@ -86,7 +86,7 @@ const invokeLambda = async (name) => {
     await lambda
       .invoke({
         FunctionName: `${process.env.SERVICE_NAME}-${name}`,
-        Payload: "{}",
+        Payload: '{}',
       })
       .promise();
   } catch (err) {

@@ -16,11 +16,11 @@ let outputType = 'xml';
 
 function getActivePollByUserId (userId, callback) {
   docClient.query({
-    TableName: "active-poll-ids",
-    KeyConditionExpression: "userId = :userId",
-    IndexName: "user-id",
+    TableName: 'active-poll-ids',
+    KeyConditionExpression: 'userId = :userId',
+    IndexName: 'user-id',
     ExpressionAttributeValues: {
-      ":userId": userId
+      ':userId': userId
     }
   }, (err, data) => {
     if (err || !data || !data.Items || !data.Items[0]) {
@@ -33,10 +33,10 @@ function getActivePollByUserId (userId, callback) {
 
 function checkPollOwner(userId, pollId, callback) {
   docClient.query({
-    TableName: "web-poll",
-    KeyConditionExpression: "pollId = :pollId",
+    TableName: 'web-poll',
+    KeyConditionExpression: 'pollId = :pollId',
     ExpressionAttributeValues: {
-      ":pollId": pollId
+      ':pollId': pollId
     },
   }, function(err, data) {
     if (err || !data || !data.Items || !data.Items.length) {
@@ -154,11 +154,11 @@ exports.receiveWebVote = async (event, res) => {
 
 function checkTokenAuthentication(token, email, callback) {
   docClient.query({
-    TableName: "user-info",
-    KeyConditionExpression: "email = :email",
-    IndexName: "email",
+    TableName: 'user-info',
+    KeyConditionExpression: 'email = :email',
+    IndexName: 'email',
     ExpressionAttributeValues: {
-      ":email": email
+      ':email': email
     }
   }, (err, data) => {
     if (err || !data || !data.Items || !data.Items[0] || data.Items[0].token !== token) {

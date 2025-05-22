@@ -1,6 +1,6 @@
-const { Op } = require("sequelize");
-const WebPoll = require("../../models/web_poll");
-const BallotError = require("../lib/BallotError");
+const { Op } = require('sequelize');
+const WebPoll = require('../../models/web_poll');
+const BallotError = require('../lib/BallotError');
 
 /**
  * @typedef {Object} WebPoll
@@ -86,7 +86,7 @@ exports.getByPollId = async (pollId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_WEB_POLL_BY_ID",
+      id: 'GET_WEB_POLL_BY_ID',
       statusCode: 400,
     });
   }
@@ -99,14 +99,14 @@ exports.getLastActivePoll = async (userId) => {
         userId: userId,
         isActive: false,
       },
-      order: [["stopTimeStamp", "DESC"]],
+      order: [['stopTimeStamp', 'DESC']],
       limit: 1,
     });
     return data ? data.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_LAST_ACTIVE_POLL",
+      id: 'GET_LAST_ACTIVE_POLL',
       statusCode: 400,
     });
   }
@@ -128,7 +128,7 @@ exports.getStreamingPoll = async ({ userId, streamingDuration }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_STREAMING_POLL",
+      id: 'GET_STREAMING_POLL',
       statusCode: 500,
     });
   }

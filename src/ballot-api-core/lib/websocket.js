@@ -1,14 +1,14 @@
-const AWS = require("aws-sdk");
-const util = require("util");
-const WebsocketConnection = require("../../models/websocket_connection");
-const BallotError = require("./BallotError");
+const AWS = require('aws-sdk');
+const util = require('util');
+const WebsocketConnection = require('../../models/websocket_connection');
+const BallotError = require('./BallotError');
 const batchLength = 25;
 
 const onConnect = async ({
   domainName,
   stage,
   connectionId,
-  groupName = "public",
+  groupName = 'public',
 }) => {
   try {
     await WebsocketConnection.create({
@@ -22,7 +22,7 @@ const onConnect = async ({
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "WEBSOCKET_ON_CONNECT",
+      id: 'WEBSOCKET_ON_CONNECT',
       statusCode: 400,
     });
   }
@@ -37,7 +37,7 @@ const getConnectionsById = async (connectionId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "WEBSOCKET_GET_CONNECTIONS_BY_ID",
+      id: 'WEBSOCKET_GET_CONNECTIONS_BY_ID',
       statusCode: 500,
     });
   }
@@ -51,7 +51,7 @@ const onDisconnect = async (connectionId) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "WEBSOCKET_ON_DISCONNECT",
+      id: 'WEBSOCKET_ON_DISCONNECT',
       statusCode: 500,
     });
   }
@@ -68,7 +68,7 @@ const leaveGroup = async ({ connectionId, groupName }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "WEBSOCKET_LEAVE_GROUP",
+      id: 'WEBSOCKET_LEAVE_GROUP',
       statusCode: 500,
     });
   }
@@ -77,8 +77,8 @@ const leaveGroup = async ({ connectionId, groupName }) => {
 const message = async ({ domainName, stage, connectionId, payload }) => {
   try {
     const apiGatewayManagementApi = new AWS.ApiGatewayManagementApi({
-      apiVersion: "2018-11-29",
-      endpoint: util.format(util.format("https://%s/%s", domainName, stage)),
+      apiVersion: '2018-11-29',
+      endpoint: util.format(util.format('https://%s/%s', domainName, stage)),
     });
     await apiGatewayManagementApi
       .postToConnection({
@@ -98,7 +98,7 @@ const message = async ({ domainName, stage, connectionId, payload }) => {
         _original: e,
         connectionId,
       },
-      id: "WEBSOCKET_MESSAGE",
+      id: 'WEBSOCKET_MESSAGE',
       statusCode: e.statusCode || 500,
     });
   }
@@ -141,7 +141,7 @@ const getConnections = async (groupName) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "WEBSOCKET_GET_CONNECTIONS",
+      id: 'WEBSOCKET_GET_CONNECTIONS',
       statusCode: 500,
     });
   }

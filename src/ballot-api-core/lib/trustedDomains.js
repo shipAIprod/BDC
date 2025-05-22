@@ -1,5 +1,5 @@
-const TrustedDomain = require("../../models/trusted_domain");
-const BallotError = require("./BallotError");
+const TrustedDomain = require('../../models/trusted_domain');
+const BallotError = require('./BallotError');
 
 exports.getAll = async () => {
   try {
@@ -10,7 +10,7 @@ exports.getAll = async () => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: "GET_ALL_TRUSTED_DOMAINS",
+      id: 'GET_ALL_TRUSTED_DOMAINS',
       statusCode: 500,
     });
   }

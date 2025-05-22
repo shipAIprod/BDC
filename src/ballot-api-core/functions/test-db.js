@@ -23,7 +23,7 @@ exports.handler = async (event, res) => {
 
     const testUser = userResult.Items[0];
 
-    console.log("testUser", testUser);
+    console.log('testUser', testUser);
 
     // Test checkResponseCount
     const mockUserInfo = {

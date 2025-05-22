@@ -38,7 +38,7 @@ const defaultIVRPrompts = {
   'invalid': 'https://static.digitaljoy.media/ivr/invalid_response.mp3'
 };
 const producerModeLink = `${process.env.SERVER_LINK}/on-air/producer`;
-const defaultGatingText = `Your phone number does not appear on the eligible voter list. Please contact your affiliate leadership with questions.`;
+const defaultGatingText = 'Your phone number does not appear on the eligible voter list. Please contact your affiliate leadership with questions.';
 
 const findPoll = async (toPhone) => {
   try {
@@ -70,7 +70,7 @@ const findWhitelist = async (id) => {
   } catch (e) {
     return null;
   }
-}
+};
 
 const publishToSNSPromise = (action, poll) => new Promise((y, n) =>
   publishToSNS(action, poll, (err) =>
@@ -81,17 +81,17 @@ const publishToSNSPromise = (action, poll) => new Promise((y, n) =>
 const getAudioPrompts = async (stationPhoneNumber) => {
   try {
     const data = await docClient.get({
-      TableName: "ivr-prompts",
+      TableName: 'ivr-prompts',
       Key: {
         phoneNumber: +stationPhoneNumber
       }
     }).promise();
     return data.Item || defaultIVRPrompts;
-  } catch(e) {
+  } catch (e) {
     console.log('getAudioPrompts failed', e);
     return defaultIVRPrompts;
   }
-}
+};
 
 const respondToCallingUser = async (action, poll, callback) => {
   try {
@@ -119,11 +119,11 @@ const respondToCallingUser = async (action, poll, callback) => {
       state = 'invalid';
     }
     sendCall(state, prompts[state], language, poll, callback);
-  } catch(e) {
+  } catch (e) {
     console.log('respondToCallingUser failed', e);
     callback(e);
   }
-}
+};
 
 const sendCallText = (text) => {
   const client = new twilio.twiml.VoiceResponse();
@@ -208,16 +208,16 @@ const getReplyMessage = async (action, poll) => {
   if (!action.type) {
     textMessage.body = !poll
       ? 'Thank you for your interest, but there is currently no active poll'
-      : 'Sorry, your response is invalid.'
+      : 'Sorry, your response is invalid.';
     return sendMessage(textMessage, callback);
   }
 
   textMessage.body = poll && poll.isActive
     ? poll.textReply || 'Thank you for your response.'
-    : 'There is currently no active poll.'
+    : 'There is currently no active poll.';
 
   return textMessage;
-}
+};
 
 async function sendMessage(textMessage, callback = null) {
   console.log('sendMessage', textMessage);
@@ -474,8 +474,8 @@ function getRandom(length) {
 }
 
 function createOptions() {
-  let text = "";
-  let possibleChar = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  let text = '';
+  let possibleChar = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   for (let i = 0; i < 3; i++) {
     text += possibleChar.charAt(Math.floor(Math.random() * possibleChar.length));
   }
@@ -507,15 +507,15 @@ function updateNotification(userId, type) {
   let notificationObj = {};
   notificationObj[type] = true;
   let params = {
-    TableName: "user-info",
+    TableName: 'user-info',
     Key: {
       userId
     },
-    UpdateExpression: "set notification = :notification",
+    UpdateExpression: 'set notification = :notification',
     ExpressionAttributeValues: {
-      ":notification": notificationObj
+      ':notification': notificationObj
     },
-    ReturnValues: "UPDATED_NEW"
+    ReturnValues: 'UPDATED_NEW'
   };
   docClient.update(params, function(err, data) {
     if (err) {
@@ -532,7 +532,7 @@ exports.sendEmail = function(event, context, callback) {
   let userId = data.userId;
 
   if (!emailType || !emailData[emailType] || !emailTo) {
-    return callback("email type or user email is not defined");
+    return callback('email type or user email is not defined');
   }
   let fromEmail = new sendGridHelper.Email('support@digitaljoy.media');
   let subject = emailData[emailType].subject;
@@ -807,12 +807,12 @@ exports.getUserVotesSummary = async (event, res) => {
                             });
 
       if (poll) {
-        poll.questions.forEach(question  => {
+        poll.questions.forEach((question)  => {
           let correct = false;
           let answerText = '';
           if (voteData) {
             if (voteData.optionId) {
-              answerText = question.options.find(x => x.id === voteData.optionId).text;
+              answerText = question.options.find((x) => x.id === voteData.optionId).text;
               if (poll.correctOptionId && voteData.optionId === poll.correctOptionId) {
                 correct = true;
               }
@@ -836,18 +836,18 @@ exports.getUserVotesSummary = async (event, res) => {
             storyLinkImage: poll.storyLinkImage,
             storyLinkText: poll.storyLinkText,
             storyLinkURL: poll.storyLinkURL
-          })
+          });
         });
       }
     }));
 
     const allVoters = await voterPointsLib.getVotersRanked(accountName);
-    const totalPosition = allVoters.findIndex(x => x.voterId === voterId) + 1;
+    const totalPosition = allVoters.findIndex((x) => x.voterId === voterId) + 1;
     const totalParticipants = allVoters.length;
 
-    const quizVoters = allVoters.filter(x => x.pollGroupsPoints.hasOwnProperty(pollGroupId));
+    const quizVoters = allVoters.filter((x) => x.pollGroupsPoints.hasOwnProperty(pollGroupId));
 
-    const quizPosition = quizVoters.findIndex(x => x.voterId === voterId) + 1;
+    const quizPosition = quizVoters.findIndex((x) => x.voterId === voterId) + 1;
     const quizParticipants = quizVoters.length;
 
     return res.json(response.success({
