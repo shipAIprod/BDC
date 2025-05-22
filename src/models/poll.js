@@ -34,6 +34,7 @@ const Poll = database.define('poll', {
       key: 'id',
     },
   },
+  phoneNumber: Sequelize.STRING,
 });
 
 Poll.beforeUpdate((poll, options) => {
