@@ -1,4 +1,4 @@
-const User = require('../../../models/user');
+import User from '../../../models/user';
 
 const getUserInfoByEmail = async (email) => {
   try {
@@ -12,6 +12,4 @@ const getUserInfoByEmail = async (email) => {
   }
 };
 
-module.exports = {
-  getUserInfoByEmail,
-};
+export { getUserInfoByEmail };

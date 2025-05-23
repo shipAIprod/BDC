@@ -1,8 +1,8 @@
-const { Op } = require('sequelize');
-const AuthenticationUser = require('../../models/authentication_user');
-const BallotError = require('./BallotError');
+import { Op } from 'sequelize';
+import BallotError from './BallotError';
+import AuthenticationUser from '../../models/authentication_user';
 
-exports.getVoterByEmail = async (email) => {
+export const getVoterByEmail = async (email) => {
   try {
     const user = await AuthenticationUser.findOne({
       where: { email },
@@ -17,7 +17,7 @@ exports.getVoterByEmail = async (email) => {
   }
 };
 
-exports.getVoterById = async (voterId) => {
+export const getVoterById = async (voterId) => {
   try {
     const user = await AuthenticationUser.findByPk(voterId);
     return user ? user.get({ plain: true }) : {};
@@ -25,12 +25,12 @@ exports.getVoterById = async (voterId) => {
     throw new BallotError({
       message: e,
       id: 'GET_VOTER_BY_ID',
-      statusCode: 400,
+      statusCode: 500,
     });
   }
 };
 
-exports.getVotersByIds = async (voterIds) => {
+export const getVotersByIds = async (voterIds) => {
   try {
     const voters = await AuthenticationUser.findAll({
       where: {
@@ -49,13 +49,10 @@ exports.getVotersByIds = async (voterIds) => {
   }
 };
 
-exports.saveLastLoginDate = async (userId) => {
+export const saveLastLoginDate = async (userId) => {
   try {
     const now = new Date();
-    await AuthenticationUser.update(
-      { lastLoginDate: now },
-      { where: { userId } }
-    );
+    await AuthenticationUser.update({ lastLoginDate: now }, { where: { userId } });
     const updatedUser = await AuthenticationUser.findByPk(userId);
     return updatedUser ? updatedUser.get({ plain: true }) : null;
   } catch (e) {
@@ -67,7 +64,7 @@ exports.saveLastLoginDate = async (userId) => {
   }
 };
 
-exports.updateOptIn = async (userId, value) => {
+export const updateOptIn = async (userId, value) => {
   try {
     await AuthenticationUser.update({ optIn: value }, { where: { userId } });
     const updatedUser = await AuthenticationUser.findByPk(userId);
@@ -81,7 +78,7 @@ exports.updateOptIn = async (userId, value) => {
   }
 };
 
-exports.createVoter = async (userInfo) => {
+export const createVoter = async (userInfo) => {
   try {
     await AuthenticationUser.create(userInfo);
   } catch (e) {
@@ -93,7 +90,7 @@ exports.createVoter = async (userInfo) => {
   }
 };
 
-exports.findVoterByExternalToken = async (token) => {
+export const findVoterByExternalToken = async (token) => {
   try {
     const user = await AuthenticationUser.findOne({
       where: { externalToken: token },
@@ -108,7 +105,7 @@ exports.findVoterByExternalToken = async (token) => {
   }
 };
 
-exports.checkDuplicateNames = async (name) => {
+export const checkDuplicateNames = async (name) => {
   try {
     const users = await AuthenticationUser.findAll({
       where: {
@@ -132,7 +129,7 @@ exports.checkDuplicateNames = async (name) => {
  * @param {String[]} userIds
  * @returns {Promise<AuthenticationUser[]>}
  */
-exports.getVotersByAccountName = async (accountName) => {
+export const getVotersByAccountName = async (accountName) => {
   try {
     const users = await AuthenticationUser.findAll({
       where: { accountName },

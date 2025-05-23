@@ -1,15 +1,15 @@
-const uuid = require('uuid');
-const publishToSNS = require('../publishToSNS');
-const BallotError = require('../lib/BallotError');
-const errorHandler = require('../lib/errorHandler');
-const userLib = require('../lib/user');
-const feedbackLib = require('../lib/feedback');
-const featureLib = require('../lib/feature');
-const client = require('../lib/client');
-const response = require('../lib/response');
-const Feedback = require('../../models/feedback');
-const FeedbackVoter = require('../../models/feedback_voter');
-const { Op } = require('sequelize');
+import { v4 as uuidv4 } from 'uuid';
+import { publishToSNS } from '../publishToSNS';
+import BallotError from '../lib/BallotError';
+import errorHandler from '../lib/errorHandler';
+import * as userLib from '../lib/user';
+import * as feedbackLib from '../lib/feedback';
+import * as featureLib from '../lib/feature';
+import * as client from '../lib/client';
+import * as response from '../lib/response';
+import Feedback from '../../models/feedback';
+import FeedbackVoter from '../../models/feedback_voter';
+import { Op } from 'sequelize';
 
 const publishToSNSPromise = (action, poll) =>
   new Promise((y, n) => publishToSNS(action, poll, (err) => (err ? n(err) : y())));
@@ -65,7 +65,7 @@ const updateVoteCount = async (voterId, feedbackId, voteCount = 1) => {
 
 const saveVoter = async (voterId, feedbackId) => {
   await FeedbackVoter.create({
-    voteId: uuid.v4(),
+    voteId: uuidv4(),
     voterId,
     feedbackId,
     dateTime: new Date(),
@@ -88,7 +88,7 @@ const getFeedbacksVotedByUser = async (voterId) => {
   };
 };
 
-exports.voteForFeedback = async function (event, res) {
+export const voteForFeedback = async function (event, res) {
   try {
     if (!event.body) {
       res.send(response.success({}));
@@ -136,16 +136,24 @@ exports.voteForFeedback = async function (event, res) {
         returnData.voteRemoved = true;
       }
     }
-    accountName && await client.broadcast({ resource: 'user', instance: accountName, event: 'feedback', data: {
-      delta: true,
-      set: [{
-        action: 'vote',
-        feedbackId,
-        voterId,
-        feedback: data,
-        ...returnData
-      }]
-    }});
+    accountName &&
+      (await client.broadcast({
+        resource: 'user',
+        instance: accountName,
+        event: 'feedback',
+        data: {
+          delta: true,
+          set: [
+            {
+              action: 'vote',
+              feedbackId,
+              voterId,
+              feedback: data,
+              ...returnData,
+            },
+          ],
+        },
+      }));
     res.send(response.success(returnData));
   } catch (e) {
     await errorHandler(e);
@@ -153,7 +161,7 @@ exports.voteForFeedback = async function (event, res) {
   }
 };
 
-exports.feedbackListVotedByUser = async (event, res) => {
+export const feedbackListVotedByUser = async (event, res) => {
   try {
     const { voterId } = event.pathParameters;
     if (!voterId) {
@@ -171,7 +179,7 @@ exports.feedbackListVotedByUser = async (event, res) => {
   }
 };
 
-exports.getList = async (event, res) => {
+export const getList = async (event, res) => {
   try {
     console.log('event', event);
     const authData = (event.requestContext || {}).authorizer || {};
@@ -365,7 +373,7 @@ const getCount = async (
   }
 };
 
-exports.getFeedbackCount = async (event, res) => {
+export const getFeedbackCount = async (event, res) => {
   try {
     const {
       pathParameters: { accountName },
@@ -379,19 +387,20 @@ exports.getFeedbackCount = async (event, res) => {
       });
     }
     const user = await userLib.getByAccountName(accountName);
-    const {
-      userId,
-      feedbackModerationEnabled: moderationEnabled
-    } = user;
-    res.send(response.success(await getCount({
-      userId,
-      pollId,
-      moderationEnabled,
-      type: type || '',
-      checkProfanity: checkProfanity || true,
-      checkArchived: checkArchived || true,
-      hasVote: hasVote === 'true' || false
-    })));
+    const { userId, feedbackModerationEnabled: moderationEnabled } = user;
+    res.send(
+      response.success(
+        await getCount({
+          userId,
+          pollId,
+          moderationEnabled,
+          type: type || '',
+          checkProfanity: checkProfanity || true,
+          checkArchived: checkArchived || true,
+          hasVote: hasVote === 'true' || false,
+        }),
+      ),
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
@@ -414,7 +423,7 @@ const allowedToReply = async (feedbackId, accountId) => {
   }
 };
 
-exports.replyToQuestion = async (event, res) => {
+export const replyToQuestion = async (event, res) => {
   try {
     const { message, feedbackId, accountId, accountName } = JSON.parse(event.body);
 
@@ -456,7 +465,7 @@ exports.replyToQuestion = async (event, res) => {
   }
 };
 
-exports.getRepliesForFeedback = async (event, res) => {
+export const getRepliesForFeedback = async (event, res) => {
   try {
     const { feedbackId } = event.pathParameters;
 
@@ -474,7 +483,7 @@ exports.getRepliesForFeedback = async (event, res) => {
   }
 };
 
-exports.getVoterQuestionsWithReplies = async (event, res) => {
+export const getVoterQuestionsWithReplies = async (event, res) => {
   try {
     const {
       pathParameters: { accountName, voterId },
@@ -489,12 +498,18 @@ exports.getVoterQuestionsWithReplies = async (event, res) => {
         statusCode: 400,
       });
     }
-    const questions = await feedbackLib.getVoterQuestions({ voterId, limit: pageLimit, receivedTimeStamp: +receivedTimeStamp });
-    await Promise.all(questions.map(async (question) => {
-      if (question.hasReply) {
-        question.children = await feedbackLib.getRepliesForFeedback(question.feedbackId);
-      }
-    }));
+    const questions = await feedbackLib.getVoterQuestions({
+      voterId,
+      limit: pageLimit,
+      receivedTimeStamp: +receivedTimeStamp,
+    });
+    await Promise.all(
+      questions.map(async (question) => {
+        if (question.hasReply) {
+          question.children = await feedbackLib.getRepliesForFeedback(question.feedbackId);
+        }
+      }),
+    );
     res.send(response.success(questions));
   } catch (e) {
     await errorHandler(e);
@@ -502,7 +517,7 @@ exports.getVoterQuestionsWithReplies = async (event, res) => {
   }
 };
 
-exports.getVoterQuestionCount = async (event, res) => {
+export const getVoterQuestionCount = async (event, res) => {
   try {
     const {
       pathParameters: { accountName, voterId },
@@ -522,7 +537,9 @@ exports.getVoterQuestionCount = async (event, res) => {
         statusCode: 404,
       });
     }
-    res.send(response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })));
+    res.send(
+      response.success(await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId })),
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));

@@ -1,8 +1,7 @@
-const { Op } = require('sequelize');
-const BallotError = require('./BallotError');
-const PollVoter = require('../../models/poll_voter');
+import BallotError from './BallotError';
+import PollVoter from '../../models/poll_voter';
 
-exports.getVoteEntry = async ({ voterId, pollId }) => {
+export const getVoteEntry = async ({ voterId, pollId }) => {
   try {
     const votes = await PollVoter.findAll({
       where: {
@@ -29,7 +28,7 @@ exports.getVoteEntry = async ({ voterId, pollId }) => {
  * @param {'SMS'|'WEB'=} param.source
  * @returns
  */
-exports.getPollVotesCount = async ({ voterId, pollId, source = 'SMS' }) => {
+export const getPollVotesCount = async ({ voterId, pollId, source = 'SMS' }) => {
   try {
     const count = await PollVoter.count({
       where: {

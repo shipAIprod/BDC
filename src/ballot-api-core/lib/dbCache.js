@@ -1,13 +1,8 @@
-const BallotError = require('./BallotError');
-const DBCache = require('../../models/db-cache');
-const { Op } = require('sequelize');
+import BallotError from './BallotError';
+import DBCache from '../../models/db-cache';
+import { Op } from 'sequelize';
 
-exports.addItem = async ({
-  cacheId,
-  version = 0,
-  data,
-  ttl = process.env.DB_CACHE_TTL,
-}) => {
+export const addItem = async ({ cacheId, version = 0, data, ttl = process.env.DB_CACHE_TTL }) => {
   try {
     await DBCache.create({
       cacheId,
@@ -25,7 +20,7 @@ exports.addItem = async ({
   }
 };
 
-exports.getData = async ({ cacheId, version = 0 }) => {
+export const getData = async ({ cacheId, version = 0 }) => {
   try {
     const cache = await DBCache.findOne({
       where: {

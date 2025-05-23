@@ -1,17 +1,18 @@
-const AWS = require('aws-sdk');
-const ActivePollId = require('../models/active_poll_id');
+import AWS from 'aws-sdk';
+import ActivePollId from '../models/active_poll_id';
+
 const period = 20; // the period of calling the next update in seconds;
 let scanCount = 0;
 
 let finalCLB,
   lastTime = false;
 
-module.exports.handler = (event, context, callback) => {
+export const handler = (event, context, callback) => {
   finalCLB = callback;
   callScanPeriodically();
 };
 
-let callScanPeriodically = () => {
+const callScanPeriodically = () => {
   if (++scanCount < 3) {
     setTimeout(callScanPeriodically, period * 1000);
   } else {
@@ -20,7 +21,7 @@ let callScanPeriodically = () => {
   scanForPolls();
 };
 
-let scanForPolls = async (offset = 0) => {
+const scanForPolls = async (offset = 0) => {
   try {
     const limit = 100;
     const items = await ActivePollId.findAll({
@@ -41,7 +42,7 @@ let scanForPolls = async (offset = 0) => {
   }
 };
 
-let callForMedias = (items) => {
+const callForMedias = (items) => {
   if (items && items.length) {
     let item;
     for (let index in items) {
@@ -60,7 +61,7 @@ let callForMedias = (items) => {
   }
 };
 
-function publishToSNS(data, clb) {
+const publishToSNS = (data, clb) => {
   const sns = new AWS.SNS();
   const dataObj = JSON.parse(data);
   console.log('sending push', data);
@@ -79,4 +80,4 @@ function publishToSNS(data, clb) {
     }
     typeof clb === 'function' && clb();
   });
-}
+};

@@ -1,5 +1,4 @@
-const database = require('../lib/database');
-const WebPoll = require('../models/web_poll');
+import WebPoll from '../models/web_poll';
 
 function postPackageData(data) {
   const resp = data;
@@ -43,7 +42,7 @@ function getViewInfoByRequestPath(reqPath, cb) {
     });
 }
 
-exports.getViewInfo = (event, context, callback) => {
+export const getViewInfo = (event, context, callback) => {
   const inputs = event.query;
   let pollId = false,
     accountName = '',

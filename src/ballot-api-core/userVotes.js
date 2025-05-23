@@ -1,63 +1,54 @@
-const webPollLib = require('./lib/webPoll');
-const BallotError = require('./lib/BallotError');
-const voterLib = require('./lib/voter');
-const voteLogsLib = require('./lib/voteLogs');
-const pollGroupLib = require('./lib/pollGroup');
-const voterPointsLib = require('./lib/voterPoints');
-const pointsLib = require('./lib/points');
-const userLib = require('./lib/user');
-
-const errorHandler = require('./lib/errorHandler');
-const Utils = require('./utils');
+import * as webPollLib from './lib/webPoll';
+import * as BallotError from './lib/BallotError';
+import * as voterLib from './lib/voter';
+import * as voteLogsLib from './lib/voteLogs';
+import * as pollGroupLib from './lib/pollGroup';
+import * as voterPointsLib from './lib/voterPoints';
+import * as pointsLib from './lib/points';
+import * as userLib from './lib/user';
+import errorHandler from './lib/errorHandler';
+import Utils from './utils';
 
 const createResponse = (statusCode, payload) => ({
   statusCode,
   headers: {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Credentials': true
+    'Access-Control-Allow-Credentials': true,
   },
   body: JSON.stringify(payload),
 });
 
-exports.votedPolls = async (event, res) => {
+export const votedPolls = async (event, res) => {
   try {
     const {
       requestContext: {
-        authorizer: {
-          principalId: voterId
-        }
-      }
+        authorizer: { principalId: voterId },
+      },
     } = event;
-    res.send(createResponse(200, {
-      data: await voteLogsLib.getPollsByVoterId(voterId)
-    }));
+    res.send(
+      createResponse(200, {
+        data: await voteLogsLib.getPollsByVoterId(voterId),
+      }),
+    );
   } catch (e) {
     await errorHandler(e);
-    res.send(createResponse(400, {
-      error: e.code || 'Failed to get polls'
-    }));
+    res.send(
+      createResponse(400, {
+        error: e.code || 'Failed to get polls',
+      }),
+    );
   }
 };
 
-exports.registerVote = async (event, res) => {
+export const registerVote = async (event, res) => {
   try {
     const {
       requestContext: {
-        authorizer: {
-          principalId: _voterId
-        }
+        authorizer: { principalId: _voterId },
       },
-      pathParameters: {
-        voteId
-      }
+      pathParameters: { voteId },
     } = event;
-    let {
-      pollId,
-      weight,
-      id: optionId,
-      answer,
-      userCookie,
-    } = JSON.parse(event.body);
+    let { pollId, weight, id: optionId, answer, userCookie } = JSON.parse(event.body);
     const voterId = _voterId && _voterId !== '0' ? _voterId : userCookie;
     console.log('registerVote', voterId, voteId, pollId, optionId, event);
     pollId = +pollId;
@@ -68,22 +59,24 @@ exports.registerVote = async (event, res) => {
       throw new BallotError({
         message: 'Missing inputs',
         id: 'REGISTER_VOTE',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
     const voteLog = await voteLogsLib.getLogEntry({
       voterId,
-      voteId
+      voteId,
     });
 
-    console.log(`Voter ID: [${voterId}]. Vote ID: [${voteId}]. Vote LOG: [${JSON.stringify(voteLog)}]`);
+    console.log(
+      `Voter ID: [${voterId}]. Vote ID: [${voteId}]. Vote LOG: [${JSON.stringify(voteLog)}]`,
+    );
 
     if (!voteLog) {
       throw new BallotError({
         message: 'Invalid vote',
         id: 'REGISTER_VOTE',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const poll = await Utils.getWebPollByPollId(pollId);
@@ -91,7 +84,7 @@ exports.registerVote = async (event, res) => {
       throw new BallotError({
         message: 'Unknown poll',
         id: 'REGISTER_VOTE',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -99,14 +92,16 @@ exports.registerVote = async (event, res) => {
       throw new BallotError({
         message: 'Invalid vote',
         id: 'REGISTER_VOTE',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
-    const votes = (await voteLogsLib.getUserVotesByPollId({
-      voterId,
-      pollId: +pollId
-    })).filter((log) => log.optionId);
+    const votes = (
+      await voteLogsLib.getUserVotesByPollId({
+        voterId,
+        pollId: +pollId,
+      })
+    ).filter((log) => log.optionId);
 
     const pollGroups = await pollGroupLib.getPollGroupsByUserId(poll.userId);
     const pollGroupSettingsByPollId = pollGroups.reduce((res, pollGroup) => {
@@ -120,26 +115,28 @@ exports.registerVote = async (event, res) => {
       return res;
     }, {});
 
-    const { gamingScoringAlgorithm } = pollGroupSettingsByPollId[pollId] || { gamingScoringAlgorithm: 'none' };
+    const { gamingScoringAlgorithm } = pollGroupSettingsByPollId[pollId] || {
+      gamingScoringAlgorithm: 'none',
+    };
 
-    const {
-      accountName,
-      gamingPollGroups = [],
-    } = await userLib.getById(poll.userId);
+    const { accountName, gamingPollGroups = [] } = await userLib.getById(poll.userId);
 
     if ((votes || []).length && gamingScoringAlgorithm !== 'none' && !poll.multiSelect) {
       throw new BallotError({
         message: 'Already voted',
         id: 'REGISTER_VOTE',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
-    const maxPoints = gamingScoringAlgorithm === 'none' ? 0 : await pointsLib.getMaxPoints({
-      pollId,
-      optionId,
-      answer
-    });
+    const maxPoints =
+      gamingScoringAlgorithm === 'none'
+        ? 0
+        : await pointsLib.getMaxPoints({
+            pollId,
+            optionId,
+            answer,
+          });
 
     let pollGroupId;
     // verify pollId belongs to an active pollGroup, and get it's specific settings
@@ -163,15 +160,15 @@ exports.registerVote = async (event, res) => {
 
     const endTimeStamp = new Date().getTime();
     const earnedPoints = !maxPoints
-      ? 0 :
-      gamingScoringAlgorithm === 'points'
-        ? maxPoints
-        : pointsLib.getEarnedPoints({
-            points: +maxPoints,
-            startTimestamp: voteLog.startTimestamp,
-            endTimestamp: endTimeStamp,
-            timeLimit: poll.timeLimit
-          });
+      ? 0
+      : gamingScoringAlgorithm === 'points'
+      ? maxPoints
+      : pointsLib.getEarnedPoints({
+          points: +maxPoints,
+          startTimestamp: voteLog.startTimestamp,
+          endTimestamp: endTimeStamp,
+          timeLimit: poll.timeLimit,
+        });
 
     await voteLogsLib.log({
       voterId,
@@ -180,21 +177,21 @@ exports.registerVote = async (event, res) => {
       answer,
       weight,
       endTimeStamp,
-      points: earnedPoints
+      points: earnedPoints,
     });
 
     const {
       questions: [{ text: question, options }],
       correctAnswerText,
-      correctOptionId
+      correctOptionId,
     } = poll;
 
     /** @type {import('./lib/voterPoints').VoteHistory} */
     const voteInfo = {
       answer: answer || options.find((o) => o.id === optionId).text,
       correctAnswer:
-        correctAnswerText
-        || (correctOptionId ? options.find((o) => o.id === correctOptionId).text : null),
+        correctAnswerText ||
+        (correctOptionId ? options.find((o) => o.id === correctOptionId).text : null),
       isCorrect: earnedPoints > 0,
       points: earnedPoints || 0,
       pollGroupId,
@@ -206,34 +203,37 @@ exports.registerVote = async (event, res) => {
 
     // save voter points only for poll groups
     if (pollGroupId) {
-      await voterPointsLib.saveVoterPoints({
-        voterId,
-        accountName,
-      }, voteInfo);
+      await voterPointsLib.saveVoterPoints(
+        {
+          voterId,
+          accountName,
+        },
+        voteInfo,
+      );
     }
     const response = {
-      correct: earnedPoints > 0
+      correct: earnedPoints > 0,
     };
     if (poll.showCorrectOption) {
       response.answer = {
         optionId: poll.correctOptionId,
-        text: poll.correctAnswerText
+        text: poll.correctAnswerText,
       };
     }
     res.send(createResponse(200, response));
   } catch (e) {
     await errorHandler(e);
-    res.send(createResponse(400, {
-      error: e.message || 'Unable to record vote'
-    }));
+    res.send(
+      createResponse(400, {
+        error: e.message || 'Unable to record vote',
+      }),
+    );
   }
 };
 
 // @todo: unmaintained?
-exports.getPollLeaderboard = async (event) => {
-  const {
-    usersOnly
-  } = event.query;
+export const getPollLeaderboard = async (event) => {
+  const { usersOnly } = event.query;
   try {
     let data = [];
     const limit = 10;
@@ -242,28 +242,29 @@ exports.getPollLeaderboard = async (event) => {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'GET_POLL_LEADERBOARD',
-        statusCode: 400
+        statusCode: 400,
       });
     }
-    const poll =  await webPollLib.getByPollId(+pollId);
+    const poll = await webPollLib.getByPollId(+pollId);
     if (!poll) return usersOnly ? [] : {};
     const {
       correctOptionPoints,
-      questions: [{
-        text: questionText
-      }]
+      questions: [{ text: questionText }],
     } = poll;
     if (!correctOptionPoints) return usersOnly ? [] : {};
     const list = await voteLogsLib.getTopVotesForPoll({ pollId, limit });
     if (list.length) {
       const users = await voterLib.getVotersByIds(list);
       list.forEach((item) => {
-        Object.assign(item, users.find((user) => user.userId === item.voterId));
+        Object.assign(
+          item,
+          users.find((user) => user.userId === item.voterId),
+        );
       });
       data = list.map((item) => ({
         name: item.name,
         email: item.email,
-        points: item.points
+        points: item.points,
       }));
     }
     if (usersOnly) {
@@ -271,7 +272,7 @@ exports.getPollLeaderboard = async (event) => {
     } else {
       return {
         question: questionText,
-        users: data
+        users: data,
       };
     }
   } catch (e) {
@@ -280,4 +281,3 @@ exports.getPollLeaderboard = async (event) => {
     return usersOnly ? [] : {};
   }
 };
-

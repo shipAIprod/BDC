@@ -1,20 +1,20 @@
-const moment = require('moment-timezone');
-const Pubnub = require('./pubnub');
-const BallotError = require('./BallotError');
-const database = require('../lib/database');
-const feedbackLib = require('./feedback');
-const featureLib = require('./feature');
-const emailLib = require('./providers/email');
-const userLib = require('./user');
-const pollLib = require('./poll');
-const voteLogsLib = require('./voteLogs');
-const analyticsLib = require('./analyticsOptionSource');
-const webPollLib = require('./webPoll');
-const gameVoter = require('../game/voter');
-const voterLib = require('../lib/voter');
-const chatLib = require('../lib/chat');
-const ScheduledTask = require('../../models/scheduled_tasks');
-const PollVoter = require('../../models/poll_voter');
+import moment from 'moment-timezone';
+import Pubnub from './pubnub';
+import BallotError from './BallotError';
+import database from '../lib/database';
+import feedbackLib from './feedback';
+import featureLib from './feature';
+import emailLib from './providers/email';
+import userLib from './user';
+import pollLib from './poll';
+import voteLogsLib from './voteLogs';
+import analyticsLib from './analyticsOptionSource';
+import webPollLib from './webPoll';
+import gameVoter from '../game/voter';
+import voterLib from '../lib/voter';
+import chatLib from '../lib/chat';
+import ScheduledTask from '../../models/scheduled_tasks';
+import PollVoter from '../../models/poll_voter';
 
 const TASK_TYPE = {
   AUDIENCE_QA: 'AUDIENCE_QA',
@@ -138,13 +138,13 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
         ...profaneFeedbacks.map((feedback) => ({
           ...feedback,
           message: `${feedback.message} (Filtered)`,
-        }))
+        })),
       );
     }
 
     const headers = [
       'Ask question',
-      'Respondent\'s name',
+      "Respondent's name",
       'Email',
       'Delivery Time',
       'Social upvotes (number of upvotes)',
@@ -239,8 +239,7 @@ const getChatCSV = async ({ channel, accountName }) => {
     const senderEmail = sender && sender.email ? sender.email : '';
     const senderRole = sender && sender.sponsor ? 'Sponsor' : 'Guest';
     const senderAvatar = sender && sender.avatar ? sender.avatar : '';
-    const senderExternalId =
-      sender && sender.externalId ? sender.externalId : '';
+    const senderExternalId = sender && sender.externalId ? sender.externalId : '';
     const type = entry.file ? 'attachment' : 'message';
     const text = entry.file ? entry.message.text : entry.text;
     const attachment = entry.file
@@ -299,13 +298,7 @@ const getFormattedDateTime = (date = new Date()) => {
  * @param {Array} params.options
  * @returns {Promise<String>}
  */
-const getPollCSV = async ({
-  userId,
-  pollId,
-  source,
-  question: questionText,
-  options,
-}) => {
+const getPollCSV = async ({ userId, pollId, source, question: questionText, options }) => {
   const [isEnterprise, voters, _analytics] = await Promise.all([
     userLib.isEnterprise(userId),
     getVotersByPollId(pollId, source),
@@ -329,13 +322,10 @@ const getPollCSV = async ({
       ...map,
       [option.id]: option.text || option.optionText,
     }),
-    {}
+    {},
   );
 
-  const { analytics, headers: _headers } = analyticsLib.processAnalytics(
-    _analytics,
-    optionsMap
-  );
+  const { analytics, headers: _headers } = analyticsLib.processAnalytics(_analytics, optionsMap);
 
   const analyticData = isEnterprise
     ? analytics.map(({ FB, ...analytic }) => analytic)
@@ -352,9 +342,7 @@ const getPollCSV = async ({
   csvBuilder.addLine(headers);
 
   analyticData
-    .map((analytic) =>
-      headers.reduce((row, header) => [...row, analytic[header]], [])
-    )
+    .map((analytic) => headers.reduce((row, header) => [...row, analytic[header]], []))
     .forEach(csvBuilder.addLine);
 
   csvBuilder.addLine([
@@ -365,9 +353,7 @@ const getPollCSV = async ({
         case 'Option Text':
           return 'Cumulative Figures';
         default:
-          return analyticData
-            .reduce((sum, row) => sum + row[fieldName], 0)
-            .toString();
+          return analyticData.reduce((sum, row) => sum + row[fieldName], 0).toString();
       }
     }),
   ]);
@@ -375,14 +361,8 @@ const getPollCSV = async ({
   if (voters.length) {
     csvBuilder.addLine(['']);
     csvBuilder.addLine(['Participant Data']);
-    csvBuilder.addLine([
-      'Note: These are the phone numbers of those who participated through SMS',
-    ]);
-    csvBuilder.addLine([
-      'Option Voted For',
-      'Participant Phone Number',
-      'Submission Date',
-    ]);
+    csvBuilder.addLine(['Note: These are the phone numbers of those who participated through SMS']);
+    csvBuilder.addLine(['Option Voted For', 'Participant Phone Number', 'Submission Date']);
     voters
       .map((v) => [
         `Response ${v.optionText}`,
@@ -436,15 +416,10 @@ const getVoteLogs = async ({ userId }) => {
       ...res,
       [voter.userId]: voter,
     }),
-    {}
+    {},
   );
 
-  const csvBuilder = getCSVBuilder([
-    'email',
-    'question',
-    'optionText',
-    'dateTime',
-  ]);
+  const csvBuilder = getCSVBuilder(['email', 'question', 'optionText', 'dateTime']);
 
   for (const poll of polls) {
     const [webPollVoters, smsPollVoters] = await Promise.all([
@@ -469,12 +444,7 @@ const getVoteLogs = async ({ userId }) => {
         ? voterByVoterId[voter.voterId].email
         : 'Anonymous';
 
-      csvBuilder.addLine([
-        userIdentity,
-        questionText,
-        option.text,
-        voter.dateTime,
-      ]);
+      csvBuilder.addLine([userIdentity, questionText, option.text, voter.dateTime]);
     }
   }
 
@@ -490,17 +460,8 @@ const getVoteLogs = async ({ userId }) => {
  * @returns {Promise<String>}
  */
 const getOeWcCSV = async ({ pollId, question, options }) => {
-  const headers = [
-    'Question',
-    'Message',
-    'Author',
-    'DateTime',
-    'State',
-    'Source',
-  ];
-  const [feedbacks] = await Promise.all([
-    feedbackLib.getFeedbacksByPollId(pollId),
-  ]);
+  const headers = ['Question', 'Message', 'Author', 'DateTime', 'State', 'Source'];
+  const [feedbacks] = await Promise.all([feedbackLib.getFeedbacksByPollId(pollId)]);
 
   const csvBuilder = getCSVBuilder(headers);
   for (const {
@@ -519,14 +480,7 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
       : 'Web User';
 
     const feedbackDate = moment(receivedTimeStamp).toLocaleString();
-    csvBuilder.addLine([
-      question,
-      message,
-      feedbackAuthor,
-      feedbackDate,
-      state,
-      source,
-    ]);
+    csvBuilder.addLine([question, message, feedbackAuthor, feedbackDate, state, source]);
   }
 
   return csvBuilder.getCSV();
@@ -571,7 +525,7 @@ const markTaskAsComplete = async (taskId) => {
       {
         where: { taskId },
         transaction,
-      }
+      },
     );
 
     const updatedTask = await ScheduledTask.findByPk(taskId, {
@@ -606,18 +560,13 @@ const processTask = async (task) => {
     });
   } catch (err) {
     console.error(
-      `Failed to process task: [${task.taskId}]. Type: [${
-        task.type
-      }]. Payload: [${JSON.stringify(task.payload)}]. Error message: [${
-        err.message
-      }]`
+      `Failed to process task: [${task.taskId}]. Type: [${task.type}]. Payload: [${JSON.stringify(
+        task.payload,
+      )}]. Error message: [${err.message}]`,
     );
   } finally {
     await markTaskAsComplete(task.taskId);
   }
 };
 
-module.exports = {
-  getAvailableTasks,
-  processTask,
-};
+export { getAvailableTasks, processTask };

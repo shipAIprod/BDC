@@ -1,5 +1,5 @@
-const User = require('../../models/user');
-const BallotError = require('./BallotError');
+import BallotError from './BallotError';
+import User from '../../models/user';
 
 /**
  * @typedef {Object} User
@@ -50,7 +50,7 @@ const ENTERPRISE_PLAN_ID = 12;
  * @param {Number} userId
  * @returns {Promise<User>}
  */
-exports.getById = async (userId) => {
+export const getUserById = async (userId) => {
   try {
     const userInfo = await User.findByPk(+userId);
     return userInfo ? userInfo.get({ plain: true }) : {};
@@ -68,12 +68,12 @@ exports.getById = async (userId) => {
  * @param {Number} userId
  * @returns {Promise<Boolean>}
  */
-exports.isEnterprise = async (userId) => {
-  const user = await this.getById(userId);
+export const isEnterprise = async (userId) => {
+  const user = await getUserById(userId);
   return ((user || {}).planId || -1) === ENTERPRISE_PLAN_ID;
 };
 
-exports.getByPhoneNumber = async (phoneNumber) => {
+export const getByPhoneNumber = async (phoneNumber) => {
   try {
     const userInfo = await User.findOne({
       where: { phoneNumber: +phoneNumber },
@@ -88,7 +88,7 @@ exports.getByPhoneNumber = async (phoneNumber) => {
   }
 };
 
-exports.getByServiceSid = async (serviceSid) => {
+export const getByServiceSid = async (serviceSid) => {
   try {
     const userInfo = await User.findOne({
       where: { serviceSid },
@@ -103,7 +103,7 @@ exports.getByServiceSid = async (serviceSid) => {
   }
 };
 
-exports.getByAccountName = async (accountName) => {
+export const getByAccountName = async (accountName) => {
   try {
     const user = await User.findOne({
       where: { accountName },
@@ -118,7 +118,7 @@ exports.getByAccountName = async (accountName) => {
   }
 };
 
-exports.isFreeAccount = (user) => {
+export const isFreeAccount = (user) => {
   try {
     return [8, 1].includes((user || {}).planId);
   } catch (e) {

@@ -5,10 +5,6 @@ const router = express.Router();
 
 router.get('/all', appsumo.getRedeemedCodes);
 router.get('/plan', appsumo.getPlan);
-router.post('/', [
-  appsumo.redeemCode,
-  appsumo.applyAppSumoPlan,
-  (req, res) => res.sendStatus(200)
-]);
+router.post('/', [appsumo.redeemCode, appsumo.applyAppSumoPlan, (req, res) => res.sendStatus(200)]);
 
-module.exports = router;
+export default router;

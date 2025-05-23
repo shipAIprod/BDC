@@ -1,6 +1,6 @@
-const { Op } = require('sequelize');
-const WebPoll = require('../../models/web_poll');
-const BallotError = require('../lib/BallotError');
+import { Op } from 'sequelize';
+import WebPoll from '../../models/web_poll';
+import BallotError from './BallotError';
 
 /**
  * @typedef {Object} WebPoll
@@ -75,7 +75,7 @@ const BallotError = require('../lib/BallotError');
  * @param {Number} pollId
  * @returns {Promise<WebPoll>}
  */
-exports.getByPollId = async (pollId) => {
+export const getWebPollById = async (pollId) => {
   try {
     const data = await WebPoll.findOne({
       where: {
@@ -87,12 +87,12 @@ exports.getByPollId = async (pollId) => {
     throw new BallotError({
       message: e,
       id: 'GET_WEB_POLL_BY_ID',
-      statusCode: 400,
+      statusCode: 500,
     });
   }
 };
 
-exports.getLastActivePoll = async (userId) => {
+export const getLastActivePoll = async (userId) => {
   try {
     const data = await WebPoll.findOne({
       where: {
@@ -112,7 +112,7 @@ exports.getLastActivePoll = async (userId) => {
   }
 };
 
-exports.getStreamingPoll = async ({ userId, streamingDuration }) => {
+export const getStreamingPoll = async ({ userId, streamingDuration }) => {
   try {
     const now = new Date().getTime();
     const before = now - streamingDuration;

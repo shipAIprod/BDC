@@ -1,5 +1,5 @@
-const ChatSetting = require('../../models/chat_setting');
-const BallotError = require('../lib/BallotError');
+import ChatSetting from '../../models/chat_setting';
+import BallotError from '../lib/BallotError';
 
 const DEFAULT_CHAT_SETTINGS = {
   initializingChatLabel: 'Loading Chat...',
@@ -30,7 +30,7 @@ const DEFAULT_CHAT_SETTINGS = {
   protectedDomains: [],
 };
 
-exports.getAll = async (chatId) => {
+export const getAll = async (chatId) => {
   try {
     const data = await ChatSetting.findByPk(chatId);
     return {

@@ -1,12 +1,12 @@
-const uuid = require('uuid');
-const utils = require('../utils');
-const emailLib = require('../lib/providers/email');
-const BallotError = require('../lib/BallotError');
-const response = require('../lib/response');
-const PasswordResetCode = require('../../models/password_reset_code');
+import { v4 as uuid } from 'uuid';
+import * as utils from '../utils';
+import * as emailLib from '../lib/providers/email';
+import BallotError from '../lib/BallotError';
+import * as response from '../lib/response';
+import PasswordResetCode from '../../models/password_reset_code';
 
 const saveForgetPasswordResetCode = async (userId) => {
-  const resetCode = uuid.v4();
+  const resetCode = uuid();
   const expireDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
   await PasswordResetCode.create({
@@ -18,7 +18,7 @@ const saveForgetPasswordResetCode = async (userId) => {
   return resetCode;
 };
 
-exports.handler = async (event, res) => {
+export const handler = async (event, res) => {
   const { email, accountName, codeOnly } = event.body;
 
   const isValidEmail = email && email.match(/^[a-z0-9'._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);

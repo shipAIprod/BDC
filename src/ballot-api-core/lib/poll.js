@@ -1,9 +1,8 @@
-const { Op } = require('sequelize');
-const BallotError = require('../lib/BallotError');
-const ActivePollId = require('../../models/active_poll_id');
-const AnalyticsOptionSource = require('../../models/analytics_option_source');
-const Poll = require('../../models/poll');
-const WebPoll = require('../../models/web_poll');
+import BallotError from '../lib/BallotError';
+import ActivePollId from '../../models/active_poll_id';
+import AnalyticsOptionSource from '../../models/analytics_option_source';
+import Poll from '../../models/poll';
+import WebPoll from '../../models/web_poll';
 
 /**
  * @typedef {Object} Poll
@@ -97,7 +96,7 @@ const WebPoll = require('../../models/web_poll');
  * @property {String} type
  */
 
-exports.getActivePollIdByUserId = async (userId) => {
+export const getActivePollIdByUserId = async (userId) => {
   try {
     const poll = await ActivePollId.findOne({
       where: { userId },
@@ -112,7 +111,7 @@ exports.getActivePollIdByUserId = async (userId) => {
   }
 };
 
-exports.getResults = async (pollId) => {
+export const getResults = async (pollId) => {
   try {
     const data = await AnalyticsOptionSource.findOne({
       where: { pollId: +pollId },
@@ -155,7 +154,7 @@ exports.getResults = async (pollId) => {
  * @param {Number} pollId
  * @returns {Promise<Poll>}
  */
-exports.getById = async (pollId) => {
+export const getById = async (pollId) => {
   try {
     const data = await Poll.findByPk(+pollId);
     return data ? data.get({ plain: true }) : null;
@@ -224,7 +223,7 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
             image,
             nextLink,
             nextLinkType,
-          })
+          }),
         ),
       },
     ],
@@ -244,16 +243,12 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
   return data;
 };
 
-exports.getViewModel = ({ poll, webPoll, keywords, viewType }) => {
+export const getViewModel = ({ poll, webPoll, keywords, viewType }) => {
   const templateDescriptor = {};
   if (!webPoll) {
     return templateDescriptor;
   }
-  if (
-    viewType === 'dynamic' &&
-    webPoll.onPollClosing === 'hide' &&
-    !webPoll.isActive
-  ) {
+  if (viewType === 'dynamic' && webPoll.onPollClosing === 'hide' && !webPoll.isActive) {
     templateDescriptor.templateName = 'awaitNewActivePoll';
   } else {
     templateDescriptor.templateName = webPoll.templateName || 'general';
@@ -269,7 +264,7 @@ exports.getViewModel = ({ poll, webPoll, keywords, viewType }) => {
  * @param {Number} userId
  * @returns {Promise<WebPoll[]>}
  */
-exports.getPollsByUserId = async (userId) => {
+export const getPollsByUserId = async (userId) => {
   try {
     const webPolls = await WebPoll.findAll({
       where: { userId },

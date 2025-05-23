@@ -1,9 +1,9 @@
-const Sentry = require('@sentry/node');
-const BallotError = require('./BallotError');
+import * as Sentry from '@sentry/node';
+import BallotError from './BallotError';
 
 Sentry.init({
   dsn: process.env.SENTRY_URL,
-  environment: process.env.AWS_STAGE
+  environment: process.env.AWS_STAGE,
 });
 
 const errorHandler = async (error) => {
@@ -16,8 +16,8 @@ const errorHandler = async (error) => {
   return new BallotError({
     id: 'ERROR',
     message: error.message || '',
-    statusCode: error.statusCode || 500
+    statusCode: error.statusCode || 500,
   });
 };
 
-module.exports = errorHandler;
+export default errorHandler;

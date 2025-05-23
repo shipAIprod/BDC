@@ -1,6 +1,6 @@
-const userLib = require('./user');
-const pollLib = require('./poll');
-const { chatCallsEnabled } = require('./chat');
+import * as userLib from './user';
+import * as pollLib from './poll';
+import { chatCallsEnabled } from './chat';
 
 const getByUserId = async (userId) => {
   const user = await userLib.getById(userId);
@@ -12,7 +12,7 @@ const getByUserId = async (userId) => {
     profanityFilterEnabled,
     chat,
     captchaEnabled,
-    autoShowRepliesEnabled
+    autoShowRepliesEnabled,
   } = user;
 
   return {
@@ -24,7 +24,7 @@ const getByUserId = async (userId) => {
     chat,
     chatCallsEnabled: chatCallsEnabled(user),
     captchaEnabled,
-    autoShowRepliesEnabled
+    autoShowRepliesEnabled,
   };
 };
 
@@ -32,12 +32,12 @@ const getByPollId = async (pollId) => {
   const {
     feedbackModerationEnabled = false,
     anonymityEnabled = false,
-    profanityFilterEnabled = false
-  } = await pollLib.getById(pollId) || {};
+    profanityFilterEnabled = false,
+  } = (await pollLib.getById(pollId)) || {};
   return {
     feedbackModerationEnabled,
     anonymityEnabled,
-    profanityFilterEnabled
+    profanityFilterEnabled,
   };
 };
 
@@ -59,9 +59,4 @@ const isFeatureEnabledForPoll = async ({ name, pollId }) => {
   }
 };
 
-module.exports = {
-  getByUserId,
-  getByPollId,
-  isFeatureEnabled,
-  isFeatureEnabledForPoll
-};
+export { getByUserId, getByPollId, isFeatureEnabled, isFeatureEnabledForPoll };

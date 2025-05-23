@@ -1,9 +1,10 @@
-const aws = require('aws-sdk');
+import aws from 'aws-sdk';
+import User from '../models/user.js';
+import WebPoll from '../models/web_poll.js';
+import PollVoter from '../models/poll_voter.js';
+import { Op } from 'sequelize';
+
 const sns = new aws.SNS();
-const User = require('../models/user');
-const WebPoll = require('../models/web_poll');
-const PollVoter = require('../models/poll_voter');
-const { Op } = require('sequelize');
 
 let lambdaCallback;
 let numPublishes;
@@ -278,4 +279,4 @@ const getUserInfoByPhoneNumber = (phoneNumber, cb) => {
     });
 };
 
-module.exports = Object.assign(publishToSNS, { checkResponseCount });
+export { publishToSNS, checkResponseCount };

@@ -1,7 +1,7 @@
-const AnalyticsOptionSource = require('../../models/analytics_option_source');
-const BallotError = require('../lib/BallotError');
+import AnalyticsOptionSource from '../../models/analytics_option_source';
+import BallotError from '../lib/BallotError';
 
-exports.getByPollId = async (pollId) => {
+export const getByPollId = async (pollId) => {
   try {
     const data = await AnalyticsOptionSource.findOne({
       where: { pollId: +pollId },
@@ -16,7 +16,7 @@ exports.getByPollId = async (pollId) => {
   }
 };
 
-exports.processAnalytics = (analyticData, optionsMap) => {
+export const processAnalytics = (analyticData, optionsMap) => {
   const calcPercentage = (num, overall) => {
     const percent = Math.round((num * 100) / overall);
     return percent ? percent : 0;
@@ -38,7 +38,7 @@ exports.processAnalytics = (analyticData, optionsMap) => {
         WEB: 0,
       },
     }),
-    {}
+    {},
   );
 
   for (const source in data) {

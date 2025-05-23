@@ -1,8 +1,8 @@
-const { promisify } = require('util');
-const WebPoll = require('../models/web_poll');
-const Poll = require('../models/poll');
-const AuthenticationUser = require('../models/authentication_user');
-const publishToSNS = require('./publishToSNS');
+import { promisify } from 'util';
+import WebPoll from '../models/web_poll';
+import Poll from '../models/poll';
+import AuthenticationUser from '../models/authentication_user';
+import { publishToSNS } from './publishToSNS';
 
 const getWebPollByPollId = async (pollId) => {
   try {
@@ -63,7 +63,7 @@ function daysFromNow(days) {
 
 const publishToSNSPromise = promisify(publishToSNS);
 
-module.exports = {
+export {
   getWebPollByPollId,
   getPollByPollId,
   compare,

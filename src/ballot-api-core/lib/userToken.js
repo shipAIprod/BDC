@@ -1,10 +1,10 @@
-const uuid = require('uuid');
-const { sha256 } = require('../utils/hash');
-const BallotError = require('./BallotError');
-const utils = require('../utils');
-const UserToken = require('../../models/user_token');
+import BallotError from './BallotError';
+import UserToken from '../../models/user_token';
+import { sha256 } from '../utils/hash';
+import { v4 as uuid } from 'uuid';
+import utils from '../utils';
 
-exports.getUserTokenById = async (userTokenId) => {
+export const getUserTokenById = async (userTokenId) => {
   try {
     const userToken = await UserToken.findOne({
       where: { userTokenId },
@@ -19,7 +19,7 @@ exports.getUserTokenById = async (userTokenId) => {
   }
 };
 
-exports.getUserToken = async (token) => {
+export const getUserToken = async (token) => {
   try {
     const userToken = await UserToken.findOne({
       where: { token },
@@ -34,7 +34,7 @@ exports.getUserToken = async (token) => {
   }
 };
 
-exports.getTokenByUser = async (userId) => {
+export const getTokenByUser = async (userId) => {
   try {
     const userToken = await UserToken.findOne({
       where: { userId },
@@ -49,7 +49,7 @@ exports.getTokenByUser = async (userId) => {
   }
 };
 
-exports.generateUserToken = async (userId, { producerMode }) => {
+export const generateUserToken = async (userId, { producerMode }) => {
   try {
     const token = sha256(`${userId}${new Date().getTime()}`);
     const userTokenId = uuid.v4();
@@ -71,7 +71,7 @@ exports.generateUserToken = async (userId, { producerMode }) => {
   }
 };
 
-exports.deleteUserToken = async (userId, token) => {
+export const deleteUserToken = async (userId, token) => {
   try {
     const result = await UserToken.destroy({
       where: {

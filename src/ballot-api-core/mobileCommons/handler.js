@@ -1,10 +1,10 @@
-const Utils = require('../utils');
-const { Op } = require('sequelize');
-const Keywords = require('../../models/keywords');
-const ActivePollId = require('../../models/active_poll_id');
-const publishToSNS = require('../publishToSNS');
-const responseAction = require('../responseAction');
-const response = require('../lib/response');
+import Utils from '../utils';
+import { Op } from 'sequelize';
+import Keywords from '../../models/keywords';
+import ActivePollId from '../../models/active_poll_id';
+import { publishToSNS } from '../publishToSNS';
+import responseAction from '../responseAction';
+import * as response from '../lib/response';
 
 const getPollsByKeyword = async (keyword) => {
   try {
@@ -47,7 +47,7 @@ const getKeywordData = async (keyword) => {
   }
 };
 
-exports.receiveShortCodeSMS = (event, context, res) =>
+export const receiveShortCodeSMS = (event, context, res) =>
   new Promise(async (resolve, reject) => {
     // @todo validate request (need to find headers sent from mobile commons
     let keyword, from;

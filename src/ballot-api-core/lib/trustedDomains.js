@@ -1,7 +1,7 @@
-const TrustedDomain = require('../../models/trusted_domain');
-const BallotError = require('./BallotError');
+import TrustedDomain from '../../models/trusted_domain';
+import BallotError from './BallotError';
 
-exports.getAll = async () => {
+export const getAll = async () => {
   try {
     const domains = await TrustedDomain.findAll({
       raw: true,

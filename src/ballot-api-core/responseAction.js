@@ -1,4 +1,4 @@
-const fuzzyMatching = require('fuzzy-matching');
+import fuzzyMatching from 'fuzzy-matching';
 
 // Look for full / partial textual matches
 function getDirectOptionTextMatches(poll, text) {
@@ -14,10 +14,13 @@ function getDirectOptionTextMatches(poll, text) {
   // Then a partial match (must be at the beginning of a string, otherwise this goes to fuzzy match or feedback)
   return [
     poll.options.filter(function (option, index) {
-      return text.indexOf(option.text.trim().toLowerCase()) === 0 &&
-        partialStringSeparator.indexOf(text.substr(option.text.trim().toLowerCase().length, 1)) !== -1;
+      return (
+        text.indexOf(option.text.trim().toLowerCase()) === 0 &&
+        partialStringSeparator.indexOf(text.substr(option.text.trim().toLowerCase().length, 1)) !==
+          -1
+      );
     }),
-    'partial'
+    'partial',
   ];
 }
 
@@ -41,9 +44,12 @@ function getFuzzyOptionTextMatches(poll, text) {
 
 // Look for an integer index match
 function getOptionIndexMatch(poll, text) {
-  if (String(Math.floor(Number(text))) !== text ||
+  if (
+    String(Math.floor(Number(text))) !== text ||
     Number(text) <= 0 ||
-    Number(text) > poll.options.length) return [];
+    Number(text) > poll.options.length
+  )
+    return [];
   return [poll.options[Number(text) - 1]];
 }
 
@@ -51,11 +57,11 @@ function isFeedback(text) {
   return text.trim().length > 1;
 }
 
-function getForTextInput(poll, {To, From, Body}) {
+function getForTextInput(poll, { To, From, Body }) {
   let pollOptionIds = [];
   const dateTime = new Date();
   let response = {
-    pollId: poll && poll.pollId || -1,
+    pollId: (poll && poll.pollId) || -1,
     voterId: From,
     accountId: To,
     accountIdType: 'phoneNumber',
@@ -63,15 +69,17 @@ function getForTextInput(poll, {To, From, Body}) {
     type: null,
     source: 'SMS',
     feedback: Body,
-    dateTime: dateTime.toUTCString()
+    dateTime: dateTime.toUTCString(),
   };
   let directMatchType = '';
 
   // Basic checks
-  if (typeof poll !== 'object' ||
+  if (
+    typeof poll !== 'object' ||
     typeof poll.options !== 'object' ||
     typeof Body !== 'string' ||
-    !Body.trim().length) {
+    !Body.trim().length
+  ) {
     return response;
   }
 
@@ -110,25 +118,27 @@ function getForTextInput(poll, {To, From, Body}) {
   return response;
 }
 
-function getForCallInput(poll, {To, From, Digits}) {
+function getForCallInput(poll, { To, From, Digits }) {
   let pollOptionIds = [];
   let response = {
-    pollId: poll && poll.pollId || -1,
+    pollId: (poll && poll.pollId) || -1,
     voterId: From,
     accountId: To,
     accountIdType: 'phoneNumber',
     optionId: null,
     type: null,
     source: 'SMS',
-    feedback: Digits
+    feedback: Digits,
   };
   let directMatchType = '';
 
   // Basic checks
-  if (typeof poll !== 'object' ||
+  if (
+    typeof poll !== 'object' ||
     typeof poll.options !== 'object' ||
     typeof Digits !== 'string' ||
-    !Digits.trim().length) {
+    !Digits.trim().length
+  ) {
     return response;
   }
 
@@ -146,7 +156,4 @@ function getForCallInput(poll, {To, From, Digits}) {
   return response;
 }
 
-module.exports = {
-  getForTextInput,
-  getForCallInput
-};
+export { getForTextInput, getForCallInput };

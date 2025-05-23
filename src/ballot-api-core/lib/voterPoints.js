@@ -1,15 +1,14 @@
-const { get, isNumber } = require('lodash');
-const BallotError = require('./BallotError');
-const VoterPoint = require('../../models/voter_point');
-const User = require('../../models/user');
-const { Op } = require('sequelize');
+import { get, isNumber } from 'lodash';
+import BallotError from './BallotError';
+import VoterPoint from '../../models/voter_point';
+import User from '../../models/user';
 
 /**
  * Get voter points record
  * @param {String} voterId
  * @returns {Promise<VoterHistory | undefined>}
  */
-exports.getVoterPoints = async (voterId) => {
+export const getVoterPoints = async (voterId) => {
   try {
     const voterPoints = await VoterPoint.findOne({
       where: { voterId },
@@ -133,16 +132,16 @@ const updateVoterPoints = async (voteInfo, voterHistory) => {
  * @param {String} params.accountName
  * @param {VoteHistory} voteInfo
  */
-exports.saveVoterPoints = async ({ voterId, accountName }, voteInfo) => {
+export const saveVoterPoints = async ({ voterId, accountName }, voteInfo) => {
   try {
-    const data = await exports.getVoterPoints(voterId);
+    const data = await getVoterPoints(voterId);
     if (!data) {
       await insertVoterPoints(
         {
           voterId,
           accountName,
         },
-        voteInfo
+        voteInfo,
       );
     } else {
       await updateVoterPoints(voteInfo, data);
@@ -168,7 +167,7 @@ exports.saveVoterPoints = async ({ voterId, accountName }, voteInfo) => {
  * @param {String} accountName
  * @returns {Promise<VoterPoints[]>}
  */
-exports.getVotersRanked = async (accountName) => {
+export const getVotersRanked = async (accountName) => {
   try {
     const voters = await VoterPoint.findAll({
       where: { accountName },
@@ -185,20 +184,22 @@ exports.getVotersRanked = async (accountName) => {
   }
 };
 
-exports.getUserVotingHistory = async (voterId, pollGroupId) => {
+export const getUserVotingHistory = async (voterId, pollGroupId) => {
   try {
-    const voterHistory = await exports.getVoterPoints(voterId);
+    const voterHistory = await getVoterPoints(voterId);
     if (!voterHistory) return null;
-    const history = voterHistory.history.filter(
-      (h) => h.pollGroupId === pollGroupId
-    );
+    const history = voterHistory.history.filter((h) => h.pollGroupId === pollGroupId);
     return {
       ...voterHistory,
       history,
     };
   } catch (err) {
     console.error(err);
-    throw new BallotError({ message: err });
+    throw new BallotError({
+      message: err,
+      id: 'GET_USER_VOTING_HISTORY',
+      statusCode: 500,
+    });
   }
 };
 
@@ -209,11 +210,7 @@ exports.getUserVotingHistory = async (voterId, pollGroupId) => {
  * @param {Number} limit
  * @returns {Promise}
  */
-exports.getLeaderBoardByPollGroup = async (
-  accountName,
-  pollGroupId,
-  limit = 10
-) => {
+export const getLeaderBoardByPollGroup = async (accountName, pollGroupId, limit = 10) => {
   try {
     const voters = await VoterPoint.findAll({
       where: { accountName },
@@ -225,12 +222,10 @@ exports.getLeaderBoardByPollGroup = async (
         const points = get(voter, `pollGroupsPoints.${pollGroupId}`);
         if (isNumber(points)) {
           const groupHistory = get(voter, 'history', []).filter(
-            (h) => h.pollGroupId === pollGroupId
+            (h) => h.pollGroupId === pollGroupId,
           );
           const time = groupHistory.length
-            ? Math.round(
-                groupHistory.reduce((sum, h) => sum + h.time, 0) / 1000
-              )
+            ? Math.round(groupHistory.reduce((sum, h) => sum + h.time, 0) / 1000)
             : 0;
           list.push({
             voterId: voter.voterId,
@@ -246,9 +241,7 @@ exports.getLeaderBoardByPollGroup = async (
       .slice(0, limit);
 
     const usersInfo = await Promise.all(
-      topVoters.map(({ voterId }) =>
-        User.findOne({ where: { userId: voterId }, raw: true })
-      )
+      topVoters.map(({ voterId }) => User.findOne({ where: { userId: voterId }, raw: true })),
     );
 
     topVoters.forEach((voter) => {

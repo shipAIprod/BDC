@@ -1,4 +1,5 @@
-const { jwt: { AccessToken } } = require('twilio');
+import { jwt } from 'twilio';
+const { AccessToken } = jwt;
 const VideoGrant = AccessToken.VideoGrant;
 
 const getToken = (id) => {
@@ -6,7 +7,7 @@ const getToken = (id) => {
     process.env.TWILIO_ACCOUNT_SID,
     process.env.TWILIO_VIDEO_CHAT_SID,
     process.env.TWILIO_VIDEO_CHAT_SECRET,
-    { ttl: 14400 }
+    { ttl: 14400 },
   );
   token.identity = id;
 
@@ -15,6 +16,6 @@ const getToken = (id) => {
   return token.toJwt();
 };
 
-module.exports = {
-  getToken
+export default {
+  getToken,
 };

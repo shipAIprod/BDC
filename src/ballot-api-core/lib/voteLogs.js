@@ -1,10 +1,10 @@
-const { Op } = require('sequelize');
-const uuid = require('uuid');
-const BallotError = require('./BallotError');
-const VoteLog = require('../../models/vote_log');
-const database = require('../../lib/database');
+import { Op } from 'sequelize';
+import { v4 as uuid } from 'uuid';
+import BallotError from './BallotError';
+import VoteLog from '../../models/vote_log';
+import database from '../../lib/database';
 
-exports.getPollsByVoterId = async (voterId) => {
+export const getPollsByVoterId = async (voterId) => {
   try {
     const logs = await VoteLog.findAll({
       attributes: ['pollId'],
@@ -20,9 +20,9 @@ exports.getPollsByVoterId = async (voterId) => {
   }
 };
 
-exports.insertVoteStartTimeStamp = async ({ voterId, pollId, accountName }) => {
+export const insertVoteStartTimeStamp = async ({ voterId, pollId, accountName }) => {
   try {
-    const voteId = uuid.v4();
+    const voteId = uuid();
     await VoteLog.create({
       voterId,
       voteId,
@@ -40,7 +40,7 @@ exports.insertVoteStartTimeStamp = async ({ voterId, pollId, accountName }) => {
   }
 };
 
-exports.updateVoteStartTimeStamp = async ({ voterId, voteId }) => {
+export const updateVoteStartTimeStamp = async ({ voterId, voteId }) => {
   try {
     const transaction = await database.transaction();
     try {
@@ -49,7 +49,7 @@ exports.updateVoteStartTimeStamp = async ({ voterId, voteId }) => {
         {
           where: { voterId, voteId },
           transaction,
-        }
+        },
       );
 
       if (affectedCount === 0) {
@@ -71,7 +71,7 @@ exports.updateVoteStartTimeStamp = async ({ voterId, voteId }) => {
   }
 };
 
-exports.getLogEntry = async ({ voterId, voteId }) => {
+export const getLogEntry = async ({ voterId, voteId }) => {
   try {
     const log = await VoteLog.findOne({
       where: { voterId, voteId },
@@ -86,7 +86,7 @@ exports.getLogEntry = async ({ voterId, voteId }) => {
   }
 };
 
-exports.hasVotedForOption = async ({ voterId, optionId }) => {
+export const hasVotedForOption = async ({ voterId, optionId }) => {
   try {
     const log = await VoteLog.findOne({
       where: {
@@ -104,7 +104,7 @@ exports.hasVotedForOption = async ({ voterId, optionId }) => {
   }
 };
 
-exports.log = async ({
+export const log = async ({
   voterId,
   voteId,
   optionId,
@@ -153,7 +153,7 @@ exports.log = async ({
   }
 };
 
-exports.getTopVotesForPoll = async ({ pollId, limit }) => {
+export const getTopVotesForPoll = async ({ pollId, limit }) => {
   try {
     const logs = await VoteLog.findAll({
       where: {
@@ -173,7 +173,7 @@ exports.getTopVotesForPoll = async ({ pollId, limit }) => {
   }
 };
 
-exports.getUserVotesByPollId = async ({ voterId, pollId }) => {
+export const getUserVotesByPollId = async ({ voterId, pollId }) => {
   try {
     const votes = await VoteLog.findAll({
       where: {
@@ -191,7 +191,7 @@ exports.getUserVotesByPollId = async ({ voterId, pollId }) => {
   }
 };
 
-exports.getUserLastVoteByPollId = async ({ voterId, pollId }) => {
+export const getUserLastVoteByPollId = async ({ voterId, pollId }) => {
   try {
     const votes = await VoteLog.findAll({
       where: {
@@ -209,13 +209,13 @@ exports.getUserLastVoteByPollId = async ({ voterId, pollId }) => {
   } catch (e) {
     throw new BallotError({
       message: e,
-      id: 'GET_VOTE_LOGS_BY_POLL_ID',
+      id: 'GET_USER_LAST_VOTE_BY_POLL_ID',
       statusCode: 500,
     });
   }
 };
 
-exports.getVoteLogs = async (pollId) => {
+export const getVoteLogs = async (pollId) => {
   try {
     const logs = await VoteLog.findAll({
       where: { pollId: +pollId },
@@ -231,7 +231,7 @@ exports.getVoteLogs = async (pollId) => {
   }
 };
 
-exports.getVoteLogsByAccountName = async (accountName) => {
+export const getVoteLogsByAccountName = async (accountName) => {
   try {
     const logs = await VoteLog.findAll({
       where: { accountName },

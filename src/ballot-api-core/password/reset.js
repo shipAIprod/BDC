@@ -1,35 +1,41 @@
-const bcrypt = require('bcryptjs');
-const response = require('../lib/response');
-const PasswordResetCode = require('../../models/password_reset_code');
-const AuthenticationUser = require('../../models/authentication_user');
+import bcrypt from 'bcryptjs';
+import * as response from '../lib/response';
+import PasswordResetCode from '../../models/password_reset_code';
+import AuthenticationUser from '../../models/authentication_user';
 
-exports.handler = function (event, context, callback, res) {
+export const handler = function (event, context, callback, res) {
   const {
     body: { token: resetCode, password },
   } = event;
   if (!resetCode) {
     callback('Reset token was not provided');
-    res.send(response.failure({
-      status: 400,
-      message: 'Reset token was not provided'
-    }));
+    res.send(
+      response.failure({
+        status: 400,
+        message: 'Reset token was not provided',
+      }),
+    );
   }
   if (!password) {
     callback('New password was not provided');
-    res.send(response.failure({
-      status: 400,
-      message: 'New password was not provided'
-    }));
+    res.send(
+      response.failure({
+        status: 400,
+        message: 'New password was not provided',
+      }),
+    );
   }
 
   findUserByResetCode(resetCode, (user) => {
     const now = new Date().getTime();
     if (!user || user.expireDate < now) {
       callback('This link is invalid or has expired, please request another one');
-      res.send(response.failure({
-        status: 400,
-        message: 'This link is invalid or has expired, please request another one'
-      }));
+      res.send(
+        response.failure({
+          status: 400,
+          message: 'This link is invalid or has expired, please request another one',
+        }),
+      );
     }
 
     changePassword(user.userId, password, (err, response) => {
@@ -39,9 +45,11 @@ exports.handler = function (event, context, callback, res) {
       }
       removeResetToken(resetCode, () => {
         callback(null, 'password reset');
-        res.send(response.success({
-          message: 'password reset'
-        }));
+        res.send(
+          response.success({
+            message: 'password reset',
+          }),
+        );
       });
     });
   });

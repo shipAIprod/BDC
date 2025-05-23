@@ -1,8 +1,8 @@
-const response = require('../lib/response');
-const chatLib = require('../lib/chat');
-const axios = require('axios');
-const errorHandler = require('../lib/errorHandler');
-const { getByAccountName } = require('../lib/user');
+import * as response from '../lib/response.js';
+import * as chatLib from '../lib/chat.js';
+import axios from 'axios';
+import errorHandler from '../lib/errorHandler.js';
+import { getByAccountName } from '../lib/user.js';
 
 const getUserInformationToNotify = async (accountName) => {
   if (!accountName) {
@@ -11,13 +11,13 @@ const getUserInformationToNotify = async (accountName) => {
 
   const userInfo = await getByAccountName(accountName);
 
-  if (!userInfo ||!userInfo.chatNotify || !userInfo.chatNotificationUrl) {
+  if (!userInfo || !userInfo.chatNotify || !userInfo.chatNotificationUrl) {
     return null;
   }
 
   return {
     endpoint: userInfo.chatNotificationUrl,
-    metadata: userInfo.chatAuthenticationMetadata
+    metadata: userInfo.chatAuthenticationMetadata,
   };
 };
 
@@ -30,7 +30,7 @@ const processAuthenticationMetadata = (authenticationMetadata) => {
 
   return {
     headers,
-    queryParams
+    queryParams,
   };
 };
 
@@ -39,7 +39,7 @@ const addQueryParamsToUrl = (url, queryParams) => {
     return url;
   }
 
-  const queryParamString = (new URLSearchParams(queryParams)).toString();
+  const queryParamString = new URLSearchParams(queryParams).toString();
 
   return `${url}?${queryParamString}`;
 };
@@ -49,22 +49,15 @@ const notifyUsers = async ({
   users,
   accountName,
   senderUser,
-  userInformationToNotify
+  userInformationToNotify,
 }) => {
   userInformationToNotify =
     userInformationToNotify && (await getUserInformationToNotify(accountName));
   if (!userInformationToNotify) {
-    throw new Error(
-      'No endpoint to notify or user does not want to be notified'
-    );
+    throw new Error('No endpoint to notify or user does not want to be notified');
   }
 
-  if (
-    !users ||
-    users.length === 0 ||
-    !senderUser ||
-    !senderUser.email
-  ) {
+  if (!users || users.length === 0 || !senderUser || !senderUser.email) {
     throw new Error('Invalid parameters when notifying users');
   }
   const emails = users.reduce((filtered, user) => {
@@ -76,14 +69,11 @@ const notifyUsers = async ({
     throw new Error('No users to notify');
   }
 
-  const authenticationMetadata = processAuthenticationMetadata(
-    userInformationToNotify.metadata
-  );
+  const authenticationMetadata = processAuthenticationMetadata(userInformationToNotify.metadata);
 
-  const endpointToNotify = authenticationMetadata && addQueryParamsToUrl(
-    userInformationToNotify.endpoint,
-    authenticationMetadata.queryParams
-  );
+  const endpointToNotify =
+    authenticationMetadata &&
+    addQueryParamsToUrl(userInformationToNotify.endpoint, authenticationMetadata.queryParams);
   const response = await axios.post(
     endpointToNotify,
     {
@@ -91,21 +81,21 @@ const notifyUsers = async ({
       toEmail: emails,
       msgType: 'NEW_MESSAGE',
       dateSent: new Date().toISOString(),
-      fromEmail: senderUser.email
+      fromEmail: senderUser.email,
     },
     {
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
-        ...authenticationMetadata.headers && authenticationMetadata.headers
-      }
-    }
+        ...(authenticationMetadata.headers && authenticationMetadata.headers),
+      },
+    },
   );
 
   return response.data;
 };
 
-exports.notifyUsersByChatIdWithinChannel = async (event, res) => {
+export const notifyUsersByChatIdWithinChannel = async (event, res) => {
   try {
     const { chatId, channelId } = event.pathParameters;
     const { message, senderId } = JSON.parse(event.body);
@@ -128,13 +118,14 @@ exports.notifyUsersByChatIdWithinChannel = async (event, res) => {
 
       const recipient = await chatLib.getOneUser({
         userId: recipientId,
-        chatId
+        chatId,
       });
 
       usersToNotify.push(recipient);
     } else {
-      const channelUsers = ((await chatLib.getAllUsers(chatId))
-        .filter((user) => user.userId !== senderId));
+      const channelUsers = (await chatLib.getAllUsers(chatId)).filter(
+        (user) => user.userId !== senderId,
+      );
 
       if (channelUsers.length === 0) {
         res.send(response.success());
@@ -148,7 +139,7 @@ exports.notifyUsersByChatIdWithinChannel = async (event, res) => {
       users: usersToNotify,
       accountName: chatId,
       senderUser,
-      userInformationToNotify
+      userInformationToNotify,
     });
 
     res.send(response.success());

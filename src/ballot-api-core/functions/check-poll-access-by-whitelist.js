@@ -1,20 +1,16 @@
-const whitelistLib = require('../lib/whitelist');
-const voterLib = require('../lib/voter');
-const response = require('../lib/response');
-const pollLib = require('../lib/poll');
-const pollGroupLib = require('../lib/pollGroup');
+import * as whitelistLib from '../lib/whitelist.js';
+import * as voterLib from '../lib/voter.js';
+import * as response from '../lib/response.js';
+import * as pollLib from '../lib/poll.js';
+import * as pollGroupLib from '../lib/pollGroup.js';
 
-module.exports.handler = async (event, res) => {
+export const handler = async (event, res) => {
   try {
     const {
       requestContext: {
-        authorizer: {
-          principalId: voterId
-        }
+        authorizer: { principalId: voterId },
       },
-      pathParameters: {
-        pollId
-      }
+      pathParameters: { pollId },
     } = event;
 
     console.log(`Received event: [${JSON.stringify(event)}]`);
@@ -26,20 +22,20 @@ module.exports.handler = async (event, res) => {
 
     console.log(`Received poll: [${JSON.stringify(poll)}]`);
 
-    const whitelist = poll && poll.whitelistId 
-      ? await whitelistLib.getById(poll.whitelistId)
-      : null;
+    const whitelist =
+      poll && poll.whitelistId ? await whitelistLib.getById(poll.whitelistId) : null;
 
     console.log(`Received whitelist: [${JSON.stringify(whitelist)}]`);
 
     const participants = whitelist ? JSON.parse(whitelist.participants) : [];
 
     console.log(`Participants: [${JSON.stringify(participants)}]`);
-    
-    const voteAllowed = whitelist && user
-      ? !!participants.find((p) => p.email.toLowerCase() === user.email.toLowerCase())
-      : true;
-    
+
+    const voteAllowed =
+      whitelist && user
+        ? !!participants.find((p) => p.email.toLowerCase() === user.email.toLowerCase())
+        : true;
+
     res.send(response.success({ voteAllowed }));
   } catch (err) {
     console.error('Failed to get whitelist by pollId', err);

@@ -1,29 +1,27 @@
-const response = require('./lib/response');
-const emailLib = require('./lib/providers/email');
-const domainLib = require('./lib/domain');
+import response from './lib/response';
+import emailLib from './lib/providers/email';
+import domainLib from './lib/domain';
 
 const checkDomains = async (event) => {
   try {
     const domains = await domainLib.getAll();
-    for (const {
-      url,
-      method,
-      httpStatus: oldStatus
-    } of domains) {
+    for (const { url, method, httpStatus: oldStatus } of domains) {
       const newStatus = await domainLib.hit({
         url,
-        method
+        method,
       });
       if (newStatus !== oldStatus) {
         await emailLib.send({
           to: process.env.INFO_EMAIL,
           subject: `Domain status changed: ${url} -> ${newStatus}`,
-          message: `Domain: ${url}<br>Old Status: ${JSON.stringify(oldStatus)}<br>New Status: ${JSON.stringify(newStatus)}`
+          message: `Domain: ${url}<br>Old Status: ${JSON.stringify(
+            oldStatus,
+          )}<br>New Status: ${JSON.stringify(newStatus)}`,
         });
       }
       await domainLib.updateStatus({
         url,
-        httpStatus: newStatus
+        httpStatus: newStatus,
       });
     }
     return response.success();
@@ -32,6 +30,4 @@ const checkDomains = async (event) => {
   }
 };
 
-module.exports = {
-  checkDomains
-};
+export { checkDomains };

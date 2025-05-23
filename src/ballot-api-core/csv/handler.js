@@ -1,20 +1,20 @@
-const { DynamoDB } = require('aws-sdk');
-const { performance } = require('perf_hooks');
-const csvLib = require('../lib/csv');
+import { DynamoDB } from 'aws-sdk';
+import { performance } from 'perf_hooks';
+import * as csvLib from '../lib/csv';
 
 const processRecord = async (record) => {
   try {
     const start = performance.now();
     /** @type {import('../lib/csv').Task} */
-    const task = DynamoDB.Converter.unmarshall(record.dynamodb?.NewImage);
+    const task = DynamoDB.Converter.unmarshall(record.dynamodb && record.dynamodb.NewImage);
 
     console.log(`Processing task: [${JSON.stringify(task)}]`);
 
     await csvLib.processTask(task);
     console.log(
       `Task: [${task.taskId}] Type: [${task.type}] Payload: [${JSON.stringify(
-        task.payload
-      )}] completed`
+        task.payload,
+      )}] completed`,
     );
 
     console.log(`Operation took: [${performance.now() - start}] MS`);
@@ -23,7 +23,7 @@ const processRecord = async (record) => {
   }
 };
 
-exports.csvExportJob = async (event) => {
+export const csvExportJob = async (event) => {
   console.log(`Received event: [${JSON.stringify(event)}]`);
   await Promise.all(event.Records.map(processRecord));
 };

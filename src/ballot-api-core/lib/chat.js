@@ -1,8 +1,8 @@
-const { sha256 } = require('../utils/hash');
-const Pubnub = require('./pubnub');
-const BallotError = require('./BallotError');
-const emailLib = require('./providers/email');
-const ChatGuest = require('../../models/chat_guest');
+import { sha256 } from '../utils/hash';
+import Pubnub from './pubnub';
+import BallotError from './BallotError';
+import * as emailLib from './providers/email';
+import ChatGuest from '../../models/chat_guest';
 
 const MESSAGE_HISTORY_COUNT = 100;
 
@@ -19,7 +19,7 @@ const getPubnubError = (e) => {
   return message;
 };
 
-const listChannels = async (channelGroup) => {
+export const listChannels = async (channelGroup) => {
   try {
     const pubnub = Pubnub();
     const response = await pubnub.objects.getAllChannelMetadata({
@@ -39,7 +39,7 @@ const listChannels = async (channelGroup) => {
   }
 };
 
-const getAllUsers = async (chatId) => {
+export const getAllUsers = async (chatId) => {
   try {
     const users = await ChatGuest.findAll({
       where: { chatId },
@@ -55,7 +55,7 @@ const getAllUsers = async (chatId) => {
   }
 };
 
-const getOneUser = async ({ userId, chatId }) => {
+export const getOneUser = async ({ userId, chatId }) => {
   try {
     const user = await ChatGuest.findOne({
       where: { userId, chatId },
@@ -71,7 +71,7 @@ const getOneUser = async ({ userId, chatId }) => {
   }
 };
 
-const setMetaData = async ({
+export const setMetaData = async ({
   userId,
   name,
   email = null,
@@ -125,7 +125,7 @@ const setMetaData = async ({
   }
 };
 
-const getUserByEmail = async ({ chatId, email }) => {
+export const getUserByEmail = async ({ chatId, email }) => {
   try {
     const user = await ChatGuest.findOne({
       where: { chatId, email },
@@ -141,7 +141,7 @@ const getUserByEmail = async ({ chatId, email }) => {
   }
 };
 
-const setCode = async ({ userId, chatId }) => {
+export const setCode = async ({ userId, chatId }) => {
   try {
     const code = Math.floor(100000 + Math.random() * 900000);
     const hash = sha256(`${code}`);
@@ -159,13 +159,7 @@ const setCode = async ({ userId, chatId }) => {
   }
 };
 
-const addMessageAction = async ({
-  userUuid,
-  channelId,
-  timeToken,
-  type,
-  value,
-}) => {
+export const addMessageAction = async ({ userUuid, channelId, timeToken, type, value }) => {
   try {
     const pubnub = Pubnub(userUuid);
     await pubnub.addMessageAction({
@@ -185,11 +179,7 @@ const addMessageAction = async ({
   }
 };
 
-const removeMessageAction = async ({
-  channelId,
-  timeToken,
-  actionTimeToken,
-}) => {
+export const removeMessageAction = async ({ channelId, timeToken, actionTimeToken }) => {
   try {
     const pubnub = Pubnub();
     await pubnub.removeMessageAction({
@@ -206,7 +196,7 @@ const removeMessageAction = async ({
   }
 };
 
-const sendCode = async ({ email, code }) => {
+export const sendCode = async ({ email, code }) => {
   const message = `Hello!<br />
     <br />
     Here is your chat verification code:<br />
@@ -221,11 +211,11 @@ const sendCode = async ({ email, code }) => {
   });
 };
 
-const chatCallsEnabled = (user) => {
+export const chatCallsEnabled = (user) => {
   return user.chatVideoEnabled && user.chatAudioEnabled;
 };
 
-const getMessages = async ({ channel, startTimeToken }) => {
+export const getMessages = async ({ channel, startTimeToken }) => {
   const pubnub = Pubnub();
   return await pubnub.history({
     channel,
@@ -236,19 +226,18 @@ const getMessages = async ({ channel, startTimeToken }) => {
   });
 };
 
-const getChannelMessages = async (channel) => {
+export const getChannelMessages = async (channel) => {
   try {
     const messages = [];
     let startTimeToken = 0;
     do {
-      const { messages: newMessages, startTimeToken: newStartTimeToken } =
-        await getMessages({ channel, startTimeToken });
+      const { messages: newMessages, startTimeToken: newStartTimeToken } = await getMessages({
+        channel,
+        startTimeToken,
+      });
       startTimeToken = newStartTimeToken;
       messages.push(...newMessages);
-    } while (
-      messages.length > 0 &&
-      messages.length % MESSAGE_HISTORY_COUNT === 0
-    );
+    } while (messages.length > 0 && messages.length % MESSAGE_HISTORY_COUNT === 0);
     return messages;
   } catch (e) {
     throw new BallotError({
@@ -257,18 +246,4 @@ const getChannelMessages = async (channel) => {
       statusCode: 400,
     });
   }
-};
-
-module.exports = {
-  listChannels,
-  getAllUsers,
-  getOneUser,
-  setMetaData,
-  getUserByEmail,
-  setCode,
-  addMessageAction,
-  removeMessageAction,
-  sendCode,
-  chatCallsEnabled,
-  getChannelMessages,
 };

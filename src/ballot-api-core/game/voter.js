@@ -1,11 +1,11 @@
-const BallotError = require('../lib/BallotError');
-const dbCacheLib = require('../lib/dbCache');
-const voterLib = require('../lib/voter');
-const voterPointsLib = require('../lib/voterPoints');
+import BallotError from '../lib/BallotError.js';
+import * as dbCacheLib from '../lib/dbCache.js';
+import * as voterLib from '../lib/voter.js';
+import * as voterPointsLib from '../lib/voterPoints.js';
 
 const cacheKey = (accountName) => `votersFor-${accountName}`;
 
-exports.getAll = async (accountName, sort) => {
+export const getAll = async (accountName, sort) => {
   try {
     // @todo investigate cache
     // let voters = await dbCacheLib.getData({
@@ -14,18 +14,17 @@ exports.getAll = async (accountName, sort) => {
     // if (!voters) {
     const [rankedVoters, voterList] = await Promise.all([
       voterPointsLib.getVotersRanked(accountName),
-      voterLib.getVotersByAccountName(accountName)
+      voterLib.getVotersByAccountName(accountName),
     ]);
 
-    const voterPoints = rankedVoters
-      .reduce((pointsObj, aVoterPoints) => {
-        pointsObj[aVoterPoints.voterId] = aVoterPoints;
-        return pointsObj;
-      }, {});
+    const voterPoints = rankedVoters.reduce((pointsObj, aVoterPoints) => {
+      pointsObj[aVoterPoints.voterId] = aVoterPoints;
+      return pointsObj;
+    }, {});
     const voters = voterList.map((voter) => {
       voter = {
         ...voter,
-        ...voterPoints[voter.userId]
+        ...voterPoints[voter.userId],
       };
       if (!voter.voterId) {
         voter.voterId = voter.userId;
@@ -50,7 +49,7 @@ exports.getAll = async (accountName, sort) => {
     throw new BallotError({
       message: e,
       id: 'GET_GAME_VOTERS',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };

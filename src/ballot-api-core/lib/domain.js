@@ -1,10 +1,10 @@
-const request = require('axios');
-const UptimeDomain = require('../../models/uptime_domain');
-const BallotError = require('./BallotError');
+import axios from 'axios';
+import UptimeDomain from '../../models/uptime_domain';
+import BallotError from './BallotError';
 
 const hit = async ({ url, method = 'get' }) => {
   try {
-    const { status } = await request[method](url);
+    const { status } = await axios[method](url);
     return status;
   } catch (e) {
     return e.response.status;
@@ -39,7 +39,7 @@ const updateStatus = async ({ url, httpStatus }) => {
         {
           where: { url },
           transaction: t,
-        }
+        },
       );
 
       // If no rows were affected, the domain doesn't exist
@@ -75,8 +75,4 @@ const updateStatus = async ({ url, httpStatus }) => {
   }
 };
 
-module.exports = {
-  hit,
-  getAll,
-  updateStatus,
-};
+export { hit, getAll, updateStatus };

@@ -1,6 +1,6 @@
-const BallotError = require('./BallotError');
-const PollGroup = require('../../models/poll_group');
-const Poll = require('../../models/poll');
+import BallotError from './BallotError';
+import PollGroup from '../../models/poll_group';
+import Poll from '../../models/poll';
 
 /**
  * @typedef {Object} PollGroup
@@ -22,13 +22,13 @@ const Poll = require('../../models/poll');
  * @param {String} pollGroupId
  * @returns {Promise<PollGroup>}
  */
-exports.getPollGroupById = async (pollGroupId) => {
+export const getPollGroupById = async (pollGroupId) => {
   try {
     const pollGroup = await PollGroup.findByPk(pollGroupId, {
       include: [
         {
           model: Poll,
-          attributes: ['pollId'],
+          attributes: ['id'],
         },
       ],
     });
@@ -39,7 +39,7 @@ exports.getPollGroupById = async (pollGroupId) => {
 
     const plainPollGroup = pollGroup.get({ plain: true });
     // Extract pollIds from the related polls
-    plainPollGroup.pollIds = plainPollGroup.polls.map((poll) => poll.pollId);
+    plainPollGroup.pollIds = plainPollGroup.polls.map((poll) => poll.id);
     // Remove the polls array since we only need the IDs
     delete plainPollGroup.polls;
 
@@ -53,7 +53,7 @@ exports.getPollGroupById = async (pollGroupId) => {
   }
 };
 
-exports.getPollGroupsByUserId = async (userId) => {
+export const getPollGroupsByUserId = async (userId) => {
   try {
     const pollGroups = await PollGroup.findAll({
       where: {

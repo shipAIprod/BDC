@@ -1,6 +1,6 @@
-const BallotError = require('./BallotError');
-const OptionPoint = require('../../models/option_point');
-const WebPoll = require('../../models/web_poll');
+import BallotError from './BallotError';
+import OptionPoint from '../../models/option_point';
+import WebPoll from '../../models/web_poll';
 
 const getOptionPoints = async (optionId) => {
   try {
@@ -23,8 +23,7 @@ const getPollPoints = async ({ pollId, answer }) => {
       webPoll &&
       webPoll.correctAnswerText &&
       webPoll.correctOptionPoints &&
-      webPoll.correctAnswerText.toLowerCase().trim() ===
-        answer.toLowerCase().trim()
+      webPoll.correctAnswerText.toLowerCase().trim() === answer.toLowerCase().trim()
     ) {
       points = +webPoll.correctOptionPoints;
     }
@@ -34,7 +33,7 @@ const getPollPoints = async ({ pollId, answer }) => {
   }
 };
 
-exports.getMaxPoints = async ({ pollId, optionId, answer }) => {
+export const getMaxPoints = async ({ pollId, optionId, answer }) => {
   try {
     return (await isNaN(optionId))
       ? getPollPoints({
@@ -47,12 +46,7 @@ exports.getMaxPoints = async ({ pollId, optionId, answer }) => {
   }
 };
 
-exports.getEarnedPoints = ({
-  points,
-  startTimestamp,
-  endTimestamp,
-  timeLimit,
-}) => {
+export const getEarnedPoints = ({ points, startTimestamp, endTimestamp, timeLimit }) => {
   const diff = (endTimestamp - startTimestamp) / 1000;
   return timeLimit === -1
     ? points // if no timeLimit, full points
@@ -60,7 +54,5 @@ exports.getEarnedPoints = ({
     ? 0 // if they took longer than the timeLimit, no points
     : diff / timeLimit <= 0.2
     ? points // if they took less than 20% of the timeLimit, full points
-    : Math.round(
-        (((-1.25 * points) / timeLimit) * diff + 1.25 * points) * 1000
-      ) / 1000; // if they took more than 20% of the timeLimit, then points assigned based on a linear decending scale
+    : Math.round((((-1.25 * points) / timeLimit) * diff + 1.25 * points) * 1000) / 1000; // if they took more than 20% of the timeLimit, then points assigned based on a linear decending scale
 };

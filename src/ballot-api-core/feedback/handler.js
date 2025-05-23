@@ -1,26 +1,27 @@
-const BallotError = require('../lib/BallotError');
-const errorHandler = require('../lib/errorHandler');
-const Utils = require('../utils');
-const middlewareLib = require('../utils/middleware');
-const userLib = require('../lib/user');
-const feedbackLib = require('../lib/feedback');
-const featureLib = require('../lib/feature');
-const response = require('../lib/response');
+import BallotError from '../lib/BallotError';
+import errorHandler from '../lib/errorHandler';
+import * as middlewareLib from '../utils/middleware';
+import * as userLib from '../lib/user';
+import * as feedbackLib from '../lib/feedback';
+import * as featureLib from '../lib/feature';
+import * as response from '../lib/response';
 
 const validateParams = async (event, res) => {
   try {
     const {
-      pathParameters: {
-        accountName,
-        pollId
-      }
+      pathParameters: { accountName, pollId },
     } = event;
-    if (!accountName || typeof accountName !== 'string' || !accountName.trim().length ||
-      !pollId || isNaN(Number(pollId))) {
+    if (
+      !accountName ||
+      typeof accountName !== 'string' ||
+      !accountName.trim().length ||
+      !pollId ||
+      isNaN(Number(pollId))
+    ) {
       throw new BallotError({
         message: 'Missing parameters',
         id: 'GET_WORD_CLOUD_LIST',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const user = await userLib.getByAccountName(accountName);
@@ -28,7 +29,7 @@ const validateParams = async (event, res) => {
       throw new BallotError({
         id: 'ATTACH_USER',
         message: 'User not found',
-        statusCode: 404
+        statusCode: 404,
       });
     }
 
@@ -36,7 +37,7 @@ const validateParams = async (event, res) => {
     event.data = {
       ...event.data,
       user,
-      poll
+      poll,
     };
   } catch (e) {
     await errorHandler(e);
@@ -46,22 +47,12 @@ const validateParams = async (event, res) => {
 
 const getList = async (event) => {
   try {
-    const {
-      refDateTime,
-      order,
-      sortBy,
-      checkModeration,
-      limit,
-      selected
-    } = event.queryStringParameters;
+    const { refDateTime, order, sortBy, checkModeration, limit, selected } =
+      event.queryStringParameters;
 
     const {
-      poll: {
-        pollId
-      },
-      user: {
-        userId
-      }
+      poll: { pollId },
+      user: { userId },
     } = event.data;
 
     const stateExpression = selected ? { selected } : {};
@@ -74,7 +65,7 @@ const getList = async (event) => {
     if (checkModeration === 'true') {
       const moderationEnabled = await featureLib.isFeatureEnabledForPoll({
         name: 'feedbackModerationEnabled',
-        pollId
+        pollId,
       });
       if (moderationEnabled) {
         stateExpression.selected = 'starred';
@@ -86,7 +77,7 @@ const getList = async (event) => {
       properties: stateExpression,
       refDateTime: refDateTime,
       order,
-      limit
+      limit,
     });
   } catch (e) {
     await errorHandler(e);
@@ -96,15 +87,21 @@ const getList = async (event) => {
 
 const getWordCloudWeightedList = async (event, res) => {
   try {
-    res.send(response.success(Object.values((await getList(event)).reduce((r, e) => {
-      const key = e.message.trim();
-      if (!r[key]) {
-        r[key] = { tag: e.message.trim(), weight: 1 };
-      } else {
-        r[key].weight += 1;
-      }
-      return r;
-    }, {}))));
+    res.send(
+      response.success(
+        Object.values(
+          (await getList(event)).reduce((r, e) => {
+            const key = e.message.trim();
+            if (!r[key]) {
+              r[key] = { tag: e.message.trim(), weight: 1 };
+            } else {
+              r[key].weight += 1;
+            }
+            return r;
+          }, {}),
+        ),
+      ),
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
@@ -120,12 +117,6 @@ const getQuestionAnswerList = async (event, res) => {
   }
 };
 
-exports.getWordCloudList = middlewareLib.chain(
-  validateParams,
-  getWordCloudWeightedList
-);
+export const getWordCloudList = middlewareLib.chain(validateParams, getWordCloudWeightedList);
 
-exports.getQaList = middlewareLib.chain(
-  validateParams,
-  getQuestionAnswerList
-);
+export const getQaList = middlewareLib.chain(validateParams, getQuestionAnswerList);

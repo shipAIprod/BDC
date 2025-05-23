@@ -1,15 +1,10 @@
-const AWS = require('aws-sdk');
-const util = require('util');
-const WebsocketConnection = require('../../models/websocket_connection');
-const BallotError = require('./BallotError');
+import AWS from 'aws-sdk';
+import util from 'util';
+import WebsocketConnection from '../../models/websocket_connection';
+import BallotError from './BallotError';
 const batchLength = 25;
 
-const onConnect = async ({
-  domainName,
-  stage,
-  connectionId,
-  groupName = 'public',
-}) => {
+const onConnect = async ({ domainName, stage, connectionId, groupName = 'public' }) => {
   try {
     await WebsocketConnection.create({
       domainName,
@@ -104,11 +99,7 @@ const message = async ({ domainName, stage, connectionId, payload }) => {
   }
 };
 
-const getConnectionsByGroup = async ({
-  groupName,
-  offset = 0,
-  limit = batchLength,
-}) => {
+const getConnectionsByGroup = async ({ groupName, offset = 0, limit = batchLength }) => {
   const params = {
     where: { groupName },
     limit,
@@ -130,9 +121,7 @@ const getConnections = async (groupName) => {
         limit: batchLength,
       });
 
-      connections = connections.concat(
-        records.map((conn) => conn.get({ plain: true }))
-      );
+      connections = connections.concat(records.map((conn) => conn.get({ plain: true })));
       offset += records.length;
       hasMore = offset < count;
     }
@@ -147,10 +136,8 @@ const getConnections = async (groupName) => {
   }
 };
 
-module.exports = {
-  onConnect,
-  onDisconnect,
-  leaveGroup,
-  message,
-  getConnections,
+export const handleWebsocketEvent = (event) => {
+  // ...implementation
 };
+
+export { onConnect, onDisconnect, leaveGroup, message, getConnections, getConnectionsById };

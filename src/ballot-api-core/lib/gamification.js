@@ -1,6 +1,4 @@
-const ddb = require('./ddb');
-const BallotError = require('./BallotError');
-const voterLib = require('./voter');
+import BallotError from './BallotError';
 
 const getRandomVoter = (voters) => {
   const randomNumber = Math.floor(Math.random() * voters.length);
@@ -27,9 +25,7 @@ const getWinner = ({ voters, strategy, dateStart }) => {
   try {
     if (!voters.length) return null;
     let winner = {};
-    const filteredVoters = voters.filter(({ lastUpdated }) =>
-      dateStart <= new Date(lastUpdated)
-    );
+    const filteredVoters = voters.filter(({ lastUpdated }) => dateStart <= new Date(lastUpdated));
     if (!filteredVoters.length) return null;
     if (filteredVoters.length === 1) {
       winner = filteredVoters[0];
@@ -47,11 +43,9 @@ const getWinner = ({ voters, strategy, dateStart }) => {
     throw new BallotError({
       message: e,
       id: 'GET_WINNER',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-module.exports = {
-  getWinner
-};
+export { getWinner };

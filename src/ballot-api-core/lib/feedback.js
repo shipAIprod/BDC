@@ -1,7 +1,7 @@
-const uuid = require('uuid');
-const BallotError = require('./BallotError');
-const { Op } = require('sequelize');
-const Feedback = require('../../models/feedback');
+import { v4 as uuid } from 'uuid';
+import BallotError from './BallotError';
+import { Op } from 'sequelize';
+import Feedback from '../../models/feedback';
 
 /**
  * @typedef {Object} Feedback
@@ -23,20 +23,13 @@ const Feedback = require('../../models/feedback');
  * @property {Boolean} hasReply
  */
 
-const getFeedbackQueryParams = ({
-  pollId,
-  userId,
-  properties,
-  refDateTime,
-  order,
-}) => {
+const getFeedbackQueryParams = ({ pollId, userId, properties, refDateTime, order }) => {
   let key;
   let sortField;
 
   key = userId ? 'userId' : 'pollId';
   if (properties.selected === 'starred') {
-    sortField =
-      properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
+    sortField = properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
   } else if (properties.sortBy === 'popularity') {
     sortField = 'voteCount';
   } else {
@@ -111,14 +104,7 @@ const getFeedback = async (params) => {
  * @param {Number=} params.limit
  * @returns {Promise<Feedback[]>}
  */
-exports.list = async ({
-  pollId,
-  userId,
-  properties,
-  refDateTime,
-  order,
-  limit,
-}) => {
+export const list = async ({ pollId, userId, properties, refDateTime, order, limit }) => {
   try {
     if (!pollId && !userId) {
       throw new Error('Missing inputs');
@@ -152,7 +138,7 @@ exports.list = async ({
   }
 };
 
-exports.getFeedbackById = async (feedbackId) => {
+export const getFeedbackById = async (feedbackId) => {
   try {
     const feedback = await Feedback.findByPk(feedbackId);
     return feedback ? feedback.get({ plain: true }) : null;
@@ -165,7 +151,7 @@ exports.getFeedbackById = async (feedbackId) => {
   }
 };
 
-exports.markHasReply = async (feedbackId) => {
+export const markHasReply = async (feedbackId) => {
   try {
     await Feedback.update({ hasReply: 1 }, { where: { feedbackId } });
 
@@ -180,7 +166,7 @@ exports.markHasReply = async (feedbackId) => {
   }
 };
 
-exports.getRepliesForFeedback = async (feedbackId) => {
+export const getRepliesForFeedback = async (feedbackId) => {
   try {
     if (!feedbackId) return [];
 
@@ -219,11 +205,7 @@ exports.saveReply = async ({ parentFeedbackId, accountId, message }) => {
   }
 };
 
-exports.getVoterQuestions = async ({
-  voterId,
-  limit,
-  receivedTimeStamp = 0,
-}) => {
+exports.getVoterQuestions = async ({ voterId, limit, receivedTimeStamp = 0 }) => {
   try {
     const questions = await Feedback.findAll({
       where: {
