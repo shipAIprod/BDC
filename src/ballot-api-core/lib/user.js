@@ -50,7 +50,7 @@ const ENTERPRISE_PLAN_ID = 12;
  * @param {Number} userId
  * @returns {Promise<User>}
  */
-export const getUserById = async (userId) => {
+export const getById = async (userId) => {
   try {
     const userInfo = await User.findByPk(+userId);
     return userInfo ? userInfo.get({ plain: true }) : {};
@@ -69,7 +69,7 @@ export const getUserById = async (userId) => {
  * @returns {Promise<Boolean>}
  */
 export const isEnterprise = async (userId) => {
-  const user = await getUserById(userId);
+  const user = await getById(userId);
   return ((user || {}).planId || -1) === ENTERPRISE_PLAN_ID;
 };
 

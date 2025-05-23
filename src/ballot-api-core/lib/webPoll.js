@@ -75,7 +75,7 @@ import BallotError from './BallotError';
  * @param {Number} pollId
  * @returns {Promise<WebPoll>}
  */
-export const getWebPollById = async (pollId) => {
+export const getByPollId = async (pollId) => {
   try {
     const data = await WebPoll.findOne({
       where: {
