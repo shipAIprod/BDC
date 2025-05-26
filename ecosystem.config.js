@@ -101,7 +101,7 @@ module.exports = {
       SERVICE_NAME: 'ballot-api-core-local',
       AWS_STAGE: 'local',
       AWS_REGION_ID: 'us-west-1',
-      SENDGRID_API_KEY: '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',
+      SENDGRID_API_KEY: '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',
       SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
       SENDGRID_FROM_LABEL: 'Digital Joy Support',
       INFO_EMAIL: 'hello@digitaljoy.media',

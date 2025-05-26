@@ -9,32 +9,56 @@ export const add = async ({
   email,
   planActivatingDate,
   planLengthName,
+  ...otherProps
 }) => {
   try {
-    const user = await User.create({
-      userId,
-      accountName,
-      planLimit,
-      planActivatingDate,
-      planLengthName,
-      planId,
-      email,
-      responseCount: 0,
-      phoneNumber: 0,
-      notification: {},
-      timeZone: 'UTC',
+    const [user, created] = await User.findOrCreate({
+      where: { userId: +userId },
+      defaults: {
+        userId: +userId,
+        accountName,
+        planLimit,
+        planActivatingDate,
+        planLengthName,
+        planId,
+        email,
+        responseCount: 0,
+        phoneNumber: 0,
+        notification: {},
+        timeZone: 'UTC',
+        ...otherProps,
+      },
     });
+
+    if (!created) {
+      // Update existing user
+      await User.update(
+        {
+          accountName,
+          planLimit,
+          planActivatingDate,
+          planLengthName,
+          planId,
+          email,
+          ...otherProps,
+        },
+        {
+          where: { userId: +userId },
+        },
+      );
+
+      // Fetch updated user
+      const updatedUser = await User.findByPk(+userId);
+      return updatedUser.get({ plain: true });
+    }
+
     return user.get({ plain: true });
   } catch (e) {
     throw new BallotError({ message: e, id: 'ADD_USER_INFO', status: 500 });
   }
 };
 
-export const setLastActiveTemplate = async ({
-  userId,
-  pollId,
-  templateName,
-}) => {
+export const setLastActiveTemplate = async ({ userId, pollId, templateName }) => {
   try {
     await User.update(
       {
@@ -43,7 +67,7 @@ export const setLastActiveTemplate = async ({
       },
       {
         where: { userId: +userId },
-      }
+      },
     );
     const updatedUser = await User.findByPk(+userId);
     return updatedUser.get({ plain: true });

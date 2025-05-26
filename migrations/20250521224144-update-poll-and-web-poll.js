@@ -2,37 +2,53 @@
 
 module.exports = {
   up: async (queryInterface, Sequelize) => {
-    // Add new columns to web_poll table
-    await queryInterface.addColumn('web_poll', 'stopTimeStamp', {
-      type: Sequelize.BIGINT,
-      allowNull: true,
-    });
+    // Check if columns exist before adding them
+    const webPollColumns = await queryInterface.describeTable('web_poll');
+    const authUserColumns = await queryInterface.describeTable('authentication_users');
+    const feedbackColumns = await queryInterface.describeTable('feedback');
+    const pollsColumns = await queryInterface.describeTable('polls');
 
-    await queryInterface.addColumn('web_poll', 'streamingStart', {
-      type: Sequelize.BIGINT,
-      allowNull: true,
-    });
+    // Add new columns to web_poll table if they don't exist
+    if (!webPollColumns.stopTimeStamp) {
+      await queryInterface.addColumn('web_poll', 'stopTimeStamp', {
+        type: Sequelize.BIGINT,
+        allowNull: true,
+      });
+    }
 
-    // Add new column to authentication_users table
-    await queryInterface.addColumn('authentication_users', 'picture', {
-      type: Sequelize.STRING,
-      allowNull: true,
-    });
+    if (!webPollColumns.streamingStart) {
+      await queryInterface.addColumn('web_poll', 'streamingStart', {
+        type: Sequelize.BIGINT,
+        allowNull: true,
+      });
+    }
 
-    // Add new columns to feedback table
-    await queryInterface.addColumn('feedback', 'hasReply', {
-      type: Sequelize.INTEGER,
-      allowNull: true,
-    });
+    // Add new column to authentication_users table if it doesn't exist
+    if (!authUserColumns.picture) {
+      await queryInterface.addColumn('authentication_users', 'picture', {
+        type: Sequelize.STRING,
+        allowNull: true,
+      });
+    }
 
-    await queryInterface.addColumn('feedback', 'parentFeedbackId', {
-      type: Sequelize.STRING,
-      allowNull: true,
-      references: {
-        model: 'feedback',
-        key: 'feedbackId',
-      },
-    });
+    // Add new columns to feedback table if they don't exist
+    if (!feedbackColumns.hasReply) {
+      await queryInterface.addColumn('feedback', 'hasReply', {
+        type: Sequelize.INTEGER,
+        allowNull: true,
+      });
+    }
+
+    if (!feedbackColumns.parentFeedbackId) {
+      await queryInterface.addColumn('feedback', 'parentFeedbackId', {
+        type: Sequelize.STRING,
+        allowNull: true,
+        references: {
+          model: 'feedback',
+          key: 'feedbackId',
+        },
+      });
+    }
 
     // Modify message column in feedback table
     await queryInterface.changeColumn('feedback', 'message', {
@@ -41,27 +57,35 @@ module.exports = {
     });
 
     //  Remove columns from poll table that were moved to other tables
-    await queryInterface.removeColumn('polls', 'anonymityEnabled');
-    await queryInterface.removeColumn('polls', 'authenticationMethods');
-    await queryInterface.removeColumn('polls', 'CMS_ON');
-    await queryInterface.removeColumn('polls', 'created');
-    await queryInterface.removeColumn('polls', 'FB_ON');
-    await queryInterface.removeColumn('polls', 'generalLimit');
-    await queryInterface.removeColumn('polls', 'generalLimitPeriod');
-    await queryInterface.removeColumn('polls', 'isOptInEnabled');
-    await queryInterface.removeColumn('polls', 'isScheduled');
-    await queryInterface.removeColumn('polls', 'lastUpdated');
-    await queryInterface.removeColumn('polls', 'optInText');
-    await queryInterface.removeColumn('polls', 'options');
-    await queryInterface.removeColumn('polls', 'phoneNumber');
-    await queryInterface.removeColumn('polls', 'profanityFilterEnabled');
-    await queryInterface.removeColumn('polls', 'question');
-    await queryInterface.removeColumn('polls', 'schedule');
-    await queryInterface.removeColumn('polls', 'SMS_ON');
-    await queryInterface.removeColumn('polls', 'textReply');
-    await queryInterface.removeColumn('polls', 'textReplyEnabled');
-    await queryInterface.removeColumn('polls', 'TW_ON');
-    await queryInterface.removeColumn('polls', 'WEB_ON');
+    const columnsToRemove = [
+      'anonymityEnabled',
+      'authenticationMethods',
+      'CMS_ON',
+      'created',
+      'FB_ON',
+      'generalLimit',
+      'generalLimitPeriod',
+      'isOptInEnabled',
+      'isScheduled',
+      'lastUpdated',
+      'optInText',
+      'options',
+      'phoneNumber',
+      'profanityFilterEnabled',
+      'question',
+      'schedule',
+      'SMS_ON',
+      'textReply',
+      'textReplyEnabled',
+      'TW_ON',
+      'WEB_ON',
+    ];
+
+    for (const column of columnsToRemove) {
+      if (pollsColumns[column]) {
+        await queryInterface.removeColumn('polls', column);
+      }
+    }
   },
 
   down: async (queryInterface, Sequelize) => {

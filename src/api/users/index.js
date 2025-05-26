@@ -93,6 +93,7 @@ export const create = [
       req.data.userId = user.id;
       req.data.email = user.email;
       req.data.newUser = true;
+      req.data.password = password;
       req.user = user;
       await track({
         event_type: 'signup',
