@@ -82,7 +82,7 @@ export const gatherDemoWebPollData = (req, res, next) => {
       },
     ],
     profanityFilterEnabled: false,
-    question: 'Sample Question: What\'s your favorite type of poll?',
+    question: "Sample Question: What's your favorite type of poll?",
     scheduled: false,
     scheduledStart: null,
     scheduledStop: null,
@@ -106,18 +106,8 @@ const checkIfActivePollExist = async (req, res, next) => {
 
     if (!poll) return next();
 
-    await pollLib.update.updateByKeyValues(
-      poll.id,
-      req.userId,
-      ['isActive'],
-      [false]
-    );
+    await pollLib.update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false]);
     await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
-    await pollLib.remove.removePollDDB({
-      pollId: poll.id,
-      isDeletion: false,
-      userId: req.userId,
-    });
 
     req.data = req.data || {};
     req.data.pollIdToStop = +poll.id;
@@ -131,10 +121,7 @@ const createPollInMedias = async (req, res, next) => {
   const ERROR_ID = 'CREATE_POLL_IN_MEDIAS';
   try {
     const { sources } = req.body;
-    if (
-      !sources ||
-      !Object.keys(sources).filter((key) => sources[key]).length
-    ) {
+    if (!sources || !Object.keys(sources).filter((key) => sources[key]).length) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'no_source_selected',
