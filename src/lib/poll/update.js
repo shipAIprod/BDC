@@ -15,22 +15,27 @@ import controls from '../../controllers/gamification';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
-export const updateByKeyValues = async (pollId, userId, keys = [], values = []) => {
+export const updateByKeyValues = async (
+  pollId,
+  userId,
+  keys = [],
+  values = []
+) => {
   const ERROR_ID = 'UPDATE_BY_KEY_VALUES';
   try {
     if (
-      !pollId
-      || !userId
-      || !keys
-      || !keys.length
-      || !values
-      || !values.length
-      || keys.length !== values.length
+      !pollId ||
+      !userId ||
+      !keys ||
+      !keys.length ||
+      !values ||
+      !values.length ||
+      keys.length !== values.length
     ) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'Missing required params',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -42,8 +47,8 @@ export const updateByKeyValues = async (pollId, userId, keys = [], values = []) 
     return await Poll.update(data, {
       where: {
         id: +pollId,
-        userId: +userId
-      }
+        userId: +userId,
+      },
     });
   } catch (err) {
     if (err instanceof BallotError) throw err;
@@ -53,10 +58,7 @@ export const updateByKeyValues = async (pollId, userId, keys = [], values = []) 
 
 export const pollSettingByPollId = async (pollId, data) => {
   try {
-    return await PollSettings.update(
-      data,
-      { where: { pollId: +pollId } }
-    );
+    return await PollSettings.update(data, { where: { pollId: +pollId } });
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTING', message: err });
   }
@@ -64,19 +66,22 @@ export const pollSettingByPollId = async (pollId, data) => {
 
 export const pollPositions = async (userId) => {
   try {
-    return await Poll.update({
-      position: sequelize.literal('position + 1')
-    }, {
-      where: {
-        userId,
-        isDeleted: false,
-        position: {
-          [sequelize.Op.ne]: null
-        }
+    return await Poll.update(
+      {
+        position: sequelize.literal('position + 1'),
       },
-      fields: ['position'],
-      silent: true
-    });
+      {
+        where: {
+          userId,
+          isDeleted: false,
+          position: {
+            [sequelize.Op.ne]: null,
+          },
+        },
+        fields: ['position'],
+        silent: true,
+      }
+    );
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_POSITIONS', message: err });
   }
@@ -92,9 +97,10 @@ export const correctOptionId = async (data) => {
   const options = await get.optionsByQuestionId(data.questionId);
 
   let setOptionId = false;
-  data.WEB.correctOptionId = typeof data.WEB.correctOptionId === 'string' ?
-    data.WEB.correctOptionId.trim() :
-    data.WEB.correctOptionId;
+  data.WEB.correctOptionId =
+    typeof data.WEB.correctOptionId === 'string'
+      ? data.WEB.correctOptionId.trim()
+      : data.WEB.correctOptionId;
 
   options.forEach((option) => {
     if (!setOptionId && option.optionText === data.WEB.correctOptionId) {
@@ -112,7 +118,10 @@ export const pollLabel = async (pollId, userId, label) =>
 
 export const pollQuestion = async (questionId, question, description) => {
   try {
-    return await PollQuestion.update({ question, description }, { where: { id: questionId } });
+    return await PollQuestion.update(
+      { question, description },
+      { where: { id: questionId } }
+    );
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_QUESTION', message: err });
   }
@@ -138,74 +147,83 @@ export const pollSettings = async (pollId, data, userId) => {
       authenticationMethods,
       optInText,
       isOptInEnabled,
-      badgeImage
+      badgeImage,
     } = data;
 
-    const WEBStoryLinkText = WEB.nextType === 'storyLink' && WEB.storyLinkURL && !WEB.storyLinkText && WEB.resultsEnabled
-      ? 'Continue'
-      : WEB.storyLinkText;
+    const WEBStoryLinkText =
+      WEB.nextType === 'storyLink' &&
+      WEB.storyLinkURL &&
+      !WEB.storyLinkText &&
+      WEB.resultsEnabled
+        ? 'Continue'
+        : WEB.storyLinkText;
 
-    const pollSettings =  await PollSettings.update({
-      pollId,
-      anonymousVoting,
-      profanityFilterEnabled,
-      generalLimit: voteLimit,
-      generalLimitPeriod: voteLimitPeriod,
-      textReply,
-      WEBVotingEnabled: !!sources.WEB,
-      WEBTemplateName: WEB.selectedTemplate,
-      WEBBackgroundURI: WEB.selectedBackground,
-      fontId: WEB.fontId,
-      WEBIsHorizontal: WEB.isHorizontal,
-      WEBMultiSelect: WEB.multiSelect,
-      fontProvider: WEB.fontProvider,
-      WEBWidgetVoting: WEB.widgetVoting,
-      WEBStoryLinkURL: WEB.storyLinkURL,
-      WEBStoryLinkText,
-      WEBStoryLinkImage: WEB.storyLinkImage,
-      WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
-      WEBHeaderImageURI: WEB.selectedHeaderImage,
-      WEBNextPollId: WEB.nextPollId,
-      WEBNextType: WEB.nextType,
-      WEBResultsEnabled: WEB.resultsEnabled,
-      WEBShowCorrectOption: WEB.showCorrectOption,
-      WEBCanSkip: WEB.canSkip,
-      WEBTimeLimit: WEB.timeLimit || -1,
-      WEBCorrectOptionId: WEB.correctOptionId,
-      WEBCorrectAnswerText: WEB.correctAnswerText,
-      WEBCorrectOptionPoints: WEB.correctOptionPoints,
-      WEBResultPageText: WEB.resultPageText,
-      WEBOnPollClosing: WEB.onPollClosing,
-      stayTunedTemplate: WEB.stayTunedTemplate,
-      stayTunedBackground: WEB.stayTunedBackground,
-      cornerStyle: WEB.cornerStyle,
-      WEBCallToActionText: WEB.callToActionText,
-      WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
-      questionTextColor: WEB.questionTextColor,
-      answerBackgroundColor: WEB.answerBackgroundColor,
-      answerTextColor: WEB.answerTextColor,
-      scheduled,
-      scheduledStart,
-      scheduledStop,
-      TWText: TW && TW.TWText,
-      TWImage: TW && TW.TWImage,
-      TWPollType: TW && TW.TWPollType,
-      TWPostId: TW && TW.TWPostId,
-      facebookEnabled: !!sources.FB,
-      fbPollingType: FB && FB.type,
-      fbPage: FB && FB.page,
-      fbPostId: FB && FB.postId,
-      keywordsEnabled,
-      whitelistId,
-      authenticationEmail: (authenticationMethods || {}).email,
-      authenticationPasswordFree: (authenticationMethods || {}).passwordFree,
-      authenticationFacebook: (authenticationMethods || {}).facebook,
-      authenticationGoogle: (authenticationMethods || {}).google,
-      authenticationMicrosoft: (authenticationMethods || {}).microsoft,
-      optInText,
-      isOptInEnabled,
-      badgeImage
-    }, { where: { pollId } });
+    const pollSettings = await PollSettings.update(
+      {
+        pollId,
+        anonymousVoting,
+        profanityFilterEnabled,
+        generalLimit: voteLimit,
+        generalLimitPeriod: voteLimitPeriod,
+        textReply,
+        WEBVotingEnabled: !!sources.WEB,
+        WEBTemplateName: WEB.selectedTemplate,
+        WEBBackgroundURI: WEB.selectedBackground,
+        fontId: WEB.fontId,
+        WEBIsHorizontal: WEB.isHorizontal,
+        WEBMultiSelect: WEB.multiSelect,
+        fontProvider: WEB.fontProvider,
+        WEBWidgetVoting: WEB.widgetVoting,
+        WEBStoryLinkURL: WEB.storyLinkURL,
+        WEBStoryLinkText,
+        WEBStoryLinkImage: WEB.storyLinkImage,
+        WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
+        WEBHeaderImageURI: WEB.selectedHeaderImage,
+        WEBNextPollId: WEB.nextPollId,
+        WEBNextType: WEB.nextType,
+        WEBResultsEnabled: WEB.resultsEnabled,
+        WEBShowCorrectOption: Boolean(WEB.showCorrectOption),
+        WEBCanSkip: WEB.canSkip,
+        WEBTimeLimit: WEB.timeLimit || -1,
+        WEBCorrectOptionId: WEB.correctOptionId,
+        WEBCorrectAnswerText: WEB.correctAnswerText,
+        WEBCorrectOptionPoints: WEB.correctOptionPoints,
+        WEBResultPageText: WEB.resultPageText,
+        WEBOnPollClosing: WEB.onPollClosing,
+        stayTunedTemplate: WEB.stayTunedTemplate,
+        stayTunedBackground: WEB.stayTunedBackground,
+        cornerStyle: WEB.cornerStyle,
+        WEBCallToActionText: WEB.callToActionText,
+        WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
+        questionTextColor: WEB.questionTextColor,
+        answerBackgroundColor: WEB.answerBackgroundColor,
+        answerTextColor: WEB.answerTextColor,
+        scheduled,
+        scheduledStart: scheduledStart
+          ? new Date(scheduledStart).getTime()
+          : null,
+        scheduledStop: scheduledStop ? new Date(scheduledStop).getTime() : null,
+        TWText: TW && TW.TWText,
+        TWImage: TW && TW.TWImage,
+        TWPollType: TW && TW.TWPollType,
+        TWPostId: TW && TW.TWPostId,
+        facebookEnabled: !!sources.FB,
+        fbPollingType: FB && FB.type,
+        fbPage: FB && FB.page,
+        fbPostId: FB && FB.postId,
+        keywordsEnabled,
+        whitelistId,
+        authenticationEmail: (authenticationMethods || {}).email,
+        authenticationPasswordFree: (authenticationMethods || {}).passwordFree,
+        authenticationFacebook: (authenticationMethods || {}).facebook,
+        authenticationGoogle: (authenticationMethods || {}).google,
+        authenticationMicrosoft: (authenticationMethods || {}).microsoft,
+        optInText,
+        isOptInEnabled,
+        badgeImage,
+      },
+      { where: { pollId } }
+    );
     return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'UPDATE_POLL_SETTINGS', message: err });
@@ -213,7 +231,12 @@ export const pollSettings = async (pollId, data, userId) => {
 };
 
 export const stop = async (pollId, userId) => {
-  await updateByKeyValues(pollId, userId, ['isActive', 'stopDate'], [false, sequelize.fn('NOW')]);
+  await updateByKeyValues(
+    pollId,
+    userId,
+    ['isActive', 'stopDate'],
+    [false, sequelize.fn('NOW')]
+  );
   const poll = await get.byIdAndUserId(pollId, userId);
 
   if (poll.poll_setting.scheduled) {
@@ -223,7 +246,7 @@ export const stop = async (pollId, userId) => {
   await remove.removePollDDB({
     pollId,
     isDeletion: false,
-    userId
+    userId,
   });
 
   await webPollLib.stopPoll(pollId);
@@ -235,7 +258,7 @@ export const activate = async (poll, user) => {
     poll: poll,
     userData: user,
     makePollActive: true,
-    isNew: false
+    isNew: false,
   });
 };
 
@@ -244,139 +267,172 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
   try {
     const pollData = await Poll.findOne({
       where: {
-        id: +pollId
-      }
+        id: +pollId,
+      },
     });
 
     if (!pollData || !pollData.position) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'Not found',
-        statusCode: 404
+        statusCode: 404,
       });
     }
 
-    return await Poll.update({
-      position: sequelize.literal('position - 1'),
-    }, {
-      where: {
-        position: {
-          [Op.gt]: pollData.position
-        },
-        userId: +userId,
-        isDeleted: false
+    return await Poll.update(
+      {
+        position: sequelize.literal('position - 1'),
       },
-      fields: ['position'],
-      silent: true
-    });
+      {
+        where: {
+          position: {
+            [Op.gt]: pollData.position,
+          },
+          userId: +userId,
+          isDeleted: false,
+        },
+        fields: ['position'],
+        silent: true,
+      }
+    );
   } catch (err) {
     if (err instanceof BallotError) throw err;
     throw new BallotError({ id: ERROR_ID, message: err });
   }
 };
 
-export const pollPosition = async ({ userId, pollId, oldPosition, newPosition }) => {
+export const pollPosition = async ({
+  userId,
+  pollId,
+  oldPosition,
+  newPosition,
+}) => {
   try {
     if (oldPosition === newPosition) return;
 
-    const positionChange = (oldPosition < newPosition)
-      ? sequelize.literal('position - 1')
-      : sequelize.literal('position + 1');
-    const positionQuery = oldPosition < newPosition
-      ? { [Op.gt]: oldPosition, [Op.lte]: newPosition }
-      : { [Op.gte]: newPosition, [Op.lt]: oldPosition };
+    const positionChange =
+      oldPosition < newPosition
+        ? sequelize.literal('position - 1')
+        : sequelize.literal('position + 1');
+    const positionQuery =
+      oldPosition < newPosition
+        ? { [Op.gt]: oldPosition, [Op.lte]: newPosition }
+        : { [Op.gte]: newPosition, [Op.lt]: oldPosition };
 
-    await Poll.update({
-      position: positionChange
-    }, {
-      where: {
-        userId,
-        position: positionQuery
+    await Poll.update(
+      {
+        position: positionChange,
       },
-      include: [{
-        model: PollSettings,
+      {
         where: {
-          product: 'engage'
-        }
-      }],
-      fields: ['position'],
-      silent: true
-    });
+          userId,
+          position: positionQuery,
+        },
+        include: [
+          {
+            model: PollSettings,
+            where: {
+              product: 'engage',
+            },
+          },
+        ],
+        fields: ['position'],
+        silent: true,
+      }
+    );
 
-    await Poll.update({
-      position: newPosition,
-    }, {
-      where: {
-        userId,
-        id: pollId
+    await Poll.update(
+      {
+        position: newPosition,
       },
-      include: [{
-        model: PollSettings,
+      {
         where: {
-          product: 'engage'
-        }
-      }],
-      fields: ['position'],
-      silent: true
-    });
+          userId,
+          id: pollId,
+        },
+        include: [
+          {
+            model: PollSettings,
+            where: {
+              product: 'engage',
+            },
+          },
+        ],
+        fields: ['position'],
+        silent: true,
+      }
+    );
   } catch (err) {
     throw new BallotError({ id: 'POLL_POSITION', message: err });
   }
 };
 
-const updateTextReplyDDB = async ({pollId, textReply}) => {
+const updateTextReplyDDB = async ({ pollId, textReply }) => {
   return await updatePoll.textReply(pollId, textReply);
 };
 
-const updateTextReplyRDS = async ({pollId, textReply}) => {
-  return await PollSettings.update({
-    textReply
-  }, {
-    where: {
-      pollId
+const updateTextReplyRDS = async ({ pollId, textReply }) => {
+  return await PollSettings.update(
+    {
+      textReply,
+    },
+    {
+      where: {
+        pollId,
+      },
     }
-  });
+  );
 };
 
 export const assignPresentationBackground = async ({ assetPath, pollId }) => {
   try {
-    await PollSettings.update({
-      presentationBackground: assetPath || null
-    }, {
-      where: {
-        pollId
+    await PollSettings.update(
+      {
+        presentationBackground: assetPath || null,
+      },
+      {
+        where: {
+          pollId,
+        },
       }
-    });
+    );
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'ASSIGN_POLL_BACKGROUND',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-export const updateTextReply = async ({pollId, textReply}) => {
-  await updateTextReplyDDB({pollId, textReply});
-  await updateTextReplyRDS({pollId, textReply});
+export const updateTextReply = async ({ pollId, textReply }) => {
+  await updateTextReplyDDB({ pollId, textReply });
+  await updateTextReplyRDS({ pollId, textReply });
 };
 
 const setPollDDBProperty = async (pollId, property, enabled) => {
   try {
-    const propertyName = property === 'anonymousVoting' ? 'anonymityEnabled' : property;
-    await ddb.update({
-      TableName: 'poll',
-      Key: {
-        pollId: +pollId
-      },
-      UpdateExpression: `SET ${propertyName} = :enabled`,
-      ExpressionAttributeValues: {
-        ':enabled': enabled
-      },
-      ReturnValues: 'ALL_NEW'
-    }).promise();
+    const propertyName =
+      property === 'anonymousVoting' ? 'anonymityEnabled' : property;
+    await ddb
+      .update({
+        TableName: 'poll',
+        Key: {
+          pollId: +pollId,
+        },
+        UpdateExpression: `SET ${propertyName} = :enabled`,
+        ExpressionAttributeValues: {
+          ':enabled': enabled,
+        },
+        ReturnValues: 'ALL_NEW',
+      })
+      .promise();
   } catch (e) {
-    throw new BallotError({ message: e, id: 'SET_POLL_DDB_PROPERTY', statusCode: 500 });
+    throw new BallotError({
+      message: e,
+      id: 'SET_POLL_DDB_PROPERTY',
+      statusCode: 500,
+    });
   }
 };
 
@@ -384,40 +440,51 @@ export const setProperty = async ({ propertyName, value, pollId }) => {
   try {
     const params = {};
     params[propertyName] = value;
-    await Promise.all([
-      setPollDDBProperty(pollId, propertyName, value),
-      PollSettings.update(params, {
-        where: {
-          pollId
-        }
-      })
-    ]);
+    await PollSettings.update(params, {
+      where: {
+        pollId,
+      },
+    });
   } catch (e) {
-    throw new BallotError({ message: e, id: 'SET_POLL_PROPERTY', statusCode: 500 });
+    throw new BallotError({
+      message: e,
+      id: 'SET_POLL_PROPERTY',
+      statusCode: 500,
+    });
   }
 };
 
-export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions }) => {
+export const updateOptions = async ({
+  questionId,
+  options: dataOptions,
+  deletedOptions,
+}) => {
   const replaceOptions = async (dataOptions) => {
     const options = await PollOption.findAll({
       where: {
-        questionId
-      }
+        questionId,
+      },
     });
 
     const optionsToUpdate = options.map((optionFromDB, key) => {
-      return dataOptions[key] && PollOption.update({
-        optionText: dataOptions[key].text,
-        optionImage: dataOptions[key].optionImage || null,
-        optionImageId: dataOptions[key].optionImageId || null,
-        TWHashtag: dataOptions[key].TWHashtag,
-        nextLink: dataOptions[key].nextLink,
-        nextLinkType: dataOptions[key].nextLinkType,
-      }, {
-        where: {
-          id: optionFromDB.id
-        }
-      });
+      return (
+        dataOptions[key] &&
+        PollOption.update(
+          {
+            optionText: dataOptions[key].text,
+            optionImage: dataOptions[key].optionImage || null,
+            optionImageId: dataOptions[key].optionImageId || null,
+            TWHashtag: dataOptions[key].TWHashtag,
+            nextLink: dataOptions[key].nextLink,
+            nextLinkType: dataOptions[key].nextLinkType,
+          },
+          {
+            where: {
+              id: optionFromDB.id,
+            },
+          }
+        )
+      );
     });
 
     return Promise.all(optionsToUpdate);
@@ -429,7 +496,7 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
     await replaceOptions(optionsToUpdate);
     await create.bulkInsertOptions({
       options: optionsToAdd,
-      questionId
+      questionId,
     });
   };
 
@@ -456,26 +523,31 @@ export const activatePoll = async (user, pollToActivate) => {
 
   const promises = [];
 
-  poll && promises.push(...[
-    updateByKeyValues(poll.id, user.id, ['isActive'], [false]),
-    pollSettingByPollId(poll.id, { scheduled: false }),
-    remove.removePollDDB({
-      pollId: poll.id,
-      isDeletion: false,
-      userId: user.id
-    }),
-    webPollLib.stopPoll(poll.id)
-  ]);
+  poll &&
+    promises.push(
+      ...[
+        updateByKeyValues(poll.id, user.id, ['isActive'], [false]),
+        pollSettingByPollId(poll.id, { scheduled: false }),
+        remove.removePollDDB({
+          pollId: poll.id,
+          isDeletion: false,
+          userId: user.id,
+        }),
+        webPollLib.stopPoll(poll.id),
+      ]
+    );
 
-  promises.push(...[
-    updateByKeyValues(pollToActivate.id, user.id, ['isActive'], [true]),
-    create.insertDataIntoDDB({
-      poll: pollToActivate,
-      userData: user,
-      makePollActive: true,
-      isNew: false
-    })
-  ]);
+  promises.push(
+    ...[
+      updateByKeyValues(pollToActivate.id, user.id, ['isActive'], [true]),
+      create.insertDataIntoDDB({
+        poll: pollToActivate,
+        userData: user,
+        makePollActive: true,
+        isNew: false,
+      }),
+    ]
+  );
 
   await Promise.all(promises);
 
@@ -493,24 +565,27 @@ export const activatePoll = async (user, pollToActivate) => {
 const updateStayTunedTemplatesInRDS = async ({
   ids,
   stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
-  stayTunedBackground = 'none'
+  stayTunedBackground = 'none',
 }) => {
   try {
     if (!ids || !ids.length) return Promise.resolve([]);
 
-    return await PollSettings.update({
-      stayTunedTemplate,
-      stayTunedBackground
-    }, {
-      where: {
-        id: ids
+    return await PollSettings.update(
+      {
+        stayTunedTemplate,
+        stayTunedBackground,
+      },
+      {
+        where: {
+          id: ids,
+        },
       }
-    });
+    );
   } catch (err) {
     throw new BallotError({
       message: err,
       id: 'UPDATE_STAY_TEMPLATES_SQL',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -525,14 +600,22 @@ const updateStayTunedTemplatesInRDS = async ({
 export const updateStayTunedTemplates = ({
   polls,
   stayTunedTemplate = DEFAULT_STAY_TUNED_TEMPLATE_NAME,
-  stayTunedBackground = 'none'
+  stayTunedBackground = 'none',
 }) => {
   const pollIds = polls.map(({ id }) => id);
   const pollSettingIds = polls.map((poll) => poll.poll_setting.id);
 
   return Promise.all([
-    updateStayTunedTemplatesInRDS({ ids: pollSettingIds, stayTunedTemplate, stayTunedBackground }),
-    updatePoll.updateStayTunedTemplatesInDDB({ ids: pollIds, stayTunedTemplate, stayTunedBackground })
+    updateStayTunedTemplatesInRDS({
+      ids: pollSettingIds,
+      stayTunedTemplate,
+      stayTunedBackground,
+    }),
+    updatePoll.updateStayTunedTemplatesInDDB({
+      ids: pollIds,
+      stayTunedTemplate,
+      stayTunedBackground,
+    }),
   ]);
 };
 
@@ -540,15 +623,14 @@ export const incrementRevision = async (pollId) => {
   try {
     return await Poll.increment('revision', {
       where: {
-        id: +pollId
-      }
-    })
+        id: +pollId,
+      },
+    });
   } catch (err) {
     throw new BallotError({
       message: err,
       id: 'INCREMENT_REVISION',
-      statusCode: 500
+      statusCode: 500,
     });
   }
-
 };

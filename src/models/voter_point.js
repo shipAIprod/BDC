@@ -1,6 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import PollVoter from './poll_voter.js';
 
 const VoterPoint = database.define('voter_point', {
   id: {
@@ -15,7 +14,5 @@ const VoterPoint = database.define('voter_point', {
   points: Sequelize.FLOAT,
   pollGroupsPoints: Sequelize.JSON,
 });
-
-VoterPoint.belongsTo(PollVoter, { foreignKey: 'voterId' });
 
 export default VoterPoint;

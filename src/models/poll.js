@@ -1,12 +1,7 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user.js';
-import Whitelist from './whitelist.js';
-import PollGroup from './poll_group.js';
-import PollVoter from './poll_voter.js';
-import Feedback from './feedback.js';
 
-let Poll = database.define('poll', {
+const Poll = database.define('poll', {
   userId: {
     type: Sequelize.INTEGER,
     references: {
@@ -25,18 +20,6 @@ let Poll = database.define('poll', {
   },
   revision: Sequelize.INTEGER,
   label: Sequelize.STRING,
-  anonymityEnabled: Sequelize.BOOLEAN,
-  authenticationMethods: Sequelize.JSON,
-  CMS_ON: Sequelize.BOOLEAN,
-  created: Sequelize.BIGINT,
-  FB_ON: Sequelize.BOOLEAN,
-  generalLimit: Sequelize.INTEGER,
-  generalLimitPeriod: Sequelize.STRING,
-  isOptInEnabled: Sequelize.BOOLEAN,
-  isScheduled: Sequelize.BOOLEAN,
-  lastUpdated: Sequelize.STRING,
-  optInText: Sequelize.STRING,
-  options: Sequelize.JSON,
   pollGroupId: {
     type: Sequelize.STRING,
     references: {
@@ -44,15 +27,6 @@ let Poll = database.define('poll', {
       key: 'id',
     },
   },
-  phoneNumber: Sequelize.BIGINT,
-  profanityFilterEnabled: Sequelize.BOOLEAN,
-  question: Sequelize.STRING,
-  schedule: Sequelize.JSON,
-  SMS_ON: Sequelize.BOOLEAN,
-  textReply: Sequelize.STRING,
-  textReplyEnabled: Sequelize.INTEGER,
-  TW_ON: Sequelize.BOOLEAN,
-  WEB_ON: Sequelize.BOOLEAN,
   whitelistId: {
     type: Sequelize.STRING,
     references: {
@@ -60,6 +34,7 @@ let Poll = database.define('poll', {
       key: 'id',
     },
   },
+  phoneNumber: Sequelize.STRING,
 });
 
 Poll.beforeUpdate((poll, options) => {
@@ -67,12 +42,5 @@ Poll.beforeUpdate((poll, options) => {
     poll.updatedAt = poll._previousDataValues.updatedAt;
   }
 });
-
-User.hasMany(Poll, { foreignKey: 'userId' });
-Poll.belongsTo(User, { foreignKey: 'userId' });
-Poll.belongsTo(Whitelist, { foreignKey: 'whitelistId' });
-Poll.belongsTo(PollGroup, { foreignKey: 'pollGroupId' });
-Poll.hasMany(PollVoter, { foreignKey: 'pollId' });
-Poll.hasMany(Feedback, { foreignKey: 'pollId' });
 
 export default Poll;

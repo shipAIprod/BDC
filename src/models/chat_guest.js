@@ -1,11 +1,19 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import ChatSetting from './chat_setting.js';
 
 const ChatGuest = database.define('chat_guest', {
-  userId: Sequelize.STRING,
+  id: {
+    type: Sequelize.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
+  },
+  userId: {
+    type: Sequelize.STRING,
+    allowNull: false,
+  },
   chatId: {
     type: Sequelize.STRING,
+    allowNull: false,
     references: {
       model: 'chat_setting',
       key: 'chatId',
@@ -20,8 +28,7 @@ const ChatGuest = database.define('chat_guest', {
   phone: Sequelize.STRING,
   sponsor: Sequelize.BOOLEAN,
   title: Sequelize.STRING,
+  codeHash: Sequelize.STRING,
 });
-
-ChatGuest.belongsTo(ChatSetting, { foreignKey: 'chatId' });
 
 export default ChatGuest;

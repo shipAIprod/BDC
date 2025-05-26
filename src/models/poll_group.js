@@ -1,8 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user.js';
-import Whitelist from './whitelist.js';
-import Poll from './poll.js';
 
 const PollGroup = database.define('poll_group', {
   id: {
@@ -46,9 +43,5 @@ const PollGroup = database.define('poll_group', {
     },
   },
 });
-
-PollGroup.belongsTo(User, { foreignKey: 'userId' });
-PollGroup.belongsTo(Whitelist, { foreignKey: 'whitelistId' });
-PollGroup.hasMany(Poll, { foreignKey: 'pollGroupId' });
 
 export default PollGroup;

@@ -9,35 +9,38 @@ export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
 
 export const poll = async (userId, data) => {
   try {
-    const pollData = await Poll
-      .build({
-        userId,
-        isActive: data.isActive,
-        isDeleted: false,
-        type: data.type,
-        position: data.product === 'PollGroup' ? null : 0,
-        label: data.label
-      })
-      .save();
+    const pollData = await Poll.build({
+      userId,
+      isActive: data.isActive,
+      isDeleted: false,
+      type: data.type,
+      position: data.product === 'PollGroup' ? null : 0,
+      label: data.label,
+    }).save();
 
-    await Poll.update({
-      position: sequelize.literal('position + 1')
-    }, {
-      where: {
-        userId,
-        position: {
-          [Op.ne]: null
-        }
+    await Poll.update(
+      {
+        position: sequelize.literal('position + 1'),
       },
-      include: [{
-        model: PollSetting,
+      {
         where: {
-          product: 'engage'
-        }
-      }],
-      fields: ['position'],
-      silent: true
-    });
+          userId,
+          position: {
+            [Op.ne]: null,
+          },
+        },
+        include: [
+          {
+            model: PollSetting,
+            where: {
+              product: 'engage',
+            },
+          },
+        ],
+        fields: ['position'],
+        silent: true,
+      }
+    );
 
     return pollData.dataValues.id;
   } catch (err) {
@@ -47,15 +50,13 @@ export const poll = async (userId, data) => {
 
 export const pollQuestion = async ({ pollId, question, description }) => {
   try {
-    const data = await PollQuestion
-      .build({
-        pollId,
-        question,
-        description,
-        order: 2,
-        isDeleted: false,
-      })
-      .save();
+    const data = await PollQuestion.build({
+      pollId,
+      question,
+      description,
+      order: 2,
+      isDeleted: false,
+    }).save();
     return data.dataValues.id;
   } catch (err) {
     throw new BallotError({ id: 'INSERT_POLL_QUESTION', message: err });
@@ -66,32 +67,32 @@ const getOptionsByQuestionId = async (questionId) => {
   try {
     return await PollOption.findAll({
       where: {
-        questionId
+        questionId,
       },
     });
   } catch (err) {
     throw new BallotError({
       message: err,
       id: 'POLL_OPTIONS_BY_QUESTION_ID',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 export const pollSettings = async (data, userId) => {
   try {
-    const { pollId, type, questionId, sources, textReply, WEB = {}} = data;
+    const { pollId, type, questionId, sources, textReply, WEB = {} } = data;
 
     if (type === 'poll' && WEB.correctAnswerText) {
-      const correctOption = (await getOptionsByQuestionId(questionId))
-        .find(({ optionText }) =>
+      const correctOption = (await getOptionsByQuestionId(questionId)).find(
+        ({ optionText }) =>
           optionText.toLowerCase().includes(WEB.correctAnswerText.toLowerCase())
-        );
+      );
       if (correctOption) {
         WEB.correctOptionId = correctOption.id;
       }
     }
-    const pollSettings =  await PollSetting.build({
+    const pollSettings = await PollSetting.build({
       pollId,
       cmsEnabled: !!sources.CMS,
       scheduled: data.scheduled,
@@ -150,13 +151,13 @@ export const pollSettings = async (data, userId) => {
       optInText: data.optInText,
       isOptInEnabled: data.isOptInEnabled,
       authenticationEmail: (data.authenticationMethods || {}).email,
-      authenticationPasswordFree: (data.authenticationMethods || {}).passwordFree,
+      authenticationPasswordFree: (data.authenticationMethods || {})
+        .passwordFree,
       authenticationFacebook: (data.authenticationMethods || {}).facebook,
       authenticationGoogle: (data.authenticationMethods || {}).google,
       authenticationMicrosoft: (data.authenticationMethods || {}).microsoft,
-      badgeImage: data.badgeImage
-    })
-    .save();
+      badgeImage: data.badgeImage,
+    }).save();
     return pollSettings;
   } catch (err) {
     throw new BallotError({ id: 'INSERT_POLL_SETTINGS', message: err });

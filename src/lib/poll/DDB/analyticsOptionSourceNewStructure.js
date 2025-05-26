@@ -16,12 +16,12 @@ export default (req, res) => {
 
 function scanForPolls(ExclusiveStartKey) {
   let params = {
-    TableName: tableName
+    TableName: tableName,
   };
   if (ExclusiveStartKey) {
     params.ExclusiveStartKey = ExclusiveStartKey;
   }
-  connection.scan(params, function(err, data) {
+  connection.scan(params, function (err, data) {
     if (err) {
       console.log('err', err);
       return;
@@ -38,7 +38,7 @@ function injest(items) {
   var newItem;
   for (let i = 0; i < items.length; ++i) {
     newItem = modifyItemStructure(items[i]);
-    if(!newItem) continue;
+    if (!newItem) continue;
     analytics.push(newItem);
   }
 }
@@ -53,9 +53,9 @@ function modifyItemStructure(item) {
         TW: {},
         SMS: {},
         CMS: {},
-        WEB: {}
-      }
-    }
+        WEB: {},
+      },
+    },
   };
   for (let id in item) {
     if (!item.hasOwnProperty(id)) continue;
@@ -77,18 +77,20 @@ function modifyItemStructure(item) {
 function executePut(batches, table) {
   let executions = [];
   const params = {
-    RequestItems: {}
+    RequestItems: {},
   };
 
   for (let i = 0; i < batches.length; i++) {
     executions.push((cb) => {
       params.RequestItems[table] = batches.pop();
-      connection.batchWrite(params, (err, data) => {
-        if (err) {
-          return cb(err);
-        }
-        cb(false);
-      }).promise();
+      connection
+        .batchWrite(params, (err, data) => {
+          if (err) {
+            return cb(err);
+          }
+          cb(false);
+        })
+        .promise();
     });
   }
 }

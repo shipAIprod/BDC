@@ -1,8 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Poll from './poll.js';
-import PollOption from './poll_option.js';
-import User from './user.js';
 
 const Keywords = database.define(
   'keywords',
@@ -40,9 +37,5 @@ const Keywords = database.define(
     freezeTableName: true,
   }
 );
-
-Keywords.belongsTo(Poll, { foreignKey: 'pollId' });
-Keywords.belongsTo(PollOption, { foreignKey: 'optionId' });
-Keywords.belongsTo(User, { foreignKey: 'userId' });
 
 export default Keywords;

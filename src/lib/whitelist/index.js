@@ -1,24 +1,19 @@
-import ddb from '../../modules/DDBConnection';
+import Whitelist from '../../models/whitelist';
 import BallotError from '../errors/BallotError';
 import { sendEmail } from '../../api/email/email.controller';
 import * as pollGroupLib from '../pollGroup';
 import * as pollLib from '../poll';
 import { v4 as uuidv4 } from 'uuid';
-const jwt = require("jsonwebtoken");
-
-const TableName = 'whitelist';
+const jwt = require('jsonwebtoken');
 
 export const getAll = async ({ userId }) => {
   try {
-    const { Items:  whitelistItems  }  = await ddb.query({
-      TableName,
-      KeyConditionExpression: 'userId = :userId',
-      IndexName: 'whitelist-userId-index',
-      ExpressionAttributeValues: {
-        ':userId': userId
-      }
-    }).promise();
-    return whitelistItems;
+    const whitelistItems = await Whitelist.findAll({
+      where: {
+        userId: userId.toString(),
+      },
+    });
+    return whitelistItems.map((item) => item.get({ plain: true }));
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_WHITELIST' });
   }
@@ -26,15 +21,8 @@ export const getAll = async ({ userId }) => {
 
 export const getById = async ({ id }) => {
   try {
-    const { Items:  [ whitelistItem ] }  = await ddb.query({
-      TableName,
-      KeyConditionExpression: 'id = :id',
-      IndexName: 'whitelist-id-index',
-      ExpressionAttributeValues: {
-        ':id': id
-      }
-    }).promise();
-    return whitelistItem;
+    const whitelistItem = await Whitelist.findByPk(id);
+    return whitelistItem ? whitelistItem.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_WHITELIST' });
   }
@@ -43,23 +31,20 @@ export const getById = async ({ id }) => {
 export const create = async ({ whitelist }) => {
   try {
     const id = uuidv4();
-    await ddb.put({
-      TableName,
-      Item: {
-        id,
-        userId: whitelist.userId.toString(),
-        dateCreated: new Date().toUTCString(),
-        dateModified: new Date().toUTCString(),
-        name: whitelist.name,
-        participants: JSON.stringify(whitelist.participants)
-      }
-    }).promise();
+    await Whitelist.create({
+      id,
+      userId: whitelist.userId.toString(),
+      dateCreated: new Date(),
+      dateModified: new Date(),
+      name: whitelist.name,
+      participants: whitelist.participants,
+    });
     return id;
   } catch (err) {
     throw new BallotError({
       id: 'CREATE_WHITELIST',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -67,47 +52,42 @@ export const create = async ({ whitelist }) => {
 export const update = async ({ whitelist }) => {
   try {
     const id = whitelist.id;
-    await ddb.update({
-      Key: {
-        id: id.toString(),
-        userId: whitelist.userId.toString()
+    await Whitelist.update(
+      {
+        dateModified: new Date(),
+        name: whitelist.name,
+        participants: whitelist.participants,
       },
-      TableName,
-      UpdateExpression: 'set dateModified = :newDate, #name = :whitelistName, participants = :participants',
-      ExpressionAttributeValues: {
-        ':newDate': new Date().toUTCString(),
-        ':whitelistName': whitelist.name,
-        ':participants': JSON.stringify(whitelist.participants)
-      },
-      ExpressionAttributeNames: {
-        "#name": "name"
-      },
-      ReturnValues: 'ALL_NEW',
-    }).promise();
+      {
+        where: {
+          id: id.toString(),
+          userId: whitelist.userId.toString(),
+        },
+      }
+    );
     return id;
   } catch (err) {
     throw new BallotError({
       id: 'UPDATE_WHITELIST',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-export const remove = async ({ id , userId }) => {
+export const remove = async ({ id, userId }) => {
   try {
-    await ddb.delete({
-      TableName,
-      Key: {
+    await Whitelist.destroy({
+      where: {
         id: id.toString(),
-        userId: userId.toString()
-      }
-    }).promise();
+        userId: userId.toString(),
+      },
+    });
   } catch (err) {
     throw new BallotError({
       id: 'REMOVE_WHITELIST',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -119,30 +99,36 @@ export const sendLink = async ({ type, id, whitelistId }) => {
     const label = await getPollLabel(type, id);
     const whitelist = await getById({ id: whitelistId });
     const participants = JSON.parse(whitelist.participants);
-    participants.forEach(p => {
+    participants.forEach((p) => {
       const email = p.email;
-      const token = GenerateToken(email, whitelistId, whitelist.userId, type, pollId);
+      const token = GenerateToken(
+        email,
+        whitelistId,
+        whitelist.userId,
+        type,
+        pollId
+      );
       const view = isPollgroup ? 'pollGroups' : 'poll';
-      const link = `${process.env.NEXTGEN_CDN_ORIGIN}/${view}/${whitelist.userId}${isPollgroup ? `/pollgroup/${id}` : ''}?extToken=${token}`;
-      const body = `Hello ${p.name},<br/>You have been invited to take part in the ${label}.<br/>Please click <a href="${link}">here</a> to participate. <br/><br/>Thank you, <br/>Digital Joy Team`; 
+      const link = `${process.env.NEXTGEN_CDN_ORIGIN}/${view}/${
+        whitelist.userId
+      }${isPollgroup ? `/pollgroup/${id}` : ''}?extToken=${token}`;
+      const body = `Hello ${p.name},<br/>You have been invited to take part in the ${label}.<br/>Please click <a href="${link}">here</a> to participate. <br/><br/>Thank you, <br/>Digital Joy Team`;
       sendEmail({
         subject: `Invitation to participate in the ${label}`,
         body,
-        email
+        email,
       });
     });
-    
-      
   } catch (err) {
     throw new BallotError({
       id: 'SEND_LINKWHITELIST',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-const GenerateToken = (email, whitelistId , accountName, pollType, pollId ) => {
+const GenerateToken = (email, whitelistId, accountName, pollType, pollId) => {
   try {
     const token = jwt.sign(
       {
@@ -150,9 +136,9 @@ const GenerateToken = (email, whitelistId , accountName, pollType, pollId ) => {
         userEmail: email,
         accountName,
         pollType,
-        pollId
+        pollId,
       },
-      'secret',
+      'secret'
     );
     return token;
   } catch (e) {
@@ -165,15 +151,10 @@ const GenerateToken = (email, whitelistId , accountName, pollType, pollId ) => {
 const getPollLabel = async (type, id) => {
   try {
     if (type === 'pollgroup') {
-      const {
-        label
-      } = await pollGroupLib.getOne(id);
+      const { label } = await pollGroupLib.getOne(id);
       return label;
-    }
-    else {
-      const {
-        poll_questions
-      } = await pollLib.get.byId(id);
+    } else {
+      const { poll_questions } = await pollLib.get.byId(id);
       return poll_questions[0].question;
     }
     return '';
@@ -183,4 +164,3 @@ const getPollLabel = async (type, id) => {
     return null;
   }
 };
-

@@ -18,6 +18,7 @@ const AuthenticationUser = database.define(
     },
     loginWithoutPass: Sequelize.BOOLEAN,
     name: Sequelize.STRING,
+    picture: Sequelize.STRING,
     password: Sequelize.STRING,
     provider: Sequelize.STRING,
     tokenExpireDate: {

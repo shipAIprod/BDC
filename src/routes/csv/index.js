@@ -5,11 +5,12 @@ import * as csvApi from '../../api/csv';
 
 const router = Router();
 
-router.post('/request',
+router.post(
+  '/request',
   bodyValidator('email').isEmail(),
   bodyValidator('type').isIn(['POLL', 'AUDIENCE_QA', 'LEADERBOARD']),
   bodyValidator('payload').exists(),
-  csvApi.requestCSV
+  csvApi.requestCSV,
 );
 
-module.exports = router;
+export default router;

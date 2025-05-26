@@ -2,67 +2,61 @@ import Sequelize from 'sequelize';
 import { getCountryCallingCode } from 'libphonenumber-js';
 import { Op } from 'sequelize';
 
-import connection from '../../modules/DDBConnection';
 import database from '../database';
 import BallotError from '../errors/BallotError';
+import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
+import WebPoll from '../../models/web_poll';
+import PollVoter from '../../models/poll_voter';
 
 export const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
-    const params = {
-      TableName: 'user-info',
-      Key: {
-        userId
-      },
-      UpdateExpression: `set notification = :notificationObj, planLimit = ${
-        !replace ? 'planLimit + ' : ''
-      }:pL`,
-      ExpressionAttributeValues: {
-        ':pL': plan.responses,
-        ':notificationObj': {}
-      },
-      ReturnValues: 'ALL_NEW'
+    const updateData = {
+      planLimit: replace
+        ? plan.responses
+        : Sequelize.literal(`planLimit + ${plan.responses}`),
+      notification: {},
     };
 
     if (plan.clearUsedResponses) {
-      params.UpdateExpression += ', responseCount = :rC';
-      params.ExpressionAttributeValues[':rC'] = 0;
+      updateData.responseCount = 0;
     }
 
-    return await connection.update(params).promise();
+    await User.update(updateData, {
+      where: { id: userId },
+    });
+
+    const updatedUser = await User.findByPk(userId);
+    return updatedUser.get({ plain: true });
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'UPDATE_LIMIT',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 export const getPlanInfo = async (userId) => {
   try {
-    const {
-      Item: {
-        responseCount,
-        planLimit
-      }
-    } = await connection
-      .get({
-        TableName: 'user-info',
-        Key: {
-          userId: +userId
-        }
-      })
-      .promise();
+    const user = await User.findByPk(userId);
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'GET_PLAN_INFO',
+        statusCode: 404,
+      });
+    }
+
     return {
-      responseCount,
-      planLimit
+      responseCount: user.responseCount,
+      planLimit: user.planLimit,
     };
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_PLAN_INFO',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -71,33 +65,22 @@ export const updatePhoneNumber = async (userId, phoneNumber, countryCode) => {
   try {
     countryCode = !countryCode ? '1' : getCountryCallingCode(countryCode);
     phoneNumber = !phoneNumber ? 0 : +`${countryCode}${phoneNumber}`;
-    const params = {
-      TableName: 'user-info',
-      Key: {
-        userId
-      },
-      UpdateExpression: 'set phoneNumber = :phone',
-      ExpressionAttributeValues: {
-        ':phone': phoneNumber
-      },
-      ReturnValues: 'ALL_NEW'
-    };
 
-    const data = await connection.update(params).promise();
-    console.log('UpdateItem succeeded:', JSON.stringify(data, null, 2));
+    await User.update({ phoneNumber }, { where: { id: userId } });
+
+    const updatedUser = await User.findByPk(userId);
+    return updatedUser.get({ plain: true });
   } catch (err) {
-    console.error(
-      'Unable to updatePhoneNumber. Error JSON:',
-      JSON.stringify(err, null, 2)
-    );
+    console.error('Unable to updatePhoneNumber:', err);
+    throw err;
   }
 };
 
 export const insertResponseLimitsForExistingUsers = async () => {
   try {
-    const { Count } = await connection.scan({ TableName: 'user-info' }).promise();
+    const userCount = await User.count();
 
-    if (!Count) {
+    if (!userCount) {
       const users = await database.query(
         `SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
           INNER JOIN plan_limits as pl ON u.planId=pl.id`,
@@ -105,69 +88,59 @@ export const insertResponseLimitsForExistingUsers = async () => {
       );
 
       for (const user of users) {
-        const countryCode = !user.countryCode ? '1' : getCountryCallingCode(user.countryCode);
-        const phoneNumber = !user.phoneNumber ? 0 : +`${countryCode}${user.phoneNumber}`;
+        const countryCode = !user.countryCode
+          ? '1'
+          : getCountryCallingCode(user.countryCode);
+        const phoneNumber = !user.phoneNumber
+          ? 0
+          : +`${countryCode}${user.phoneNumber}`;
 
-        const params = {
-          TableName: 'user-info',
-          Item: {
-            userId: user.userId,
+        await User.update(
+          {
             responseCount: 0,
             planLimit: user.value,
             phoneNumber: phoneNumber,
             email: user.email,
-            notification: {}
-          }
-        };
-
-        await connection.put(params).promise();
+            notification: {},
+          },
+          { where: { id: user.userId } }
+        );
       }
     }
   } catch (err) {
     throw new BallotError({
       message: err,
-      id: 'INSERT_RESPONSE_LIMITS_FOR_EXISTING_USERS'
+      id: 'INSERT_RESPONSE_LIMITS_FOR_EXISTING_USERS',
     });
   }
 };
 
 export const migrateUserPlanData = async (startKey = null) => {
   try {
-    // Scan parameters with batch size limit
-    const params = {
-      TableName: 'user-info',
-      Limit: 5000
-    };
+    const limit = 5000;
+    const offset = startKey ? parseInt(startKey) : 0;
 
-    // Add start key if provided
-    if (startKey) {
-      try {
-        params.ExclusiveStartKey = typeof startKey === 'string' ?
-          JSON.parse(startKey) : startKey;
-      } catch (e) {
-        console.error('Error parsing startKey:', e);
-        throw new BallotError({
-          message: 'Invalid lastKey format',
-          id: 'INVALID_LAST_KEY',
-          statusCode: 400
-        });
-      }
-    }
+    const users = await User.findAll({
+      limit,
+      offset,
+      include: [
+        {
+          model: UserSettings,
+          required: false,
+        },
+      ],
+    });
 
-    // Get batch of users
-    const result = await connection.scan(params).promise();
-    const dynamoUsers = result.Items || [];
-
-    if (!dynamoUsers.length) {
+    if (!users.length) {
       return {
         message: 'No more users to process',
         lastEvaluatedKey: null,
-        done: true
+        done: true,
       };
     }
 
-    console.log(`Processing batch of ${dynamoUsers.length} users`);
-    const userIds = dynamoUsers.map((u) => u.userId);
+    console.log(`Processing batch of ${users.length} users`);
+    const userIds = users.map((u) => u.id);
 
     // Get MySQL data for current batch
     const mysqlData = await database.query(
@@ -179,63 +152,60 @@ export const migrateUserPlanData = async (startKey = null) => {
        WHERE u.userId IN (:userIds)`,
       {
         replacements: { userIds },
-        type: Sequelize.QueryTypes.SELECT
+        type: Sequelize.QueryTypes.SELECT,
       }
     );
 
     // Process current batch
     const batchSize = 25;
-    for (let i = 0; i < dynamoUsers.length; i += batchSize) {
-      const batch = dynamoUsers.slice(i, i + batchSize);
-      const updates = batch.map((user) => {
-        const mysqlUser = mysqlData.find((m) => m.userId === user.userId);
-        if (!mysqlUser) {
-          console.log('No MySQL user found for user:', user.userId);
-          return null;
-        }
+    for (let i = 0; i < users.length; i += batchSize) {
+      const batch = users.slice(i, i + batchSize);
+      const updates = batch
+        .map((user) => {
+          const mysqlUser = mysqlData.find((m) => m.userId === user.id);
+          if (!mysqlUser) {
+            console.log('No MySQL user found for user:', user.id);
+            return null;
+          }
 
-        // Format the date or use current date as fallback
-        const activatingDate = mysqlUser.activating_date
-          ? new Date(mysqlUser.activating_date).toISOString()
-          : new Date().toISOString();
+          // Format the date or use current date as fallback
+          const activatingDate = mysqlUser.activating_date
+            ? new Date(mysqlUser.activating_date).toISOString()
+            : new Date().toISOString();
 
-        console.log('Updating user:', {
-          userId: user.userId,
-          planLengthName: mysqlUser.plan_length_name,
-          activatingDate,
-          rawActivatingDate: mysqlUser.activating_date
-        });
+          console.log('Updating user:', {
+            userId: user.id,
+            planLengthName: mysqlUser.plan_length_name,
+            activatingDate,
+            rawActivatingDate: mysqlUser.activating_date,
+          });
 
-        const params = {
-          TableName: 'user-info',
-          Key: { userId: user.userId },
-          UpdateExpression: 'set planLengthName = :pln, planActivatingDate = :ad',
-          ExpressionAttributeValues: {
-            ':pln': mysqlUser.plan_length_name || 'monthly',
-            ':ad': activatingDate
-          },
-          ReturnValues: 'NONE'
-        };
-
-        return connection.update(params).promise();
-      }).filter(Boolean);
+          return User.update(
+            {
+              planLengthName: mysqlUser.plan_length_name || 'monthly',
+              planActivatingDate: activatingDate,
+            },
+            { where: { id: user.id } }
+          );
+        })
+        .filter(Boolean);
 
       await Promise.all(updates);
-      console.log(`Processed sub-batch ${Math.floor(i/batchSize) + 1}`);
+      console.log(`Processed sub-batch ${Math.floor(i / batchSize) + 1}`);
     }
 
+    const nextOffset = offset + users.length;
     return {
       message: 'Batch processed successfully',
-      lastEvaluatedKey: result.LastEvaluatedKey || null,
-      done: !result.LastEvaluatedKey
+      lastEvaluatedKey: nextOffset.toString(),
+      done: users.length < limit,
     };
-
   } catch (err) {
     console.error('Migration batch failed:', err);
     throw new BallotError({
       message: err,
       id: 'MIGRATE_USER_PLAN_DATA',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -243,30 +213,54 @@ export const migrateUserPlanData = async (startKey = null) => {
 const getBillingPeriod = (activatingDate) => {
   const planStartDate = new Date(activatingDate);
   const today = new Date();
-  const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
-    + (today.getMonth() - planStartDate.getMonth());
+  const monthsDiff =
+    (today.getFullYear() - planStartDate.getFullYear()) * 12 +
+    (today.getMonth() - planStartDate.getMonth());
 
-  const currentPeriodStart = new Date(Date.UTC(
-    planStartDate.getUTCFullYear(),
-    planStartDate.getUTCMonth() + monthsDiff,
-    planStartDate.getUTCDate(),
-    0, 0, 0, 0
-  ));
+  const currentPeriodStart = new Date(
+    Date.UTC(
+      planStartDate.getUTCFullYear(),
+      planStartDate.getUTCMonth() + monthsDiff,
+      planStartDate.getUTCDate(),
+      0,
+      0,
+      0,
+      0
+    )
+  );
 
   if (today.getUTCDate() < planStartDate.getUTCDate()) {
     currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
   }
 
-  const currentPeriodEnd = new Date(Date.UTC(
-    currentPeriodStart.getUTCFullYear(),
-    currentPeriodStart.getUTCMonth() + 1,
-    currentPeriodStart.getUTCDate(),
-    23, 59, 59, 999
-  ));
+  const currentPeriodEnd = new Date(
+    Date.UTC(
+      currentPeriodStart.getUTCFullYear(),
+      currentPeriodStart.getUTCMonth() + 1,
+      currentPeriodStart.getUTCDate(),
+      23,
+      59,
+      59,
+      999
+    )
+  );
 
   // Format month prefix for filtering
   const formatMonthPrefix = (date) => {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return `${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
   };
 
@@ -287,15 +281,9 @@ const getBillingPeriod = (activatingDate) => {
  */
 export const getMonthlyResponseCount = async (userId) => {
   try {
-    // 1. Get user polls
-    const { Items: userPolls } = await connection.query({
-      TableName: 'web-poll',
-      IndexName: 'userId-stopTimeStamp-index',
-      KeyConditionExpression: 'userId = :userId',
-      ExpressionAttributeValues: {
-        ':userId': +userId
-      }
-    }).promise();
+    const userPolls = await WebPoll.findAll({
+      where: { userId: +userId },
+    });
 
     if (!userPolls || userPolls.length === 0) {
       console.log('No polls found for user');
@@ -308,44 +296,20 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    // Calculate billing period
-    const [startMonthYear, endMonthYear, currentPeriodStart, currentPeriodEnd] = getBillingPeriod(userSettings.activatingDate);
+    const [startMonthYear, endMonthYear, currentPeriodStart, currentPeriodEnd] =
+      getBillingPeriod(userSettings.activatingDate);
 
-    // Process polls in batches
-    const batchSize = 25;
-    let totalCount = 0;
-
-    for (let i = 0; i < userPolls.length; i += batchSize) {
-      const batchPolls = userPolls.slice(i, i + batchSize);
-      const batchPromises = batchPolls.map((poll) => {
-        return connection.query({
-          TableName: 'poll-voters',
-          IndexName: 'pollId-index',
-          KeyConditionExpression: 'pollId = :pollId',
-          FilterExpression: 'contains(#dt, :startMonthYear) OR contains(#dt, :endMonthYear)',
-          ExpressionAttributeNames: {
-            '#dt': 'dateTime'
-          },
-          ExpressionAttributeValues: {
-            ':pollId': poll.pollId,
-            ':startMonthYear': startMonthYear,
-            ':endMonthYear': endMonthYear
-          }
-        }).promise()
-        .then((result) => {
-          // Filter results in memory for exact date range
-          const filteredItems = result.Items ? result.Items.filter((item) => {
-            const voteDate = new Date(item.dateTime);
-            return voteDate >= currentPeriodStart && voteDate <= currentPeriodEnd;
-          }) : [];
-
-          return filteredItems.length;
-        });
-      });
-
-      const batchCounts = await Promise.all(batchPromises);
-      totalCount += batchCounts.reduce((sum, count) => sum + count, 0);
-    }
+    const pollIds = userPolls.map((poll) => poll.id);
+    const totalCount = await PollVoter.count({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+        dateTime: {
+          [Op.between]: [currentPeriodStart, currentPeriodEnd],
+        },
+      },
+    });
 
     return totalCount;
   } catch (e) {

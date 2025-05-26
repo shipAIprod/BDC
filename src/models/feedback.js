@@ -1,7 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import User from './user.js';
-import Poll from './poll.js';
 
 const Feedback = database.define(
   'feedback',
@@ -15,8 +13,16 @@ const Feedback = database.define(
     author: Sequelize.STRING,
     authorEmail: Sequelize.STRING,
     authorName: Sequelize.STRING,
+    hasReply: Sequelize.INTEGER,
     isAnonymous: Sequelize.INTEGER,
-    message: Sequelize.STRING,
+    message: Sequelize.STRING(1000),
+    parentFeedbackId: {
+      type: Sequelize.STRING,
+      references: {
+        model: 'feedback',
+        key: 'feedbackId',
+      },
+    },
     pollId: {
       type: Sequelize.INTEGER,
       references: {
@@ -43,6 +49,4 @@ const Feedback = database.define(
   }
 );
 
-Feedback.belongsTo(User, { foreignKey: 'userId' });
-Feedback.belongsTo(Poll, { foreignKey: 'pollId' });
 export default Feedback;

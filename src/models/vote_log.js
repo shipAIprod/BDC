@@ -1,8 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import PollVoter from './poll_voter.js';
-import Poll from './poll.js';
-import PollOption from './poll_option.js';
 
 const VoteLog = database.define('vote_log', {
   id: {
@@ -34,9 +31,5 @@ const VoteLog = database.define('vote_log', {
   startTimeStamp: Sequelize.DATE,
   weight: Sequelize.INTEGER,
 });
-
-VoteLog.belongsTo(PollVoter, { foreignKey: 'voterId' });
-VoteLog.belongsTo(Poll, { foreignKey: 'pollId' });
-VoteLog.belongsTo(PollOption, { foreignKey: 'optionId' });
 
 export default VoteLog;

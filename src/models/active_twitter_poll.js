@@ -1,7 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Poll from './poll.js';
-import PollOption from './poll_option.js';
 
 const ActiveTwitterPoll = database.define('active_twitter_poll', {
   id: {
@@ -25,8 +23,5 @@ const ActiveTwitterPoll = database.define('active_twitter_poll', {
   },
   hashtag: Sequelize.STRING,
 });
-
-ActiveTwitterPoll.belongsTo(Poll, { foreignKey: 'pollId' });
-ActiveTwitterPoll.belongsTo(PollOption, { foreignKey: 'optionId' });
 
 export default ActiveTwitterPoll;

@@ -19,4 +19,4 @@ router.get('/list', api.getAll);
 
 // router.delete('/:id', api.remove);
 
-module.exports = router;
+export default router;

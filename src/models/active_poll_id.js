@@ -1,30 +1,34 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Poll from './poll.js';
-import User from './user.js';
 
-const ActivePollId = database.define('active_poll_id', {
-  pollId: {
-    type: Sequelize.INTEGER,
-    references: {
-      model: 'poll',
-      key: 'id',
+const ActivePollId = database.define(
+  'active_poll_id',
+  {
+    pollId: {
+      type: Sequelize.INTEGER,
+      primaryKey: true,
+      references: {
+        model: 'poll',
+        key: 'id',
+      },
     },
-  },
-  FB: Sequelize.BOOLEAN,
-  SMS: Sequelize.BOOLEAN,
-  TW: Sequelize.BOOLEAN,
-  userId: {
-    type: Sequelize.INTEGER,
-    references: {
-      model: 'auth_user',
-      key: 'userId',
+    userId: {
+      type: Sequelize.INTEGER,
+      primaryKey: true,
+      references: {
+        model: 'auth_user',
+        key: 'userId',
+      },
     },
+    FB: Sequelize.BOOLEAN,
+    SMS: Sequelize.BOOLEAN,
+    TW: Sequelize.BOOLEAN,
+    WEB: Sequelize.BOOLEAN,
   },
-  WEB: Sequelize.BOOLEAN,
-});
-
-ActivePollId.belongsTo(Poll, { foreignKey: 'pollId' });
-ActivePollId.belongsTo(User, { foreignKey: 'userId' });
+  {
+    tableName: 'active_poll_ids',
+    freezeTableName: true,
+  }
+);
 
 export default ActivePollId;

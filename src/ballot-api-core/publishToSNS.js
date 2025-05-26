@@ -1,0 +1,282 @@
+import aws from 'aws-sdk';
+import User from '../models/user.js';
+import WebPoll from '../models/web_poll.js';
+import PollVoter from '../models/poll_voter.js';
+import { Op } from 'sequelize';
+
+const sns = new aws.SNS();
+
+let lambdaCallback;
+let numPublishes;
+
+function publishToSNS(data, poll, cb) {
+  console.log('init SNS push ', data, poll);
+  if (!data.type) {
+    return cb(null);
+  }
+  lambdaCallback = cb;
+  numPublishes = data.type.length;
+
+  console.log('publishToSNS', 1);
+  data.type.forEach(function (responseType) {
+    let message = JSON.parse(JSON.stringify(data));
+    message.type = responseType;
+    console.log('publishToSNS', 1);
+    if (poll) {
+      message.pollInfo = poll;
+    }
+    if (['Vote', 'Feedback'].indexOf(responseType) === -1) {
+      return pushToSNS(message, responseType);
+    }
+    console.log('publishToSNS', 3);
+    getUserInfo(message, function (userInfo) {
+      console.log('getUserInfo response', userInfo);
+      if (!userInfo) return cb(null);
+      message.userInfo = userInfo;
+      console.log('message.userInfo', message.userInfo);
+      message.userId = message.userInfo.userId;
+      message.planActivatingDate = message.userInfo.planActivatingDate;
+      message.planLengthName = message.userInfo.planLengthName;
+
+      checkResponseCount(message, (err) => {
+        console.log('checkResponseCount', err);
+        if (err) {
+          return cb({
+            message: 'Response Limit reached. Not publishing to SNS',
+            type: 'responseLimit',
+          });
+        }
+        pushToSNS(message, responseType);
+      });
+    });
+  });
+}
+
+function pushToSNS(message, responseType) {
+  console.log('pushToSNS', message);
+
+  sns.publish(
+    {
+      Message: JSON.stringify(message),
+      TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${responseType}`,
+    },
+    (error, data) => {
+      if (error) {
+        console.error(error);
+        return lambdaCallback({
+          message: 'Failed to publish @ publishToSNS',
+        });
+      }
+      console.log('SNS push sent', message);
+      donePublishing();
+    },
+  );
+}
+
+function donePublishing() {
+  if (--numPublishes === 0) {
+    lambdaCallback(null);
+  }
+}
+
+const getMonthlyLimit = (planLimit) => {
+  // Check if this plan includes the bonus by checking remainder
+  const freeTrialResponses = 150;
+  const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;
+  if (!hasBonus) {
+    // No bonus - just divide by 12
+    return Math.ceil(planLimit / 12);
+  }
+
+  // Has bonus - subtract bonus, divide by 12, add bonus back
+  const baseYearlyResponses = planLimit - freeTrialResponses;
+  return Math.ceil(baseYearlyResponses / 12) + freeTrialResponses;
+};
+
+/**
+ * Gets the number of responses received in the current billing period.
+ * If plan started on Jan 10th:
+ * - On March 5th: counts Feb 10th to March 10th
+ * - On March 15th: counts March 10th to April 10th
+ *
+ * @param {number} userId - The ID of the poll creator
+ * @returns {Promise<number>} The number of responses in current period
+ */
+const getMonthlyResponseCount = async (userId, planActivatingDate) => {
+  try {
+    // Get all polls created by this user
+    const userPolls = await WebPoll.findAll({
+      where: {
+        userId: +userId,
+      },
+    });
+
+    if (!userPolls || userPolls.length === 0) {
+      console.log('No polls found for user');
+      return 0;
+    }
+
+    console.log('planActivatingDate:', planActivatingDate);
+
+    // Calculate current billing period
+    const planStartDate = new Date(planActivatingDate);
+    const today = new Date();
+
+    // Calculate how many months have passed since plan start
+    const monthsDiff =
+      (today.getFullYear() - planStartDate.getFullYear()) * 12 +
+      (today.getMonth() - planStartDate.getMonth());
+
+    // Set period dates using UTC to match database timestamps
+    const currentPeriodStart = new Date(
+      Date.UTC(
+        planStartDate.getUTCFullYear(),
+        planStartDate.getUTCMonth() + monthsDiff,
+        planStartDate.getUTCDate(),
+        0,
+        0,
+        0,
+        0,
+      ),
+    );
+
+    // If we haven't reached the start day this month, use previous period
+    if (today.getUTCDate() < planStartDate.getUTCDate()) {
+      currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
+    }
+
+    const currentPeriodEnd = new Date(
+      Date.UTC(
+        currentPeriodStart.getUTCFullYear(),
+        currentPeriodStart.getUTCMonth() + 1,
+        currentPeriodStart.getUTCDate(),
+        23,
+        59,
+        59,
+        999,
+      ),
+    );
+
+    const pollIds = userPolls.map((p) => p.pollId);
+
+    // Get all votes for these polls in the current period
+    const votes = await PollVoter.findAll({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+        dateTime: {
+          [Op.between]: [currentPeriodStart, currentPeriodEnd],
+        },
+      },
+    });
+
+    console.log('votes', votes);
+
+    return votes.length;
+  } catch (e) {
+    console.error('Error getting monthly count:', e);
+    throw e;
+  }
+};
+
+async function checkResponseCount({ userInfo }, callback) {
+  console.log('Checking response count for user:', userInfo.userId);
+  const monthlyLimit =
+    userInfo.planLengthName === 'year' ? getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
+  const monthlyResponseCount = await getMonthlyResponseCount(
+    userInfo.userId,
+    userInfo.planActivatingDate,
+  );
+  console.log('monthlyLimit', monthlyLimit);
+  console.log('monthlyResponseCount', monthlyResponseCount);
+  var atLimit = false;
+  if (monthlyResponseCount >= monthlyLimit) {
+    atLimit = true;
+  }
+  console.log('atLimit', atLimit);
+  callback(atLimit);
+  checkResponsePercent({
+    ...userInfo,
+    responseCount: monthlyResponseCount,
+    planLimit: monthlyLimit,
+  });
+}
+
+function checkResponsePercent({ responseCount, planLimit, email, userId, notification }) {
+  let data = {
+    emailTo: email,
+    type: ['sendEmail'],
+    userId: userId,
+  };
+
+  if (notification) {
+    if (responseCount + 1 >= planLimit) {
+      if (!notification['100percent']) {
+        data.emailType = '100percent';
+      }
+    } else if (responseCount + 1 >= Math.ceil(planLimit * 0.75)) {
+      if (!notification['75percent']) {
+        data.emailType = '75percent';
+      }
+    }
+  }
+
+  if (!data.emailType) return;
+  publishToSNS(data, null, function (err) {
+    if (err) {
+      console.log(err);
+      return;
+    }
+    console.log('Email SNS is pushed');
+  });
+}
+
+function getUserInfo(data, callback) {
+  console.log('getUserInfo', data);
+  if (data.userId) {
+    getUserInfoByUserId(data.userId, callback);
+  } else if (data.accountId) {
+    getUserInfoByPhoneNumber(data.accountId, callback);
+  } else {
+    callback(null);
+  }
+}
+
+function getUserInfoByUserId(userId, cb) {
+  console.log('getUserInfoByUserId', userId);
+  User.findByPk(+userId)
+    .then((user) => {
+      if (!user) {
+        cb(null);
+      } else {
+        cb(user.get({ plain: true }));
+      }
+    })
+    .catch((err) => {
+      console.error('Error in getUserInfoByUserId:', err);
+      cb(null);
+    });
+}
+
+const getUserInfoByPhoneNumber = (phoneNumber, cb) => {
+  console.log('getUserInfoByPhoneNumber', phoneNumber);
+  User.findOne({
+    where: {
+      phoneNumber: +phoneNumber,
+    },
+  })
+    .then((user) => {
+      if (!user) {
+        cb(null);
+      } else {
+        cb(user.get({ plain: true }));
+      }
+    })
+    .catch((err) => {
+      console.error('Error in getUserInfoByPhoneNumber:', err);
+      cb(null);
+    });
+};
+
+export { publishToSNS, checkResponseCount };

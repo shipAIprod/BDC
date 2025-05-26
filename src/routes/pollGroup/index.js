@@ -5,7 +5,7 @@ import * as api from '../../api/pollGroup';
 
 const router = Router();
 const validationSteps = [
-  checkBody('badgeImage').optional({checkFalsy: true}).isURL(),
+  checkBody('badgeImage').optional({ checkFalsy: true }).isURL(),
   checkBody('label').isString(),
   checkBody('pollIds').isArray({ min: 1 }),
   checkBody('groupResults').isBoolean().toBoolean(),
@@ -13,7 +13,7 @@ const validationSteps = [
   checkBody('timingContext').isIn(['poll', 'group']),
   checkBody('leaderboardEnabled').isBoolean().toBoolean(),
   checkBody('scoring').isString().isIn(['none', 'points', 'pointsAndTiming']),
-  handleValidationErrors
+  handleValidationErrors,
 ];
 
 router.param('id', api.attachToRequest);
@@ -24,16 +24,10 @@ router.get('/search', api.findByLabel);
 router.get('/qr-code/', api.qr.getQRCode);
 router.get('/:id', api.getOne);
 
-router.post('/',
-  ...validationSteps,
-  api.create
-);
+router.post('/', ...validationSteps, api.create);
 
-router.put('/:id',
-  ...validationSteps,
-  api.update
-);
+router.put('/:id', ...validationSteps, api.update);
 
 router.delete('/:id', api.remove);
 
-module.exports = router;
+export default router;

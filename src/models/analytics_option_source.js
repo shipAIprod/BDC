@@ -1,6 +1,5 @@
 import Sequelize from 'sequelize';
 import database from '../lib/database.js';
-import Poll from './poll.js';
 
 const AnalyticsOptionSource = database.define(
   'analytics_option_source',
@@ -28,7 +27,5 @@ const AnalyticsOptionSource = database.define(
     freezeTableName: true,
   }
 );
-
-AnalyticsOptionSource.belongsTo(Poll, { foreignKey: 'pollId' });
 
 export default AnalyticsOptionSource;
