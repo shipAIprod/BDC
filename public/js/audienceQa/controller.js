@@ -20,7 +20,7 @@ const AudienceController = (function($, noty, storage) {
   var oldFeatures = {};
   var voteUpdateInProgress = false;
   var loading = false;
-  var limit = 20;
+  var limit = 10000;
   var pageLimit = 20;
   var scrollY = 0;
   var scrollableContainer;
