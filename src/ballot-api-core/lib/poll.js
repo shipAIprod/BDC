@@ -3,6 +3,7 @@ import ActivePollId from '../../models/active_poll_id';
 import AnalyticsOptionSource from '../../models/analytics_option_source';
 import Poll from '../../models/poll';
 import WebPoll from '../../models/web_poll';
+import PollSetting from '../../models/poll_settings';
 
 /**
  * @typedef {Object} Poll
@@ -156,7 +157,13 @@ export const getResults = async (pollId) => {
  */
 export const getById = async (pollId) => {
   try {
-    const data = await Poll.findByPk(+pollId);
+    const data = await Poll.findByPk(+pollId, {
+      include: [
+        {
+          model: PollSetting,
+        },
+      ],
+    });
     return data ? data.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
@@ -169,9 +176,9 @@ export const getById = async (pollId) => {
 
 const formatPollInfo = ({ poll, webPoll, keywords }) => {
   const data = {
-    id: webPoll.pollId,
-    isActive: webPoll.isActive,
-    type: webPoll.type,
+    id: poll.id,
+    isActive: poll.isActive,
+    type: poll.type,
     userId: webPoll.userId,
     poll_setting: {
       WEBVotingEnabled: true,
