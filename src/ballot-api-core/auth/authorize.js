@@ -21,7 +21,7 @@ const handler =
   (jwtOwner = 'voter', optional = false) =>
   async (event) => {
     try {
-      const { authorizationToken: token } = event;
+      const { headers: { authorization: token } } = event;
       let user = {
         id: 'unregistered',
       };
