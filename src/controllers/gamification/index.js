@@ -76,7 +76,7 @@ const getSettings = async (userId) => {
     } = await userInfoLib.get(userId);
     settings.dataValues = {
       ...settings.dataValues,
-      pollGroups: gamingPollGroups,
+      pollGroups: gamingPollGroups || [],
       logoUrl: gamingLogoUrl,
       hasAdEmbed: gamingAdEmbed.length > 0,
       numPollGroups,
