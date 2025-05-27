@@ -121,7 +121,7 @@ module.exports = {
         SLS_ENV: 'staging',
         CDN_ORIGIN: 'https://eq.digitaljoy.media',
         SERVER_ORIGIN: 'https://engageqa2.digitaljoy.media',
-        CACHE_URL: 'ballot-staging.vfn5vb.0001.use2.cache.amazonaws.com',
+        CACHE_URL: 'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
         AWS_API_GW_CTRL_API_URL: 'https://engageqa2.digitaljoy.media',
