@@ -9,6 +9,7 @@ export const add = async ({
   email,
   planActivatingDate,
   planLengthName,
+  newUser,
   ...otherProps
 }) => {
   try {
