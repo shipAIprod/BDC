@@ -243,12 +243,6 @@ export const stop = async (pollId, userId) => {
     await pollSettingByPollId(pollId, { scheduled: false });
   }
 
-  await remove.removePollDDB({
-    pollId,
-    isDeletion: false,
-    userId,
-  });
-
   await webPollLib.stopPoll(pollId);
 };
 
