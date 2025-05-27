@@ -67,7 +67,7 @@ export const create = async ({
           dateCreated: new Date().toISOString(),
           dateModified: new Date().toISOString(),
         },
-        { transaction: t }
+        { transaction: t },
       );
 
       if (pollIds && pollIds.length > 0) {
@@ -76,7 +76,7 @@ export const create = async ({
           {
             where: { id: { [Op.in]: pollIds } },
             transaction: t,
-          }
+          },
         );
       }
 
@@ -214,7 +214,7 @@ export const update = async ({ pollGroupId, pollIds, ...settings }) => {
         {
           where: { id: pollGroupId },
           transaction: t,
-        }
+        },
       );
 
       // Handle pollIds relationship if provided
@@ -228,16 +228,14 @@ export const update = async ({ pollGroupId, pollIds, ...settings }) => {
         const currentPollIds = currentPolls.map((poll) => poll.id);
 
         // Remove pollGroupId from polls that are no longer in pollIds
-        const pollsToRemove = currentPollIds.filter(
-          (id) => !pollIds.includes(id)
-        );
+        const pollsToRemove = currentPollIds.filter((id) => !pollIds.includes(id));
         if (pollsToRemove.length > 0) {
           await Poll.update(
             { pollGroupId: null },
             {
               where: { id: { [Op.in]: pollsToRemove } },
               transaction: t,
-            }
+            },
           );
         }
 
@@ -249,7 +247,7 @@ export const update = async ({ pollGroupId, pollIds, ...settings }) => {
             {
               where: { id: { [Op.in]: pollsToAdd } },
               transaction: t,
-            }
+            },
           );
         }
       }
@@ -279,19 +277,19 @@ export const update = async ({ pollGroupId, pollIds, ...settings }) => {
 
 export const remove = async ({ userId, pollGroupId }) => {
   try {
-    const { gamingPollGroups = [] } = await getUserInfo(userId);
+    const userInfo = await getUserInfo(userId);
+    const gamingPollGroups = (userInfo && userInfo.gamingPollGroups) || [];
+
     if (gamingPollGroups.includes(pollGroupId)) {
       await updateUserInfo({
         userId,
-        gamingPollGroups: gamingPollGroups.filter(
-          (aPollGroupId) => aPollGroupId !== pollGroupId
-        ),
+        gamingPollGroups: gamingPollGroups.filter((aPollGroupId) => aPollGroupId !== pollGroupId),
       });
     }
 
     const [affectedCount] = await PollGroup.update(
       { deleted: true },
-      { where: { id: pollGroupId } }
+      { where: { id: pollGroupId } },
     );
   } catch (err) {
     throw new BallotError({
