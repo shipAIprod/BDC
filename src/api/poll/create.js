@@ -187,12 +187,6 @@ export const insertIntoDDB = async (req, res, next) => {
     }
 
     await analyticsLib.edit(options);
-    await pollLib.create.insertDataIntoDDB({
-      poll,
-      userData: req.user,
-      makePollActive: !!req.body.isActive,
-      isNew: true,
-    });
 
     next();
   } catch (err) {
