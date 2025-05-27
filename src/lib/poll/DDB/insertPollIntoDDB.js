@@ -84,8 +84,7 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
     correctAnswerText: poll.poll_setting.WEBCorrectAnswerText || null,
     correctOptionPoints: poll.poll_setting.WEBCorrectOptionPoints || false,
     callToActionText: poll.poll_setting.WEBCallToActionText || '',
-    callToActionSelectedBackground:
-      poll.poll_setting.WEBCallToActionSelectedBackground || '',
+    callToActionSelectedBackground: poll.poll_setting.WEBCallToActionSelectedBackground || '',
     resultsPageText: poll.poll_setting.WEBResultPageText || null,
     scheduled: !!poll.poll_setting.scheduled,
     scheduledStart: poll.poll_setting.scheduledStart
@@ -103,7 +102,26 @@ const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
     lastModifiedDate: new Date().getTime(),
   };
 
-  return await WebPoll.create(webPollData);
+  // First try to find existing WebPoll
+  const existingWebPoll = await WebPoll.findOne({
+    where: { pollId: +poll.id },
+  });
+
+  let webPoll;
+  if (existingWebPoll) {
+    // Update existing WebPoll
+    await existingWebPoll.update(webPollData);
+    // Fetch the updated record
+    webPoll = await WebPoll.findOne({
+      where: { pollId: +poll.id },
+      raw: true,
+    });
+  } else {
+    // Create new WebPoll
+    webPoll = await WebPoll.create(webPollData);
+  }
+
+  return webPoll;
 };
 
 const removeWebPollFromDDB = async (poll) =>
@@ -142,14 +160,13 @@ const editPollAttributes = async (poll) => {
       generalLimit: poll.poll_setting.generalLimit,
       generalLimitPeriod: poll.poll_setting.generalLimitPeriod,
       textReply:
-        poll.poll_setting.textReply ||
-        'Thank you for voting. Powered by digitaljoyengage.com',
+        poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com',
       whitelistId: poll.poll_setting.whitelistId,
       smsEnabled: poll.poll_setting.whitelistId ? true : false,
     },
     {
       where: { pollId: poll.id },
-    }
+    },
   );
 
   // Fetch updated record to match DynamoDB's ReturnValues: 'ALL_NEW'
@@ -167,7 +184,7 @@ const editPollCorrectOptionPoints = async (poll) => {
     },
     {
       where: { optionId: +poll.poll_setting.WEBCorrectOptionId },
-    }
+    },
   );
 
   return affectedCount;
@@ -227,7 +244,7 @@ const putPollDataIntoDDBForInactivePoll = async ({ poll, userData }) =>
       poll.poll_setting.WEBCorrectOptionId &&
       poll.poll_setting.WEBCorrectOptionPoints
         ? await insertPollCorrectOptionPointsIntoDDB(poll)
-        : null
+        : null,
     )
     .then(async () => insertPollCorrectOptionPointsIntoDDB(poll));
 
