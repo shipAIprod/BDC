@@ -288,7 +288,7 @@ const insertData = async ({ poll, userData, makePollActive, isNew }) => {
     } else {
       await removeWebPollFromDDB(poll);
     }
-    await removePollId(poll.id, userData.id);
+    poll.poll_setting.product === 'engage' && await removePollId(poll.id, userData.id); // Removing the poll if it's single poll for update active polls ids
     await TwitterHashtags.update(poll, makePollActive);
     await putPollDataIntoDDB({ poll, userData, makePollActive });
     notifyClients({ poll, userData, makePollActive, isNew });
