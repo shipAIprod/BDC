@@ -1411,7 +1411,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
   }
 };
 
-const attachUser = async (event) => {
+const attachUser = async (event, res, next) => {
   const accountName = getAccountName(event.params);
   const { pollGroupId } = event.query;
   let user = await userLib.getByAccountName(accountName);
@@ -1446,6 +1446,7 @@ const attachUser = async (event) => {
       event.data.optInText = optInText;
     }
   }
+  next();
 };
 
 export const getUserGamingSettings = [

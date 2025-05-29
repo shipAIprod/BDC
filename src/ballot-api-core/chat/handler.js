@@ -119,7 +119,6 @@ const checkCode = async (req, res, next) => {
   }
 
   return { uuid: userId };
-  next();
 };
 
 const validateSchema = (req, res, next) => {
@@ -134,6 +133,7 @@ const validateSchema = (req, res, next) => {
       statusCode: 400,
     });
   }
+  next();
 };
 
 export const updateChatUser = async (req, res) => {
