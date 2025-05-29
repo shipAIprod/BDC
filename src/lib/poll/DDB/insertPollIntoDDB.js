@@ -194,6 +194,10 @@ const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
   try {
     const { WEBCorrectOptionId, WEBCorrectOptionPoints } = poll.poll_setting;
 
+    if (!WEBCorrectOptionId) {
+      return;
+    }
+
     // Delete all existing option points for this poll
     await OptionPoint.destroy({
       where: {
@@ -288,7 +292,9 @@ const insertData = async ({ poll, userData, makePollActive, isNew }) => {
     } else {
       await removeWebPollFromDDB(poll);
     }
-    poll.poll_setting.product === 'engage' && await removePollId(poll.id, userData.id); // Removing the poll if it's single poll for update active polls ids
+
+    // Removing the poll if it's single poll for update active polls ids
+    poll.poll_setting.product === 'engage' && (await removePollId(poll.id, userData.id));
     await TwitterHashtags.update(poll, makePollActive);
     await putPollDataIntoDDB({ poll, userData, makePollActive });
     notifyClients({ poll, userData, makePollActive, isNew });
