@@ -17,6 +17,7 @@ import * as chatHandler from '../../ballot-api-core/chat/handler';
 import * as checkPollAccess from '../../ballot-api-core/functions/check-poll-access-by-whitelist';
 import * as notificationsHandler from '../../ballot-api-core/notifications/handler';
 import * as testDb from '../../ballot-api-core/functions/test-db';
+import * as websocket from '../../ballot-api-core/websocket';
 
 import authorize from '../../ballot-api-core/auth/authorize';
 import { handler as authorizeCustomer } from '../../ballot-api-core/auth/authorizeCustomer';
@@ -52,6 +53,15 @@ router.get('/feedbacks/voted/:voterId', audienceQaHandler.feedbackListVotedByUse
 router.get('/user/:accountName/voter/:voterId/qa', audienceQaHandler.getVoterQuestionsWithReplies);
 router.get('/user/:accountName/poll/:pollId/wordcloud', feedbackHandler.getWordCloudList);
 router.get('/user/:accountName/poll/:pollId/qa', feedbackHandler.getQaList);
+
+// WebSocket routes
+router.post('/websocket/connect', websocket.onConnect);
+router.post('/websocket/join', websocket.joinGroup);
+router.post('/websocket/leave', websocket.leaveGroup);
+router.post('/websocket/disconnect', websocket.onDisconnect);
+router.post('/websocket/broadcast', websocket.broadcast);
+router.post('/websocket/messages', websocket.sendMessages);
+
 router.get('/users/:accountName/qa/count', audienceQaHandler.getFeedbackCount);
 router.get('/user/:accountName/voter/:voterId/qa/count', audienceQaHandler.getVoterQuestionCount);
 router.get('/user/:accountName/features', handler.getUserFeatures);
