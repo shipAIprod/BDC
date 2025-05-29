@@ -709,7 +709,6 @@ export const logAudienceQuestion = async function (event, res) {
       type: ['Feedback'],
       accountName,
     };
-    console.log("🚀 ~ logAudienceQuestion ~ request:", request);
     await publishToSNSPromise(request, null);
     res.send(response.success({ voterId }));
   } catch (e) {
@@ -1317,11 +1316,9 @@ export const getPollGroupSettings = async (req, res) => {
   }
 };
 
-export const getActivePollGroupSettings = async (event, res) => {
+export const getActivePollGroupSettings = async (req, res) => {
   try {
-    const {
-      pathParameters: { accountName },
-    } = event;
+    const { accountName } = req.params;
 
     if (!accountName) {
       throw new BallotError({
@@ -1475,9 +1472,9 @@ export const getUserGamingSettings = middlewareLib.chain(attachUser, (event, res
   );
 });
 
-export const getPollFeatures = async (event, res) => {
+export const getPollFeatures = async (req, res) => {
   try {
-    const { pollId } = event.path;
+    const { pollId } = req.params;
     if (!pollId || isNaN(Number(pollId))) {
       throw new BallotError({
         message: 'Missing parameters',
@@ -1501,9 +1498,9 @@ export const getTrustedDomains = async (event, res) => {
   }
 };
 
-export const getStreamingPollByAccountName = async (event, res) => {
+export const getStreamingPollByAccountName = async (req, res) => {
   try {
-    const { accountName, duration } = event.pathParameters;
+    const { accountName, duration } = req.params;
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1526,10 +1523,10 @@ export const getStreamingPollByAccountName = async (event, res) => {
   }
 };
 
-export const getUserVotingHistory = async (event, res) => {
+export const getUserVotingHistory = async (req, res) => {
   try {
-    const { pollGroupId } = event.path;
-    const { principalId: voterId } = event.requestContext.authorizer;
+    const { pollGroupId } = req.params;
+    const voterId = req.user.id;
 
     const voterHistory = await voterPointsLib.getUserVotingHistory(voterId, pollGroupId);
     res.send(response.success(voterHistory));
@@ -1539,11 +1536,10 @@ export const getUserVotingHistory = async (event, res) => {
   }
 };
 
-export const getLeaderBoardByPollGroup = async (event, res) => {
+export const getLeaderBoardByPollGroup = async (req, res) => {
   try {
-    console.log('Received event:', event);
-    const { accountName, pollGroupId } = event.path;
-    const limit = get(event, 'queryStringParameters.limit');
+    const { accountName, pollGroupId } = req.params;
+    const limit = req.query.limit;
     const votersHistory = await voterPointsLib.getLeaderBoardByPollGroup(
       accountName,
       pollGroupId,
