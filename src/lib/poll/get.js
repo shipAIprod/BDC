@@ -347,14 +347,7 @@ const batchGetVotePercentages = async (pollIds) => {
   }
 };
 
-export const paginatedList = async ({
-  userId,
-  product,
-  page,
-  limit,
-  filter,
-  question,
-}) => {
+export const paginatedList = async ({ userId, product, page, limit, filter, question }) => {
   try {
     const offset = (page && parseInt(page) && parseInt(page) - 1) || 0;
     limit = (limit && parseInt(limit)) || 10;
@@ -428,9 +421,8 @@ export const paginatedList = async ({
     polls.forEach((poll, index) => {
       const percentage = percentages[poll.id] || {};
       polls[index].dataValues.voteCount = Object.keys(percentage).reduce(
-        (sum, key) =>
-          percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
-        0
+        (sum, key) => (percentage.hasOwnProperty(key) ? sum + percentage[key] : sum),
+        0,
       );
     });
 
@@ -544,10 +536,7 @@ export const pollAnalytics = async (pollId) => {
   }
 };
 
-export const getVotersDataByPollIdAndStartTime = async (
-  pollId,
-  startTime = '2017-01-01'
-) => {
+export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '2017-01-01') => {
   try {
     const minDate = moment(startTime);
 
@@ -569,14 +558,9 @@ export const getVotersDataByPollIdAndStartTime = async (
   }
 };
 
-export const getVotersDataByPollIdsAndStartTime = async (
-  pollIds,
-  startTime = '2017-01-01'
-) => {
+export const getVotersDataByPollIdsAndStartTime = async (pollIds, startTime = '2017-01-01') => {
   const list = await Promise.all(
-    pollIds.map((pollId) =>
-      getVotersDataByPollIdAndStartTime(pollId, startTime)
-    )
+    pollIds.map((pollId) => getVotersDataByPollIdAndStartTime(pollId, startTime)),
   );
   return list.flat();
 };
@@ -609,10 +593,7 @@ export const getGraphData = (items, startTime = '2017-01-01') => {
   };
 };
 
-export const pollVotesDataByStartTime = async (
-  pollId,
-  startTime = '2017-01-01'
-) => {
+export const pollVotesDataByStartTime = async (pollId, startTime = '2017-01-01') => {
   try {
     const items = await PollVoter.findAll({
       where: {
@@ -629,8 +610,7 @@ export const pollVotesDataByStartTime = async (
     const subPeriod = (Date.now() - new Date(startTime).getTime()) / 8;
 
     plainItems.forEach((item) => {
-      const timeDiff =
-        new Date(item.dateTime).getTime() - new Date(startTime).getTime();
+      const timeDiff = new Date(item.dateTime).getTime() - new Date(startTime).getTime();
       const index = Math.floor(timeDiff / subPeriod);
       if (index < 8) {
         countBySubperiod[index]++;
@@ -784,15 +764,10 @@ export const filterPollsByTextReply = (polls, { filter, replace }) => {
     if (
       poll.poll_setting &&
       poll.poll_setting.textReply &&
-      poll.poll_setting.textReply
-        .toLowerCase()
-        .indexOf(filter.toLowerCase()) !== -1
+      poll.poll_setting.textReply.toLowerCase().indexOf(filter.toLowerCase()) !== -1
     ) {
       if (typeof replace === 'string') {
-        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(
-          filter,
-          replace
-        );
+        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(filter, replace);
       }
       matchingSet.push(poll);
     }
@@ -864,6 +839,7 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
       where: {
         id: pollId,
       },
+      raw: true,
     });
 
     if (!poll || !poll.userId || !poll.position) {
@@ -901,6 +877,7 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
         },
       ],
       order: orderCondition,
+      raw: true,
     });
 
     return pollData ? pollData.id : null;
@@ -980,10 +957,7 @@ export const getUserPolls = async (userId, startDate, minimal = false) => {
   }
 };
 
-export const getVotersDataByPollIdsAndStartTimeInBatches = async (
-  pollIds,
-  startTime
-) => {
+export const getVotersDataByPollIdsAndStartTimeInBatches = async (pollIds, startTime) => {
   try {
     const BATCH_SIZE = 25;
     const items = [];
