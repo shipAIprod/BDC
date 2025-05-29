@@ -12,7 +12,6 @@ import ActivePollId from '../../models/active_poll_id';
 import AnalyticsOptionSource from '../../models/analytics_option_source';
 import PollVoter from '../../models/poll_voter';
 import BallotError from '../errors/BallotError';
-import ddb from '../../modules/DDBConnection';
 import { getMonthsToFilter } from '../utils/dateFilters';
 
 /**
@@ -523,14 +522,10 @@ export const latestPollQuestions = async (userId) => {
 
 export const pollAnalytics = async (pollId) => {
   try {
-    const params = {
-      Key: {
-        pollId: +pollId,
-      },
-      TableName: 'analytics-option-source',
-    };
-    const data = await ddb.get(params).promise();
-    return data.Item;
+    const result = await AnalyticsOptionSource.findOne({
+      where: { pollId: +pollId },
+    });
+    return result ? result.get({ plain: true }) : null;
   } catch (err) {
     throw new BallotError({ id: 'POLL_ANALYTICS', message: err });
   }
