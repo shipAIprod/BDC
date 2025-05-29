@@ -4,16 +4,12 @@ import * as response from '../lib/response.js';
 import * as pollLib from '../lib/poll.js';
 import * as pollGroupLib from '../lib/pollGroup.js';
 
-export const handler = async (event, res) => {
+export const handler = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: voterId },
-      },
-      pathParameters: { pollId },
-    } = event;
+    const voterId = req.user.id;
+    const pollId = req.params.pollId;
 
-    console.log(`Received event: [${JSON.stringify(event)}]`);
+    console.log(`Received voterId: [${voterId}], pollId: [${pollId}]`);
 
     const [poll, user] = await Promise.all([
       +pollId ? pollLib.getById(+pollId) : pollGroupLib.getPollGroupById(pollId),
@@ -39,7 +35,6 @@ export const handler = async (event, res) => {
     res.send(response.success({ voteAllowed }));
   } catch (err) {
     console.error('Failed to get whitelist by pollId', err);
-
     res.send(response.failure(err));
   }
 };

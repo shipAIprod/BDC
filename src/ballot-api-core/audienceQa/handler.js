@@ -423,9 +423,9 @@ const allowedToReply = async (feedbackId, accountId) => {
   }
 };
 
-export const replyToQuestion = async (event, res) => {
+export const replyToQuestion = async (req, res) => {
   try {
-    const { message, feedbackId, accountId, accountName } = JSON.parse(event.body);
+    const { message, feedbackId, accountId, accountName } = req.body;
 
     if (!accountId || isNaN(Number(accountId))) {
       throw new BallotError({
@@ -465,9 +465,9 @@ export const replyToQuestion = async (event, res) => {
   }
 };
 
-export const getRepliesForFeedback = async (event, res) => {
+export const getRepliesForFeedback = async (req, res) => {
   try {
-    const { feedbackId } = event.pathParameters;
+    const { feedbackId } = req.params;
 
     if (!feedbackId) {
       throw new BallotError({

@@ -18,13 +18,9 @@ const createResponse = (statusCode, payload) => ({
   body: JSON.stringify(payload),
 });
 
-export const votedPolls = async (event, res) => {
+export const votedPolls = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: voterId },
-      },
-    } = event;
+    const voterId = req.user.id;
     res.send(
       createResponse(200, {
         data: await voteLogsLib.getPollsByVoterId(voterId),
@@ -40,17 +36,13 @@ export const votedPolls = async (event, res) => {
   }
 };
 
-export const registerVote = async (event, res) => {
+export const registerVote = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: _voterId },
-      },
-      pathParameters: { voteId },
-    } = event;
-    let { pollId, weight, id: optionId, answer, userCookie } = JSON.parse(event.body);
+    const _voterId = req.user.id;
+    const { voteId } = req.params;
+    let { pollId, weight, id: optionId, answer, userCookie } = req.body;
     const voterId = _voterId && _voterId !== '0' ? _voterId : userCookie;
-    console.log('registerVote', voterId, voteId, pollId, optionId, event);
+    console.log('registerVote', voterId, voteId, pollId, optionId, req.body);
     pollId = +pollId;
     weight = +weight || 1;
     optionId = +optionId;
@@ -211,16 +203,16 @@ export const registerVote = async (event, res) => {
         voteInfo,
       );
     }
-    const response = {
+    const responseObj = {
       correct: earnedPoints > 0,
     };
     if (poll.showCorrectOption) {
-      response.answer = {
+      responseObj.answer = {
         optionId: poll.correctOptionId,
         text: poll.correctAnswerText,
       };
     }
-    res.send(createResponse(200, response));
+    res.send(createResponse(200, responseObj));
   } catch (e) {
     await errorHandler(e);
     res.send(

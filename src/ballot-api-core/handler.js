@@ -668,7 +668,7 @@ export const logWebFeedback = async (event, res) => {
   }
 };
 
-export const logAudienceQuestion = async function (event, context, callback, res) {
+export const logAudienceQuestion = async function (event, res) {
   try {
     const { feedback, voterId, accountName, authorName, authorEmail } = event.body;
 
@@ -709,6 +709,7 @@ export const logAudienceQuestion = async function (event, context, callback, res
       type: ['Feedback'],
       accountName,
     };
+    console.log("🚀 ~ logAudienceQuestion ~ request:", request);
     await publishToSNSPromise(request, null);
     res.send(response.success({ voterId }));
   } catch (e) {
@@ -717,15 +718,10 @@ export const logAudienceQuestion = async function (event, context, callback, res
   }
 };
 
-export const getVoterRank = async (event, res) => {
+export const getVoterRank = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: voterId },
-      },
-      queryStringParameters: { accountName },
-    } = event;
-
+    const voterId = req.user.id;
+    const { accountName } = req.query;
     const voters = await gameVoter.getAll(accountName, true);
     const voter = voters.find((voter, index) => {
       if (voter.voterId === voterId) {
@@ -740,13 +736,9 @@ export const getVoterRank = async (event, res) => {
   }
 };
 
-export const getVoterData = async (event, res) => {
+export const getVoterData = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: voterId },
-      },
-    } = event;
+    const voterId = req.user.id;
     console.log('getVoterData', voterId);
     if (!voterId)
       throw new BallotError({
@@ -756,7 +748,6 @@ export const getVoterData = async (event, res) => {
       });
     const { name, email, picture, accountName } = await voterLib.getVoterById(voterId);
     const voterPoints = await voterPointsLib.getVoterPoints(voterId);
-
     res.send(
       response.success({
         voterId,
@@ -773,14 +764,10 @@ export const getVoterData = async (event, res) => {
   }
 };
 
-export const getUserVotes = async (event, res) => {
+export const getUserVotes = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: voterId },
-      },
-      queryStringParameters: { pollId },
-    } = event;
+    const voterId = req.user.id;
+    const pollId = req.query.pollId;
     if (!voterId || !+pollId)
       throw new BallotError({
         message: 'missing parameters',
@@ -801,25 +788,18 @@ export const getUserVotes = async (event, res) => {
   }
 };
 
-export const getUserVotesSummary = async (event, res) => {
+export const getUserVotesSummary = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: voterId },
-      },
-      pathParameters: { pollGroupId },
-    } = event;
+    const voterId = req.user.id;
+    const { pollGroupId } = req.params;
     if (!voterId || !pollGroupId)
       throw new BallotError({
         message: 'missing parameters',
         id: 'GET_USER_VOTE_SUMMARY',
         statusCode: 400,
       });
-
     const { accountName } = await voterLib.getVoterById(voterId);
-
     const { pollIds } = await pollGroupLib.getPollGroupById(pollGroupId);
-
     const summary = [];
     await Promise.all(
       pollIds.map(async (pollId) => {
@@ -828,7 +808,6 @@ export const getUserVotesSummary = async (event, res) => {
           voterId: voterId,
           pollId: +pollId,
         });
-
         if (poll) {
           poll.questions.forEach((question) => {
             let correct = false;
@@ -850,7 +829,6 @@ export const getUserVotesSummary = async (event, res) => {
                 }
               }
             }
-
             summary.push({
               pollId: pollId,
               questionId: question.id,
@@ -867,16 +845,12 @@ export const getUserVotesSummary = async (event, res) => {
         }
       }),
     );
-
     const allVoters = await voterPointsLib.getVotersRanked(accountName);
     const totalPosition = allVoters.findIndex((x) => x.voterId === voterId) + 1;
     const totalParticipants = allVoters.length;
-
     const quizVoters = allVoters.filter((x) => x.pollGroupsPoints.hasOwnProperty(pollGroupId));
-
     const quizPosition = quizVoters.findIndex((x) => x.voterId === voterId) + 1;
     const quizParticipants = quizVoters.length;
-
     res.send(
       response.success({
         detail: summary.sort((a, b) => a.pollId - b.pollId),
@@ -968,19 +942,12 @@ export const getVoterDirectory = async (req, res) => {
 };
 
 // @todo: Future, add ability to pick a winner per pollGroup
-export const getRandomWinner = async (event, res) => {
+export const getRandomWinner = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: userId },
-      },
-      queryStringParameters: { range, strategy },
-    } = event;
-
+    const userId = req.user.id;
+    const { range, strategy } = req.query;
     const { accountName } = await userLib.getById(userId);
-
     let dateStart = new Date();
-
     if (range === 'day') {
       dateStart.setUTCHours(0, 0, 0, 0);
     } else if (range === 'week') {
@@ -992,7 +959,6 @@ export const getRandomWinner = async (event, res) => {
     } else {
       dateStart.setDate(dateStart.getDate() - 9999999);
     }
-
     const voters = await gameVoter.getAll(accountName);
     res.send(
       response.success(
