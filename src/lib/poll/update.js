@@ -12,6 +12,7 @@ import ddb from '../../modules/DDBConnection';
 import * as remove from './remove';
 import * as create from './create';
 import controls from '../../controllers/gamification';
+import { notifyClients, removePollId } from './DDB/removePoll';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
@@ -242,6 +243,9 @@ export const stop = async (pollId, userId) => {
   if (poll.poll_setting.scheduled) {
     await pollSettingByPollId(pollId, { scheduled: false });
   }
+
+  await removePollId(poll.id);
+  await notifyClients(userId, poll.id, false);
 
   await webPollLib.stopPoll(pollId);
 };
@@ -522,11 +526,8 @@ export const activatePoll = async (user, pollToActivate) => {
       ...[
         updateByKeyValues(poll.id, user.id, ['isActive'], [false]),
         pollSettingByPollId(poll.id, { scheduled: false }),
-        remove.removePollDDB({
-          pollId: poll.id,
-          isDeletion: false,
-          userId: user.id,
-        }),
+        removePollId(poll.id),
+        notifyClients(user.id, poll.id, false),
         webPollLib.stopPoll(poll.id),
       ]
     );

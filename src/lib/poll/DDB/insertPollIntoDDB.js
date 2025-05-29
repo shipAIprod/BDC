@@ -10,7 +10,7 @@ import clients from '../../../api/event/clients';
 import * as userInfoDDBLib from '../../../lib/userInfo';
 import BallotError from '../../../lib/errors/BallotError';
 import { Op } from 'sequelize';
-
+import { removePollId } from './removePoll';
 const fbMediumId = 1;
 // TODO: We don't use views right now, disabling this for now
 const clearPriorWebPollEndpointSettings = async (playEndpoint) => {
@@ -288,7 +288,7 @@ const insertData = async ({ poll, userData, makePollActive, isNew }) => {
     } else {
       await removeWebPollFromDDB(poll);
     }
-
+    await removePollId(poll.id, userData.id);
     await TwitterHashtags.update(poll, makePollActive);
     await putPollDataIntoDDB({ poll, userData, makePollActive });
     notifyClients({ poll, userData, makePollActive, isNew });

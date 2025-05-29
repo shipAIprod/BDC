@@ -30,17 +30,17 @@ const removePollFromWebPollTable = async (pollId, isDeletion) => {
   }
 };
 
-const removePollId = async (pollId) => {
+export const removePollId = async (pollId = null, userId = null) => {
   try {
     return await ActivePollId.destroy({
-      where: { pollId: +pollId },
+      where: userId ? { userId: +userId } : { pollId: +pollId },
     });
   } catch (err) {
     throw new BallotError({ id: 'REMOVE_POLL_ID', message: err });
   }
 };
 
-const notifyClients = async (userId, pollId, isDeletion) => {
+export const notifyClients = async (userId, pollId, isDeletion) => {
   if (!userId || !pollId) return;
 
   const { accountName, polls } = await get.getActiveInfoByUserId(userId);
