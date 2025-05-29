@@ -1,6 +1,6 @@
 import { isUndefined } from 'lodash';
-import Clients from '../helpers/Clients';
-import Cache from '../helpers/Cache';
+import Clients from '../helpers/clients';
+import Cache from '../helpers/cache';
 import utils from '../helpers/utils';
 import common from '../helpers/common';
 import AnalyticsOptionSource from '../models/analytics_option_source';

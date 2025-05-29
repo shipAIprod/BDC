@@ -1,8 +1,8 @@
 const { isUndefined, isNaN } = require('lodash');
 const Sentry = require('@sentry/node');
 
-const Clients = require('../helpers/Clients');
-const Cache = require('../helpers/Cache');
+const Clients = require('../helpers/clients');
+const Cache = require('../helpers/cache');
 const utils = require('../helpers/utils');
 const common = require('../helpers/common');
 const AnalyticsOptionSource = require('../../../models/analytics_option_source');

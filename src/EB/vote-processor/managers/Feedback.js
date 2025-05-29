@@ -1,8 +1,8 @@
 const { isNaN } = require('lodash');
 const Sentry = require('@sentry/node');
 const Feedback = require('../models/feedback');
-const Clients = require('../helpers/Clients');
-const Cache = require('../helpers/Cache');
+const Clients = require('../helpers/clients');
+const Cache = require('../helpers/cache');
 const utils = require('../helpers/utils');
 const common = require('../helpers/common');
 

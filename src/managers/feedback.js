@@ -1,8 +1,8 @@
 import { isNaN } from 'lodash';
 import Sentry from '@sentry/node';
-import Clients from '../helpers/Clients';
+import Clients from '../helpers/clients';
 import Feedback from '../models/feedback';
-import Cache from '../helpers/Cache';
+import Cache from '../helpers/cache';
 import utils from '../helpers/utils';
 import { isProfane, isAnonymous as _isAnonymous } from '../helpers/common';
 
