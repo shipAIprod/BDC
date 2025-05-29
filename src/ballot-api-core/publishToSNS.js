@@ -3,6 +3,9 @@ import User from '../models/user.js';
 import WebPoll from '../models/web_poll.js';
 import PollVoter from '../models/poll_voter.js';
 import { Op } from 'sequelize';
+import VoteManager from '../managers/vote';
+import FeedbackManager from '../managers/feedback';
+import ResponseManager from '../managers/response';
 
 const sns = new aws.SNS();
 
@@ -38,7 +41,7 @@ function publishToSNS(data, poll, cb) {
       message.planActivatingDate = message.userInfo.planActivatingDate;
       message.planLengthName = message.userInfo.planLengthName;
 
-      checkResponseCount(message, (err) => {
+      checkResponseCount(message, async (err) => {
         console.log('checkResponseCount', err);
         if (err) {
           return cb({
@@ -46,7 +49,14 @@ function publishToSNS(data, poll, cb) {
             type: 'responseLimit',
           });
         }
-        pushToSNS(message, responseType);
+        // pushToSNS(message, responseType);
+        if (responseType === 'Vote') {
+          VoteManager.injest(message);
+          await ResponseManager.injest(message);
+        } else if (responseType === 'Feedback') {
+          FeedbackManager.injest(message);
+          await ResponseManager.injest(message);
+        }
       });
     });
   });

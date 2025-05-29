@@ -1,6 +1,6 @@
 import { publishToSNS } from './publishToSNS';
 import js2xmlparser from 'js2xmlparser';
-import Utils from './utils';
+import { publishToSNSPromise } from './utils';
 import BallotError from './lib/BallotError';
 import * as recaptchaLib from './lib/recaptcha';
 import * as featureLib from './lib/feature';
@@ -131,7 +131,7 @@ export const receiveWebVote = async (event, res) => {
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
-    await Utils.publishToSNSPromise(voteRequest, poll);
+    await publishToSNSPromise(voteRequest, poll);
     res.send(response.success({ message: 'Vote received successfully' }));
   } catch (e) {
     await errorHandler(e);
