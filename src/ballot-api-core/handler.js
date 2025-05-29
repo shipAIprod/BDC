@@ -894,12 +894,10 @@ export const getUserVotesSummary = async (event, res) => {
 
 export const getLeaderboard = async (req, res) => {
   try {
-    const {
-      params: { accountName },
-      query: { pageNumber = 1, limit = 5 },
-      headers: { service },
-    } = req;
-    if (service === 'ping') {
+    const accountName = req.accountName;
+    const pageNumber = req.query.pageNumber || 1;
+    const limit = req.query.limit || 5;
+    if (req.service === 'ping') {
       return [];
     }
     const voters = await gameVoter.getAll(accountName, true);
@@ -922,17 +920,15 @@ export const getLeaderboard = async (req, res) => {
 };
 
 // @todo: expose more fields than the leaderboard
-export const getVoterDirectory = async (event, res) => {
+export const getVoterDirectory = async (req, res) => {
   try {
-    const {
-      requestContext: {
-        authorizer: { principalId: userId },
-      },
-      queryStringParameters: { pageNumber = 1, limit = 5 },
-    } = event;
+    const userId = req.user.id;
+    const pageNumber = req.query.pageNumber || 1;
+    const limit = req.query.limit || 5;
 
     const { accountName } = await userLib.getById(userId);
 
+    console.log('🚀 ~ getVoterDirectory ~ accountName:', accountName);
     const voters = await gameVoter.getAll(accountName);
     const votersCount = voters.length;
     res.send(

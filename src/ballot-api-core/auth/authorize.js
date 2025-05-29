@@ -19,24 +19,23 @@ const verifyToken = ({ jwtOwner, token }) =>
 
 const handler =
   (jwtOwner = 'voter', optional = false) =>
-  async (event) => {
+  async (req, res, next) => {
     try {
-      const { headers: { authorization: token } } = event;
-      let user = {
-        id: 'unregistered',
-      };
+      const token = req.headers.authorization;
+      let user = { id: 'unregistered' };
 
       if (typeof token === 'string' && token.replace(bearerText, '') !== 'null') {
-        // @todo revisit this solution
         user = await verifyToken({ jwtOwner, token });
       } else if (!optional) {
         throw new Error('Unauthorized');
       }
 
-      return { principalId: user.id };
+      // Attach user to request for downstream handlers if needed
+      req.user = user;
+      next();
     } catch (e) {
       console.log('Failed to authorize', e);
-      throw new Error('Unauthorized');
+      res.status(401).json({ error: 'Unauthorized' });
     }
   };
 
