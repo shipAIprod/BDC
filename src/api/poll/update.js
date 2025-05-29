@@ -96,7 +96,7 @@ export const remove = async (req, res, next) => {
       isDeletion: true,
       userId
     });
-    await webPollLib.stopPoll(pollId);
+    //await webPollLib.stopPoll(pollId);
     await pollLib.update.positionsOnPollDeletion(pollId, userId);
     res.sendStatus(200);
   } catch (err) {
