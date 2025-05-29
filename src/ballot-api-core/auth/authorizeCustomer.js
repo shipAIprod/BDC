@@ -1,10 +1,9 @@
 const userInfoService = require('../services/userInfo');
-const utils = require('./utils');
-const uuid = require('uuid');
 
-module.exports.handler = async (event, context) => {
+module.exports.handler = async (req, res, next) => {
   try {
-    const authorizationToken = typeof event.authorizationToken === 'string' ? event.authorizationToken : '';
+    const authorizationToken =
+      typeof req.authorizationToken === 'string' ? req.authorizationToken : '';
     if (!authorizationToken) {
       throw new Error('Unauthorized');
     }
@@ -12,11 +11,12 @@ module.exports.handler = async (event, context) => {
     const [email, token] = buffer.toString('ascii').split(':');
     const user = await userInfoService.getUserInfoByEmail(email);
     if (user && user.token === token) {
-      return { principalId: user.userId };
+      req.user = { id: user.userId };
+      next();
     }
     throw new Error('Unauthorized');
   } catch (e) {
     console.error('Authorize_Customer_Error', e);
-    return utils.buildIAMPolicy(uuid.v4(), 'Deny', event.methodArn, context);
+    res.status(401).json({ error: 'Unauthorized' });
   }
 };
