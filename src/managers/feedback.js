@@ -4,7 +4,8 @@ import Clients from '../helpers/clients';
 import Feedback from '../models/feedback';
 import Cache from '../helpers/cache';
 import utils from '../helpers/utils';
-import { isProfane, isAnonymous as _isAnonymous } from '../helpers/common';
+import common from '../helpers/common';
+const { isProfane, isAnonymous: _isAnonymous } = common;
 
 const DDBBatchLimit = 25;
 const feedbacks = [];
@@ -123,7 +124,7 @@ const processFeedback = async (feedbackInfo) => {
     voteCount,
   } = feedbackInfo;
 
-  const pollId = +_pollId;
+  const pollId = _pollId !== -1 ? +_pollId : null;
   const userId = +_userId;
   const accountId = +_accountId;
 
@@ -209,7 +210,7 @@ const injest = async (inputData) => {
   console.log(`${new Date()}: Feedback injest: [${JSON.stringify(inputData)}]`);
   const canVote = await Cache.canVoteOnPoll(inputData);
   if (!canVote) return;
-  processFeedback(inputData);
+  await processFeedback(inputData);
   await onTick();
 };
 
