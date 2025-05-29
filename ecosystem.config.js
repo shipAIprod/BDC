@@ -128,7 +128,7 @@ module.exports = {
         AUTH_API_URL: 'https://engageqa2.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'staging',
-        WSS_URL: 'wss://ct0yduyp6e.execute-api.us-east-2.amazonaws.com/staging/',
+        WSS_URL: 'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
         DATABASE_URL: 'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
         DATABASE_NAME: 'ballot_staging',
         DATABASE_USER: 'admin',
