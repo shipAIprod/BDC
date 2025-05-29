@@ -24,6 +24,7 @@ const AuthenticationUser = database.define(
     tokenExpireDate: {
       type: Sequelize.DATE,
     },
+    optIn: Sequelize.BOOLEAN,
   },
   {
     freezeTableName: true,
