@@ -124,8 +124,8 @@ module.exports = {
         CACHE_URL: 'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
-        AWS_API_GW_CTRL_API_URL: 'https://engageqa2.digitaljoy.media',
-        AUTH_API_URL: 'https://engageqa2.digitaljoy.media',
+        AWS_API_GW_CTRL_API_URL: 'https://engageqa2.digitaljoy.media/s',
+        AUTH_API_URL: 'https://engageqa2.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'staging',
         WSS_URL: 'wss://ct0yduyp6e.execute-api.us-east-2.amazonaws.com/staging/',
@@ -155,7 +155,6 @@ module.exports = {
         TWILIO_MESSAGING_SID: 'MG7acdba56301aad3d5b8ab5ef17674c0a',
         //ballot-api-core env
         DEFAULT_REGION: 'us-east-2',
-        VOTING_LINK: 'engageqa2.digitaljoy.media',
         SERVER_LINK: 'https://engageqa2.digitaljoy.media/s',
         ENCRYPTION_SECRET_KEY: 'HGrSvtVsqLu2pLqb2tFA0ksWHZitNAsr',
         PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
@@ -170,7 +169,7 @@ module.exports = {
         LOGGING: true,
 
         SLS_DEBUG: '*',
-        API_URL: 'engageqa2.digitaljoy.media/api/',
+        API_URL: 'https://engageqa2.digitaljoy.media/s/api/',
         FB_APP_ID: '337844709614597',
         JWT_EXPIRATION_TIME: '2d',
         SALT_ROUNDS: 12,
@@ -221,7 +220,6 @@ module.exports = {
         TWILIO_MESSAGING_SID: 'MGbe5cb26f456917413f8ec105aaf333c4',
         //ballot-api-core env
         DEFAULT_REGION: 'us-west-2',
-        VOTING_LINK: 'votepre.digitaljoy.media',
         SERVER_LINK: 'https://engagepre.digitaljoy.media/s',
         ENCRYPTION_SECRET_KEY: 'bzZvztlyj4LEtB2DSe5iQWwAulTNxcCO',
         PUBNUB_PUBLISH_KEY: 'pub-c-32411b0e-39eb-4e41-b9bf-6a2d0ff8151a',
@@ -297,7 +295,6 @@ module.exports = {
         TWILIO_MESSAGING_SID: 'MG04d655a630101e9e6c56055c36eea8b2',
         //ballot-api-core env
         DEFAULT_REGION: 'us-east-1',
-        VOTING_LINK: 'vote.digitaljoy.media',
         SERVER_LINK: 'https://engage.digitaljoy.media/s',
         ENCRYPTION_SECRET_KEY: 'd1MewqU6K5cIoYerVGvoKQTPITZWuYVG',
         PUBNUB_PUBLISH_KEY: 'pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909',
