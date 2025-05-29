@@ -51,12 +51,13 @@ function publishToSNS(data, poll, cb) {
         }
         // pushToSNS(message, responseType);
         if (responseType === 'Vote') {
-          VoteManager.injest(message);
+          await VoteManager.injest(message);
           await ResponseManager.injest(message);
         } else if (responseType === 'Feedback') {
-          FeedbackManager.injest(message);
+          await FeedbackManager.injest(message);
           await ResponseManager.injest(message);
         }
+        return cb('Stored vote/feedback');
       });
     });
   });
@@ -179,6 +180,7 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
           [Op.between]: [currentPeriodStart, currentPeriodEnd],
         },
       },
+      raw: true,
     });
 
     console.log('votes', votes);
