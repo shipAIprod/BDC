@@ -29,6 +29,7 @@ const {
 } = authorize;
 
 // Twilio routes
+//TODO: check how these are receiving params
 router.post('/receiveSMS', handler.receiveTwilioSMS);
 router.post('/receiveSMSGatedAccess', handler.receiveTwilioSMSGatedAccess);
 router.post('/receiveCallGatedAccess', handler.receiveTwilioCallGatedAccess);
@@ -73,6 +74,7 @@ router.get('/user/email/:email/userId', authGet.userId);
 
 // QA routes
 router.get('/open/qa', authorizeCustomer, audienceQaHandler.getList);
+// TODO: this might lead to an error because of missing the user.id from authorizeCustomer
 router.get('/public/qa/:accountName', audienceQaHandler.getList);
 
 // SMS routes
