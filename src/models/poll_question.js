@@ -13,6 +13,7 @@ const PollQuestion = database.define(
       },
     },
     question: Sequelize.STRING,
+    description: Sequelize.STRING,
     order: Sequelize.INTEGER,
     isDeleted: Sequelize.BOOLEAN,
   },

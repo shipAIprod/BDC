@@ -72,13 +72,6 @@ const editPollInDDB = async (req, res, next) => {
       optionsToResetVotes
     });
 
-    await pollLib.create.insertDataIntoDDB({
-      poll,
-      userData: req.user,
-      makePollActive: poll.isActive,
-      isNew: !oldPoll.poll_setting.WEBVotingEnabled && poll.poll_setting.WEBVotingEnabled
-    });
-
     res.send({ pollId: req.body.pollId });
   } catch (err) {
     next(err);
