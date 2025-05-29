@@ -95,10 +95,10 @@ const notifyUsers = async ({
   return response.data;
 };
 
-export const notifyUsersByChatIdWithinChannel = async (event, res) => {
+export const notifyUsersByChatIdWithinChannel = async (req, res) => {
   try {
-    const { chatId, channelId } = event.pathParameters;
-    const { message, senderId } = JSON.parse(event.body);
+    const { chatId, channelId } = req.params;
+    const { message, senderId } = req.body;
 
     if (!chatId || !channelId || message === undefined || message === null || !senderId) {
       throw new Error('notifyUsersByChatIdWithinChannel - Invalid parameters');

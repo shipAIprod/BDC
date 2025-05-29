@@ -4,7 +4,6 @@ import * as chatLib from '../lib/chat';
 import * as chatSettingsLib from '../lib/chatSettings';
 import * as client from '../lib/client';
 import BallotError from '../lib/BallotError';
-import * as middlewareLib from '../utils/middleware';
 import LambdaCache from '../lib/LambdaCache';
 import * as response from '../lib/response';
 import * as userLib from '../lib/user';
@@ -46,10 +45,8 @@ const broadcastUserUpdate = async ({
   });
 };
 
-const attachChatUser = async (event) => {
-  const {
-    pathParameters: { accountName: chatId, guestId: userId },
-  } = event;
+const attachChatUser = async (req, res, next) => {
+  const { accountName: chatId, guestId: userId } = req.params;
   const user = await chatLib.getOneUser({ userId, chatId });
 
   if (!user) {
@@ -60,16 +57,15 @@ const attachChatUser = async (event) => {
     });
   }
 
-  event.data = {
-    ...event.data,
+  req.data = {
+    ...req.data,
     user,
   };
+  next();
 };
 
-const validatePlan = async (event) => {
-  const {
-    pathParameters: { accountName },
-  } = event;
+const validatePlan = async (req, res, next) => {
+  const { accountName } = req.params;
   const user = await userLib.getByAccountName(accountName);
   if (user && user.isChatExpired) {
     throw new BallotError({
@@ -78,27 +74,25 @@ const validatePlan = async (event) => {
       statusCode: 403,
     });
   }
+  next();
 };
 
-const attachChatUserByEmail = async (event) => {
-  const {
-    pathParameters: { accountName: chatId },
-  } = event;
-  const { email } = JSON.parse(event.body);
+const attachChatUserByEmail = async (req, res, next) => {
+  const { accountName: chatId } = req.params;
+  const { email } = JSON.parse(req.body);
 
   const user = (email && (await chatLib.getUserByEmail({ chatId, email }))) || null;
-  event.data = {
-    ...event.data,
+  req.data = {
+    ...req.data,
     user,
   };
+  next();
 };
 
-const checkCode = async (event) => {
-  const {
-    pathParameters: { accountName: chatId },
-    data: { user },
-  } = event;
-  const { code } = JSON.parse(event.body);
+const checkCode = async (req, res, next) => {
+  const { accountName: chatId } = req.params;
+  const { user } = req.data;
+  const { code } = req.body;
 
   if (!(user || {}).sponsor) {
     return;
@@ -125,10 +119,11 @@ const checkCode = async (event) => {
   }
 
   return { uuid: userId };
+  next();
 };
 
-const validateSchema = (event) => {
-  const { email } = JSON.parse(event.body);
+const validateSchema = (req, res, next) => {
+  const { email } = JSON.parse(req.body);
 
   const emailRegex =
     /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
@@ -141,18 +136,14 @@ const validateSchema = (event) => {
   }
 };
 
-export const updateChatUser = async (event, res) => {
-  const {
-    data: { user },
-  } = event;
+export const updateChatUser = async (req, res) => {
+  const { user } = req.data;
 
   if (!user) {
     res.send(response.failure());
   }
 
-  const { name, email, externalId, avatar, bio, phone, facebookUrl, title } = JSON.parse(
-    event.body,
-  );
+  const { name, email, externalId, avatar, bio, phone, facebookUrl, title } = req.body;
 
   if (name) {
     user.name = name;
@@ -184,20 +175,9 @@ export const updateChatUser = async (event, res) => {
   res.send(response.success({ uuid: user.userId }));
 };
 
-const createChatUser = async (event, res) => {
-  const {
-    pathParameters: { accountName: chatId },
-  } = event;
-  const {
-    name,
-    email,
-    externalId: _externalId,
-    avatar,
-    bio,
-    phone,
-    facebookUrl,
-    title,
-  } = JSON.parse(event.body);
+const createChatUser = async (req, res) => {
+  const { accountName: chatId } = req.params;
+  const { name, email, externalId: _externalId, avatar, bio, phone, facebookUrl, title } = req.body;
   const userId = uuid.v4();
   const externalId = _externalId ? _externalId : uuid.v4();
   await chatLib.setMetaData({
@@ -229,11 +209,9 @@ const createChatUser = async (event, res) => {
   res.send(response.success({ uuid: userId }));
 };
 
-const createChatReaction = async (event, res) => {
-  const {
-    pathParameters: { channelId, messageId: timeToken },
-  } = event;
-  const { userUuid, type, value } = JSON.parse(event.body);
+const createChatReaction = async (req, res) => {
+  const { channelId, messageId: timeToken } = req.params;
+  const { userUuid, type, value } = req.body;
 
   await chatLib.addMessageAction({
     userUuid,
@@ -246,10 +224,8 @@ const createChatReaction = async (event, res) => {
   res.send(response.success({}));
 };
 
-const removeChatReaction = async (event, res) => {
-  const {
-    pathParameters: { channelId, messageId: timeToken, actionId: actionTimeToken },
-  } = event;
+const removeChatReaction = async (req, res) => {
+  const { channelId, messageId: timeToken, actionId: actionTimeToken } = req.params;
 
   await chatLib.removeMessageAction({
     channelId,
@@ -260,10 +236,8 @@ const removeChatReaction = async (event, res) => {
   res.send(response.success({}));
 };
 
-const validateProtectedDomain = async (event) => {
-  const {
-    pathParameters: { accountName },
-  } = event;
+const validateProtectedDomain = async (req) => {
+  const { accountName } = req.params;
   const user = await userLib.getByAccountName(accountName);
 
   if (!user) {
@@ -278,7 +252,7 @@ const validateProtectedDomain = async (event) => {
   const { enableProtectedDomains } = chatSettings;
 
   if (enableProtectedDomains) {
-    const domain = (event.headers.Origin || event.headers.origin).split('://')[1];
+    const domain = (req.headers.Origin || req.headers.origin).split('://')[1];
     const { protectedDomains } = chatSettings;
     const isDomainProtected = protectedDomains.find(
       (protectedDomain) => protectedDomain === domain,
@@ -294,71 +268,75 @@ const validateProtectedDomain = async (event) => {
   }
 };
 
-export const listChannels = middlewareLib.chain(validatePlan, async (event, res) => {
-  const {
-    pathParameters: { accountName },
-  } = event;
-  const cacheKey = `listChannels-${accountName}`;
-  if (!Cache.get(cacheKey)) {
-    const channels = await chatLib.listChannels(accountName);
-    Cache.set({
-      key: cacheKey,
-      value: channels.map((channel) => {
-        if (channel.custom.avatar) {
-          channel.avatar =
-            channel.custom.avatar.includes('/static') ||
-            channel.custom.avatar.includes(process.env.CHAT_S3_URL)
-              ? channel.custom.avatar
-              : `${process.env.CHAT_S3_URL}${channel.custom.avatar}`;
-        }
-        if (channel.custom.banner) {
-          channel.banner = `${process.env.CHAT_S3_URL}${channel.custom.banner}`;
-        }
-        return channel;
-      }),
-    });
+export const listChannels = [
+  validatePlan,
+  async (req, res) => {
+    const { accountName } = req.params;
+    const cacheKey = `listChannels-${accountName}`;
+    if (!Cache.get(cacheKey)) {
+      const channels = await chatLib.listChannels(accountName);
+      Cache.set({
+        key: cacheKey,
+        value: channels.map((channel) => {
+          if (channel.custom.avatar) {
+            channel.avatar =
+              channel.custom.avatar.includes('/static') ||
+              channel.custom.avatar.includes(process.env.CHAT_S3_URL)
+                ? channel.custom.avatar
+                : `${process.env.CHAT_S3_URL}${channel.custom.avatar}`;
+          }
+          if (channel.custom.banner) {
+            channel.banner = `${process.env.CHAT_S3_URL}${channel.custom.banner}`;
+          }
+          return channel;
+        }),
+      });
+    }
+    res.send(response.success(Cache.get(cacheKey)));
+  },
+];
+
+export const getAllUsers = [
+  validatePlan,
+  async (req, res) => {
+    const { accountName: chatId } = req.params;
+    res.send(response.success(await chatLib.getAllUsers(chatId)));
+  },
+];
+
+const handleChatUser = (req, res, next) => {
+  if (req.data && req.data.user) {
+    return updateChatUser(req, res, next);
   }
-  res.send(response.success(Cache.get(cacheKey)));
-});
+  return createChatUser(req, res, next);
+};
 
-export const getAllUsers = middlewareLib.chain(validatePlan, async (event, res) => {
-  const {
-    pathParameters: { accountName: chatId },
-  } = event;
-  res.send(response.success(await chatLib.getAllUsers(chatId)));
-});
-
-export const loginGuest = middlewareLib.chain(
+export const loginGuest = [
   // validateProtectedDomain,
   validatePlan,
   attachChatUserByEmail,
   checkCode,
   validateSchema,
-  updateChatUser,
-  createChatUser,
-);
+  handleChatUser,
+];
 
-export const updateChatUserHandler = middlewareLib.chain(
+export const updateChatUserHandler = [validatePlan, attachChatUser, validateSchema, updateChatUser];
+
+export const createChatReactionHandler = [validatePlan, createChatReaction];
+
+export const removeChatReactionHandler = [validatePlan, removeChatReaction];
+
+export const getChatSettings = [
   validatePlan,
-  attachChatUser,
-  validateSchema,
-  updateChatUser,
-);
-
-export const createChatReactionHandler = middlewareLib.chain(validatePlan, createChatReaction);
-
-export const removeChatReactionHandler = middlewareLib.chain(validatePlan, removeChatReaction);
-
-export const getChatSettings = middlewareLib.chain(validatePlan, async (event, res) => {
-  const {
-    pathParameters: { accountName },
-  } = event;
-  const cacheKey = `getChatSettings-${accountName}`;
-  if (!Cache.get(cacheKey)) {
-    Cache.set({
-      key: cacheKey,
-      value: await chatSettingsLib.getAll(accountName),
-    });
-  }
-  res.send(response.success(Cache.get(cacheKey)));
-});
+  async (req, res) => {
+    const { accountName } = req.params;
+    const cacheKey = `getChatSettings-${accountName}`;
+    if (!Cache.get(cacheKey)) {
+      Cache.set({
+        key: cacheKey,
+        value: await chatSettingsLib.getAll(accountName),
+      });
+    }
+    res.send(response.success(Cache.get(cacheKey)));
+  },
+];

@@ -40,13 +40,9 @@ const loginAsync = async (email, password, accountName) => {
   }
 };
 
-export const handler = async (event, res) => {
+export const handler = async (req, res) => {
   try {
-    if (
-      !event.body ||
-      typeof event.body.email !== 'string' ||
-      typeof event.body.password !== 'string'
-    ) {
+    if (!req.body || typeof req.body.email !== 'string' || typeof req.body.password !== 'string') {
       throw new BallotError({
         message: 'Missing credentials',
         id: 'LOGIN_GAMIFICATION_USER',
@@ -55,7 +51,7 @@ export const handler = async (event, res) => {
     }
 
     try {
-      const { email, password, accountName } = event.body;
+      const { email, password, accountName } = req.body;
       const res = await loginAsync(email, password, accountName);
       res.send(response.success(res));
     } catch (e) {
@@ -81,9 +77,9 @@ const extractToken = (headers) => {
   return type === 'Bearer' ? token : null;
 };
 
-export const loginByExternalToken = async (event, res) => {
+export const loginByExternalToken = async (req, res) => {
   try {
-    const externalToken = extractToken(event.headers);
+    const externalToken = extractToken(req.headers);
     if (!externalToken) {
       throw new BallotError({
         message: 'Not authorized',

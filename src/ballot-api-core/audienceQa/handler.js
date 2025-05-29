@@ -161,9 +161,9 @@ export const voteForFeedback = async function (event, res) {
   }
 };
 
-export const feedbackListVotedByUser = async (event, res) => {
+export const feedbackListVotedByUser = async (req, res) => {
   try {
-    const { voterId } = event.pathParameters;
+    const { voterId } = req.params;
     if (!voterId) {
       throw new BallotError({
         message: 'Missing parameters',
@@ -179,12 +179,10 @@ export const feedbackListVotedByUser = async (event, res) => {
   }
 };
 
-export const getList = async (event, res) => {
+export const getList = async (req, res) => {
   try {
-    console.log('event', event);
-    const authData = (event.requestContext || {}).authorizer || {};
-    let userId = +authData.principalId || null;
-    const { accountName } = event.pathParameters || {};
+    let userId = +req.user.id || null;
+    const { accountName } = req.params || {};
     if (!userId && !accountName) {
       throw new BallotError({
         message: 'Unauthorized',
@@ -193,7 +191,7 @@ export const getList = async (event, res) => {
       });
     }
     const { pollId, refDateTime, order, type, sortBy, checkModeration, limit, selected, replies } =
-      event.queryStringParameters || {};
+      req.query || {};
 
     const where = {};
     if (selected) {
@@ -373,12 +371,10 @@ const getCount = async (
   }
 };
 
-export const getFeedbackCount = async (event, res) => {
+export const getFeedbackCount = async (req, res) => {
   try {
-    const {
-      pathParameters: { accountName },
-      queryStringParameters: { pollId, type, checkProfanity, checkArchived, hasVote },
-    } = event;
+    const { accountName } = req.params;
+    const { pollId, type, checkProfanity, checkArchived, hasVote } = req.query;
     if (!accountName || typeof accountName !== 'string') {
       throw new BallotError({
         message: 'Missing parameters',
@@ -483,12 +479,10 @@ export const getRepliesForFeedback = async (req, res) => {
   }
 };
 
-export const getVoterQuestionsWithReplies = async (event, res) => {
+export const getVoterQuestionsWithReplies = async (req, res) => {
   try {
-    const {
-      pathParameters: { accountName, voterId },
-      queryStringParameters: { receivedTimeStamp, limit },
-    } = event;
+    const { accountName, voterId } = req.params;
+    const { receivedTimeStamp, limit } = req.query;
 
     const pageLimit = !limit || isNaN(+limit) ? 20 : +limit;
     if (!accountName || typeof accountName !== 'string' || !voterId || isNaN(+receivedTimeStamp)) {
@@ -517,11 +511,9 @@ export const getVoterQuestionsWithReplies = async (event, res) => {
   }
 };
 
-export const getVoterQuestionCount = async (event, res) => {
+export const getVoterQuestionCount = async (req, res) => {
   try {
-    const {
-      pathParameters: { accountName, voterId },
-    } = event;
+    const { accountName, voterId } = req.params;
     if (!accountName || typeof accountName !== 'string' || !voterId) {
       throw new BallotError({
         message: 'Missing parameters',

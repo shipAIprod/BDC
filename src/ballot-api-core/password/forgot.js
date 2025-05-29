@@ -18,8 +18,8 @@ const saveForgetPasswordResetCode = async (userId) => {
   return resetCode;
 };
 
-export const handler = async (event, res) => {
-  const { email, accountName, codeOnly } = event.body;
+export const handler = async (req, res) => {
+  const { email, accountName, codeOnly } = req.body;
 
   const isValidEmail = email && email.match(/^[a-z0-9'._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
 

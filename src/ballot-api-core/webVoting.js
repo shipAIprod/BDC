@@ -174,15 +174,14 @@ async function checkPollOption(pollId, optionId, cb) {
   }
 }
 
-export const receiveWebVoteCustomerUrl = function (event, context, callback, res) {
-  outputType = event.query.output ? event.query.output : outputType;
-  const token = event.query.token;
-  const email = event.query.email;
-  const pollId = event.query.pollId && Number(event.query.pollId);
-  const optionId = event.query.optionId && Number(event.query.optionId);
+export const receiveWebVoteCustomerUrl = function (req, res) {
+  outputType = req.query.output ? req.query.output : outputType;
+  const token = req.query.token;
+  const email = req.query.email;
+  const pollId = req.query.pollId && Number(req.query.pollId);
+  const optionId = req.query.optionId && Number(req.query.optionId);
 
   if (!token) {
-    callback(null, constructResponse(320, 'Token is required!'));
     res.send(
       response.failure({
         status: 400,
@@ -191,7 +190,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
     );
   }
   if (!email) {
-    callback(null, constructResponse(321, 'E_mail is required!'));
     res.send(
       response.failure({
         status: 400,
@@ -201,7 +199,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
   }
 
   if (!optionId) {
-    callback(null, constructResponse(402, 'Vote value is required!'));
     res.send(
       response.failure({
         status: 400,
@@ -211,7 +208,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
   }
   checkTokenAuthentication(token, email, (data) => {
     if (!data) {
-      callback(null, constructResponse(325, 'No user matched!'));
       res.send(
         response.failure({
           status: 400,
@@ -229,7 +225,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
     if (pollId) {
       checkPollOwner(data.userId, pollId, (err) => {
         if (err) {
-          callback(null, constructResponse(400, 'Not authorized to access this poll!'));
           res.send(
             response.failure({
               status: 400,
@@ -242,7 +237,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
     } else {
       getActivePollByUserId(data.userId, (data) => {
         if (!data) {
-          callback(null, constructResponse(401, 'There is no active poll for this account!'));
           res.send(
             response.failure({
               status: 401,
@@ -257,7 +251,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
     function doPublishing(pollId) {
       checkPollOption(pollId, optionId, (err) => {
         if (err) {
-          callback(null, constructResponse(403, 'Invalid vote value!'));
           res.send(
             response.failure({
               status: 403,
@@ -268,7 +261,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
         voteRequest.pollId = pollId;
         publishToSNS(voteRequest, null, function (err) {
           if (err) {
-            callback(null, constructResponse(200, 'Voter has hit limit'));
             res.send(
               response.success({
                 status: 400,
@@ -276,7 +268,6 @@ export const receiveWebVoteCustomerUrl = function (event, context, callback, res
               }),
             );
           }
-          callback(null, constructResponse(200, 'Vote has been submitted successfully'));
           res.send(
             response.success({
               status: 200,

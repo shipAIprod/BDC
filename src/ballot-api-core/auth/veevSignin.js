@@ -11,40 +11,35 @@ const loginOrSignUp = async ({ email, group, fullName, accountName }) => {
     return await loginAsync(email, `${group}${email}${fullName}`);
   } catch (e) {
     const users = await voterLib.checkDuplicateNames(fullName);
-    const n = users.length ? ` ${users.length + 1}`  : '';
+    const n = users.length ? ` ${users.length + 1}` : '';
     const body = JSON.stringify({
-        email: email,
-        password: `${group}${email}${fullName}`,
-        name: `${fullName}${n}`,
-        birthday: '1970-01-01',
-        accountName
-      });
+      email: email,
+      password: `${group}${email}${fullName}`,
+      name: `${fullName}${n}`,
+      birthday: '1970-01-01',
+      accountName,
+    });
     await createUser({ body });
     return await loginAsync(email, `${group}${email}${fullName}`);
   }
 };
 
-module.exports.loginByEncryptedData = async (event, res) => {
+module.exports.loginByEncryptedData = async (req, res) => {
   try {
-    const {
-      query
-    } = event.body;
-    const {
-      accountName,
-      group
-    } = event.path;
+    const { query } = req.body;
+    const { accountName, group } = req.params;
     if (!query) {
       throw new BallotError({
         message: 'Not authorized',
         id: 'LOGIN_BY_ENCRYPTED_DATA_MISSING',
-        statusCode: 401
+        statusCode: 401,
       });
     }
     console.log('cryptoLib.decrypt', cryptoLib.decrypt);
     const {
       Email: email,
       FirstName: firstName,
-      LastName: lastName
+      LastName: lastName,
     } = await cryptoLib.decrypt(query);
 
     const fullName = `${firstName} ${lastName}`;

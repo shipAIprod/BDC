@@ -3,11 +3,9 @@ import errorHandler from '../lib/errorHandler';
 import * as response from '../lib/response';
 import * as voterLib from '../lib/voter';
 
-export const userId = async (event, res) => {
+export const userId = async (req, res) => {
   try {
-    const {
-      pathParameters: { email },
-    } = event;
+    const { email } = req.params;
     if (!email) {
       throw new BallotError({
         message: 'Missing parameters',
@@ -23,11 +21,9 @@ export const userId = async (event, res) => {
   }
 };
 
-export const userInfo = async (event) => {
+export const userInfo = async (req, res) => {
   try {
-    const {
-      pathParameters: { voterId },
-    } = event;
+    const { voterId } = req.params;
     if (!voterId) {
       throw new BallotError({
         message: 'Missing parameters',
@@ -43,11 +39,9 @@ export const userInfo = async (event) => {
   }
 };
 
-export const userInfoByExternalId = async (event, res) => {
+export const userInfoByExternalId = async (req, res) => {
   try {
-    const {
-      pathParameters: { token },
-    } = event;
+    const { token } = req.params;
     if (!token) {
       throw new BallotError({
         message: 'Missing parameters',

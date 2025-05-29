@@ -1,16 +1,13 @@
 import BallotError from '../lib/BallotError';
 import errorHandler from '../lib/errorHandler';
-import * as middlewareLib from '../utils/middleware';
 import * as userLib from '../lib/user';
 import * as feedbackLib from '../lib/feedback';
 import * as featureLib from '../lib/feature';
 import * as response from '../lib/response';
 
-const validateParams = async (event, res) => {
+const validateParams = async (req, res, next) => {
   try {
-    const {
-      pathParameters: { accountName, pollId },
-    } = event;
+    const { accountName, pollId } = req.params;
     if (
       !accountName ||
       typeof accountName !== 'string' ||
@@ -34,26 +31,26 @@ const validateParams = async (event, res) => {
     }
 
     const poll = { pollId };
-    event.data = {
-      ...event.data,
+    req.data = {
+      ...req.data,
       user,
       poll,
     };
+    next();
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
   }
 };
 
-const getList = async (event) => {
+const getList = async (req) => {
   try {
-    const { refDateTime, order, sortBy, checkModeration, limit, selected } =
-      event.queryStringParameters;
+    const { refDateTime, order, sortBy, checkModeration, limit, selected } = req.query;
 
     const {
       poll: { pollId },
       user: { userId },
-    } = event.data;
+    } = req.data;
 
     const stateExpression = selected ? { selected } : {};
     stateExpression.pollId = +pollId;
@@ -85,12 +82,12 @@ const getList = async (event) => {
   }
 };
 
-const getWordCloudWeightedList = async (event, res) => {
+const getWordCloudWeightedList = async (req, res) => {
   try {
     res.send(
       response.success(
         Object.values(
-          (await getList(event)).reduce((r, e) => {
+          (await getList(req)).reduce((r, e) => {
             const key = e.message.trim();
             if (!r[key]) {
               r[key] = { tag: e.message.trim(), weight: 1 };
@@ -108,15 +105,15 @@ const getWordCloudWeightedList = async (event, res) => {
   }
 };
 
-const getQuestionAnswerList = async (event, res) => {
+const getQuestionAnswerList = async (req, res) => {
   try {
-    res.send(response.success(await getList(event)));
+    res.send(response.success(await getList(req)));
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
   }
 };
 
-export const getWordCloudList = middlewareLib.chain(validateParams, getWordCloudWeightedList);
+export const getWordCloudList = [validateParams, getWordCloudWeightedList];
 
-export const getQaList = middlewareLib.chain(validateParams, getQuestionAnswerList);
+export const getQaList = [validateParams, getQuestionAnswerList];

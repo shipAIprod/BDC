@@ -30,7 +30,6 @@ import * as pollVotersLib from './lib/pollVoters';
 import * as gameVoter from './game/voter';
 import { isVoteAllowed } from './webVoting';
 import * as twilioService from './twilioService';
-import * as middlewareLib from './utils/middleware';
 import sendgrid from 'sendgrid';
 
 const twilioTextApiUrl = process.env.API_URL + 'receiveSMS';
@@ -331,25 +330,24 @@ export const receiveTwilioCallGatedAccess = async (event, context, callback, res
   }
 };
 
-export const sendSMS = async function (event, context, callback, res) {
+export const sendSMS = async function (req, res) {
   if (
-    typeof event.body.from !== 'string' ||
-    typeof event.body.to !== 'string' ||
-    typeof event.body.message !== 'string' ||
-    !event.body.message.trim().length ||
-    !event.body.to.trim().length ||
-    !event.body.from.trim().length
+    typeof req.body.from !== 'string' ||
+    typeof req.body.to !== 'string' ||
+    typeof req.body.message !== 'string' ||
+    !req.body.message.trim().length ||
+    !req.body.to.trim().length ||
+    !req.body.from.trim().length
   ) {
-    callback('Missing parameters');
     res.send(
       response.failure({
         status: 400,
         message: 'Missing parameters',
       }),
     );
+    return;
   }
-  const message = await twilioService.sendSMS(event.body.from, event.body.to, event.body.message);
-  callback(null, message.sid);
+  const message = await twilioService.sendSMS(req.body.from, req.body.to, req.body.message);
   res.send(
     response.success({
       message: message.sid,
@@ -1017,9 +1015,9 @@ export const getActivePollIdByAccountName = async (event, res) => {
   }
 };
 
-export const getUserFeatures = async (event, res) => {
+export const getUserFeatures = async (req, res) => {
   try {
-    const accountName = getAccountName(event.params);
+    const accountName = getAccountName(req.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1041,9 +1039,9 @@ const getEnabledLinks = (token, permissions) => {
   };
 };
 
-export const generateUserToken = async (event, res) => {
+export const generateUserToken = async (req, res) => {
   try {
-    const accountName = getAccountName(event.params);
+    const accountName = getAccountName(req.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1068,9 +1066,9 @@ export const generateUserToken = async (event, res) => {
   }
 };
 
-export const getUserToken = async (event) => {
+export const getUserToken = async (req) => {
   try {
-    const { token } = event.path;
+    const { token } = req.params;
     if (!token) {
       throw new BallotError({
         message: 'Missing Parameters',
@@ -1106,9 +1104,9 @@ export const getUserToken = async (event) => {
   }
 };
 
-export const getTokenByAccountName = async (event, res) => {
+export const getTokenByAccountName = async (req, res) => {
   try {
-    const accountName = getAccountName(event.params);
+    const accountName = getAccountName(req.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1138,9 +1136,9 @@ export const getTokenByAccountName = async (event, res) => {
   }
 };
 
-export const deleteUserToken = async (event, res) => {
+export const deleteUserToken = async (req, res) => {
   try {
-    const accountName = getAccountName(event.params);
+    const accountName = getAccountName(req.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -1149,7 +1147,7 @@ export const deleteUserToken = async (event, res) => {
         statusCode: 404,
       });
     }
-    const { userTokenId } = event.path;
+    const { userTokenId } = req.params;
     if (!userTokenId) {
       throw new BallotError({
         message: 'Missing Parameters',
@@ -1172,9 +1170,9 @@ export const deleteUserToken = async (event, res) => {
   }
 };
 
-export const getPollResultsById = async (event, res) => {
+export const getPollResultsById = async (req, res) => {
   try {
-    const { pollId } = event.path;
+    const { pollId } = req.params;
     if (isNaN(Number(pollId))) {
       throw new BallotError({
         message: 'Missing parameters',
@@ -1191,10 +1189,8 @@ export const getPollResultsById = async (event, res) => {
 
 export const getPollSettings = async (req, res) => {
   try {
-    const {
-      params: { pollId },
-      query: { voterId },
-    } = req;
+    const { pollId } = req.params;
+    const { voterId } = req.query;
 
     if (isNaN(Number(pollId))) {
       throw new BallotError({
@@ -1452,25 +1448,28 @@ const attachUser = async (event) => {
   }
 };
 
-export const getUserGamingSettings = middlewareLib.chain(attachUser, (event, res) => {
-  const {
-    data: {
-      user: { gamingPollGroups = [], gamify = false, gameLogo = '' },
-      isOptInEnabled,
-      optInText,
-    },
-  } = event;
+export const getUserGamingSettings = [
+  attachUser,
+  (req, res) => {
+    const {
+      data: {
+        user: { gamingPollGroups = [], gamify = false, gameLogo = '' },
+        isOptInEnabled,
+        optInText,
+      },
+    } = req;
 
-  res.json(
-    response.success({
-      gamingPollGroups,
-      gamify,
-      gameLogo,
-      isOptInEnabled,
-      optInText,
-    }),
-  );
-});
+    res.json(
+      response.success({
+        gamingPollGroups,
+        gamify,
+        gameLogo,
+        isOptInEnabled,
+        optInText,
+      }),
+    );
+  },
+];
 
 export const getPollFeatures = async (req, res) => {
   try {
@@ -1489,7 +1488,7 @@ export const getPollFeatures = async (req, res) => {
   }
 };
 
-export const getTrustedDomains = async (event, res) => {
+export const getTrustedDomains = async (req, res) => {
   try {
     res.send(response.success(await trustedDomainLib.getAll()));
   } catch (e) {

@@ -3,12 +3,9 @@ import * as response from '../lib/response';
 import PasswordResetCode from '../../models/password_reset_code';
 import AuthenticationUser from '../../models/authentication_user';
 
-export const handler = function (event, context, callback, res) {
-  const {
-    body: { token: resetCode, password },
-  } = event;
+export const handler = function (req, res) {
+  const { token: resetCode, password } = req.body;
   if (!resetCode) {
-    callback('Reset token was not provided');
     res.send(
       response.failure({
         status: 400,
@@ -17,7 +14,6 @@ export const handler = function (event, context, callback, res) {
     );
   }
   if (!password) {
-    callback('New password was not provided');
     res.send(
       response.failure({
         status: 400,
@@ -29,7 +25,6 @@ export const handler = function (event, context, callback, res) {
   findUserByResetCode(resetCode, (user) => {
     const now = new Date().getTime();
     if (!user || user.expireDate < now) {
-      callback('This link is invalid or has expired, please request another one');
       res.send(
         response.failure({
           status: 400,
@@ -40,11 +35,9 @@ export const handler = function (event, context, callback, res) {
 
     changePassword(user.userId, password, (err, response) => {
       if (err) {
-        callback(err);
         res.send(response.failure(err));
       }
       removeResetToken(resetCode, () => {
-        callback(null, 'password reset');
         res.send(
           response.success({
             message: 'password reset',

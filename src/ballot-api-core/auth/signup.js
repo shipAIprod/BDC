@@ -6,44 +6,52 @@ const bcrypt = require('bcryptjs');
 const login = require('./signin').loginAsync;
 const moment = require('moment');
 const voterLib = require('../lib/voter');
-const middlewareLib = require('../utils/middleware');
 const response = require('../lib/response');
 const { sha256 } = require('../utils/hash');
 const jwt = require('jsonwebtoken');
 
-module.exports.handler = async (event, res) => {
+module.exports.handler = async (req, res) => {
   try {
-    const userInfo = loadUserFields(event.body);
+    const userInfo = loadUserFields(req.body);
     if (userInfo.error) {
       throw new BallotError({
         message: userInfo.error,
         id: 'SIGNUP_GAMIFICATION_USER',
-        statusCode: 500
+        statusCode: 500,
       });
     }
     delete userInfo.error;
 
-    const existingUser = await utils.findUserByEmailAndAccount(userInfo.email, userInfo.accountName);
+    const existingUser = await utils.findUserByEmailAndAccount(
+      userInfo.email,
+      userInfo.accountName,
+    );
     if (existingUser) {
-      if (userInfo.loginWithoutPass || userInfo.password === 'rAVe') { // use this scenario for Rave's customers too
-        const token = jwt.sign({
-          id: existingUser.userId
-        }, process.env.VOTER_JWT_SECRET, {
-          expiresIn: process.env.JWT_EXPIRATION_TIME
-        });
+      if (userInfo.loginWithoutPass || userInfo.password === 'rAVe') {
+        // use this scenario for Rave's customers too
+        const token = jwt.sign(
+          {
+            id: existingUser.userId,
+          },
+          process.env.VOTER_JWT_SECRET,
+          {
+            expiresIn: process.env.JWT_EXPIRATION_TIME,
+          },
+        );
 
         voterLib.saveLastLoginDate(existingUser.userId);
-        res.send(response.success({
-          authorization_token: token,
-          id: existingUser.userId
-        }));
-      }
-      else {
+        res.send(
+          response.success({
+            authorization_token: token,
+            id: existingUser.userId,
+          }),
+        );
+      } else {
         throw new BallotError({
           message: 'User already exists',
           id: 'SIGNUP_GAMIFICATION_USER',
-          statusCode: 500
-        });        
+          statusCode: 500,
+        });
       }
     }
     const hash = await bcrypt.hash(userInfo.password, +process.env.SALT_ROUNDS);
@@ -54,8 +62,7 @@ module.exports.handler = async (event, res) => {
 
     await voterLib.createVoter(userInfo);
     res.send(response.success(await login(userInfo.email, password, userInfo.accountName)));
-  }
-  catch (e) {
+  } catch (e) {
     res.send(response.failure(e));
   }
 };
@@ -74,7 +81,7 @@ const createUser = async (event, res) => {
       throw new BallotError({
         message: 'User already exists',
         id: 'REGISTER_AND_GENERATE_TOKEN_USER_EXISTS',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const hash = await bcrypt.hash(userInfo.password, +process.env.SALT_ROUNDS);
@@ -86,7 +93,7 @@ const createUser = async (event, res) => {
     if ((event.data || {}).generateToken) {
       userInfo.externalToken = sha256(`${userInfo.userId}${Date.now()}`);
       const periodInMilliseconds = 120 * 24 * 60 * 60 * 1000;
-      const expireDate = (new Date(new Date().getTime() + periodInMilliseconds)).getTime();
+      const expireDate = new Date(new Date().getTime() + periodInMilliseconds).getTime();
       userInfo.tokenExpireDate = expireDate;
     }
 
@@ -95,7 +102,7 @@ const createUser = async (event, res) => {
       ...event.data,
       email: userInfo.email,
       password,
-      externalToken: userInfo.externalToken
+      externalToken: userInfo.externalToken,
     };
   } catch (e) {
     await errorHandler(e);
@@ -115,7 +122,7 @@ function loadUserFields(data = {}) {
     phoneNumber,
     optIns,
     accountName,
-    loginWithoutPass
+    loginWithoutPass,
   } = data;
   zipCode = zipCode || false;
   phoneNumber = phoneNumber || false;
@@ -127,11 +134,18 @@ function loadUserFields(data = {}) {
 
   const checks = [
     () => {
-      if (typeof accountName !== 'string' || !accountName.trim().length ||
-        typeof email !== 'string' || !email.trim().length ||
-        typeof password !== 'string' || !password.trim().length ||
-        typeof birthday !== 'string' || !birthday.trim().length ||
-        typeof name !== 'string' || !name.trim().length) {
+      if (
+        typeof accountName !== 'string' ||
+        !accountName.trim().length ||
+        typeof email !== 'string' ||
+        !email.trim().length ||
+        typeof password !== 'string' ||
+        !password.trim().length ||
+        typeof birthday !== 'string' ||
+        !birthday.trim().length ||
+        typeof name !== 'string' ||
+        !name.trim().length
+      ) {
         return 'Missing required fields';
       }
       response.name = name;
@@ -175,8 +189,7 @@ function loadUserFields(data = {}) {
       if (!optIns) return;
       try {
         optIns = JSON.parse(optIns);
-        if (typeof optIns !== 'object' ||
-          !Array.isArray(optIns)) {
+        if (typeof optIns !== 'object' || !Array.isArray(optIns)) {
           return 'optIns format invalid';
         }
         response.extras.optIns = optIns.slice(0, maxOptIns);
@@ -197,15 +210,17 @@ function loadUserFields(data = {}) {
 const attachGenerateRequest = async (event) => {
   event.data = {
     ...event.data,
-    generateToken: true
+    generateToken: true,
   };
 };
 
-exports.registerAndGenerateToken = middlewareLib.chain(
+exports.registerAndGenerateToken = [
   attachGenerateRequest,
   createUser,
-  (event, res) =>
-    res.json(response.success({
-      token: (event.data || {}).externalToken || null
-    }))
-);
+  (req, res) =>
+    res.json(
+      response.success({
+        token: (req.data || {}).externalToken || null,
+      }),
+    ),
+];
