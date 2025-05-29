@@ -47,7 +47,7 @@ const getKeywordData = async (keyword) => {
   }
 };
 
-export const receiveShortCodeSMS = (event, context, res) =>
+export const receiveShortCodeSMS = (event, res) =>
   new Promise(async (resolve, reject) => {
     // @todo validate request (need to find headers sent from mobile commons
     let keyword, from;
