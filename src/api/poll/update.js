@@ -105,7 +105,7 @@ export const remove = async (req, res, next) => {
 };
 
 const activate = async (req, res, next) => {
-  let lock = null;
+  // let lock = null;
   try {
     const {
       body: { pollId },
@@ -115,8 +115,8 @@ const activate = async (req, res, next) => {
     console.log("🚀 ~ activate ~ userId:", userId);
 
 
-    lock = await ActivationLock.set(userId);
-    console.log("🚀 ~ activate ~ lock:", lock);
+    // lock = await ActivationLock.set(userId);
+    // console.log("🚀 ~ activate ~ lock:", lock);
 
     const { canActivate,
       poll: pollToActivate,
@@ -141,7 +141,7 @@ const activate = async (req, res, next) => {
   } catch (err) {
     next(err);
   } finally {
-    lock && lock.unlock();
+    // lock && lock.unlock();
   }
 };
 
