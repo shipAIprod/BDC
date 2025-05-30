@@ -17,6 +17,21 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_DEV
                 VERSION_LABEL: $VERSION_LABEL_DEV
                 WAIT: 'true'
+    DJA-staging:
+      - step:
+          name: "[DJA-DEV] Deploy"
+          script:
+            - pipe: atlassian/aws-code-deploy:0.2.10
+              variables:
+                AWS_DEFAULT_REGION: 'us-east-2'
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                COMMAND: 'deploy'
+                APPLICATION_NAME: $APPLICATION_NAME_DEV_DJA
+                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_DEV_DJA
+                S3_BUCKET: $S3_BUCKET_DEV_DJA
+                VERSION_LABEL: $VERSION_LABEL_DEV_DJA
+                WAIT: 'true'
     preprod:
       - step:
           name: "[PrePROD] Deploy"
