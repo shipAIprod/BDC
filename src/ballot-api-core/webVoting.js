@@ -85,6 +85,7 @@ export const receiveWebVote = async (event, res) => {
   try {
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
 
+    console.log("🚀 ~ receiveWebVote ~ voteAllowed:", voteAllowed);
     if (!voteAllowed) {
       throw new BallotError({
         message: 'Already voted',
@@ -127,9 +128,11 @@ export const receiveWebVote = async (event, res) => {
 
     voteRequest.userId = poll.userId;
     voteRequest.voterId = voteRequest.userCookie;
+    console.log("🚀 ~ receiveWebVote ~ voteRequest:", voteRequest);
 
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
+    console.log("🚀 ~ receiveWebVote ~ captchaEnabled:", captchaEnabled);
 
     await publishToSNSPromise(voteRequest, poll);
     res.send(response.success({ message: 'Vote received successfully' }));
