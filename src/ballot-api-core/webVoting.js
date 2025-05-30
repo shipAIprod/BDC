@@ -134,7 +134,8 @@ export const receiveWebVote = async (event, res) => {
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
     console.log("🚀 ~ receiveWebVote ~ captchaEnabled:", captchaEnabled);
 
-    await publishToSNSPromise(voteRequest, poll);
+    const result = await publishToSNSPromise(voteRequest, poll);
+    console.log("🚀 ~ receiveWebVote ~ result:", result);
     res.send(response.success({ message: 'Vote received successfully' }));
   } catch (e) {
     await errorHandler(e);
