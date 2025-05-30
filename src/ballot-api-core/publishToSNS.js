@@ -57,7 +57,7 @@ function publishToSNS(data, poll, cb) {
           await FeedbackManager.injest(message);
           await ResponseManager.injest(message);
         }
-        return cb('Stored vote/feedback');
+        return cb({voterId: data.voterId});
       });
     });
   });

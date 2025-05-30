@@ -194,17 +194,12 @@ export const getList = async (req, res) => {
       req.query || {};
 
     const where = {};
-    if (selected) {
-      where.selected = selected;
-    }
+    
     if (pollId && !isNaN(+pollId)) {
       where.pollId = +pollId;
     }
     if (type) {
       where.type = type;
-    }
-    if (sortBy) {
-      where.sortBy = sortBy;
     }
 
     if (!userId && accountName) {
