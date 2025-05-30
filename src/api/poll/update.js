@@ -111,14 +111,20 @@ const activate = async (req, res, next) => {
       body: { pollId },
       user: { id: userId }
     } = req;
+    console.log("🚀 ~ activate ~ pollId:", pollId);
+    console.log("🚀 ~ activate ~ userId:", userId);
 
 
     lock = await ActivationLock.set(userId);
+    console.log("🚀 ~ activate ~ lock:", lock);
 
     const { canActivate,
       poll: pollToActivate,
       nextRoute
     } = await pollLib.get.canBeActivated(pollId, req.user);
+    console.log("🚀 ~ activate ~ canActivate:", canActivate);
+    console.log("🚀 ~ activate ~ pollToActivate:", pollToActivate);
+    console.log("🚀 ~ activate ~ nextRoute:", nextRoute);
     if (nextRoute) return next();
     if (!canActivate) {
       throw new BallotError({
@@ -129,6 +135,7 @@ const activate = async (req, res, next) => {
     }
 
     const stoppedPollId = await pollLib.update.activatePoll(req.user, pollToActivate);
+    console.log("🚀 ~ activate ~ stoppedPollId:", stoppedPollId);
     req.returnData = { stoppedPollId };
     next();
   } catch (err) {
@@ -248,6 +255,7 @@ export const isScheduledPollAuthTokenValid = async (req, res, next) => {
 
 export const returnActivationResult = (req, res) => {
   const returnData = req.returnData || {};
+  console.log("🚀 ~ returnActivationResult ~ returnData:", returnData);
   return res.send(returnData);
 };
 
