@@ -44,7 +44,7 @@ const getAsync = (key) => {
  * @returns {Promise<boolean>}
  */
 const canVoteOnPoll = async (voteInfo) => {
-  console.log("🚀 ~ canVoteOnPoll ~ voteInfo:", voteInfo);
+  console.log('🚀 ~ canVoteOnPoll ~ voteInfo:', voteInfo);
   const { source, voterId } = voteInfo;
 
   if (['FB', 'TW'].includes(source) || !voteInfo.pollInfo || voteInfo.pollInfo.generalLimit === -1)
@@ -68,11 +68,14 @@ const canVoteOnPoll = async (voteInfo) => {
     .diff(moment().tz(timeZone), 'seconds');
 
   const cacheKey = `${voterId}|${pollId}|votes`;
-
-  const votesRaw = await getAsync(cacheKey);
-  console.log("🚀 ~ canVoteOnPoll ~ votesRaw:", votesRaw);
-  const votes = parseInt(votesRaw, 10) || 0;
-  if (votes >= generalLimit) return false;
+  try {
+    const votesRaw = await getAsync(cacheKey);
+    console.log('🚀 ~ canVoteOnPoll ~ votesRaw:', votesRaw);
+    const votes = parseInt(votesRaw, 10) || 0;
+    if (votes >= generalLimit) return false;
+  } catch (error) {
+    console.log('🚀 ~ canVoteOnPoll ~ error:', error);
+  }
 
   // await cache.incr(cacheKey);
   // await cache.expire(cacheKey, remainingVotingPeriod);
