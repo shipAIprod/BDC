@@ -2,85 +2,71 @@ import * as websocketLib from './lib/websocket';
 import * as snsLib from './lib/sns';
 import errorHandler from './lib/errorHandler';
 import * as websocket from './lib/websocket';
-import * as response from './lib/response';
 
-const onConnect = async (event) => {
+// Express route handler for /websocket/connect
+const onConnect = async (req, res) => {
   try {
-    const {
-      requestContext: { domainName, stage, connectionId },
-    } = event;
+    const { domainName, stage, connectionId } = req.body;
     await websocketLib.onConnect({
       domainName,
       stage,
       connectionId,
     });
-    return response.success();
+    res.json({ success: true });
   } catch (e) {
     await errorHandler(e);
-    return response.failure();
+    res.status(500).json({ success: false, error: e.message });
   }
 };
 
-const joinGroup = async (event) => {
+// Express route handler for /websocket/join
+const joinGroup = async (req, res) => {
   try {
-    const {
-      requestContext: { domainName, stage, connectionId },
-      body,
-    } = event;
-    const groupName = JSON.parse(body).groupName;
+    const { domainName, stage, connectionId, groupName } = req.body;
     await websocketLib.onConnect({
       domainName,
       stage,
       connectionId,
       groupName,
     });
-    return response.success();
+    res.json({ success: true });
   } catch (e) {
     await errorHandler(e);
-    return response.failure();
+    res.status(500).json({ success: false, error: e.message });
   }
 };
 
-const leaveGroup = async (event) => {
+// Express route handler for /websocket/leave
+const leaveGroup = async (req, res) => {
   try {
-    const {
-      requestContext: { connectionId },
-      body,
-    } = event;
-    const groupName = JSON.parse(body).groupName;
+    const { connectionId, groupName } = req.body;
     await websocketLib.leaveGroup({
       connectionId,
       groupName,
     });
-    return response.success();
+    res.json({ success: true });
   } catch (e) {
     await errorHandler(e);
-    return response.failure();
+    res.status(500).json({ success: false, error: e.message });
   }
 };
 
-const onDisconnect = async (event) => {
+// Express route handler for /websocket/disconnect
+const onDisconnect = async (req, res) => {
   try {
-    const {
-      requestContext: { connectionId },
-    } = event;
+    const { connectionId } = req.body;
     await websocketLib.onDisconnect(connectionId);
-    return response.success();
+    res.json({ success: true });
   } catch (e) {
     await errorHandler(e);
-    return response.failure();
+    res.status(500).json({ success: false, error: e.message });
   }
 };
 
-const sendMessages = async (event) => {
+// Express route handler for /websocket/messages
+const sendMessages = async (req, res) => {
   try {
-    const {
-      Records: [{ body }],
-    } = event;
-    const { Message: message } = JSON.parse(body);
-    const { payload, connections } = JSON.parse(message);
-
-    // @todo: Stress test this (we will have up to 250 requests here)
+    const { payload, connections } = req.body;
     await Promise.allSettled(
       connections.map(({ domainName, stage, connectionId }) =>
         websocketLib.message({
@@ -97,25 +83,23 @@ const sendMessages = async (event) => {
           .map((promise) => websocketLib.onDisconnect(promise.value.connectionId)),
       ),
     );
+    res.json({ success: true });
   } catch (e) {
     await errorHandler(e);
+    res.status(500).json({ success: false, error: e.message });
   }
 };
 
-const broadcast = async (event) => {
+// Express route handler for /websocket/broadcast
+const broadcast = async (req, res) => {
   try {
-    const {
-      Records: [{ body }],
-    } = event;
-    const { Message: message } = JSON.parse(body);
-    const { groupName, data } = JSON.parse(message);
+    const { groupName, data } = req.body;
     const batchLength = 250;
     const connections = await websocket.getConnections(groupName);
     const batches = [];
     while (connections.length) {
       batches.push(connections.splice(0, batchLength));
     }
-    // @todo: Stress test this (in case of 2M clients, we have 8k requests here, theoretical max is 30k overall for SNS in this region)
     await Promise.all(
       batches.map((batch) =>
         snsLib.publish({
@@ -127,8 +111,10 @@ const broadcast = async (event) => {
         }),
       ),
     );
+    res.json({ success: true });
   } catch (e) {
     await errorHandler(e);
+    res.status(500).json({ success: false, error: e.message });
   }
 };
 

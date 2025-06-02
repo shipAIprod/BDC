@@ -124,7 +124,7 @@ const processFeedback = async (feedbackInfo) => {
     voteCount,
   } = feedbackInfo;
 
-  const pollId = _pollId !== -1 ? +_pollId : null;
+  const pollId = _pollId;
   const userId = +_userId;
   const accountId = +_accountId;
 
