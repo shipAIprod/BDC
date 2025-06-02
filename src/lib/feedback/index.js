@@ -10,6 +10,7 @@ export const remove = async function (feedbackId) {
     if (!feedback) {
       return null;
     }
+    await Feedback.destroy({ where: { parentFeedbackId: feedbackId } });
     await feedback.destroy();
     return feedback.get({ plain: true });
   } catch (e) {
@@ -57,15 +58,12 @@ export const getFeedbackByPollIdAndDate = async (pollId, startDate) => {
 
 export const getFeedbacksByIdsAndDate = async (pollIds = [], startTime) => {
   const list = await Promise.all(
-    pollIds.map((pollId) => getFeedbackByPollIdAndDate(pollId, startTime))
+    pollIds.map((pollId) => getFeedbackByPollIdAndDate(pollId, startTime)),
   );
   return list.flat();
 };
 
-export const getFeedbacksByIdsAndDateInBatches = async (
-  pollIds = [],
-  startTime
-) => {
+export const getFeedbacksByIdsAndDateInBatches = async (pollIds = [], startTime) => {
   try {
     const minDate = moment(startTime);
     const monthsToFilter = getMonthsToFilter(startTime);
@@ -94,8 +92,7 @@ export const applyGraphData = (graphData, items, startTime = '2017-01-01') => {
   const diff = now.diff(start, 'seconds');
 
   const countBySource = { CMS: 0, WEB: 0 };
-  const subPeriod =
-    (now.valueOf() - start.valueOf()) / graphData.graphData.length;
+  const subPeriod = (now.valueOf() - start.valueOf()) / graphData.graphData.length;
   items.forEach((item) => {
     const timeDiff = item.receivedTimeStamp - start.valueOf();
     const index = Math.floor(timeDiff / subPeriod);
