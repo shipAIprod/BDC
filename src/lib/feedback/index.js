@@ -73,10 +73,7 @@ export const getFeedbacksByIdsAndDateInBatches = async (pollIds = [], startTime)
   try {
     const BATCH_SIZE = 25;
     const items = [];
-    const monthsToFilter = getMonthsToFilter(startTime);
     const minDate = moment(startTime).valueOf();
-    const filterExp = monthsToFilter.map((_, i) => `contains(#dt, :date${i})`).join(' OR ');
-    const expValues = monthsToFilter.reduce((acc, date, i) => ({ ...acc, [`:date${i}`]: date }), {});
 
     // Process pollIds in batches
     for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
@@ -86,13 +83,8 @@ export const getFeedbacksByIdsAndDateInBatches = async (pollIds = [], startTime)
           TableName: 'feedback',
           IndexName: 'pollId-receivedTimeStamp-index',
           KeyConditionExpression: 'pollId = :pollId',
-          FilterExpression: filterExp,
-          ExpressionAttributeNames: {
-            '#dt': 'receivedTimeStamp'
-          },
           ExpressionAttributeValues: {
-            ':pollId': pollId,
-            ...expValues
+            ':pollId': pollId
           }
         };
         return ddb.query(params).promise();
