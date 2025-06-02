@@ -1,6 +1,7 @@
 const Redis = require('redis');
 const moment = require('moment-timezone');
 const { get } = require('lodash');
+const { promisify } = require('util');
 
 const host = process.env.CACHE_URL;
 const port = process.env.CACHE_PORT;
@@ -26,14 +27,7 @@ cache.on('error', (err) => console.log('Redis error:', err));
  * @property {String} timeZone
  */
 
-const getAsync = (key) => {
-  return new Promise((resolve, reject) => {
-    cache.get(key, (err, result) => {
-      if (err) return reject(err);
-      resolve(result);
-    });
-  });
-};
+const getAsync = promisify(cache.get).bind(cache);
 
 /**
  * @param {Object} voteInfo
@@ -44,7 +38,6 @@ const getAsync = (key) => {
  * @returns {Promise<boolean>}
  */
 const canVoteOnPoll = async (voteInfo) => {
-  console.log('🚀 ~ canVoteOnPoll ~ voteInfo:', voteInfo);
   const { source, voterId } = voteInfo;
 
   if (['FB', 'TW'].includes(source) || !voteInfo.pollInfo || voteInfo.pollInfo.generalLimit === -1)
@@ -56,12 +49,15 @@ const canVoteOnPoll = async (voteInfo) => {
 
   const allowedPeriods = ['year', 'month', 'week', 'day', 'hour', 'minute', 'second'];
   const generalLimitPeriod = get(voteInfo, 'pollInfo.generalLimitPeriod', 'year');
+  console.log('🚀 ~ canVoteOnPoll ~ generalLimitPeriod:', generalLimitPeriod);
 
   // Validate period
   const period = allowedPeriods.includes(generalLimitPeriod) ? generalLimitPeriod : 'year';
+  console.log('🚀 ~ canVoteOnPoll ~ period:', period);
 
   // Use 'UTC' if timeZone is null, undefined, or falsy
   const timeZone = get(voteInfo, 'userInfo.timeZone') || 'UTC';
+  console.log('🚀 ~ canVoteOnPoll ~ timeZone:', timeZone);
   const remainingVotingPeriod = moment()
     .tz(timeZone)
     .endOf(period)
@@ -69,6 +65,7 @@ const canVoteOnPoll = async (voteInfo) => {
 
   const cacheKey = `${voterId}|${pollId}|votes`;
   try {
+    console.log('🚀 ~ canVoteOnPoll ~ cacheKey:', cacheKey);
     const votesRaw = await getAsync(cacheKey);
     console.log('🚀 ~ canVoteOnPoll ~ votesRaw:', votesRaw);
     const votes = parseInt(votesRaw, 10) || 0;
