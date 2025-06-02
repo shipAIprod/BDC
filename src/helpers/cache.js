@@ -69,7 +69,9 @@ const canVoteOnPoll = async (voteInfo) => {
 
   const cacheKey = `${voterId}|${pollId}|votes`;
   try {
-    console.log('🚀 ~ canVoteOnPoll ~ cacheKey:', cacheKey);
+    cache.get('test', (err, result) => {
+      console.log('Test get:', err, result);
+    });
     const votesRaw = await withTimeout(getAsync(cacheKey), 2000);
     console.log('🚀 ~ canVoteOnPoll ~ votesRaw:', votesRaw);
     const votes = parseInt(votesRaw, 10) || 0;
