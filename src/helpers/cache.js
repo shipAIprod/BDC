@@ -5,7 +5,12 @@ const { get } = require('lodash');
 const host = process.env.CACHE_URL;
 const port = process.env.CACHE_PORT;
 
-const cache = Redis.createClient(port, host);
+const cache = Redis.createClient({
+  host,
+  port,
+});
+
+cache.on('connect', () => console.log('Redis connected'));
 
 cache.on('error', (err) => console.log('Redis error:', err));
 
@@ -39,6 +44,7 @@ const getAsync = (key) => {
  * @returns {Promise<boolean>}
  */
 const canVoteOnPoll = async (voteInfo) => {
+  console.log("🚀 ~ canVoteOnPoll ~ voteInfo:", voteInfo);
   const { source, voterId } = voteInfo;
 
   if (['FB', 'TW'].includes(source) || !voteInfo.pollInfo || voteInfo.pollInfo.generalLimit === -1)
@@ -64,13 +70,14 @@ const canVoteOnPoll = async (voteInfo) => {
   const cacheKey = `${voterId}|${pollId}|votes`;
 
   const votesRaw = await getAsync(cacheKey);
+  console.log("🚀 ~ canVoteOnPoll ~ votesRaw:", votesRaw);
   const votes = parseInt(votesRaw, 10) || 0;
   if (votes >= generalLimit) return false;
 
-  await cache.incr(cacheKey);
-  await cache.expire(cacheKey, remainingVotingPeriod);
-  await cache.sadd(`${pollId}|voters`, cacheKey);
-  await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
+  // await cache.incr(cacheKey);
+  // await cache.expire(cacheKey, remainingVotingPeriod);
+  // await cache.sadd(`${pollId}|voters`, cacheKey);
+  // await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
 
   return true;
 };
