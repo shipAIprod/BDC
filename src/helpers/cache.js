@@ -29,6 +29,13 @@ cache.on('error', (err) => console.log('Redis error:', err));
 
 const getAsync = promisify(cache.get).bind(cache);
 
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Redis timeout')), ms)),
+  ]);
+}
+
 /**
  * @param {Object} voteInfo
  * @param {String} voteInfo.source
@@ -49,15 +56,12 @@ const canVoteOnPoll = async (voteInfo) => {
 
   const allowedPeriods = ['year', 'month', 'week', 'day', 'hour', 'minute', 'second'];
   const generalLimitPeriod = get(voteInfo, 'pollInfo.generalLimitPeriod', 'year');
-  console.log('🚀 ~ canVoteOnPoll ~ generalLimitPeriod:', generalLimitPeriod);
 
   // Validate period
   const period = allowedPeriods.includes(generalLimitPeriod) ? generalLimitPeriod : 'year';
-  console.log('🚀 ~ canVoteOnPoll ~ period:', period);
 
   // Use 'UTC' if timeZone is null, undefined, or falsy
   const timeZone = get(voteInfo, 'userInfo.timeZone') || 'UTC';
-  console.log('🚀 ~ canVoteOnPoll ~ timeZone:', timeZone);
   const remainingVotingPeriod = moment()
     .tz(timeZone)
     .endOf(period)
@@ -66,7 +70,7 @@ const canVoteOnPoll = async (voteInfo) => {
   const cacheKey = `${voterId}|${pollId}|votes`;
   try {
     console.log('🚀 ~ canVoteOnPoll ~ cacheKey:', cacheKey);
-    const votesRaw = await getAsync(cacheKey);
+    const votesRaw = await withTimeout(getAsync(cacheKey), 2000);
     console.log('🚀 ~ canVoteOnPoll ~ votesRaw:', votesRaw);
     const votes = parseInt(votesRaw, 10) || 0;
     if (votes >= generalLimit) return false;
