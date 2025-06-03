@@ -4,15 +4,22 @@ import errorHandler from './lib/errorHandler';
 import * as websocket from './lib/websocket';
 
 // Express route handler for /websocket/connect
+const onHandShake = async (req, res) => {
+  res.status(200).json({ message: 'Connected' });
+};
+
+// Express route handler for /websocket/connect
 const onConnect = async (req, res) => {
   try {
+    console.log('onConnect', req.body);
     const { domainName, stage, connectionId } = req.body;
     await websocketLib.onConnect({
       domainName,
       stage,
       connectionId,
     });
-    res.json({ success: true });
+    console.log('onConnect', 'Inserted into database');
+    res.status(200).json({ success: true });
   } catch (e) {
     await errorHandler(e);
     res.status(500).json({ success: false, error: e.message });
@@ -118,4 +125,4 @@ const broadcast = async (req, res) => {
   }
 };
 
-export { onConnect, onDisconnect, joinGroup, leaveGroup, sendMessages, broadcast };
+export { onConnect, onDisconnect, joinGroup, leaveGroup, sendMessages, broadcast, onHandShake };
