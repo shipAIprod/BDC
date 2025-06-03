@@ -11,9 +11,6 @@ import Feedback from '../../models/feedback';
 import FeedbackVoter from '../../models/feedback_voter';
 import { Op } from 'sequelize';
 
-const publishToSNSPromise = (action, poll) =>
-  new Promise((y, n) => publishToSNS(action, poll, (err) => (err ? n(err) : y())));
-
 const getFeedbackVotes = async (feedbackId, voterId) => {
   const votes = await FeedbackVoter.findAll({
     where: {
@@ -93,7 +90,7 @@ export const voteForFeedback = async function (event, res) {
     if (!event.body) {
       res.send(response.success({}));
     }
-    const { voterId, feedbackId, voteCount } = JSON.parse(event.body);
+    const { voterId, feedbackId, voteCount } = event.body;
     const returnData = {};
     if (!voterId || !feedbackId || !voteCount) {
       throw new BallotError({
@@ -192,15 +189,23 @@ export const getList = async (req, res) => {
     }
     const { pollId, refDateTime, order, type, sortBy, checkModeration, limit, selected, replies } =
       req.query || {};
+    console.log('🚀 ~ getList ~ req.query:', req.query);
 
     const where = {};
-    
+    // TODO: check how to handle selected = 'starred'
+    if (selected) {
+      where.state = selected;
+    }
     if (pollId && !isNaN(+pollId)) {
       where.pollId = +pollId;
     }
     if (type) {
       where.type = type;
     }
+    // TODO: check how to handle sortBy = 'popularity'
+    // if (sortBy) {
+    //   where.sortBy = sortBy;
+    // }
 
     if (!userId && accountName) {
       const user = await userLib.getByAccountName(accountName);
@@ -213,16 +218,16 @@ export const getList = async (req, res) => {
         userId,
       });
       if (moderationEnabled) {
-        where.selected = 'starred';
+        where.state = 'starred';
       }
     }
 
     const options = {
       where: {
         ...where,
-        userId,
+        userId: +userId,
       },
-      order: order ? [[order, 'DESC']] : undefined,
+      order: order === 'latest' ? [['receivedTimeStamp', 'DESC']] : undefined,
       limit: limit ? +limit : undefined,
     };
 
@@ -232,7 +237,12 @@ export const getList = async (req, res) => {
       };
     }
 
-    const feedbacks = await Feedback.findAll(options);
+    const feedbacks = await Feedback.findAll({
+      where: {
+        userId: 3373,
+        type: 'audienceQa',
+      },
+    });
     const plainFeedbacks = feedbacks.map((f) => f.get({ plain: true }));
 
     if (replies) {
@@ -433,7 +443,7 @@ export const replyToQuestion = async (req, res) => {
       });
     }
     await allowedToReply(feedbackId, accountId);
-    await publishToSNSPromise(
+    await publishToSNS(
       {
         accountId,
         userId: accountId,
