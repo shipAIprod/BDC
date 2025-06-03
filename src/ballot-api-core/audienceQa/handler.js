@@ -189,10 +189,9 @@ export const getList = async (req, res) => {
     }
     const { pollId, refDateTime, order, type, sortBy, checkModeration, limit, selected, replies } =
       req.query || {};
-    console.log('🚀 ~ getList ~ req.query:', req.query);
 
     const where = {};
-    // TODO: check how to handle selected = 'starred'
+    let sortField = 'receivedTimeStamp';
     if (selected) {
       where.state = selected;
     }
@@ -202,10 +201,9 @@ export const getList = async (req, res) => {
     if (type) {
       where.type = type;
     }
-    // TODO: check how to handle sortBy = 'popularity'
-    // if (sortBy) {
-    //   where.sortBy = sortBy;
-    // }
+    if (sortBy === 'popularity') {
+      sortField = 'voteCount';
+    }
 
     if (!userId && accountName) {
       const user = await userLib.getByAccountName(accountName);
@@ -227,22 +225,17 @@ export const getList = async (req, res) => {
         ...where,
         userId: +userId,
       },
-      order: order === 'latest' ? [['receivedTimeStamp', 'DESC']] : undefined,
+      order: [[sortField, 'DESC']],
       limit: limit ? +limit : undefined,
     };
 
-    if (refDateTime) {
+    if (refDateTime && +refDateTime !== 0) {
       options.where.receivedTimeStamp = {
-        [Op.lt]: new Date(refDateTime),
+        [Op.lt]: !isNaN(refDateTime) ? new Date(Number(refDateTime)) : new Date(refDateTime),
       };
     }
 
-    const feedbacks = await Feedback.findAll({
-      where: {
-        userId: 3373,
-        type: 'audienceQa',
-      },
-    });
+    const feedbacks = await Feedback.findAll(options);
     const plainFeedbacks = feedbacks.map((f) => f.get({ plain: true }));
 
     if (replies) {
