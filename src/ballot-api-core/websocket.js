@@ -19,8 +19,11 @@ const onConnect = async (req, res) => {
     });
 
     res.status(200).send();
+    console.log('onConnect', 'out');
   } catch (e) {
+    console.log('onConnect', 'error');
     await errorHandler(e);
+    console.log('onConnect', 'error handler');
     res.status(500).json({ success: false, error: e.message });
   }
 };
