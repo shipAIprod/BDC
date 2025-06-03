@@ -4,6 +4,11 @@ import errorHandler from './lib/errorHandler';
 import * as websocket from './lib/websocket';
 
 // Express route handler for /websocket/connect
+const onHandShake = async (req, res) => {
+  res.status(200).json({ message: 'Connected' });
+};
+
+// Express route handler for /websocket/connect
 const onConnect = async (req, res) => {
   try {
     const { domainName, stage, connectionId } = req.body;
