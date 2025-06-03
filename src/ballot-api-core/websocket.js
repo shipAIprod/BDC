@@ -16,18 +16,41 @@ const onHandShake = async (req, res) => {
 // Express route handler for /websocket/connect
 const onConnect = async (req, res) => {
   try {
+    console.log('Received body:', req.body);
+    
     const { domainName, stage, connectionId } = req.body;
+    
+    if (!connectionId || !domainName || !stage) {
+      console.error('Missing required fields:', { connectionId, domainName, stage });
+      return res.status(400).end();
+    }
+
     await websocketLib.onConnect({
       domainName,
       stage,
       connectionId,
     });
 
-    console.log('WebSocket connected');
-    res.status(200).end();
+    console.log('WebSocket connected successfully');
+    
+    // Asegurar headers específicos para API Gateway
+    res.set({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*'
+    });
+    
+    res.status(200).json({ statusCode: 200 });
+    
   } catch (e) {
+    console.error('Connection error:', e);
     await errorHandler(e);
-    res.status(500).end();
+    
+    res.set({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*'
+    });
+    
+    res.status(500).json({ statusCode: 500, error: 'Internal server error' });
   }
 };
 
