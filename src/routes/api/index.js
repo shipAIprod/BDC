@@ -56,7 +56,7 @@ router.get('/user/:accountName/poll/:pollId/wordcloud', feedbackHandler.getWordC
 router.get('/user/:accountName/poll/:pollId/qa', feedbackHandler.getQaList);
 
 // WebSocket routes
-router.post('/websocket/connect', websocket.onConnect);
+router.get('/websocket/connect', websocket.onConnect);
 router.post('/websocket/join', websocket.joinGroup);
 router.post('/websocket/leave', websocket.leaveGroup);
 router.post('/websocket/disconnect', websocket.onDisconnect);
