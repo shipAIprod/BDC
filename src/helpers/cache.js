@@ -69,9 +69,6 @@ const canVoteOnPoll = async (voteInfo) => {
 
   const cacheKey = `${voterId}|${pollId}|votes`;
   try {
-    cache.get('test', (err, result) => {
-      console.log('Test get:', err, result);
-    });
     const votesRaw = await withTimeout(getAsync(cacheKey), 2000);
     console.log('🚀 ~ canVoteOnPoll ~ votesRaw:', votesRaw);
     const votes = parseInt(votesRaw, 10) || 0;
@@ -80,10 +77,10 @@ const canVoteOnPoll = async (voteInfo) => {
     console.log('🚀 ~ canVoteOnPoll ~ error:', error);
   }
 
-  // await cache.incr(cacheKey);
-  // await cache.expire(cacheKey, remainingVotingPeriod);
-  // await cache.sadd(`${pollId}|voters`, cacheKey);
-  // await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
+  await cache.incr(cacheKey);
+  await cache.expire(cacheKey, remainingVotingPeriod);
+  await cache.sadd(`${pollId}|voters`, cacheKey);
+  await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
 
   return true;
 };
