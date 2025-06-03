@@ -10,7 +10,6 @@ import * as response from '../lib/response';
 import Feedback from '../../models/feedback';
 import FeedbackVoter from '../../models/feedback_voter';
 import { Op } from 'sequelize';
-import { list as feedbackList } from '../../controllers/feedback/get';
 
 const getFeedbackVotes = async (feedbackId, voterId) => {
   const votes = await FeedbackVoter.findAll({
@@ -190,44 +189,61 @@ export const getList = async (req, res) => {
     }
     const { pollId, refDateTime, order, type, sortBy, checkModeration, limit, selected, replies } =
       req.query || {};
+    console.log('🚀 ~ getList ~ req.query:', req.query);
+
+    const where = {};
+    let sortField = 'receivedTimeStamp';
+    // TODO: check how to handle selected = 'starred'
+    if (selected) {
+      where.state = selected;
+    }
+    if (pollId && !isNaN(+pollId)) {
+      where.pollId = +pollId;
+    }
+    if (type) {
+      where.type = type;
+    }
+    if (sortBy === 'popularity') {
+      sortField = 'voteCount';
+    }
 
     if (!userId && accountName) {
       const user = await userLib.getByAccountName(accountName);
       userId = +user.userId;
     }
 
-    let properties = { type, sortBy };
-    if (selected) properties.selected = selected;
-    if (pollId) properties.pollId = pollId;
-
-    // Handle moderation
     if (checkModeration === 'true') {
       const moderationEnabled = await featureLib.isFeatureEnabled({
         name: 'feedbackModerationEnabled',
         userId,
       });
       if (moderationEnabled) {
-        properties.selected = 'starred';
+        where.state = 'starred';
       }
     }
 
-    // Call the list function from get.js
-    const feedbacks = await feedbackList(
-      {
-        pollId: pollId ? +pollId : undefined,
-        userId: userId ? +userId : undefined,
-        properties,
-        refDateTime,
-        order,
-        limit: limit ? +limit : undefined,
+    const options = {
+      where: {
+        ...where,
+        userId: +userId,
       },
-      null,
-    );
+      order: [[sortField, 'DESC']],
+      limit: limit ? +limit : undefined,
+    };
 
-    // Fetch replies if needed
+    if (refDateTime && +refDateTime !== 0) {
+      options.where.receivedTimeStamp = {
+        [Op.lt]: !isNaN(refDateTime) ? new Date(Number(refDateTime)) : new Date(refDateTime),
+      };
+    }
+    console.log('🚀 ~ getList ~ options:', options);
+
+    const feedbacks = await Feedback.findAll(options);
+    const plainFeedbacks = feedbacks.map((f) => f.get({ plain: true }));
+
     if (replies) {
       await Promise.all(
-        feedbacks.map(async (feedback) => {
+        plainFeedbacks.map(async (feedback) => {
           if (feedback.hasReply) {
             feedback.children = await feedbackLib.getRepliesForFeedback(feedback.feedbackId);
           }

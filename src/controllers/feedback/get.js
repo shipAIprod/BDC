@@ -53,10 +53,7 @@ export function list({ pollId, userId, properties, refDateTime, order, limit }, 
         return callback ? callback(true) : reject('Wrong params');
       }
 
-      // Parse refDateTime as a date string
-      if (refDateTime && +refDateTime !== 0) {
-        refDateTime = !isNaN(refDateTime) ? new Date(Number(refDateTime)) : new Date(refDateTime);
-      }
+      refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
       properties = properties || {};
       limit = limit || 100;
       order = order || false;
