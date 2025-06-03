@@ -74,9 +74,6 @@ export const create = [
         provider
       } = req.data || req.body;
 
-      console.log(req.data);
-      console.log(req.body);
-
       const user = await User.create({
         password,
         email,
@@ -133,7 +130,7 @@ export const sendVerificationEmail = async (req, res, next) => {
     } = req.body;
     const token = generateUserToken(email, name);
     const link = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
-    const body = `Hello ${name},<br/>You have created an account on Engage.<br/>Please click <a href="${link}">here</a> to verify your account. <br/><br/>Thank you, <br/>Digital Joy Team`; 
+    const body = `Hello ${name},<br/>You have created an account on Engage.<br/>Please click <a href="${link}">here</a> to verify your account. <br/><br/>Thank you, <br/>Digital Joy Team`;
     sendEmail({
       subject: `Verify your account on Engage`,
       body,
@@ -181,7 +178,7 @@ export const verifyUser = async (req, res, next) => {
       });
     } else {
       await User.update({ verified: true }, { where: { email: decoded.email } });
-      const verifyURL = (`${process.env.NODE_ENV}` === 'local' ? 
+      const verifyURL = (`${process.env.NODE_ENV}` === 'local' ?
         `${process.env.FRONTEND_ORIGIN}` : `${process.env.SERVER_ORIGIN}/`) + 'auth/verifySuccess';
       return res.redirect(verifyURL);
     }
