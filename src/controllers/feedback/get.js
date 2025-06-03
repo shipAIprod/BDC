@@ -4,6 +4,7 @@ import Sequelize from 'sequelize';
 
 const { Op } = Sequelize;
 
+// TODO: check this functiona because of the order and sortby usage
 export async function lastReceivedByPollId(pollId, callback) {
   try {
     const feedback = await Feedback.findOne({
@@ -18,10 +19,7 @@ export async function lastReceivedByPollId(pollId, callback) {
       limit: 1,
     });
 
-    callback(
-      null,
-      feedback ? [{ receivedTimeStamp: feedback.receivedTimeStamp }] : []
-    );
+    callback(null, feedback ? [{ receivedTimeStamp: feedback.receivedTimeStamp }] : []);
   } catch (err) {
     callback(err);
   }
@@ -42,19 +40,13 @@ export async function lastReceivedByUserId(userId, type, callback) {
       limit: 1,
     });
 
-    callback(
-      null,
-      feedback ? [{ receivedTimeStamp: feedback.receivedTimeStamp }] : []
-    );
+    callback(null, feedback ? [{ receivedTimeStamp: feedback.receivedTimeStamp }] : []);
   } catch (err) {
     callback(err);
   }
 }
 
-export function list(
-  { pollId, userId, properties, refDateTime, order, limit },
-  callback
-) {
+export function list({ pollId, userId, properties, refDateTime, order, limit }, callback) {
   return new Promise(async (resolve, reject) => {
     try {
       if (!pollId && !userId) {
@@ -114,8 +106,7 @@ export function list(
       // Add timestamp filter
       let sortField;
       if (properties.selected === 'starred') {
-        sortField =
-          properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
+        sortField = properties.sortBy === 'popularity' ? 'voteCount' : 'starredTimeStamp';
       } else if (properties.sortBy === 'popularity') {
         sortField = 'voteCount';
       } else {
@@ -128,10 +119,13 @@ export function list(
         where[sortField] = { [Op.gt]: refDateTime };
       }
 
+      console.log('🚀 ~ list ~ where:', where);
+      console.log('🚀 ~ list ~ sortField:', sortField);
+
       // Execute query
       const feedbackItems = await Feedback.findAll({
         where,
-        order: [[sortField, 'DESC']],
+        // order: [[sortField, 'DESC']],
         limit: limit !== -1 ? limit : null,
       });
 
