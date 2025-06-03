@@ -11,17 +11,13 @@ const onHandShake = async (req, res) => {
 // Express route handler for /websocket/connect
 const onConnect = async (req, res) => {
   try {
-    console.log('--- Incoming WebSocket Event ---');
-    console.log('Method:', req.method);
-    console.log('Headers:', req.headers);
-    console.log('Body:', req.body);
     const { domainName, stage, connectionId } = req.body;
     await websocketLib.onConnect({
       domainName,
       stage,
       connectionId,
     });
-    res.json({ success: true });
+    res.status(200).json({ success: true });
   } catch (e) {
     await errorHandler(e);
     res.status(500).json({ success: false, error: e.message });
