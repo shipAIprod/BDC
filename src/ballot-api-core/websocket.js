@@ -11,12 +11,14 @@ const onHandShake = async (req, res) => {
 // Express route handler for /websocket/connect
 const onConnect = async (req, res) => {
   try {
+    console.log('onConnect', req.body);
     const { domainName, stage, connectionId } = req.body;
     await websocketLib.onConnect({
       domainName,
       stage,
       connectionId,
     });
+    console.log('onConnect', 'Inserted into database');
     res.status(200).json({ success: true });
   } catch (e) {
     await errorHandler(e);
