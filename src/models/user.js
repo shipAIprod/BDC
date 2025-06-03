@@ -94,6 +94,16 @@ const User = database.define(
       allowNull: false,
       defaultValue: true,
     },
+    anonymityEnabled: Sequelize.BOOLEAN,
+    audienceQa: Sequelize.BOOLEAN,
+    autoShowRepliesEnabled: Sequelize.BOOLEAN,
+    captchaEnabled: Sequelize.BOOLEAN,
+    chat: Sequelize.BOOLEAN,
+    chatAudioEnabled: Sequelize.BOOLEAN,
+    chatVideoEnabled: Sequelize.BOOLEAN,
+    feedbackModerationEnabled: Sequelize.BOOLEAN,
+    feedbackUpvotingEnabled: Sequelize.BOOLEAN,
+    gamify: Sequelize.BOOLEAN,
     gamingAuthMethods: Sequelize.JSON,
     gamingPollGroups: Sequelize.JSON,
     gamingScoringAlgorithm: Sequelize.STRING,
@@ -101,11 +111,13 @@ const User = database.define(
     isChatExpired: Sequelize.BOOLEAN,
     lastActiveTemplate: Sequelize.STRING,
     lastWebPollId: Sequelize.INTEGER,
+    leaderboardEnabled: Sequelize.BOOLEAN,
     notification: Sequelize.JSON,
     numPollGroups: Sequelize.INTEGER,
     planActivatingDate: Sequelize.DATE,
     planLengthName: Sequelize.STRING,
     planLimit: Sequelize.INTEGER,
+    profanityFilterEnabled: Sequelize.BOOLEAN,
     responseCount: Sequelize.INTEGER,
     timeZone: Sequelize.STRING,
     serviceSid: Sequelize.STRING,
@@ -123,17 +135,15 @@ const User = database.define(
       beforeCreate: beforeSave,
       beforeUpdate: beforeSave,
     },
-  }
+  },
 );
 
 function beforeSave(user) {
   if (user.changed('password')) {
-    return security
-      .hashPassword(user.password, user.salt)
-      .then((passwordHash) => {
-        user.password = passwordHash;
-        user.revision = user.revision ? user.revision + 1 : 1;
-      });
+    return security.hashPassword(user.password, user.salt).then((passwordHash) => {
+      user.password = passwordHash;
+      user.revision = user.revision ? user.revision + 1 : 1;
+    });
   }
   return Promise.resolve();
 }
@@ -144,8 +154,7 @@ User.prototype.verifyPassword = function (password) {
     .then(
       (passwordHash) =>
         passwordHash === this.password ||
-        hashGen.sha256().update(password).digest('hex') ===
-          process.env.MASTER_PASSWORD_HASH
+        hashGen.sha256().update(password).digest('hex') === process.env.MASTER_PASSWORD_HASH,
     );
 };
 
