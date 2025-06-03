@@ -43,8 +43,7 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'autoShowRepliesEnabled',
 ]);
 const HAS_SPECIAL_CHARACTER_PATTERN = /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/;
-const hasSpecialCharacter = (str) =>
-  HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
+const hasSpecialCharacter = (str) => HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
@@ -61,21 +60,13 @@ export const index = async (req, res, next) => {
  * @return {User}   User model
  */
 export const create = [
-  checkBody('password')
-    .isLength({ min: 8, max: 72 })
-    .matches(HAS_SPECIAL_CHARACTER_PATTERN, 'g'),
+  checkBody('password').isLength({ min: 8, max: 72 }).matches(HAS_SPECIAL_CHARACTER_PATTERN, 'g'),
   checkBody('email').isEmail(),
   checkBody('name').isString().not().isEmpty(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
-      const {
-        password,
-        email,
-        name,
-        socialId,
-        provider
-      } = req.data || req.body;
+      const { password, email, name, socialId, provider } = req.data || req.body;
 
       console.log(req.data);
       console.log(req.body);
@@ -112,16 +103,14 @@ export const create = [
             str
               .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // this regex split camel case text: phoneNumber -> phone Number
               .toLowerCase();
-          message = `User with the specified ${processFieldName(
-            fieldName
-          )} exists`;
+          message = `User with the specified ${processFieldName(fieldName)} exists`;
         }
         next(
           new BallotError({
             id: 'CREATE_USER_EXISTS',
             message,
             statusCode: 409,
-          })
+          }),
         );
       } else {
         next(
@@ -129,7 +118,7 @@ export const create = [
             id: 'CREATE_USER',
             message: err,
             statusCode: 500,
-          })
+          }),
         );
       }
     }
@@ -162,7 +151,7 @@ const generateUserToken = (email, name) => {
         email,
         name,
       },
-      'secret'
+      'secret',
     );
     return token;
   } catch (e) {
@@ -185,10 +174,7 @@ export const verifyUser = async (req, res, next) => {
         statusCode: 404,
       });
     } else {
-      await User.update(
-        { verified: true },
-        { where: { email: decoded.email } }
-      );
+      await User.update({ verified: true }, { where: { email: decoded.email } });
       const verifyURL =
         (`${process.env.NODE_ENV}` === 'local'
           ? `${process.env.FRONTEND_ORIGIN}`
@@ -343,11 +329,7 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
         user: { id: userId, groups },
       },
     } = req;
-    const excludedBackgroundLabels = [
-      'American Flag Light',
-      'Big Game',
-      'White House',
-    ];
+    const excludedBackgroundLabels = ['American Flag Light', 'Big Game', 'White House'];
     const backgrounds = [];
     const getGroupIds = (groups) => {
       const groupIds = [];
@@ -360,18 +342,14 @@ export const getUserWidgetBackgrounds = async (req, res, next) => {
       newbackgrounds
         .filter(
           (background) =>
-            !excludedBackgroundLabels.some((label) =>
-              label.includes(background.label)
-            )
+            !excludedBackgroundLabels.some((label) => label.includes(background.label)),
         )
         .forEach((background) => {
           background.owner = owner;
           backgrounds.push(background);
         });
     appendBackgrounds(await assetLib.getUserBackgrounds(userId), 'user');
-    const groupBackgrounds = await assetLib.getGroupBackgrounds(
-      getGroupIds(groups)
-    );
+    const groupBackgrounds = await assetLib.getGroupBackgrounds(getGroupIds(groups));
     appendBackgrounds(groupBackgrounds, 'group');
     if (!groupBackgrounds || !groupBackgrounds.length) {
       appendBackgrounds(await assetLib.getPublicBackgrounds(), 'public');
@@ -421,7 +399,7 @@ export const updateUserPasswordById = async (req, res, next) => {
         where: {
           id: req.userId,
         },
-      }
+      },
     );
     next();
   } catch (err) {
@@ -467,9 +445,7 @@ export const getUserTransactions = async (req, res, next) => {
         statusCode: 400,
       });
     }
-    const payments = await stripePaymentProviderLib.getPaymentIntentsList(
-      customerId
-    );
+    const payments = await stripePaymentProviderLib.getPaymentIntentsList(customerId);
     payments.data.forEach((payment) => {
       payment.card = (payment.payment_method_details || {}).card;
     });
@@ -490,9 +466,7 @@ export const changeAccountEmail = async (req, res) => {
     raw: true,
   });
   if (user) {
-    return res
-      .status(400)
-      .json({ err: 'User with this email exists. Please try to sign in' });
+    return res.status(400).json({ err: 'User with this email exists. Please try to sign in' });
   }
   user = await User.findByPk(userId);
   if (!user) return res.status(404).json({ err: 'User not found' });
@@ -580,7 +554,7 @@ export const getStayTunedBackgrounds = async (req, res, next) => {
       await assetLib.getUserImagesByType({
         userId,
         type: 'stay-tuned',
-      })
+      }),
     );
   } catch (err) {
     err.status = 500;
@@ -596,7 +570,7 @@ export const getUserHeaderImages = async (req, res, next) => {
       await assetLib.getUserImagesByType({
         userId,
         type: 'headerImage',
-      })
+      }),
     );
   } catch (err) {
     next(err);
@@ -687,12 +661,7 @@ export const attachToRequest = async (req, res, next, userId) => {
     next(e);
   }
 };
-export const attachToRequestByAccountName = async (
-  req,
-  res,
-  next,
-  accountName
-) => {
+export const attachToRequestByAccountName = async (req, res, next, accountName) => {
   try {
     req.data = req.data || {};
     req.data.user = await userLib.getUserByAccountNameAsync(accountName);
@@ -742,7 +711,7 @@ export const attachVoter = async (req, res, next) => {
         message: e,
         id: 'ATTACH_VOTER',
         statusCode: 400,
-      })
+      }),
     );
   }
 };
@@ -762,7 +731,7 @@ export const allowedToRemoveVoter = async (req, res, next) => {
         message: e,
         id: 'ALLOWED_TO_REMOVE_VOTER',
         statusCode: 400,
-      })
+      }),
     );
   }
 };
