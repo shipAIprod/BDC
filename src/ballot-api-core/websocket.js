@@ -17,7 +17,9 @@ const onConnect = async (req, res) => {
       stage,
       connectionId,
     });
-    res.status(200).json({});
+    // res.status(200).json({});
+    res.setHeader('Content-Type', 'application/json');
+    res.status(200).send('');
   } catch (e) {
     await errorHandler(e);
     res.status(500).json({ success: false, error: e.message });
