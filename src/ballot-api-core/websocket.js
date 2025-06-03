@@ -19,10 +19,11 @@ const onConnect = async (req, res) => {
       connectionId,
     });
 
-    res.status(200).json({ success: true });
+    console.log('WebSocket connected');
+    res.status(200).end();
   } catch (e) {
     await errorHandler(e);
-    res.status(500).json({ success: false, error: e.message });
+    res.status(500).end();
   }
 };
 
