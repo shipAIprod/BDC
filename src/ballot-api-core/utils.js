@@ -2,7 +2,6 @@ import { promisify } from 'util';
 import WebPoll from '../models/web_poll';
 import Poll from '../models/poll';
 import AuthenticationUser from '../models/authentication_user';
-import { publishToSNS } from './publishToSNS';
 
 const getWebPollByPollId = async (pollId) => {
   try {
@@ -61,14 +60,11 @@ function daysFromNow(days) {
   return d.toUTCString();
 }
 
-const publishToSNSPromise = promisify(publishToSNS);
-
 export {
   getWebPollByPollId,
   getPollByPollId,
   compare,
   findUserByEmail,
   daysFromNow,
-  publishToSNSPromise,
   findUserByEmailAndAccount,
 };

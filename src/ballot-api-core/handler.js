@@ -77,9 +77,6 @@ const findWhitelist = async (id) => {
   }
 };
 
-const publishToSNSPromise = (action, poll) =>
-  new Promise((y, n) => publishToSNS(action, poll, (err) => (err ? n(err) : y())));
-
 const getAudioPrompts = async (stationPhoneNumber) => {
   try {
     const data = await IvrPrompt.findOne({
@@ -277,7 +274,7 @@ const processTwilioCall = async (event, callback) => {
     return callback();
   }
   let action = responseAction.getForCallInput(poll, event.body);
-  await publishToSNSPromise(action, poll);
+  await publishToSNS(action, poll);
   await respondToCallingUser(action, poll, callback);
 };
 
@@ -420,7 +417,7 @@ const processTwilioSMS = async (event, context, callback) => {
     // ignore message if option not found for MC
     if (poll && poll.type === 'poll' && !action.optionId) return callback();
 
-    await publishToSNSPromise(action, poll);
+    await publishToSNS(action, poll);
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll);
       sendMessage(messageData, callback);
@@ -648,7 +645,7 @@ export const logWebFeedback = async (event, res) => {
     const { captchaEnabled } = await featureLib.getByUserId(+request.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
-    await Utils.publishToSNSPromise(request, poll);
+    await publishToSNS(request, poll);
     res.send(
       response.success({
         status: 200,
@@ -707,7 +704,7 @@ export const logAudienceQuestion = async function (event, res) {
       type: ['Feedback'],
       accountName,
     };
-    await publishToSNSPromise(request, null);
+    await publishToSNS(request, null);
     res.send(response.success({ voterId }));
   } catch (e) {
     await errorHandler(e);

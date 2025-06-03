@@ -1,6 +1,5 @@
 import { publishToSNS } from './publishToSNS';
 import js2xmlparser from 'js2xmlparser';
-import { publishToSNSPromise } from './utils';
 import BallotError from './lib/BallotError';
 import * as recaptchaLib from './lib/recaptcha';
 import * as featureLib from './lib/feature';
@@ -85,7 +84,6 @@ export const receiveWebVote = async (event, res) => {
   try {
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
 
-    console.log("🚀 ~ receiveWebVote ~ voteAllowed:", voteAllowed);
     if (!voteAllowed) {
       throw new BallotError({
         message: 'Already voted',
@@ -128,14 +126,11 @@ export const receiveWebVote = async (event, res) => {
 
     voteRequest.userId = poll.userId;
     voteRequest.voterId = voteRequest.userCookie;
-    console.log("🚀 ~ receiveWebVote ~ voteRequest:", voteRequest);
 
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
-    console.log("🚀 ~ receiveWebVote ~ captchaEnabled:", captchaEnabled);
 
-    const result = await publishToSNSPromise(voteRequest, poll);
-    console.log("🚀 ~ receiveWebVote ~ result:", result);
+    await publishToSNS(voteRequest, poll);
     res.send(response.success({ message: 'Vote received successfully' }));
   } catch (e) {
     await errorHandler(e);
@@ -178,7 +173,7 @@ async function checkPollOption(pollId, optionId, cb) {
   }
 }
 
-export const receiveWebVoteCustomerUrl = function (req, res) {
+export const receiveWebVoteCustomerUrl = async function (req, res) {
   outputType = req.query.output ? req.query.output : outputType;
   const token = req.query.token;
   const email = req.query.email;
@@ -192,6 +187,7 @@ export const receiveWebVoteCustomerUrl = function (req, res) {
         message: 'Token is required!',
       }),
     );
+    return;
   }
   if (!email) {
     res.send(
@@ -200,6 +196,7 @@ export const receiveWebVoteCustomerUrl = function (req, res) {
         message: 'E_mail is required!',
       }),
     );
+    return;
   }
 
   if (!optionId) {
@@ -209,6 +206,7 @@ export const receiveWebVoteCustomerUrl = function (req, res) {
         message: 'Vote value is required!',
       }),
     );
+    return;
   }
   checkTokenAuthentication(token, email, (data) => {
     if (!data) {
@@ -218,6 +216,7 @@ export const receiveWebVoteCustomerUrl = function (req, res) {
           message: 'No user matched!',
         }),
       );
+      return;
     }
     let voteRequest = {
       optionId,
@@ -225,6 +224,37 @@ export const receiveWebVoteCustomerUrl = function (req, res) {
       type: ['Vote'],
       userId: data.userId,
     };
+
+    function doPublishing(pollId) {
+      checkPollOption(pollId, optionId, async (err) => {
+        if (err) {
+          res.send(
+            response.failure({
+              status: 403,
+              message: 'Invalid vote value!',
+            }),
+          );
+          return;
+        }
+        voteRequest.pollId = pollId;
+        try {
+          await publishToSNS(voteRequest, null);
+          res.send(
+            response.success({
+              status: 200,
+              message: 'Vote has been submitted successfully',
+            }),
+          );
+        } catch (err) {
+          res.send(
+            response.success({
+              status: 400,
+              message: 'Voter has hit limit',
+            }),
+          );
+        }
+      });
+    }
 
     if (pollId) {
       checkPollOwner(data.userId, pollId, (err) => {
@@ -235,6 +265,7 @@ export const receiveWebVoteCustomerUrl = function (req, res) {
               message: 'Not authorized to access this poll!',
             }),
           );
+          return;
         }
         doPublishing(pollId);
       });
@@ -247,38 +278,9 @@ export const receiveWebVoteCustomerUrl = function (req, res) {
               message: 'There is no active poll for this account!',
             }),
           );
+          return;
         }
         doPublishing(data.pollId);
-      });
-    }
-
-    function doPublishing(pollId) {
-      checkPollOption(pollId, optionId, (err) => {
-        if (err) {
-          res.send(
-            response.failure({
-              status: 403,
-              message: 'Invalid vote value!',
-            }),
-          );
-        }
-        voteRequest.pollId = pollId;
-        publishToSNS(voteRequest, null, function (err) {
-          if (err) {
-            res.send(
-              response.success({
-                status: 400,
-                message: 'Voter has hit limit',
-              }),
-            );
-          }
-          res.send(
-            response.success({
-              status: 200,
-              message: 'Vote has been submitted successfully',
-            }),
-          );
-        });
       });
     }
   });

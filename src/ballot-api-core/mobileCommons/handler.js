@@ -72,22 +72,15 @@ export const receiveShortCodeSMS = (event, res) =>
           Body: optionText,
         });
         voteData.userId = userId;
-        publishToSNS(voteData, poll, function (err) {
-          if (err) {
-            res.json(
-              response.failure({ status: 400, message: `Could not collect the vote ${keyword}` }),
-            );
-            return reject(`Could not collect the vote ${keyword}`);
-          }
-          const responseData = {
-            phoneNumber: poll.phoneNumber,
-            question: poll.question,
-            options: poll.options.map((option) => option.text),
-            votedOption: optionText,
-          };
-          res.json(response.success(responseData));
-          resolve(responseData);
-        });
+        await publishToSNS(voteData, poll);
+        const responseData = {
+          phoneNumber: poll.phoneNumber,
+          question: poll.question,
+          options: poll.options.map((option) => option.text),
+          votedOption: optionText,
+        };
+        res.json(response.success(responseData));
+        resolve(responseData);
       } else {
         const errorMsg = `Could not find a poll associated with this keyword ${keyword}`;
         res.json(response.failure({ status: 400, message: errorMsg }));

@@ -1,7 +1,6 @@
 const User = require('../../models/user');
 const response = require('../lib/response');
-const publishToSNS = require('../publishToSNS');
-const { checkResponseCount } = require('../publishToSNS');
+const { publishToSNS, checkResponseCount } = require('../publishToSNS');
 
 exports.handler = async (event, res) => {
   try {
@@ -14,8 +13,9 @@ exports.handler = async (event, res) => {
       },
     });
 
-    if (!userResult.Items || !userResult.Items.length) {
+    if (!testUser) {
       res.send(response.failure({ message: 'Test user not found' }));
+      return;
     }
 
     console.log('testUser', testUser.get({ plain: true }));
@@ -31,38 +31,26 @@ exports.handler = async (event, res) => {
         planLengthName: testUser.planLengthName || 'monthly',
       },
     };
-    const checkResponseCountResult = await new Promise((resolve) => {
-      checkResponseCount(mockUserInfo, (atLimit) => {
-        resolve({
-          atLimit,
-        });
-      });
-    });
+    const checkResponseCountResult = await checkResponseCount(mockUserInfo);
 
     console.log('checkResponseCount result:', checkResponseCountResult);
+    const testMessage = {
+      type: ['Vote'], // This is required by publishToSNS
+      ...mockUserInfo.userInfo, // Spread the user info directly
+    };
+    const publishToSNSResult = await publishToSNS(testMessage, null);
 
-    const publishToSNSResult = await new Promise((resolve) => {
-      const testMessage = {
-        type: ['Vote'], // This is required by publishToSNS
-        ...mockUserInfo.userInfo, // Spread the user info directly
-      };
-
-      publishToSNS(testMessage, null, (err) => {
-        resolve({
-          err,
-        });
-      });
-    });
-
-    res.send(response.success({
-      message: 'Test completed successfully',
-      data: {
-        userId: testUser.userId,
-        email: testUser.email,
-        responseLimit: checkResponseCountResult,
-        publishResult: publishToSNSResult
-      }
-    }));
+    res.send(
+      response.success({
+        message: 'Test completed successfully',
+        data: {
+          userId: testUser.userId,
+          email: testUser.email,
+          responseLimit: checkResponseCountResult,
+          publishResult: publishToSNSResult,
+        },
+      }),
+    );
   } catch (err) {
     console.error('Test failed:', err);
     res.send(response.failure(err));

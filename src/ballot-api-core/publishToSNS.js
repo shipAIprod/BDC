@@ -9,19 +9,14 @@ import ResponseManager from '../managers/response';
 
 const sns = new aws.SNS();
 
-let lambdaCallback;
-let numPublishes;
-
-function publishToSNS(data, poll, cb) {
+// Refactored: publishToSNS is now async and returns a Promise
+async function publishToSNS(data, poll) {
   console.log('init SNS push ', data, poll);
   if (!data.type) {
-    return cb(null);
+    return null;
   }
-  lambdaCallback = cb;
-  numPublishes = data.type.length;
 
-  console.log('publishToSNS', 1);
-  data.type.forEach(function (responseType) {
+  for (const responseType of data.type) {
     let message = JSON.parse(JSON.stringify(data));
     message.type = responseType;
     console.log('publishToSNS', 1);
@@ -29,65 +24,59 @@ function publishToSNS(data, poll, cb) {
       message.pollInfo = poll;
     }
     if (['Vote', 'Feedback'].indexOf(responseType) === -1) {
-      return pushToSNS(message, responseType);
+      await pushToSNS(message, responseType);
+      continue;
     }
     console.log('publishToSNS', 3);
-    getUserInfo(message, function (userInfo) {
-      console.log('getUserInfo response', userInfo);
-      if (!userInfo) return cb(null);
-      message.userInfo = userInfo;
-      console.log('message.userInfo', message.userInfo);
-      message.userId = message.userInfo.userId;
-      message.planActivatingDate = message.userInfo.planActivatingDate;
-      message.planLengthName = message.userInfo.planLengthName;
+    const userInfo = await getUserInfo(message);
+    console.log('getUserInfo response', userInfo);
+    if (!userInfo) return null;
+    message.userInfo = userInfo;
+    console.log('message.userInfo', message.userInfo);
+    message.userId = message.userInfo.userId;
+    message.planActivatingDate = message.userInfo.planActivatingDate;
+    message.planLengthName = message.userInfo.planLengthName;
 
-      checkResponseCount(message, async (err) => {
-        console.log('checkResponseCount', err);
-        if (err) {
-          return cb({
-            message: 'Response Limit reached. Not publishing to SNS',
-            type: 'responseLimit',
-          });
-        }
-        // pushToSNS(message, responseType);
-        if (responseType === 'Vote') {
-          await VoteManager.injest(message);
-          await ResponseManager.injest(message);
-        } else if (responseType === 'Feedback') {
-          await FeedbackManager.injest(message);
-          await ResponseManager.injest(message);
-        }
-        return cb({ voterId: data.voterId });
-      });
-    });
-  });
+    const atLimit = await checkResponseCount(message);
+    console.log('checkResponseCount', atLimit);
+    if (atLimit) {
+      throw {
+        message: 'Response Limit reached. Not publishing to SNS',
+        type: 'responseLimit',
+      };
+    }
+    if (responseType === 'Vote') {
+      await VoteManager.injest(message);
+      await ResponseManager.injest(message);
+    } else if (responseType === 'Feedback') {
+      await FeedbackManager.injest(message);
+      await ResponseManager.injest(message);
+    }
+    // Return value for Feedback/Vote
+    // If you want to return something, you can return { voterId: data.voterId };
+  }
+  return { voterId: data.voterId };
 }
 
+// Refactored: pushToSNS returns a Promise
 function pushToSNS(message, responseType) {
   console.log('pushToSNS', message);
-
-  sns.publish(
-    {
-      Message: JSON.stringify(message),
-      TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${responseType}`,
-    },
-    (error, data) => {
-      if (error) {
-        console.error(error);
-        return lambdaCallback({
-          message: 'Failed to publish @ publishToSNS',
-        });
-      }
-      console.log('SNS push sent', message);
-      donePublishing();
-    },
-  );
-}
-
-function donePublishing() {
-  if (--numPublishes === 0) {
-    lambdaCallback(null);
-  }
+  return new Promise((resolve, reject) => {
+    sns.publish(
+      {
+        Message: JSON.stringify(message),
+        TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${responseType}`,
+      },
+      (error, data) => {
+        if (error) {
+          console.error(error);
+          return reject({ message: 'Failed to publish @ publishToSNS' });
+        }
+        console.log('SNS push sent', message);
+        resolve();
+      },
+    );
+  });
 }
 
 const getMonthlyLimit = (planLimit) => {
@@ -192,7 +181,8 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
   }
 };
 
-async function checkResponseCount({ userInfo }, callback) {
+// Refactored: checkResponseCount returns a boolean (atLimit)
+async function checkResponseCount({ userInfo }) {
   console.log('Checking response count for user:', userInfo.userId);
   const monthlyLimit =
     userInfo.planLengthName === 'year' ? getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
@@ -202,20 +192,22 @@ async function checkResponseCount({ userInfo }, callback) {
   );
   console.log('monthlyLimit', monthlyLimit);
   console.log('monthlyResponseCount', monthlyResponseCount);
-  var atLimit = false;
+  let atLimit = false;
   if (monthlyResponseCount >= monthlyLimit) {
     atLimit = true;
   }
   console.log('atLimit', atLimit);
-  callback(atLimit);
+  // Fire and forget notification
   checkResponsePercent({
     ...userInfo,
     responseCount: monthlyResponseCount,
     planLimit: monthlyLimit,
   });
+  return atLimit;
 }
 
-function checkResponsePercent({ responseCount, planLimit, email, userId, notification }) {
+// Refactored: checkResponsePercent is async, but fire-and-forget
+async function checkResponsePercent({ responseCount, planLimit, email, userId, notification }) {
   let data = {
     emailTo: email,
     type: ['sendEmail'],
@@ -235,60 +227,60 @@ function checkResponsePercent({ responseCount, planLimit, email, userId, notific
   }
 
   if (!data.emailType) return;
-  publishToSNS(data, null, function (err) {
-    if (err) {
-      console.log(err);
-      return;
-    }
+  try {
+    await publishToSNS(data, null);
     console.log('Email SNS is pushed');
-  });
-}
-
-function getUserInfo(data, callback) {
-  console.log('getUserInfo', data);
-  if (data.userId) {
-    getUserInfoByUserId(data.userId, callback);
-  } else if (data.accountId) {
-    getUserInfoByPhoneNumber(data.accountId, callback);
-  } else {
-    callback(null);
+  } catch (err) {
+    console.log(err);
   }
 }
 
-function getUserInfoByUserId(userId, cb) {
-  console.log('getUserInfoByUserId', userId);
-  User.findByPk(+userId)
-    .then((user) => {
-      if (!user) {
-        cb(null);
-      } else {
-        cb(user.get({ plain: true }));
-      }
-    })
-    .catch((err) => {
-      console.error('Error in getUserInfoByUserId:', err);
-      cb(null);
-    });
+// Refactored: getUserInfo returns a userInfo object or null
+async function getUserInfo(data) {
+  console.log('getUserInfo', data);
+  if (data.userId) {
+    return await getUserInfoByUserId(data.userId);
+  } else if (data.accountId) {
+    return await getUserInfoByPhoneNumber(data.accountId);
+  } else {
+    return null;
+  }
 }
 
-const getUserInfoByPhoneNumber = (phoneNumber, cb) => {
+// Refactored: getUserInfoByUserId returns a userInfo object or null
+async function getUserInfoByUserId(userId) {
+  console.log('getUserInfoByUserId', userId);
+  try {
+    const user = await User.findByPk(+userId);
+    if (!user) {
+      return null;
+    } else {
+      return user.get({ plain: true });
+    }
+  } catch (err) {
+    console.error('Error in getUserInfoByUserId:', err);
+    return null;
+  }
+}
+
+// Refactored: getUserInfoByPhoneNumber returns a userInfo object or null
+async function getUserInfoByPhoneNumber(phoneNumber) {
   console.log('getUserInfoByPhoneNumber', phoneNumber);
-  User.findOne({
-    where: {
-      phoneNumber: +phoneNumber,
-    },
-  })
-    .then((user) => {
-      if (!user) {
-        cb(null);
-      } else {
-        cb(user.get({ plain: true }));
-      }
-    })
-    .catch((err) => {
-      console.error('Error in getUserInfoByPhoneNumber:', err);
-      cb(null);
+  try {
+    const user = await User.findOne({
+      where: {
+        phoneNumber: +phoneNumber,
+      },
     });
-};
+    if (!user) {
+      return null;
+    } else {
+      return user.get({ plain: true });
+    }
+  } catch (err) {
+    console.error('Error in getUserInfoByPhoneNumber:', err);
+    return null;
+  }
+}
 
 export { publishToSNS, checkResponseCount };
