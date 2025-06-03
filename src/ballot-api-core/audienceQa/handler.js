@@ -189,9 +189,11 @@ export const getList = async (req, res) => {
     }
     const { pollId, refDateTime, order, type, sortBy, checkModeration, limit, selected, replies } =
       req.query || {};
+    console.log('🚀 ~ getList ~ req.query:', req.query);
 
     const where = {};
     let sortField = 'receivedTimeStamp';
+    // TODO: check how to handle selected = 'starred'
     if (selected) {
       where.state = selected;
     }
@@ -234,6 +236,7 @@ export const getList = async (req, res) => {
         [Op.lt]: !isNaN(refDateTime) ? new Date(Number(refDateTime)) : new Date(refDateTime),
       };
     }
+    console.log('🚀 ~ getList ~ options:', options);
 
     const feedbacks = await Feedback.findAll(options);
     const plainFeedbacks = feedbacks.map((f) => f.get({ plain: true }));
