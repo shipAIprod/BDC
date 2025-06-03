@@ -6,8 +6,48 @@ import * as websocket from './lib/websocket';
 // Express route handler for /websocket/connect
 const onHandShake = async (req, res) => {
   try {
-    // For API Gateway WebSocket connections, we just need to return a 200
-    // The actual WebSocket protocol upgrade is handled by API Gateway
+    console.log('WebSocket handshake request received:', {
+      headers: req.headers,
+      method: req.method,
+      url: req.url
+    });
+
+    // Check if this is a WebSocket upgrade request
+    const upgradeHeader = req.headers.upgrade;
+    const connectionHeader = req.headers.connection;
+    const wsKey = req.headers['sec-websocket-key'];
+    const wsVersion = req.headers['sec-websocket-version'];
+
+    console.log('WebSocket headers:', {
+      upgrade: upgradeHeader,
+      connection: connectionHeader,
+      wsKey,
+      wsVersion
+    });
+
+    if (upgradeHeader && upgradeHeader.toLowerCase() === 'websocket' &&
+        connectionHeader && connectionHeader.toLowerCase().includes('upgrade') &&
+        wsKey && wsVersion) {
+      
+      // This is a WebSocket upgrade request
+      res.setHeader('Upgrade', 'websocket');
+      res.setHeader('Connection', 'Upgrade');
+      res.setHeader('Sec-WebSocket-Accept', wsKey); // In production, you should hash this key
+      res.status(101).end();
+      return;
+    }
+
+    // If not a WebSocket upgrade request, handle as regular HTTP
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    
+    if (req.method === 'OPTIONS') {
+      res.status(200).end();
+      return;
+    }
+
+    // For API Gateway WebSocket connections
     res.status(200).json({ 
       statusCode: 200,
       headers: {
@@ -29,7 +69,8 @@ const onHandShake = async (req, res) => {
       },
       body: JSON.stringify({
         message: 'WebSocket handshake failed',
-        error: e.message 
+        error: e.message,
+        stack: process.env.NODE_ENV === 'development' ? e.stack : undefined
       })
     });
   }
