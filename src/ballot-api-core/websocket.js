@@ -5,7 +5,32 @@ import * as websocket from './lib/websocket';
 
 // Express route handler for /websocket/connect
 const onHandShake = async (req, res) => {
-  res.status(200).json({ message: 'Connected' });
+  try {
+    // Set CORS headers for WebSocket
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    
+    // Handle preflight requests
+    if (req.method === 'OPTIONS') {
+      res.status(200).end();
+      return;
+    }
+
+    // Send handshake response
+    res.status(200).json({ 
+      message: 'Connected',
+      status: 'success',
+      protocol: 'wss',
+      upgrade: 'websocket'
+    });
+  } catch (e) {
+    console.error('WebSocket handshake error:', e);
+    res.status(500).json({ 
+      message: 'WebSocket handshake failed',
+      error: e.message 
+    });
+  }
 };
 
 // Express route handler for /websocket/connect
@@ -18,12 +43,9 @@ const onConnect = async (req, res) => {
       connectionId,
     });
 
-    res.status(200).send();
-    console.log('onConnect', 'out');
+    res.status(200).json({ success: true });
   } catch (e) {
-    console.log('onConnect', 'error');
     await errorHandler(e);
-    console.log('onConnect', 'error handler');
     res.status(500).json({ success: false, error: e.message });
   }
 };
