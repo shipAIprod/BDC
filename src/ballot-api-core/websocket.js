@@ -6,29 +6,31 @@ import * as websocket from './lib/websocket';
 // Express route handler for /websocket/connect
 const onHandShake = async (req, res) => {
   try {
-    // Set CORS headers for WebSocket
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    
-    // Handle preflight requests
-    if (req.method === 'OPTIONS') {
-      res.status(200).end();
-      return;
-    }
-
-    // Send handshake response
+    // For API Gateway WebSocket connections, we just need to return a 200
+    // The actual WebSocket protocol upgrade is handled by API Gateway
     res.status(200).json({ 
-      message: 'Connected',
-      status: 'success',
-      protocol: 'wss',
-      upgrade: 'websocket'
+      statusCode: 200,
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      },
+      body: JSON.stringify({
+        message: 'Connected',
+        status: 'success'
+      })
     });
   } catch (e) {
     console.error('WebSocket handshake error:', e);
     res.status(500).json({ 
-      message: 'WebSocket handshake failed',
-      error: e.message 
+      statusCode: 500,
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*'
+      },
+      body: JSON.stringify({
+        message: 'WebSocket handshake failed',
+        error: e.message 
+      })
     });
   }
 };
