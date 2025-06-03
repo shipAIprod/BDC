@@ -5,8 +5,12 @@ import * as websocket from './lib/websocket';
 
 // Express route handler for /websocket/connect
 const onHandShake = async (req, res) => {
-    res.status(200).end();
-    return;
+  return {
+    statusCode: 200,
+    headers: {
+      'Sec-WebSocket-Accept': req.headers['sec-websocket-key'], // Esto lo maneja API Gateway automáticamente
+    },
+  };
 };
 
 // Express route handler for /websocket/connect
