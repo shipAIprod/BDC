@@ -36,8 +36,8 @@ export async function lastReceivedByUserId(userId, type, callback) {
         },
       },
       attributes: ['receivedTimeStamp'],
-      order: [['receivedTimeStamp', 'DESC']],
-      limit: 1,
+      order: [['receivedTimeStamp', 'ASC']],
+      // limit: 1,
     });
 
     callback(null, feedback ? [{ receivedTimeStamp: feedback.receivedTimeStamp }] : []);
@@ -53,7 +53,10 @@ export function list({ pollId, userId, properties, refDateTime, order, limit }, 
         return callback ? callback(true) : reject('Wrong params');
       }
 
-      refDateTime = isNaN(+refDateTime) ? 0 : +refDateTime;
+      if (refDateTime && +refDateTime !== 0) {
+        refDateTime = !isNaN(refDateTime) ? new Date(Number(refDateTime)) : new Date(refDateTime);
+      }
+
       properties = properties || {};
       limit = limit || 100;
       order = order || false;
