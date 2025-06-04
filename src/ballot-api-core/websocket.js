@@ -4,16 +4,6 @@ import errorHandler from './lib/errorHandler';
 import * as websocket from './lib/websocket';
 
 // Express route handler for /websocket/connect
-const onHandShake = async (req, res) => {
-  return {
-    statusCode: 200,
-    headers: {
-      'Sec-WebSocket-Accept': req.headers['sec-websocket-key'], // Esto lo maneja API Gateway automáticamente
-    },
-  };
-};
-
-// Express route handler for /websocket/connect
 const onConnect = async (req, res) => {
   try {
     console.log('OnConnect Received body:', req.body);
@@ -33,7 +23,6 @@ const onConnect = async (req, res) => {
 
     console.log('WebSocket connected successfully');
     
-    // Asegurar headers específicos para API Gateway
     res.set({
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': '*'
@@ -65,7 +54,13 @@ const joinGroup = async (req, res) => {
       connectionId,
       groupName,
     });
-    res.json({ success: true });
+
+    res.set({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': '*'
+    });
+    res.status(200).json({ statusCode: 200 });
+
   } catch (e) {
     await errorHandler(e);
     res.status(500).json({ success: false, error: e.message });
@@ -75,7 +70,7 @@ const joinGroup = async (req, res) => {
 // Express route handler for /websocket/leave
 const leaveGroup = async (req, res) => {
   try {
-    const { connectionId, groupName } = req.body;
+    const { connectionId, groupName } = req.body; 
     console.log('OnLeave Received body:', req.body);
     await websocketLib.leaveGroup({
       connectionId,
