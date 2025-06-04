@@ -167,13 +167,7 @@ export default {
       return (state.activeLinkParams || '').includes('h=1');
     },
     getPollResultsByIdLink(state) {
-      const domainName = {
-        prod: '',
-        staging: 'engageqa2',
-        preprod: 'pre',
-        local: 'l'
-      };
-      return `https://${domainName[state.environment]}.digitaljoy.media/s/api/poll/${state.pollId}/results`;
+      return `https://${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/api/poll/${state.pollId}/results`;
     },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
