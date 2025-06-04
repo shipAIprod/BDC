@@ -22,6 +22,9 @@ export default {
     },
     SOCKET_RECONNECT(state, event) {
       console.log('WSS reconnect', event);
+    },
+    SOCKET_ONMESSAGE(state, event) {
+      console.log('WSS message', event);
     }
   },
   actions: {
