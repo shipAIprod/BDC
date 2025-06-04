@@ -75,7 +75,6 @@ router.get('/user/email/:email/userId', authGet.userId);
 
 // QA routes
 router.get('/open/qa', authorizeCustomer, audienceQaHandler.getList);
-// TODO: this might lead to an error because of missing the user.id from authorizeCustomer
 router.get('/public/qa/:accountName', audienceQaHandler.getList);
 
 // SMS routes
