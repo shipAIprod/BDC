@@ -167,13 +167,13 @@ export default {
       return (state.activeLinkParams || '').includes('h=1');
     },
     getPollResultsByIdLink(state) {
-      const domainNameSuffix = {
+      const domainName = {
         prod: '',
-        staging: 'qa',
+        staging: 'engageqa2',
         preprod: 'pre',
         local: 'l'
       };
-      return `https://vote${domainNameSuffix[state.environment]}.digitaljoy.media/api/poll/${state.pollId}/results`;
+      return `https://${domainName[state.environment]}.digitaljoy.media/s/api/poll/${state.pollId}/results`;
     },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
