@@ -153,4 +153,4 @@ const broadcast = async (req, res) => {
   }
 };
 
-export { onConnect, onDisconnect, joinGroup, leaveGroup, sendMessages, broadcast, onHandShake };
+export { onConnect, onDisconnect, joinGroup, leaveGroup, sendMessages, broadcast };
