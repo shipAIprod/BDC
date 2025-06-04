@@ -52,8 +52,8 @@ export const handler = async (req, res) => {
 
     try {
       const { email, password, accountName } = req.body;
-      const res = await loginAsync(email, password, accountName);
-      res.send(response.success(res));
+      const loginResult = await loginAsync(email, password, accountName);
+      res.send(response.success(loginResult));
     } catch (e) {
       throw new BallotError({
         message: 'Incorrect email or password',
