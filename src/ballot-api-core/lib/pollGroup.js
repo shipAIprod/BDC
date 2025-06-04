@@ -59,10 +59,20 @@ export const getPollGroupsByUserId = async (userId) => {
       where: {
         userId: +userId,
       },
-      raw: true,
+      include: [
+        {
+          model: Poll,
+          attributes: ['id'],
+        },
+      ],
     });
 
-    return pollGroups;
+    return pollGroups.map((pollGroup) => {
+      const plainPollGroup = pollGroup.get({ plain: true });
+      plainPollGroup.pollIds = plainPollGroup.polls.map((poll) => poll.id);
+      delete plainPollGroup.polls;
+      return plainPollGroup;
+    });
   } catch (e) {
     throw new BallotError({
       message: e,
