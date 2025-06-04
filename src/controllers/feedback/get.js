@@ -4,10 +4,9 @@ import Sequelize from 'sequelize';
 
 const { Op } = Sequelize;
 
-// TODO: check this functiona because of the order and sortby usage
 export async function lastReceivedByPollId(pollId, callback) {
   try {
-    const feedback = await Feedback.findOne({
+    const feedbacks = await Feedback.findAll({
       where: {
         pollId,
         state: {
@@ -16,10 +15,10 @@ export async function lastReceivedByPollId(pollId, callback) {
       },
       attributes: ['receivedTimeStamp'],
       order: [['receivedTimeStamp', 'DESC']],
-      limit: 1,
+      raw: true,
     });
 
-    callback(null, feedback ? [{ receivedTimeStamp: feedback.receivedTimeStamp }] : []);
+    callback(null, feedbacks);
   } catch (err) {
     callback(err);
   }
@@ -27,7 +26,7 @@ export async function lastReceivedByPollId(pollId, callback) {
 
 export async function lastReceivedByUserId(userId, type, callback) {
   try {
-    const feedback = await Feedback.findOne({
+    const feedbacks = await Feedback.findAll({
       where: {
         userId,
         type,
@@ -36,11 +35,11 @@ export async function lastReceivedByUserId(userId, type, callback) {
         },
       },
       attributes: ['receivedTimeStamp'],
-      order: [['receivedTimeStamp', 'ASC']],
-      // limit: 1,
+      order: [['receivedTimeStamp', 'DESC']],
+      raw: true,
     });
 
-    callback(null, feedback ? [{ receivedTimeStamp: feedback.receivedTimeStamp }] : []);
+    callback(null, feedbacks);
   } catch (err) {
     callback(err);
   }
@@ -117,20 +116,19 @@ export function list({ pollId, userId, properties, refDateTime, order, limit }, 
       }
 
       if (order && order === 'oldest') {
-        where[sortField] = { [Op.lt]: refDateTime };
+        where.receivedTimeStamp = { [Op.lt]: refDateTime };
       } else {
-        where[sortField] = { [Op.gt]: refDateTime };
+        where.receivedTimeStamp = { [Op.gt]: refDateTime };
       }
 
-      console.log('🚀 ~ list ~ where:', where);
-      console.log('🚀 ~ list ~ sortField:', sortField);
+      const options = {
+        where,
+        order: [[sortField, 'DESC']],
+        limit: limit !== -1 ? limit : null,
+      };
 
       // Execute query
-      const feedbackItems = await Feedback.findAll({
-        where,
-        // order: [[sortField, 'DESC']],
-        limit: limit !== -1 ? limit : null,
-      });
+      const feedbackItems = await Feedback.findAll(options);
 
       // Convert to plain objects to match DynamoDB format
       const result = feedbackItems.map((item) => item.get({ plain: true }));
