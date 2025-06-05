@@ -1393,13 +1393,14 @@ export const getPollSettingsByAccountName = async (event, res) => {
     if (voterId) {
       data.voteExists = ((await pollVotersLib.getVoteEntry({ voterId, pollId })) || []).length > 0;
     }
-    const voteId = !voterId && !pollId
-      ? null
-      : await voteLogsLib.insertVoteStartTimeStamp({
-          voterId,
-          pollId: +pollId,
-          accountName: accountName,
-        });
+    const voteId =
+      !voterId || !pollId
+        ? null
+        : await voteLogsLib.insertVoteStartTimeStamp({
+            voterId,
+            pollId: +pollId,
+            accountName: accountName,
+          });
     data.voteId = voteId;
     res.send(response.success(data));
   } catch (e) {
