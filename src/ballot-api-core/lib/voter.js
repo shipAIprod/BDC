@@ -143,6 +143,7 @@ export const getVotersByAccountName = async (accountName) => {
         'birthday',
         'extras',
         'optIn',
+        'updatedAt'
       ],
     });
     return users.map((user) => user.get({ plain: true }));
