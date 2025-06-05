@@ -23,6 +23,7 @@ const getRandomVoterByPoints = (voters) => {
 
 const getWinner = ({ voters, strategy, dateStart }) => {
   try {
+    console.log('voters', voters);
     if (!voters.length) return null;
     let winner = {};
     const filteredVoters = voters.filter(({ lastUpdated }) => dateStart <= new Date(lastUpdated));
