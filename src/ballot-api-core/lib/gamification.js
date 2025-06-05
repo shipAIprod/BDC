@@ -25,11 +25,7 @@ const getWinner = ({ voters, strategy, dateStart }) => {
   try {
     if (!voters.length) return null;
     let winner = {};
-    const filteredVoters = voters.filter(({ lastUpdated }) => dateStart <= new Date(lastUpdated));
-    console.log('dateStart', dateStart);
-    console.log('voters', voters);
-    console.log('filteredVoters', filteredVoters);
-    console.log('strategy', strategy);
+    const filteredVoters = voters.filter(({ updatedAt }) => dateStart <= new Date(updatedAt));
     if (!filteredVoters.length) return null;
     if (filteredVoters.length === 1) {
       winner = filteredVoters[0];
