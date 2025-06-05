@@ -4,11 +4,8 @@ import * as chatLib from '../lib/chat';
 import * as chatSettingsLib from '../lib/chatSettings';
 import * as client from '../lib/client';
 import BallotError from '../lib/BallotError';
-import LambdaCache from '../lib/LambdaCache';
 import * as response from '../lib/response';
 import * as userLib from '../lib/user';
-
-const Cache = new LambdaCache();
 
 const broadcastUserUpdate = async ({
   action,
@@ -272,27 +269,21 @@ export const listChannels = [
   validatePlan,
   async (req, res) => {
     const { accountName } = req.params;
-    const cacheKey = `listChannels-${accountName}`;
-    if (!Cache.get(cacheKey)) {
-      const channels = await chatLib.listChannels(accountName);
-      Cache.set({
-        key: cacheKey,
-        value: channels.map((channel) => {
-          if (channel.custom.avatar) {
-            channel.avatar =
-              channel.custom.avatar.includes('/static') ||
-              channel.custom.avatar.includes(process.env.CHAT_S3_URL)
-                ? channel.custom.avatar
-                : `${process.env.CHAT_S3_URL}${channel.custom.avatar}`;
-          }
-          if (channel.custom.banner) {
-            channel.banner = `${process.env.CHAT_S3_URL}${channel.custom.banner}`;
-          }
-          return channel;
-        }),
-      });
-    }
-    res.send(response.success(Cache.get(cacheKey)));
+    const channels = await chatLib.listChannels(accountName);
+    const formattedChannels = channels.map((channel) => {
+      if (channel.custom.avatar) {
+        channel.avatar =
+          channel.custom.avatar.includes('/static') ||
+          channel.custom.avatar.includes(process.env.CHAT_S3_URL)
+            ? channel.custom.avatar
+            : `${process.env.CHAT_S3_URL}${channel.custom.avatar}`;
+      }
+      if (channel.custom.banner) {
+        channel.banner = `${process.env.CHAT_S3_URL}${channel.custom.banner}`;
+      }
+      return channel;
+    });
+    res.send(response.success(formattedChannels));
   },
 ];
 
@@ -330,13 +321,7 @@ export const getChatSettings = [
   validatePlan,
   async (req, res) => {
     const { accountName } = req.params;
-    const cacheKey = `getChatSettings-${accountName}`;
-    if (!Cache.get(cacheKey)) {
-      Cache.set({
-        key: cacheKey,
-        value: await chatSettingsLib.getAll(accountName),
-      });
-    }
-    res.send(response.success(Cache.get(cacheKey)));
+    const settings = await chatSettingsLib.getAll(accountName);
+    res.send(response.success(settings));
   },
 ];
