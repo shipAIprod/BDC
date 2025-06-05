@@ -76,7 +76,7 @@ const validatePlan = async (req, res, next) => {
 
 const attachChatUserByEmail = async (req, res, next) => {
   const { accountName: chatId } = req.params;
-  const { email } = JSON.parse(req.body);
+  const { email } = req.body;
 
   const user = (email && (await chatLib.getUserByEmail({ chatId, email }))) || null;
   req.data = {
@@ -119,7 +119,7 @@ const checkCode = async (req, res, next) => {
 };
 
 const validateSchema = (req, res, next) => {
-  const { email } = JSON.parse(req.body);
+  const { email } = req.body;
 
   const emailRegex =
     /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
