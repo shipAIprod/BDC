@@ -38,6 +38,7 @@ const getWinner = ({ voters, strategy, dateStart }) => {
         return null;
       }
     }
+    console.log('winner', winner);
     return winner;
   } catch (e) {
     throw new BallotError({
