@@ -954,6 +954,7 @@ export const getRandomWinner = async (req, res) => {
       dateStart.setDate(dateStart.getDate() - 9999999);
     }
     const voters = await gameVoter.getAll(accountName);
+    console.log('voters', voters);
     res.send(
       response.success(
         gamingLib.getWinner({
