@@ -1372,7 +1372,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
         statusCode: 404,
       });
     }
-    const { pollId } = (await pollLib.getActivePollIdByUserId(+user.userId)) || { pollId: null };
+    let { pollId } = (await pollLib.getActivePollIdByUserId(+user.userId)) || { pollId: null };
     const webPoll = pollId
       ? await webPollLib.getByPollId(pollId)
       : await webPollLib.getLastActivePoll(+user.userId);
@@ -1383,6 +1383,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
         statusCode: 403,
       });
     }
+    pollId = webPoll.pollId;
     const poll = pollId ? await pollLib.getById(pollId) : {};
     const keywords = pollId ? await keywordLib.getByPollId(pollId) : [];
     const data = pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'dynamic' });
@@ -1393,14 +1394,13 @@ export const getPollSettingsByAccountName = async (event, res) => {
     if (voterId) {
       data.voteExists = ((await pollVotersLib.getVoteEntry({ voterId, pollId })) || []).length > 0;
     }
-    const voteId =
-      !voterId || !pollId
-        ? null
-        : await voteLogsLib.insertVoteStartTimeStamp({
-            voterId,
-            pollId: +pollId,
-            accountName: accountName,
-          });
+    const voteId = !voterId
+      ? null
+      : await voteLogsLib.insertVoteStartTimeStamp({
+          voterId,
+          pollId: +pollId,
+          accountName: accountName,
+        });
     data.voteId = voteId;
     res.send(response.success(data));
   } catch (e) {
