@@ -455,7 +455,6 @@ export const removeAction = async (req, res, next) => {
 
 export const isEmailUnique = async (req, res, next) => {
   try {
-    console.log('🚀 ~ isEmailUnique ~ req:', req);
     const {
       data: {
         user: { accountName: chatId },
@@ -463,6 +462,11 @@ export const isEmailUnique = async (req, res, next) => {
       },
       body: { email },
     } = req;
+    
+    if (!email) {
+      return next();
+    }
+
     const existingGuest = await chatLib.getUserByEmail({ chatId, email });
     if (existingGuest && existingGuest.userId !== (guest || {}).userId) {
       throw new BallotError({
@@ -478,7 +482,6 @@ export const isEmailUnique = async (req, res, next) => {
 };
 
 export const isExternalIdUnique = async (req, res, next) => {
-  console.log('🚀 ~ isExternalIdUnique ~ req:', req);
   try {
     const {
       data: {
@@ -487,7 +490,10 @@ export const isExternalIdUnique = async (req, res, next) => {
       },
       body: { externalId },
     } = req;
-    if (!externalId) return next();
+    
+    if (!externalId) {
+      return next();
+    }
 
     const existingGuest = await chatLib.getUserByExternalId({ chatId, externalId });
     if (existingGuest && existingGuest.userId !== (guest || {}).userId) {
@@ -518,11 +524,19 @@ export const createUser = [
         body: { email, name, sponsor, avatarUrl, externalId = utils.uuidv4() },
         file,
       } = req;
-      console.log('🚀 ~ chatId:', chatId);
-      console.log('🚀 ~ req:', req.body);
+
+      if (!email || !name) {
+        throw new BallotError({
+          message: 'Email and name are required',
+          id: 'CREATE_USER_MISSING_FIELDS',
+          statusCode: 400,
+        });
+      }
+
       let avatar = (file || {}).key;
       avatar = avatarUrl ? avatarUrl : avatar ? getAvatarURL(avatar) : undefined;
       const userId = utils.uuidv4();
+
       await chatLib.setUserMeta({
         userId,
         name,
@@ -532,7 +546,9 @@ export const createUser = [
         chatId,
         sponsor,
       });
+
       res.json({ uuid: userId });
+
       const clientData = {
         action: 'create',
         accountName: chatId,
@@ -545,7 +561,13 @@ export const createUser = [
       if (avatar) {
         clientData.avatar = avatar;
       }
-      clients.broadcast('/user', chatId, 'chatUser', clientData);
+
+      try {
+        await clients.broadcast('/user', chatId, 'chatUser', clientData);
+      } catch (broadcastError) {
+        console.error('Failed to broadcast user creation:', broadcastError);
+        // Don't fail the request if broadcast fails
+      }
     } catch (e) {
       next(e);
     }

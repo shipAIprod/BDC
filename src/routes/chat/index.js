@@ -53,9 +53,22 @@ router.delete('/guest', chatApi.attachUsers, chatApi.removeAllUsers);
 router.post(
   '/guest',
   // assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
-  chatApi.isEmailUnique,
-  chatApi.isExternalIdUnique,
-  chatApi.createUser,
+  async (req, res, next) => {
+    try {
+      await Promise.race([
+        Promise.all([
+          chatApi.isEmailUnique(req, res, next),
+          chatApi.isExternalIdUnique(req, res, next),
+          chatApi.createUser(req, res, next)
+        ]),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Request timeout')), 10000)
+        )
+      ]);
+    } catch (error) {
+      next(error);
+    }
+  }
 );
 
 router.put(
