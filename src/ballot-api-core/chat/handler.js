@@ -62,7 +62,6 @@ const attachChatUser = async (req, res, next) => {
 };
 
 const validatePlan = async (req, res, next) => {
-  console.log('🚀 ~ validatePlan ~ req:', req);
   const { accountName } = req.params;
   const user = await userLib.getByAccountName(accountName);
   if (user && user.isChatExpired) {
@@ -76,7 +75,6 @@ const validatePlan = async (req, res, next) => {
 };
 
 const attachChatUserByEmail = async (req, res, next) => {
-  console.log('🚀 ~ attachChatUserByEmail ~ req:', req);
   const { accountName: chatId } = req.params;
   const { email } = req.body;
 
@@ -89,7 +87,6 @@ const attachChatUserByEmail = async (req, res, next) => {
 };
 
 const checkCode = async (req, res, next) => {
-  console.log('🚀 ~ checkCode ~ req:', req);
   const { accountName: chatId } = req.params;
   const { user } = req.data;
   const { code } = req.body;
@@ -122,7 +119,6 @@ const checkCode = async (req, res, next) => {
 };
 
 const validateSchema = (req, res, next) => {
-  console.log('🚀 ~ validateSchema ~ req:', req);
   const { email } = req.body;
 
   const emailRegex =
@@ -300,7 +296,6 @@ export const getAllUsers = [
 ];
 
 const handleChatUser = (req, res, next) => {
-  console.log('🚀 ~ handleChatUser ~ req:', req);
   if (req.data && req.data.user) {
     return updateChatUser(req, res, next);
   }
@@ -313,13 +308,7 @@ export const loginGuest = [
   attachChatUserByEmail,
   checkCode,
   validateSchema,
-  async (req, res, next) => {
-    try {
-      await handleChatUser(req, res, next);
-    } catch (error) {
-      next(error); 
-    }
-  }
+  handleChatUser,
 ];
 
 export const updateChatUserHandler = [validatePlan, attachChatUser, validateSchema, updateChatUser];
