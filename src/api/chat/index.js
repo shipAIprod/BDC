@@ -455,6 +455,7 @@ export const removeAction = async (req, res, next) => {
 
 export const isEmailUnique = async (req, res, next) => {
   try {
+    console.log('🚀 ~ isEmailUnique ~ req:', req);
     const {
       data: {
         user: { accountName: chatId },
@@ -477,6 +478,7 @@ export const isEmailUnique = async (req, res, next) => {
 };
 
 export const isExternalIdUnique = async (req, res, next) => {
+  console.log('🚀 ~ isExternalIdUnique ~ req:', req);
   try {
     const {
       data: {
@@ -558,6 +560,7 @@ export const updateUser = [
   checkBody('avatarUrl').optional(),
   handleValidationErrors,
   async (req, res, next) => {
+    console.log('🚀 ~ updateUser ~ req:', req);
     try {
       const {
         data: {
