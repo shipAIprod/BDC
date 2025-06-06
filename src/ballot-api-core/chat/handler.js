@@ -308,7 +308,13 @@ export const loginGuest = [
   attachChatUserByEmail,
   checkCode,
   validateSchema,
-  handleChatUser,
+  async (req, res, next) => {
+    try {
+      await handleChatUser(req, res, next);
+    } catch (error) {
+      next(error); 
+    }
+  }
 ];
 
 export const updateChatUserHandler = [validatePlan, attachChatUser, validateSchema, updateChatUser];

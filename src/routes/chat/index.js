@@ -52,64 +52,10 @@ router.delete('/guest', chatApi.attachUsers, chatApi.removeAllUsers);
 
 router.post(
   '/guest',
-  async (req, res, next) => {
-    console.log('Starting guest creation process');
-    try {
-      // Handle file upload
-      await new Promise((resolve, reject) => {
-        assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar')(req, res, (err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      });
-      console.log('File upload completed');
-
-      // Check email uniqueness
-      await new Promise((resolve, reject) => {
-        chatApi.isEmailUnique(req, res, (err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      });
-      console.log('Email uniqueness check completed');
-
-      // Check external ID uniqueness
-      await new Promise((resolve, reject) => {
-        chatApi.isExternalIdUnique(req, res, (err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      });
-      console.log('External ID uniqueness check completed');
-
-      // Create user
-      await new Promise((resolve, reject) => {
-        chatApi.createUser(req, res, (err) => {
-          if (err) reject(err);
-          else resolve();
-        });
-      });
-      console.log('User creation completed');
-
-      // If we get here, everything succeeded
-      if (!res.headersSent) {
-        res.status(200).json({
-          success: true,
-          message: 'Guest created successfully',
-          timestamp: new Date().toISOString()
-        });
-      }
-    } catch (error) {
-      console.error('Error in guest creation:', error);
-      if (!res.headersSent) {
-        res.status(500).json({
-          success: false,
-          error: error.message,
-          timestamp: new Date().toISOString()
-        });
-      }
-    }
-  }
+  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
+  chatApi.isEmailUnique,
+  chatApi.isExternalIdUnique,
+  chatApi.createUser,
 );
 
 router.put(
