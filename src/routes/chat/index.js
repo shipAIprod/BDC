@@ -52,7 +52,7 @@ router.delete('/guest', chatApi.attachUsers, chatApi.removeAllUsers);
 
 router.post(
   '/guest',
-  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
+  // assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.isEmailUnique,
   chatApi.isExternalIdUnique,
   chatApi.createUser,
