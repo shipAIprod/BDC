@@ -88,6 +88,7 @@ module.exports = {
         RELEASE_DATE: now,
         HUBSPOT_API_KEY: 'pat-na1-922bc5e0-4b41-4202-af95-987cdcc388e5',
         TWILIO_MESSAGING_SID: 'MG07fe2bcffdaae502b12dfd0e74bd4930',
+        AWS_ACCOUNT_ID: '816768290796',
         //ballot-api-core env
         SERVER_LINK: 'http://localhost:9000',
         ENCRYPTION_SECRET_KEY: 'v2zvE1PekYZAWP36Yi1QvWowQSwMLHpF',

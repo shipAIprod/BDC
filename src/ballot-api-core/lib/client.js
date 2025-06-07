@@ -19,7 +19,7 @@ export const broadcast = async ({ resource, instance, event, data }) => {
           payload: data,
         },
       },
-      topic: 'ballotWebsocketEvent',
+      topic: 'engage-events-staging',
     });
   } catch (e) {
     if (process.env.AWS_STAGE !== 'local') {
