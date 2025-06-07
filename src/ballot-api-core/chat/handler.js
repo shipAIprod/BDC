@@ -151,7 +151,7 @@ export const updateChatUser = async (req, res) => {
     user.name = name;
   }
   if (!externalId) {
-    user.externalId = uuid.v4();
+    user.externalId = uuid();
   }
   if (email) {
     user.email = email;
@@ -180,8 +180,8 @@ export const updateChatUser = async (req, res) => {
 const createChatUser = async (req, res) => {
   const { accountName: chatId } = req.params;
   const { name, email, externalId: _externalId, avatar, bio, phone, facebookUrl, title } = req.body;
-  const userId = uuid.v4();
-  const externalId = _externalId ? _externalId : uuid.v4();
+  const userId = uuid();
+  const externalId = _externalId ? _externalId : uuid();
   await chatLib.setMetaData({
     userId,
     name,
