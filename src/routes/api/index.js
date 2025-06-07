@@ -133,7 +133,7 @@ router.get('/user/:accountName/video/token', videoHandler.getToken);
 // Chat routes
 router.get('/user/:accountName/chat/channels', chatHandler.listChannels);
 router.get('/user/:accountName/chat/guests', chatHandler.getAllUsers);
-router.post('/user/:accountName/chat/guest', ...chatHandler.loginGuest);
+router.post('/user/:accountName/chat/guest', chatHandler.loginGuest);
 router.put('/user/:accountName/chat/guest/:guestId', chatHandler.updateChatUserHandler);
 router.post(
   '/user/:accountName/chat/channel/:channelId/message/:messageId/action',
