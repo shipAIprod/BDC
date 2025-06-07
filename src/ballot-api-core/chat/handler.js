@@ -95,7 +95,7 @@ const checkCode = async (req, res, next) => {
   const { code } = req.body;
 
   if (!(user || {}).sponsor) {
-    return;
+    return next();
   }
 
   const { userId, email, codeHash } = user;
@@ -118,7 +118,8 @@ const checkCode = async (req, res, next) => {
     });
   }
 
-  return { uuid: userId };
+  res.json({ uuid: userId });
+  next();
 };
 
 const validateSchema = (req, res, next) => {
