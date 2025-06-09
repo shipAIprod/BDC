@@ -157,7 +157,8 @@
             required
           />
         </div>
-        <button class="email" v-if="authenticationMethods.email || authenticationMethods.passwordFree" :disabled="processing.length > 0" @click.prevent="emailFormSubmit">
+        <div v-if="signUpConfirmPasswordError" class="error-message">{{ signUpConfirmPasswordError }}</div>
+        <button class="email" v-if="authenticationMethods.email || authenticationMethods.passwordFree" :disabled="processing.length > 0 || signUpConfirmPasswordError !== ''" @click.prevent="emailFormSubmit" :class="{ 'error': signUpConfirmPasswordError !== '' }">
           <span class="icon">
             <fa-icon
               :icon="processing.includes('email') || processing.includes('password') ? 'spinner' : 'envelope'"
@@ -221,6 +222,7 @@ export default {
       processing: '',
       emailFormType: 'signIn',
       autoLogin: false,
+      signUpConfirmPasswordError: ''
     }
   },
   computed: {
@@ -286,6 +288,16 @@ export default {
         return this.password;
       },
       set(value) {
+        if (this.emailFormType === 'passwordReset') {
+          if (this.signUpConfirmPassword){
+            if (value !== this.signUpConfirmPassword) {
+              this.signUpConfirmPasswordError = 'Passwords do not match!';
+            } else {
+              this.signUpConfirmPasswordError = '';
+            }
+          }
+        }
+
         this.setPassword(value);
       }
     },
@@ -294,6 +306,17 @@ export default {
         return this.confirmPassword;
       },
       set(value) {
+        if (this.emailFormType !== 'passwordReset') {
+          this.setConfirmPassword(value);
+          return;
+        }
+
+        if (value !== this.signUpPassword) {
+          this.signUpConfirmPasswordError = 'Passwords do not match!';
+        } else {
+          this.signUpConfirmPasswordError = '';
+        }
+
         this.setConfirmPassword(value);
       }
     },
@@ -633,6 +656,12 @@ input {
   }
 }
 
+.error-message {
+  color: #FF0000;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
 button {
   position: relative;
   margin: 14px 0 0 0;
@@ -678,7 +707,9 @@ button {
   }
 
   &:disabled {
-    cursor: default;
+    cursor: not-allowed;
+    background: #808080;
+    color: #fff;
   }
 }
 
