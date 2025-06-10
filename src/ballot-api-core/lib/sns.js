@@ -3,11 +3,9 @@ const sns = new AWS.SNS();
 const BallotError = require('./BallotError');
 
 const publish = async ({ topic, message }) => {
-  console.log('📣 topic recibido:', topic);
-  console.log('📣 TopicArn generado:', `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${topic}`);
   try {
     return await sns.publish({
-      Message: JSON.stringify(message),
+      Message: 'CACA', //JSON.stringify(message),
       TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${topic}`,
     }).promise();
   } catch (e) {
