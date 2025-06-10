@@ -9,12 +9,12 @@ const {
   SERVERLESS_REGION
 } = config[environment];
 
-AWS.config.update({
-  accessKeyId: AWS_ACCESS_KEY,
-  secretAccessKey: AWS_SECRET,
-  region: SERVERLESS_REGION,
-  maxRetries: 30
-});
+// AWS.config.update({
+//   accessKeyId: AWS_ACCESS_KEY,
+//   secretAccessKey: AWS_SECRET,
+//   region: SERVERLESS_REGION,
+//   maxRetries: 30
+// });
 
 const connection = new AWS.DynamoDB.DocumentClient({
   region: SERVERLESS_REGION
