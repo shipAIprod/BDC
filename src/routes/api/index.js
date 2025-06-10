@@ -91,6 +91,7 @@ router.post('/user/:accountName/signin/:group', authVeevSignin.loginByEncryptedD
 
 // Poll routes
 router.post('/poll/vote', webVoting.receiveWebVoteCustomerUrl);
+router.post('/poll/process-vote', handler.processVote);
 router.get('/poll/active/:accountName', handler.getActivePollIdByAccountName);
 router.get('/poll/:pollId/results', handler.getPollResultsById);
 router.get('/poll/:pollId/settings', handler.getPollSettings);

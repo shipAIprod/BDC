@@ -1549,3 +1549,13 @@ export const getLeaderBoardByPollGroup = async (req, res) => {
     res.send(response.failure(err));
   }
 };
+
+export const processVote = async (req, res) => {
+  try {
+    const result = await publishToSNS(req.body.data, req.body.poll);
+    res.json(result);
+  } catch (error) {
+    console.error('Error processing vote:', error);
+    res.status(500).json({ error: error.message });
+  }
+};
