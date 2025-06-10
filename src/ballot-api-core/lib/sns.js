@@ -1,4 +1,10 @@
 const AWS = require('aws-sdk');
+
+// Configure AWS with the correct region
+AWS.config.update({
+  region: process.env.AWS_REGION_ID
+});
+
 const sns = new AWS.SNS();
 const BallotError = require('./BallotError');
 
