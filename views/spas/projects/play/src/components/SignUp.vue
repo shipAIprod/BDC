@@ -68,6 +68,7 @@
               title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
               v-model="signUpPassword"
               ref="newPasswordInput"
+              ref="newPasswordInput"
               required
             />
           </div>
