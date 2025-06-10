@@ -12,7 +12,7 @@ const publish = async ({ topic, message }) => {
   try {
     // const topicArn = `arn:aws:sns:${process.env.SERVERLESS_REGION}:${process.env.AWS_ACCOUNT_ID}:${topic}`;
     const topicArn = 'arn:aws:sns:us-east-2:816768290796:engage-events-staging';
-    console.log('publish', topic, message, topicArn);
+    console.log('publish-------', topic, message, topicArn);
     return await sns.publish({
       Message: JSON.stringify(message),
       TopicArn: topicArn,
