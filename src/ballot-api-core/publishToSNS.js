@@ -9,7 +9,11 @@ import ResponseManager from '../managers/response';
 
 const sns = new aws.SNS();
 
-// Refactored: publishToSNS is now async and returns a Promise
+/**
+ * This function name is kept as publishToSNS for historical reasons.
+ * It previously published messages to SNS, but has been refactored to directly call
+ * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
+ */
 async function publishToSNS(data, poll) {
   console.log('init SNS push ', data, poll);
   if (!data.type) {
@@ -58,7 +62,6 @@ async function publishToSNS(data, poll) {
   return { voterId: data.voterId };
 }
 
-// Refactored: pushToSNS returns a Promise
 function pushToSNS(message, responseType) {
   console.log('pushToSNS', message);
   return new Promise((resolve, reject) => {
@@ -181,7 +184,6 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
   }
 };
 
-// Refactored: checkResponseCount returns a boolean (atLimit)
 async function checkResponseCount({ userInfo }) {
   console.log('Checking response count for user:', userInfo.userId);
   const monthlyLimit =
@@ -206,7 +208,6 @@ async function checkResponseCount({ userInfo }) {
   return atLimit;
 }
 
-// Refactored: checkResponsePercent is async, but fire-and-forget
 async function checkResponsePercent({ responseCount, planLimit, email, userId, notification }) {
   let data = {
     emailTo: email,
@@ -235,7 +236,6 @@ async function checkResponsePercent({ responseCount, planLimit, email, userId, n
   }
 }
 
-// Refactored: getUserInfo returns a userInfo object or null
 async function getUserInfo(data) {
   console.log('getUserInfo', data);
   if (data.userId) {
@@ -247,7 +247,6 @@ async function getUserInfo(data) {
   }
 }
 
-// Refactored: getUserInfoByUserId returns a userInfo object or null
 async function getUserInfoByUserId(userId) {
   console.log('getUserInfoByUserId', userId);
   try {
@@ -263,7 +262,6 @@ async function getUserInfoByUserId(userId) {
   }
 }
 
-// Refactored: getUserInfoByPhoneNumber returns a userInfo object or null
 async function getUserInfoByPhoneNumber(phoneNumber) {
   console.log('getUserInfoByPhoneNumber', phoneNumber);
   try {
