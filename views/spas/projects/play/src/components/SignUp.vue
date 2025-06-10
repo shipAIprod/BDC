@@ -67,6 +67,7 @@
               pattern="(?=.*[!@#$%^&*=]).{8,}$"
               title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
               v-model="signUpPassword"
+              ref="newPasswordInput"
               required
             />
           </div>
@@ -142,7 +143,11 @@
             id="signUpPassword"
             name="password"
             placeholder="Password"
+            pattern="(?=.*[!@#$%^&*=]).{8,}$"
+            title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
             v-model="signUpPassword"
+            @blur="signUpPassword && signUpPassword.length > 0 ? $event.target.reportValidity() : null"
+            ref="newPasswordInput"
             required
           />
           <label for="signUpConfirmPassword" v-if="!authenticationMethods.passwordFree">Confirm Password</label>
@@ -153,7 +158,10 @@
             id="signUpConfirmPassword"
             name="password"
             placeholder="Password"
+            pattern="(?=.*[!@#$%^&*=]).{8,}$"
+            title="Must contain at least one symbol (!@#$%^&*=) and at least 8 characters"
             v-model="signUpConfirmPassword"
+            @blur="signUpConfirmPassword && signUpPassword ? $event.target.reportValidity() : null"
             required
           />
         </div>
@@ -491,6 +499,13 @@ export default {
     },
     async passwordReset() {
       if (!this.$refs.signUpForm.checkValidity() || this.processing.length) {
+        Vue.notify({
+          group: 'general',
+          title: 'Password reset failed',
+          type: 'error',
+          text: 'Password must be at least  and contain at least one symbol (!@#$%^&*=)',
+          duration: 5000
+        });
         return;
       }
       if (this.signUpPassword !== this.signUpConfirmPassword) {
