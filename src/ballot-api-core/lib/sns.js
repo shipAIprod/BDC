@@ -5,7 +5,7 @@ const BallotError = require('./BallotError');
 const publish = async ({ topic, message }) => {
   try {
     return await sns.publish({
-      Message: 'CACA', //JSON.stringify(message),
+      Message: JSON.stringify(message),
       TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${topic}`,
     }).promise();
   } catch (e) {

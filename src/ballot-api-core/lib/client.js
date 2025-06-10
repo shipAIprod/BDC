@@ -11,6 +11,7 @@ const actions = {
 
 export const broadcast = async ({ resource, instance, event, data }) => {
   try {
+    console.log('Environment:', process.env.NODE_ENV, 'AWS_REGION_ID:', process.env.AWS_REGION_ID);
     await snsLib.publish({
       message: {
         groupName: `/${resource}:${instance}`,
