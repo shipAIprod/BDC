@@ -10,10 +10,11 @@ const sns = new AWS.SNS();
 
 const publish = async ({ topic, message }) => {
   try {
-    console.log('publish', topic, message, `arn:aws:sns:${process.env.SERVERLESS_REGION}:${process.env.AWS_ACCOUNT_ID}:${topic}`);
+    const topicArn = `arn:aws:sns:${process.env.SERVERLESS_REGION}:${process.env.AWS_ACCOUNT_ID}:${topic}`;
+    console.log('publish', topic, message, topicArn);
     return await sns.publish({
       Message: JSON.stringify(message),
-      TopicArn: `arn:aws:sns:${process.env.SERVERLESS_REGION}:${process.env.AWS_ACCOUNT_ID}:${topic}`,
+      TopicArn: topicArn,
     }).promise();
   } catch (e) {
     throw new BallotError({
