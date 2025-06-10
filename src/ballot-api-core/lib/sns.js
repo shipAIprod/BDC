@@ -3,6 +3,14 @@ const sns = new AWS.SNS();
 const BallotError = require('./BallotError');
 
 const publish = async ({ topic, message }) => {
+  const chain = new AWS.CredentialProviderChain();
+  chain.resolve((err, creds) => {
+    if (err) {
+      console.error('🔴 No se pudieron cargar las credenciales:', err);
+    } else {
+      console.log('✅ Tipo de credenciales usadas:', creds.constructor.name);
+    }
+  });
   try {
     return await sns.publish({
       Message: JSON.stringify(message),
