@@ -11,7 +11,7 @@ const sns = new aws.SNS();
 
 /**
  * This function name is kept as publishToSNS for historical reasons.
- * It previously published messages to SNS, but has been refactored to directly call
+ * It previously published messages to SNS for Vote and Feedback types, but has been refactored to directly call
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
 async function publishToSNS(data, poll) {
