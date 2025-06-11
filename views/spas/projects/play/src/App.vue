@@ -601,6 +601,13 @@ export default {
       this.switchView(view);
     } catch (err) {
       console.error(err);
+      Vue.notify({
+            group: 'general',
+            title: 'Failed to Load',
+            type: 'error',
+            text: 'Failed to load the poll',
+            duration: 5000
+          });
     } finally {
       this.isLoading = false;
     }
