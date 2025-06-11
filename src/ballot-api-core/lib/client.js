@@ -1,5 +1,5 @@
 import Sentry from '@sentry/node';
-import * as snsLib from '../lib/sns';
+import * as websocketLib from './websocket';
 import BallotError from '../../lib/errors/BallotError';
 
 const actions = {
@@ -11,17 +11,37 @@ const actions = {
 
 export const broadcast = async ({ resource, instance, event, data }) => {
   try {
-    console.log('Environment:', process.env.NODE_ENV, 'AWS_REGION_ID:', process.env.AWS_REGION_ID);
-    await snsLib.publish({
-      message: {
-        groupName: `/${resource}:${instance}`,
-        data: {
-          action: actions[event] || event,
-          payload: data,
-        },
-      },
-      topic: 'engage-events-staging',
-    });
+    const groupName = `/${resource}:${instance}`;
+    const payload = {
+      action: actions[event] || event,
+      payload: data,
+    };
+
+    // Get all connections for this group
+    const connections = await websocketLib.getConnections(groupName);
+    const batchLength = 250;
+    const batches = [];
+
+    // Split connections into batches
+    while (connections.length) {
+      batches.push(connections.splice(0, batchLength));
+    }
+
+    // Send messages to all connections in batches
+    await Promise.all(
+      batches.map((batch) =>
+        Promise.all(
+          batch.map(({ domainName, stage, connectionId }) =>
+            websocketLib.message({
+              domainName,
+              stage,
+              connectionId,
+              payload,
+            }),
+          ),
+        ),
+      ),
+    );
   } catch (e) {
     if (process.env.AWS_STAGE !== 'local') {
       Sentry.configureScope((scope) => {

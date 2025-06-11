@@ -1,15 +1,14 @@
 import * as websocketLib from './lib/websocket';
 import * as snsLib from './lib/sns';
 import errorHandler from './lib/errorHandler';
-import * as websocket from './lib/websocket';
 
 // Express route handler for /websocket/connect
 const onConnect = async (req, res) => {
   try {
     console.log('OnConnect Received body:', req.body);
-    
+
     const { domainName, stage, connectionId } = req.body;
-    
+
     if (!connectionId || !domainName || !stage) {
       console.error('Missing required fields:', { connectionId, domainName, stage });
       return res.status(400).end();
@@ -22,23 +21,22 @@ const onConnect = async (req, res) => {
     });
 
     console.log('WebSocket connected successfully');
-    
+
     res.set({
       'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*'
+      'Access-Control-Allow-Origin': '*',
     });
-    
+
     res.status(200).json({ statusCode: 200 });
-    
   } catch (e) {
     console.error('Connection error:', e);
     await errorHandler(e);
-    
+
     res.set({
       'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*'
+      'Access-Control-Allow-Origin': '*',
     });
-    
+
     res.status(500).json({ statusCode: 500, error: 'Internal server error' });
   }
 };
@@ -57,10 +55,9 @@ const joinGroup = async (req, res) => {
 
     res.set({
       'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*'
+      'Access-Control-Allow-Origin': '*',
     });
     res.status(200).json({ statusCode: 200 });
-
   } catch (e) {
     await errorHandler(e);
     res.status(500).json({ success: false, error: e.message });
@@ -70,7 +67,7 @@ const joinGroup = async (req, res) => {
 // Express route handler for /websocket/leave
 const leaveGroup = async (req, res) => {
   try {
-    const { connectionId, groupName } = req.body; 
+    const { connectionId, groupName } = req.body;
     console.log('OnLeave Received body:', req.body);
     await websocketLib.leaveGroup({
       connectionId,
@@ -130,22 +127,28 @@ const broadcast = async (req, res) => {
     console.log('OnBroadcast Received body:', req.body);
     const { groupName, data } = req.body;
     const batchLength = 250;
-    const connections = await websocket.getConnections(groupName);
+    const connections = await websocketLib.getConnections(groupName);
     const batches = [];
     while (connections.length) {
       batches.push(connections.splice(0, batchLength));
     }
+
+    // Process each batch of connections
     await Promise.all(
       batches.map((batch) =>
-        snsLib.publish({
-          message: {
-            payload: data,
-            connections: batch,
-          },
-          topic: 'ballotWebsocketMessage',
-        }),
+        Promise.all(
+          batch.map(({ domainName, stage, connectionId }) =>
+            websocketLib.message({
+              domainName,
+              stage,
+              connectionId,
+              payload: data,
+            }),
+          ),
+        ),
       ),
     );
+
     res.json({ success: true });
   } catch (e) {
     await errorHandler(e);

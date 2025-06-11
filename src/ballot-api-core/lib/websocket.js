@@ -71,10 +71,22 @@ const leaveGroup = async ({ connectionId, groupName }) => {
 
 const message = async ({ domainName, stage, connectionId, payload }) => {
   try {
+    console.log('🚀 ~ message ~ connectionId:', connectionId);
+    console.log('🚀 ~ message ~ payload:', payload);
+
+    const endpoint = util.format(util.format('https://%s/%s', domainName, stage));
+    console.log('🚀 ~ message ~ endpoint:', endpoint);
+
+    // Extract region from domain name (e.g., us-east-2 from execute-api.us-east-2.amazonaws.com)
+    const region = domainName.split('.')[2];
+    console.log('🚀 ~ message ~ region:', region);
+
     const apiGatewayManagementApi = new AWS.ApiGatewayManagementApi({
       apiVersion: '2018-11-29',
-      endpoint: util.format(util.format('https://%s/%s', domainName, stage)),
+      endpoint,
+      region,
     });
+
     await apiGatewayManagementApi
       .postToConnection({
         ConnectionId: connectionId,
@@ -82,6 +94,7 @@ const message = async ({ domainName, stage, connectionId, payload }) => {
       })
       .promise();
   } catch (e) {
+    console.log('🚀 ~ message ~ ERROR:', e);
     if (e.statusCode === 410) {
       return {
         connectionId,
