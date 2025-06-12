@@ -1,6 +1,6 @@
-import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
 import utils from '../../helpers/utils';
+import ScheduledTask from '../../models/scheduled_tasks';
 
 const SCHEDULED_TASKS_TABLE_NAME = 'scheduled-tasks';
 
@@ -29,21 +29,15 @@ const SCHEDULED_TASKS_TABLE_NAME = 'scheduled-tasks';
 export const createTask = async ({ payload, type, email }) => {
   try {
     const taskId = utils.uuidv4();
-    await ddb
-      .put({
-        TableName: SCHEDULED_TASKS_TABLE_NAME,
-        Item: {
-          taskId,
-          type,
-          email,
-          payload,
-          isProcessed: 0,
-          createdAt: Date.now()
-        }
-      })
-      .promise();
-
-    return await getTaskById(taskId);
+    const task = await ScheduledTask.create({
+      taskId,
+      type,
+      email,
+      payload,
+      isProcessed: 0,
+      createdAt: Date.now()
+    });
+    return task;
   } catch (err) {
     throw new BallotError({ message: err, id: 'CREATE_SCHEDULED_TASK' });
   }
@@ -56,15 +50,11 @@ export const createTask = async ({ payload, type, email }) => {
  */
 export const getTaskById = async (taskId) => {
   try {
-    const { Item: task } = await ddb
-      .get({
-        TableName: SCHEDULED_TASKS_TABLE_NAME,
-        Key: {
-          taskId
-        }
-      })
-      .promise();
-
+    const { Item: task } = await ScheduledTask.findOne({
+      where: {
+        taskId
+      }
+    });
     return task;
   } catch (err) {
     throw new BallotError({ message: err, id: 'GET_TASK_BY_ID' });
