@@ -88,8 +88,8 @@ const message = async ({ domainName, stage, connectionId, payload }) => {
       })
       .promise();
   } catch (e) {
-    console.log('🚀 ~ message ~ ERROR:', e);
     if (e.statusCode === 410) {
+      console.log('🚀 ~ message ~ deleting connectionId:', connectionId);
       await onDisconnect(connectionId);
       return {
         connectionId,
