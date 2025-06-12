@@ -71,15 +71,9 @@ const leaveGroup = async ({ connectionId, groupName }) => {
 
 const message = async ({ domainName, stage, connectionId, payload }) => {
   try {
-    console.log('🚀 ~ message ~ connectionId:', connectionId);
-    console.log('🚀 ~ message ~ payload:', payload);
-
     const endpoint = util.format(util.format('https://%s/%s', domainName, stage));
-    console.log('🚀 ~ message ~ endpoint:', endpoint);
 
-    // Extract region from domain name (e.g., us-east-2 from execute-api.us-east-2.amazonaws.com)
     const region = domainName.split('.')[2];
-    console.log('🚀 ~ message ~ region:', region);
 
     const apiGatewayManagementApi = new AWS.ApiGatewayManagementApi({
       apiVersion: '2018-11-29',
@@ -96,6 +90,7 @@ const message = async ({ domainName, stage, connectionId, payload }) => {
   } catch (e) {
     console.log('🚀 ~ message ~ ERROR:', e);
     if (e.statusCode === 410) {
+      await onDisconnect(connectionId);
       return {
         connectionId,
         deadConnection: true,
@@ -147,10 +142,6 @@ const getConnections = async (groupName) => {
       statusCode: 500,
     });
   }
-};
-
-export const handleWebsocketEvent = (event) => {
-  // ...implementation
 };
 
 export { onConnect, onDisconnect, leaveGroup, message, getConnections, getConnectionsById };
