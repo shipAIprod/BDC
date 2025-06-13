@@ -110,6 +110,7 @@ export const presentationPageOldRoute = (req, res) => {
 
 const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} }) => {
   const viewModel = templateLib.getGeneralTemplateModel();
+  console.log("🚀 ~ getPresentationPageModel ~ viewModel:", viewModel);
   Object.assign(viewModel, {
     ...mergeProps,
     options: JSON.stringify(options),
