@@ -19,11 +19,7 @@ export const getToken = [
     }
 
     if (!chatCallsEnabled(user)) {
-      throw new BallotError({
-        message: 'Chat calls are not enabled',
-        id: 'GET_VIDEO_TOKEN',
-        statusCode: 403,
-      });
+      res.status(403).json(response.error('Chat calls are not enabled'));
     }
 
     res.send(response.success(videoLib.getToken(identity)));
