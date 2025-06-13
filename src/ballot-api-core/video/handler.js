@@ -19,7 +19,12 @@ export const getToken = [
     }
 
     if (!chatCallsEnabled(user)) {
-      res.status(403).json(response.error('Chat calls are not enabled'));
+      res.send(
+        response.failure({
+          status: 403,
+          message: 'Chat calls are not enabled',
+        }),
+      );
     }
 
     res.send(response.success(videoLib.getToken(identity)));
