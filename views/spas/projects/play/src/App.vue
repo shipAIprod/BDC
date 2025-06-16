@@ -301,7 +301,6 @@ export default {
           searchParams = split.join('&');
         }
         const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
-        console.log('pathname', pathname);
         window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
       }
     },
@@ -528,7 +527,6 @@ export default {
     },
     async setPollLoaded(loaded) {
       try {
-        console.log('setPollLoaded', loaded);
         this.setComponentsLoaded(loaded);
         if (this.showTimer) {
           await this.setStartTimeStamp();
@@ -541,7 +539,6 @@ export default {
   async mounted() {
     try {
       this.isLoading = true;
-      console.log('mounted');
       const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
       isIE11 && this.$notify({
         group: 'general',
@@ -607,10 +604,6 @@ export default {
       console.error(err);
     } finally {
       this.isLoading = false;
-      console.log('isLoading', this.isLoading);
-      console.log('loaded', this.loaded);
-      console.log('stayTunedVisible', this.stayTunedVisible);
-      console.log('mounted finally');
     }
   }
 }
