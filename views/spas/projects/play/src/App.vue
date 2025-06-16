@@ -118,7 +118,6 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
-      // console.log('stayTunedVisible', this.isPreview, this.isVoteable, this.WEBOnPollClosing, this.isDynamicLink, this.pollGroupId, this.gamePollGroupIds, this.pollId);
       return !this.isPreview &&
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
