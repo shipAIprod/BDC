@@ -44,7 +44,7 @@
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
     </div>
-    <StayTuned v-if="stayTunedVisible && loaded && !isLoading" />
+    <StayTuned v-if="(stayTunedVisible && loaded && !isLoading) || (stayTunedVisible && isDynamicLink && !loaded && isPreview)" />
     <Unauthorized v-if="view === 'unauthorized'" />
     <notifications group="general" position="top right" />
   </section>
@@ -118,12 +118,14 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
+      // console.log('stayTunedVisible', this.isPreview, this.isVoteable, this.WEBOnPollClosing, this.isDynamicLink, this.pollGroupId, this.gamePollGroupIds, this.pollId);
       return !this.isPreview &&
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
           (this.isDynamicLink &&
             (this.pollGroupId && ((this.gamePollGroupIds || []).length === 0 || !(this.gamePollGroupIds || []).includes(this.pollGroupId))) ||
-            !this.pollId)
+            !this.pollId ||
+            this.isDynamicLink && !this.loaded)
         )
     },
     brandClass() {
@@ -300,6 +302,7 @@ export default {
           searchParams = split.join('&');
         }
         const pathname = window.location.pathname.replace(/(\/poll|\/pollGroup)/, '');
+        console.log('pathname', pathname);
         window.location.href = `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/play${pathname}${searchParams}`;
       }
     },
@@ -526,6 +529,7 @@ export default {
     },
     async setPollLoaded(loaded) {
       try {
+        console.log('setPollLoaded', loaded);
         this.setComponentsLoaded(loaded);
         if (this.showTimer) {
           await this.setStartTimeStamp();
@@ -538,6 +542,7 @@ export default {
   async mounted() {
     try {
       this.isLoading = true;
+      console.log('mounted');
       const isIE11 = !!window.MSInputMethodContext && !!document.documentMode;
       isIE11 && this.$notify({
         group: 'general',
@@ -603,6 +608,10 @@ export default {
       console.error(err);
     } finally {
       this.isLoading = false;
+      console.log('isLoading', this.isLoading);
+      console.log('loaded', this.loaded);
+      console.log('stayTunedVisible', this.stayTunedVisible);
+      console.log('mounted finally');
     }
   }
 }
