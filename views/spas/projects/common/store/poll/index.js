@@ -665,20 +665,25 @@ export default {
         if (state.WEBTimeLimit !== -1) {
           dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
         }
-        let authenticationMethods = {};
-        if (settings.authenticationMethods) {
-          authenticationMethods = settings.authenticationMethods;
-        } else {
-          authenticationMethods = {
-            "passwordFree": settings.authenticationPasswordFree,
-            "google": settings.authenticationGoogle,
-            "microsoft": settings.authenticationMicrosoft,
-            "email": settings.authenticationEmail,
-            "facebook": settings.authenticationFacebook
-          };
+
+        // info: only execute this if the poll is not a poll group
+        if (!rootGetters['pollGroup/pollGroupModeActive']) {
+          let authenticationMethods = {};
+          if (settings.authenticationMethods) {
+            authenticationMethods = settings.authenticationMethods;
+          } else {
+            authenticationMethods = {
+              "passwordFree": settings.authenticationPasswordFree,
+              "google": settings.authenticationGoogle,
+              "microsoft": settings.authenticationMicrosoft,
+              "email": settings.authenticationEmail,
+              "facebook": settings.authenticationFacebook
+            };
+          }
+          console.log('authenticationMethods', authenticationMethods);
+          commit('voter/setAuthenticationMethods', authenticationMethods, { root: true });
         }
-        console.log('authenticationMethods', authenticationMethods);
-        commit('voter/setAuthenticationMethods', authenticationMethods, { root: true });
+
       } catch (e) {
         console.log('e', e);
         Sentry.captureException(e);
@@ -824,7 +829,6 @@ export default {
           } else if (state.group === 'bbl') {
             pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
-
           dispatch('savePollSettings', pollInfo);
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
