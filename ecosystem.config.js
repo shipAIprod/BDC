@@ -195,7 +195,7 @@ module.exports = {
         AUTH_API_URL: 'https://engagepre2.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-west-2',
         AWS_SERVERLESS_STAGE: 'preprod',
-        WSS_URL: 'wss://f57ac4czga.execute-api.us-west-2.amazonaws.com/preprod/',
+        WSS_URL: 'wss://zxegl8vmvc.execute-api.us-east-2.amazonaws.com/preprod/',
         DATABASE_URL: 'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
         DATABASE_NAME: 'ballot_preprod',
         DATABASE_USER: 'admin',
