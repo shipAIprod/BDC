@@ -188,7 +188,7 @@ module.exports = {
         SLS_ENV: 'preprod',
         CDN_ORIGIN: 'https://engagepre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
-        CACHE_URL: 'ballot-preproduction.sryihh.0001.usw2.cache.amazonaws.com',
+        CACHE_URL: 'master.engage-redis-preprod.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'oggngq3qGQih*Yc@5HavDq0kx0RR^#eI4TEI&gFnTDMLc!qvm0',
         AWS_API_GW_CTRL_API_URL: 'https://engagepre2.digitaljoy.media/s',
