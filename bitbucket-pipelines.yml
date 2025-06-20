@@ -24,6 +24,10 @@ pipelines:
             - apk add --no-cache git zip python3 py3-pip
             - pip3 install awscli
 
+            # Crear archivo de configuración
+            - echo "S3_BUCKET=$S3_BUCKET_DEV_DJA" > deploy_config.env
+            - echo "ENVIRONMENT=staging" >> deploy_config.env
+
             - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
