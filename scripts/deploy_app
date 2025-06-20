@@ -1,16 +1,78 @@
 #!/bin/bash
-printenv
-# S3_BUCKET="ballot-prod-deploy-us-east-1"
-DEST_DIR="/var/www/html/ballot-app"
+# Habilitar modo estricto para mejor debugging
+set -e  # Salir en cualquier error
+set -x  # Mostrar comandos ejecutados
 
-aws s3 cp s3://$S3_BUCKET/ballot-app.zip /tmp/ballot-app.zip
-unzip -o /tmp/ballot-app.zip -d $DEST_DIR
-rm /tmp/ballot-app.zip
+echo "=== Starting deployment script ==="
+printenv | grep -E "(S3_BUCKET|AWS_|NODE_)"
+
+# Variables
+S3_BUCKET_VAR="${S3_BUCKET:-engage-codedeploy-api-staging}"
+DEST_DIR="/var/www/html/ballot-app"
+TEMP_FILE="/tmp/ballot-app.zip"
+NODE_MODULES_BACKUP="/tmp/node_modules_backup"
+
+echo "Using S3 bucket: $S3_BUCKET_VAR"
+echo "Destination directory: $DEST_DIR"
+
+# Verificar que la variable S3_BUCKET esté definida
+if [ -z "$S3_BUCKET_VAR" ]; then
+    echo "ERROR: S3_BUCKET environment variable is not set"
+    exit 1
+fi
+
+# Crear directorio de destino si no existe
+mkdir -p "$DEST_DIR"
+
+# Descargar archivo desde S3
+echo "Downloading ballot-app.zip from S3..."
+aws s3 cp "s3://$S3_BUCKET_VAR/ballot-app.zip" "$TEMP_FILE"
+
+# Verificar que el archivo se descargó correctamente
+if [ ! -f "$TEMP_FILE" ]; then
+    echo "ERROR: Failed to download ballot-app.zip"
+    exit 1
+fi
+
+# Hacer backup de node_modules si existe para mejor performance
+if [ -d "$DEST_DIR/node_modules" ]; then
+    echo "Backing up node_modules..."
+    mv "$DEST_DIR/node_modules" "$NODE_MODULES_BACKUP"
+fi
+
+# Limpiar completamente el directorio de destino
+echo "Cleaning destination directory..."
+rm -rf "$DEST_DIR"/*
+rm -rf "$DEST_DIR"/.*  2>/dev/null || true  # Eliminar archivos ocultos, ignorar errores
+
+# Extraer archivo con fuerza para sobrescribir cualquier conflicto
+echo "Extracting ballot-app.zip..."
+unzip -o "$TEMP_FILE" -d "$DEST_DIR"
+
+# Restaurar node_modules si existía el backup
+if [ -d "$NODE_MODULES_BACKUP" ]; then
+    echo "Restoring node_modules backup..."
+    mv "$NODE_MODULES_BACKUP" "$DEST_DIR/node_modules"
+fi
+
+# Limpiar archivo temporal
+rm "$TEMP_FILE"
+
 echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
 
-cd /var/www/html/ballot-app
+# Cambiar al directorio de la aplicación
+cd "$DEST_DIR"
+
+# Instalar dependencias
+echo "Installing dependencies..."
 yarn install
-# sequelize db:migrate --env staging
+
+# Ejecutar migraciones si es necesario
+# echo "Running database migrations..."
+# npx sequelize db:migrate --env staging
+
+# Build de SPAs si es necesario
+# echo "Building SPAs..."
 # cd views/spas
 # yarn install
 # npm run build
@@ -18,4 +80,13 @@ yarn install
 # yarn install
 # npm run build
 # cd ../../
-pm2 restart ecosystem.config.js --env staging
+
+# Reiniciar PM2
+echo "Restarting PM2 processes..."
+if pm2 list | grep -q "ballot-app"; then
+    pm2 restart ecosystem.config.js --env staging
+else
+    pm2 start ecosystem.config.js --env staging
+fi
+
+echo "=== Deployment completed successfully ==="
