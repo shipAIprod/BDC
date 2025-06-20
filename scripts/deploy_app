@@ -2,12 +2,13 @@
 printenv
 DEST_DIR="/var/www/html/ballot-app"
 
-aws s3 cp s3://$S3_BUCKET/ballot-app.zip /tmp/ballot-app.zip
+aws s3 cp s3://$S3_BUCKET_DEV_DJA/ballot-app.zip /tmp/ballot-app.zip
 unzip -o /tmp/ballot-app.zip -d $DEST_DIR
 rm /tmp/ballot-app.zip
 echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
 
 cd /var/www/html/ballot-app
+nvm use 12
 yarn install
 # sequelize db:migrate --env staging
 # cd views/spas
