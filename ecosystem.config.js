@@ -203,6 +203,7 @@ module.exports = {
         API_ROOT: '/s/',
         NEXTGEN_CDN_ORIGIN: 'https://playpre2.digitaljoy.media',
         supportMail: 'eng@excitem.tv',
+
         DDB_THROUGHPUT: 7,
         MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
         CRON_AUTH_TOKEN_HASH: 'e38d33d06aff204676538e197f6ca12fc633f125531b4334e888d2b460241e89',
