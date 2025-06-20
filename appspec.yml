@@ -1,10 +1,14 @@
-  version: 0.0
-  os: linux
+version: 0.0
+os: linux
   files:
     - source: /
       destination: /var/www/html/ballot-app
-  hooks:
-    AfterInstall:
-      - location: scripts/restart.sh
-        timeout: 180
-        runas: root
+hooks:
+  ApplicationStop:
+    - location: scripts/stop_server
+      timeout: 300
+      runas: root
+  AfterInstall:
+    - location: scripts/deploy_app
+      timeout: 300
+      runas: root

@@ -1,0 +1,6 @@
+#!/bin/bash
+SERVICE="pm2"
+if pgrep -x "$SERVICE" >/dev/null
+then
+    pm2 stop all
+fi

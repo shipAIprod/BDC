@@ -1,0 +1,21 @@
+#!/bin/bash
+printenv
+# S3_BUCKET="ballot-prod-deploy-us-east-1"
+DEST_DIR="/var/www/html/ballot-app"
+
+aws s3 cp s3://$S3_BUCKET/ballot-app.zip /tmp/ballot-app.zip
+unzip -o /tmp/ballot-app.zip -d $DEST_DIR
+rm /tmp/ballot-app.zip
+echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
+
+cd /var/www/html/ballot-app
+yarn install
+# sequelize db:migrate --env staging
+# cd views/spas
+# yarn install
+# npm run build
+# cd ../../views/chat
+# yarn install
+# npm run build
+# cd ../../
+pm2 restart ecosystem.config.js --env staging
