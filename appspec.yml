@@ -1,8 +1,8 @@
 version: 0.0
 os: linux
-  files:
-    - source: /
-      destination: /var/www/html/ballot-app
+files:
+  - source: /
+    destination: /var/www/html/ballot-app
 hooks:
   ApplicationStop:
     - location: scripts/stop_server

@@ -30,7 +30,7 @@ pipelines:
 
             - git fetch --all
             - git checkout DJA-staging
-            - zip -r ballot-app.zip .
+            - zip -r ballot-app.zip . -x ".git/*"
             - aws s3 cp ballot-app.zip s3://$S3_BUCKET_DEV_DJA/ballot-app.zip
       - step:
           name: "[DJA-DEV] Deploy"
