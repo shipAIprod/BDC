@@ -21,12 +21,12 @@ echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
 cd /var/www/html/ballot-app
 nvm use 12
 yarn install
-# sequelize db:migrate --env staging
-# cd views/spas
-# yarn install
-# npm run build
-# cd ../../views/chat
-# yarn install
-# npm run build
-# cd ../../
-pm2 restart ecosystem.config.js --env staging
+sequelize db:migrate --env $ENVIRONMENT
+cd views/spas
+yarn install
+npm run $ENVIRONMENT
+cd ../../views/chat
+yarn install
+npm run $ENVIRONMENT
+cd ../../
+pm2 restart ecosystem.config.js --env $ENVIRONMENT
