@@ -1,4 +1,8 @@
 #!/bin/bash
+# Cargar el perfil de root explícitamente
+source /root/.bashrc
+source /root/.profile 2>/dev/null || true
+
 printenv
 DEST_DIR="/var/www/html/ballot-app"
 if [ -f "$DEST_DIR/deploy_config.env" ]; then
