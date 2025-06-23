@@ -44,7 +44,7 @@ const defaultIVRPrompts = {
   invalid: 'https://static.digitaljoy.media/ivr/invalid_response.mp3',
 };
 
-const producerModeLink = `${process.env.SERVER_LINK}/on-air/producer`;
+const producerModeLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/on-air/producer`;
 const defaultGatingText =
   'Your phone number does not appear on the eligible voter list. ' +
   'Please contact your affiliate leadership with questions.';
@@ -1389,7 +1389,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
     const data = pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'dynamic' });
 
     data.audienceQaEnabled = user.audienceQa;
-    data.audienceQaLink = `${process.env.SERVER_LINK}/play/${accountName}/audienceQA`;
+    data.audienceQaLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${accountName}/audienceQA`;
     data.isFreeAccount = userLib.isFreeAccount(user);
     if (voterId) {
       data.voteExists = ((await pollVotersLib.getVoteEntry({ voterId, pollId })) || []).length > 0;

@@ -27,26 +27,7 @@ const SCHEDULED_TASKS_TABLE_NAME = 'scheduled-tasks';
  * @returns {Promise<Task>}
  */
 export const createTask = async ({ payload, type, email }) => {
-  try {
-    const taskId = utils.uuidv4();
-    await ddb
-      .put({
-        TableName: SCHEDULED_TASKS_TABLE_NAME,
-        Item: {
-          taskId,
-          type,
-          email,
-          payload,
-          isProcessed: 0,
-          createdAt: Date.now()
-        }
-      })
-      .promise();
-
-    return await getTaskById(taskId);
-  } catch (err) {
-    throw new BallotError({ message: err, id: 'CREATE_SCHEDULED_TASK' });
-  }
+  
 };
 
 /**
@@ -55,18 +36,4 @@ export const createTask = async ({ payload, type, email }) => {
  * @returns {Promise<Task>}
  */
 export const getTaskById = async (taskId) => {
-  try {
-    const { Item: task } = await ddb
-      .get({
-        TableName: SCHEDULED_TASKS_TABLE_NAME,
-        Key: {
-          taskId
-        }
-      })
-      .promise();
-
-    return task;
-  } catch (err) {
-    throw new BallotError({ message: err, id: 'GET_TASK_BY_ID' });
-  }
 };

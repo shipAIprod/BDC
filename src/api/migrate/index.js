@@ -25,7 +25,6 @@ router.get('/setPhoneSIds', setPhoneSIds);
 router.get('/removeFakePhoneNumbers', removeFakePhoneNumbers);
 router.get('/addRemovedPollsByHussain', pollLib.ddb.addRemovedPollsByHussain);
 router.get('/addWebPolls', pollLib.ddb.addWebPolls);
-router.get('/analyticsOptionSourceNewStructure', pollLib.ddb.analyticsOptionSourceNewStructure);
 router.get('/updateDDBPhoneNumbers', updateDDBPhoneNumbers);
 router.get('/fillUserFeature', fillUserFeature);
 router.get('/fillUserFeatureDDB', fillUserFeatureDDB);

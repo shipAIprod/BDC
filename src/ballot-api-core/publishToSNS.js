@@ -68,7 +68,7 @@ function pushToSNS(message, responseType) {
     sns.publish(
       {
         Message: JSON.stringify(message),
-        TopicArn: `arn:aws:sns:${process.env.AWS_REGION_ID}:${process.env.AWS_ACCOUNT_ID}:${responseType}`,
+        TopicArn: `arn:aws:sns:${process.env.SERVERLESS_REGION}:${process.env.AWS_ACCOUNT_ID}:${responseType}`,
       },
       (error, data) => {
         if (error) {

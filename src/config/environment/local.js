@@ -2,7 +2,7 @@
 // ==================================
 module.exports = {
   sequelize: {
-    uri: 'mysql://root:root@localhost/ballot_local',
+    uri: 'mysql://admin:WapFC0wCETlWFJ2bDunt@engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com/ballot_staging',
     options: {
       dialect: 'mysql',
       //storage: './dev.db',

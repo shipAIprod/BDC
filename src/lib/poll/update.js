@@ -8,10 +8,8 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import BallotError from '../errors/BallotError';
 import updatePoll from './DDB/updatePoll';
-import ddb from '../../modules/DDBConnection';
 import * as remove from './remove';
 import * as create from './create';
-import controls from '../../controllers/gamification';
 import { notifyClients, removePollId } from './DDB/removePoll';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
@@ -406,32 +404,6 @@ export const assignPresentationBackground = async ({ assetPath, pollId }) => {
 export const updateTextReply = async ({ pollId, textReply }) => {
   await updateTextReplyDDB({ pollId, textReply });
   await updateTextReplyRDS({ pollId, textReply });
-};
-
-const setPollDDBProperty = async (pollId, property, enabled) => {
-  try {
-    const propertyName =
-      property === 'anonymousVoting' ? 'anonymityEnabled' : property;
-    await ddb
-      .update({
-        TableName: 'poll',
-        Key: {
-          pollId: +pollId,
-        },
-        UpdateExpression: `SET ${propertyName} = :enabled`,
-        ExpressionAttributeValues: {
-          ':enabled': enabled,
-        },
-        ReturnValues: 'ALL_NEW',
-      })
-      .promise();
-  } catch (e) {
-    throw new BallotError({
-      message: e,
-      id: 'SET_POLL_DDB_PROPERTY',
-      statusCode: 500,
-    });
-  }
 };
 
 export const setProperty = async ({ propertyName, value, pollId }) => {
