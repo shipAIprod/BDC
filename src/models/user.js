@@ -101,6 +101,8 @@ const User = database.define(
     chat: Sequelize.BOOLEAN,
     chatAudioEnabled: Sequelize.BOOLEAN,
     chatVideoEnabled: Sequelize.BOOLEAN,
+    chatNotificationUrl: Sequelize.TEXT,
+    chatAuthenticationMetadata: Sequelize.JSON,
     feedbackModerationEnabled: Sequelize.BOOLEAN,
     feedbackUpvotingEnabled: Sequelize.BOOLEAN,
     gamify: Sequelize.BOOLEAN,
