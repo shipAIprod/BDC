@@ -8,7 +8,6 @@ import User from '../models/user';
 import sendGridHelper from 'sendgrid';
 import { publishToSNS } from './publishToSNS';
 import * as responseAction from './responseAction';
-import * as Utils from './utils';
 import BallotError from './lib/BallotError';
 import errorHandler from './lib/errorHandler';
 import * as userLib from './lib/user';

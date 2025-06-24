@@ -1,7 +1,7 @@
 import * as videoLib from '../lib/video';
 import * as response from '../lib/response';
 import BallotError from '../lib/BallotError';
-import * as userLib from '../lib/user';
+import * as userLib from '../../lib/users';
 import { chatCallsEnabled } from '../lib/chat';
 
 export const getToken = [
@@ -9,7 +9,7 @@ export const getToken = [
     const { identity } = req.query;
     const { accountName } = req.params;
 
-    const user = await userLib.getByAccountName(accountName);
+    const user = await userLib.getUserByAccountNameAsync(accountName);
     if (!user) {
       throw new BallotError({
         message: 'User not found',

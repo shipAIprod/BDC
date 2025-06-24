@@ -1,5 +1,5 @@
 import { v4 as uuid } from 'uuid';
-import * as utils from '../utils';
+import * as authenticationUser from '../lib/authenticationUser';
 import * as emailLib from '../lib/providers/email';
 import BallotError from '../lib/BallotError';
 import * as response from '../lib/response';
@@ -31,7 +31,7 @@ export const handler = async (req, res) => {
     });
   }
 
-  const user = await utils.findUserByEmail(email);
+  const user = await authenticationUser.findUserByEmail(email);
 
   if (!user || user.provider !== 'email') {
     throw new BallotError({

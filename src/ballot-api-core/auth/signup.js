@@ -1,4 +1,4 @@
-const utils = require('../utils');
+const authenticationUser = require('../lib/authenticationUser');
 const BallotError = require('../lib/BallotError');
 const errorHandler = require('../lib/errorHandler');
 const uuid = require('uuid');
@@ -22,7 +22,7 @@ module.exports.handler = async (req, res) => {
     }
     delete userInfo.error;
 
-    const existingUser = await utils.findUserByEmailAndAccount(
+    const existingUser = await authenticationUser.findUserByEmailAndAccount(
       userInfo.email,
       userInfo.accountName,
     );

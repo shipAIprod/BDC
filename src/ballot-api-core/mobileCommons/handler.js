@@ -1,10 +1,11 @@
-import Utils from '../utils';
 import { Op } from 'sequelize';
 import Keywords from '../../models/keywords';
 import ActivePollId from '../../models/active_poll_id';
 import { publishToSNS } from '../publishToSNS';
 import responseAction from '../responseAction';
 import * as response from '../lib/response';
+import * as pollLib from '../../lib/poll';
+
 
 const getPollsByKeyword = async (keyword) => {
   try {
@@ -64,7 +65,7 @@ export const receiveShortCodeSMS = (event, res) =>
     try {
       keyword = keyword.toUpperCase();
       const { pollId, optionText, userId } = await getKeywordData(keyword);
-      const poll = await Utils.getPollByPollId(pollId);
+      const poll = await pollLib.get.byId(pollId);
       if (poll) {
         let voteData = responseAction.getForTextInput(poll, {
           To: null,

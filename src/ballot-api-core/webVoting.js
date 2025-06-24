@@ -9,23 +9,12 @@ import * as feedbackLib from './lib/feedback';
 import * as userLib from './lib/user';
 import errorHandler from './lib/errorHandler';
 import * as response from './lib/response';
-import ActivePollId from '../models/active_poll_id';
 import WebPoll from '../models/web_poll';
 import AnalyticsOptionSource from '../models/analytics_option_source';
 import User from '../models/user';
+import { activePollIdByUserId } from '../lib/poll/get';
 
 let outputType = 'xml';
-
-async function getActivePollByUserId(userId, callback) {
-  try {
-    const activePoll = await ActivePollId.findOne({
-      where: { userId },
-    });
-    callback(activePoll ? activePoll.get({ plain: true }) : null);
-  } catch (err) {
-    callback(null);
-  }
-}
 
 async function checkPollOwner(userId, pollId, callback) {
   try {
@@ -270,38 +259,17 @@ export const receiveWebVoteCustomerUrl = async function (req, res) {
         doPublishing(pollId);
       });
     } else {
-      getActivePollByUserId(data.userId, (data) => {
-        if (!data) {
-          res.send(
-            response.failure({
-              status: 401,
-              message: 'There is no active poll for this account!',
-            }),
-          );
-          return;
-        }
-        doPublishing(data.pollId);
-      });
+      data = activePollIdByUserId(data.userId);
+      if (!data) {
+        res.send(
+          response.failure({
+            status: 401,
+            message: 'There is no active poll for this account!',
+          }),
+        );
+        return;
+      }
+      doPublishing(data.pollId);
     }
   });
 };
-
-function constructResponse(code, message) {
-  let output;
-  let header;
-  if (outputType === 'xml') {
-    output = js2xmlparser.parse('Response', {
-      code,
-      message,
-    });
-    header = { 'Content-Type': 'application/xml' };
-  } else {
-    output = JSON.stringify({ response: { code, message } });
-    header = { 'Content-Type': 'application/json' };
-  }
-  const response = {
-    headers: header,
-    body: output,
-  };
-  return response;
-}

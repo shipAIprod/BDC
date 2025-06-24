@@ -7,7 +7,7 @@ import * as voterPointsLib from './lib/voterPoints';
 import * as pointsLib from './lib/points';
 import * as userLib from './lib/user';
 import errorHandler from './lib/errorHandler';
-import { getWebPollByPollId } from './utils';
+import { getByPollId } from './lib/webPoll';
 
 const createResponse = (statusCode, payload) => ({
   statusCode,
@@ -71,7 +71,7 @@ export const registerVote = async (req, res) => {
         statusCode: 400,
       });
     }
-    const poll = await getWebPollByPollId(pollId);
+    const poll = await getByPollId(pollId);
     if (!poll) {
       throw new BallotError({
         message: 'Unknown poll',

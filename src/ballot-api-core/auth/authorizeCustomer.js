@@ -1,4 +1,4 @@
-const userInfoService = require('../services/userInfo');
+const userLib = require('../../lib/users');
 
 module.exports.handler = async (req, res, next) => {
   try {
@@ -9,7 +9,7 @@ module.exports.handler = async (req, res, next) => {
     }
     const buffer = new Buffer.from(authorizationToken.replace('Basic ', ''), 'base64');
     const [email, token] = buffer.toString('ascii').split(':');
-    const user = await userInfoService.getUserInfoByEmail(email);
+    const user = await userLib.getByEmail(email);
     if (user && user.token === token) {
       req.user = { id: user.userId };
       next();

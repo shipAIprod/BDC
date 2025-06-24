@@ -1,16 +1,16 @@
 import BallotError from '../lib/BallotError';
-import * as utils from '../utils';
+import * as authenticationUser from '../lib/authenticationUser';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import * as voterLib from '../lib/voter';
-import * as whitelistLib from '../lib/whitelist';
+import * as whitelistLib from '../../lib/whitelist/index.js';
 import { createUser } from './signup';
 import errorHandler from '../lib/errorHandler';
 import * as response from '../lib/response';
 
 const loginAsync = async (email, password, accountName) => {
   try {
-    const user = await utils.findUserByEmailAndAccount(email, accountName);
+    const user = await authenticationUser.findUserByEmailAndAccount(email, accountName);
     if (!user) {
       throw new Error('Incorrect email or password');
     }

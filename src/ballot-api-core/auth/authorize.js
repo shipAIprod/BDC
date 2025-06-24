@@ -1,12 +1,5 @@
 import jwt from 'jsonwebtoken';
-import * as utils from './utils';
 const bearerText = 'Bearer ';
-
-const getPolicyDocument = ({ user, methodArn }) => {
-  const { id } = user;
-  const context = utils.policyContext(user);
-  return utils.buildIAMPolicy(id, 'Allow', methodArn, context);
-};
 
 const verifyToken = ({ jwtOwner, token }) =>
   new Promise((y, n) =>

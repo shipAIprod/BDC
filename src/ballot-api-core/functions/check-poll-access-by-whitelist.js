@@ -1,4 +1,4 @@
-import * as whitelistLib from '../lib/whitelist.js';
+import * as whitelistLib from '../../lib/whitelist/index.js';
 import * as voterLib from '../lib/voter.js';
 import * as response from '../lib/response.js';
 import * as pollLib from '../lib/poll.js';
