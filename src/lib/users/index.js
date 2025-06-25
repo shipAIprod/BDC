@@ -287,7 +287,6 @@ export const isOnExpiration = (user) => {
   const deactivatingDate = new Date(user.user_setting.deactivatingDate);
   const deletionDate =  new Date(deactivatingDate.getTime() + 30 * 24 * 60 * 60 * 1000);
   const currentDate = new Date();
-
   return (currentDate > deactivatingDate && currentDate <= deletionDate)
 };
 
