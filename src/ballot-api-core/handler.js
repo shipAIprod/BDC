@@ -1,13 +1,11 @@
 import twilio from 'twilio';
 import { get } from 'lodash';
-import Poll from '../models/poll';
-import Whitelist from '../models/whitelist';
 import IvrPrompt from '../models/ivr_prompt';
 import ClearedPhoneNumber from '../models/cleared_phone_number';
 import User from '../models/user';
 import sendGridHelper from 'sendgrid';
-import { publishToSNS } from './publishToSNS';
-import * as responseAction from './responseAction';
+import { publishToSNS } from './services/publishToSNS';
+import * as responseAction from './services/responseAction';
 import BallotError from './lib/BallotError';
 import errorHandler from './lib/errorHandler';
 import * as userLib from './lib/user';
@@ -15,7 +13,8 @@ import * as voterLib from './lib/voter';
 import * as voterPointsLib from './lib/voterPoints';
 import * as voteLogsLib from './lib/voteLogs';
 import * as pollGroupLib from './lib/pollGroup';
-import * as pollLib from './lib/poll';
+import * as pollLib from '../lib/poll';
+import * as whitelistLib from '../lib/whitelist';
 import * as webPollLib from './lib/webPoll';
 import * as keywordLib from './lib/keywords';
 import * as featureLib from './lib/feature';
@@ -27,8 +26,8 @@ import * as gamingLib from './lib/gamification';
 import * as feedbackLib from './lib/feedback';
 import * as pollVotersLib from './lib/pollVoters';
 import * as gameVoter from './game/voter';
-import { isVoteAllowed } from './webVoting';
-import * as twilioService from './twilioService';
+import { isVoteAllowed } from './services/webVoting';
+import * as twilioService from './services/twilioService';
 import sendgrid from 'sendgrid';
 
 const twilioTextApiUrl = process.env.API_URL + 'receiveSMS';
@@ -47,34 +46,6 @@ const producerModeLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/on
 const defaultGatingText =
   'Your phone number does not appear on the eligible voter list. ' +
   'Please contact your affiliate leadership with questions.';
-
-const findPoll = async (toPhone) => {
-  try {
-    const poll = await Poll.findOne({
-      where: {
-        phoneNumber: +toPhone,
-      },
-      raw: true,
-    });
-    return poll;
-  } catch (e) {
-    return null;
-  }
-};
-
-const findWhitelist = async (id) => {
-  try {
-    const whitelistItem = await Whitelist.findOne({
-      where: {
-        id: id,
-      },
-      raw: true,
-    });
-    return whitelistItem;
-  } catch (e) {
-    return null;
-  }
-};
 
 const getAudioPrompts = async (stationPhoneNumber) => {
   try {
@@ -264,7 +235,7 @@ const processTwilioCall = async (event, callback) => {
     event.body.To = `1${event.body.To}`;
   }
 
-  const poll = await findPoll(event.body.To);
+  const poll = await pollLib.get.getByPhoneNumber(event.body.To);
   if (!poll) {
     console.log('Query to DDB failed OR no active polls @ findPoll');
   }
@@ -381,7 +352,7 @@ const processTwilioSMS = async (event, context, callback) => {
     if (event.body.To.length === 10) {
       event.body.To = `1${event.body.To}`;
     }
-    const poll = await findPoll(event.body.To);
+    const poll = await pollLib.get.getByPhoneNumber(event.body.To);
     if (!poll) {
       console.log('Query to DDB failed OR no active polls @ findPoll');
     }
@@ -389,7 +360,7 @@ const processTwilioSMS = async (event, context, callback) => {
       return callback();
     }
     if (poll && poll.whitelistId) {
-      const whitelist = await findWhitelist(poll.whitelistId);
+      const whitelist = await whitelistLib.getById(poll.whitelistId);
       if (whitelist && whitelist.participants) {
         const participants = JSON.parse(whitelist.participants);
         const found = participants.find((p) => p.phone.replace(/^\+/, '') === event.body.From);
@@ -501,19 +472,6 @@ export const receiveTwilioSMSGatedAccess = async (event, context, callback, res)
     );
   }
 };
-
-function getRandom(length) {
-  return Math.floor(Math.pow(10, length - 1) + Math.random() * 9 * Math.pow(10, length - 1));
-}
-
-function createOptions() {
-  let text = '';
-  let possibleChar = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-  for (let i = 0; i < 3; i++) {
-    text += possibleChar.charAt(Math.floor(Math.random() * possibleChar.length));
-  }
-  return text;
-}
 
 const emailData = {
   '75percent': {

@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { publishToSNS } from '../publishToSNS';
+import { publishToSNS } from '../services/publishToSNS';
 import BallotError from '../lib/BallotError';
 import errorHandler from '../lib/errorHandler';
 import * as userLib from '../lib/user';

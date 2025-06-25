@@ -1,13 +1,11 @@
-import * as webPollLib from './lib/webPoll';
-import * as BallotError from './lib/BallotError';
-import * as voterLib from './lib/voter';
-import * as voteLogsLib from './lib/voteLogs';
-import * as pollGroupLib from './lib/pollGroup';
-import * as voterPointsLib from './lib/voterPoints';
-import * as pointsLib from './lib/points';
-import * as userLib from './lib/user';
-import errorHandler from './lib/errorHandler';
-import { getByPollId } from './lib/webPoll';
+import * as BallotError from '../lib/BallotError';
+import * as voteLogsLib from '../lib/voteLogs';
+import * as pollGroupLib from '../lib/pollGroup';
+import * as voterPointsLib from '../lib/voterPoints';
+import * as pointsLib from '../lib/points';
+import * as userLib from '../lib/user';
+import errorHandler from '../lib/errorHandler';
+import { getByPollId } from '../lib/webPoll';
 
 const createResponse = (statusCode, payload) => ({
   statusCode,
@@ -178,7 +176,7 @@ export const registerVote = async (req, res) => {
       correctOptionId,
     } = poll;
 
-    /** @type {import('./lib/voterPoints').VoteHistory} */
+    /** @type {import('../lib/voterPoints').VoteHistory} */
     const voteInfo = {
       answer: answer || options.find((o) => o.id === optionId).text,
       correctAnswer:
@@ -220,56 +218,5 @@ export const registerVote = async (req, res) => {
         error: e.message || 'Unable to record vote',
       }),
     );
-  }
-};
-
-// @todo: unmaintained?
-export const getPollLeaderboard = async (event) => {
-  const { usersOnly } = event.query;
-  try {
-    let data = [];
-    const limit = 10;
-    const { pollId } = event.path;
-    if (!pollId || isNaN(Number(pollId))) {
-      throw new BallotError({
-        message: 'Missing parameters',
-        id: 'GET_POLL_LEADERBOARD',
-        statusCode: 400,
-      });
-    }
-    const poll = await webPollLib.getByPollId(+pollId);
-    if (!poll) return usersOnly ? [] : {};
-    const {
-      correctOptionPoints,
-      questions: [{ text: questionText }],
-    } = poll;
-    if (!correctOptionPoints) return usersOnly ? [] : {};
-    const list = await voteLogsLib.getTopVotesForPoll({ pollId, limit });
-    if (list.length) {
-      const users = await voterLib.getVotersByIds(list);
-      list.forEach((item) => {
-        Object.assign(
-          item,
-          users.find((user) => user.userId === item.voterId),
-        );
-      });
-      data = list.map((item) => ({
-        name: item.name,
-        email: item.email,
-        points: item.points,
-      }));
-    }
-    if (usersOnly) {
-      return data;
-    } else {
-      return {
-        question: questionText,
-        users: data,
-      };
-    }
-  } catch (e) {
-    console.log('e', e);
-    await errorHandler(e);
-    return usersOnly ? [] : {};
   }
 };

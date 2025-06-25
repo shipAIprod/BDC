@@ -1,26 +1,23 @@
 import express from 'express';
 const router = express.Router();
 import * as handler from '../../ballot-api-core/handler';
-import * as webVoting from '../../ballot-api-core/webVoting';
+import * as webVoting from '../../ballot-api-core/services/webVoting';
 import * as mobileCommonsHandler from '../../ballot-api-core/mobileCommons/handler';
 import * as audienceQaHandler from '../../ballot-api-core/audienceQa/handler';
 import * as feedbackHandler from '../../ballot-api-core/feedback/handler';
 import * as passwordForgot from '../../ballot-api-core/password/forgot';
 import * as passwordReset from '../../ballot-api-core/password/reset';
-import * as authSignup from '../../ballot-api-core/auth/signup';
-import * as authSignin from '../../ballot-api-core/auth/signin';
-import * as authVeevSignin from '../../ballot-api-core/auth/veevSignin';
-import * as userVotes from '../../ballot-api-core/userVotes';
-import * as authGet from '../../ballot-api-core/auth/get';
+import * as auth from '../../ballot-api-core/auth/handler';
+import * as userVotes from '../../ballot-api-core/services/userVotes';
 import * as videoHandler from '../../ballot-api-core/video/handler';
 import * as chatHandler from '../../ballot-api-core/chat/handler';
-import * as checkPollAccess from '../../ballot-api-core/functions/check-poll-access-by-whitelist';
+import * as whitelistService from '../../ballot-api-core/services/whitelistService';
 import * as notificationsHandler from '../../ballot-api-core/notifications/handler';
 import * as testDb from '../../ballot-api-core/functions/test-db';
-import * as websocket from '../../ballot-api-core/websocket';
+import * as websocket from '../../ballot-api-core/services/websocket';
 
-import authorize from '../../ballot-api-core/auth/authorize';
-import { handler as authorizeCustomer } from '../../ballot-api-core/auth/authorizeCustomer';
+import authorize from '../../ballot-api-core/auth/handler';
+import { authorizeCustomer } from '../../ballot-api-core/auth/handler';
 
 const {
   voterHandler: authorizeVoter,
@@ -69,7 +66,7 @@ router.post('/user/:accountName/token', handler.generateUserToken);
 router.get('/user/:accountName/token', handler.getTokenByAccountName);
 router.delete('/user/:accountName/token/:userTokenId', handler.deleteUserToken);
 router.get('/user/:accountName/game/settings', handler.getUserGamingSettings);
-router.get('/user/email/:email/userId', authGet.userId);
+router.get('/user/email/:email/userId', auth.userId);
 
 // QA routes
 router.get('/open/qa', authorizeCustomer, audienceQaHandler.getList);
@@ -83,11 +80,11 @@ router.post('/password/forgot', passwordForgot.handler);
 router.put('/password/reset', passwordReset.handler);
 
 // Auth routes
-router.post('/user/signup', authSignup.handler);
-router.post('/user/signup/token', authSignup.registerAndGenerateToken);
-router.post('/user/signin', authSignin.handler);
-router.post('/user/signin/token', authSignin.loginByExternalToken);
-router.post('/user/:accountName/signin/:group', authVeevSignin.loginByEncryptedData);
+router.post('/user/signup', auth.signup);
+router.post('/user/signup/token', auth.registerAndGenerateToken);
+router.post('/user/signin', auth.signin);
+router.post('/user/signin/token', auth.loginByExternalToken);
+router.post('/user/:accountName/signin/:group', auth.loginByEncryptedData);
 
 // Poll routes
 router.post('/poll/vote', webVoting.receiveWebVoteCustomerUrl);
@@ -105,7 +102,7 @@ router.get('/voter/rank', authorizeVoter, handler.getVoterRank);
 router.get('/voter/polls', authorizeVoter, userVotes.votedPolls);
 router.get('/voter/votes', authorizeVoter, handler.getUserVotes);
 router.get('/voter/votessummary/:pollGroupId', authorizeVoterOptional, handler.getUserVotesSummary);
-router.get('/voter/externalToken/:token', authGet.userInfoByExternalId);
+router.get('/voter/externalToken/:token', auth.userInfoByExternalId);
 
 // Leaderboard routes
 router.get('/user/:accountName/leaderboard', handler.getLeaderboard);
@@ -156,7 +153,7 @@ router.get(
 );
 
 // Access routes
-router.get('/poll/:pollId/whitelist-access', authorizeVoterOptional, checkPollAccess.handler);
+router.get('/poll/:pollId/whitelist-access', authorizeVoterOptional, whitelistService.handler);
 
 // Notification routes
 router.post(

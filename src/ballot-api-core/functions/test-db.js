@@ -1,6 +1,6 @@
 const User = require('../../models/user');
 const response = require('../lib/response');
-const { publishToSNS, checkResponseCount } = require('../publishToSNS');
+const { publishToSNS, checkResponseCount } = require('../services/publishToSNS');
 
 exports.handler = async (event, res) => {
   try {

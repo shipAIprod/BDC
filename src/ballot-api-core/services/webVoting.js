@@ -1,18 +1,17 @@
 import { publishToSNS } from './publishToSNS';
-import js2xmlparser from 'js2xmlparser';
-import BallotError from './lib/BallotError';
-import * as recaptchaLib from './lib/recaptcha';
-import * as featureLib from './lib/feature';
-import * as webPollLib from './lib/webPoll';
-import * as pollVoterLib from './lib/pollVoters';
-import * as feedbackLib from './lib/feedback';
-import * as userLib from './lib/user';
-import errorHandler from './lib/errorHandler';
-import * as response from './lib/response';
-import WebPoll from '../models/web_poll';
-import AnalyticsOptionSource from '../models/analytics_option_source';
-import User from '../models/user';
-import { activePollIdByUserId } from '../lib/poll/get';
+import BallotError from '../lib/BallotError';
+import * as recaptchaLib from '../lib/recaptcha';
+import * as featureLib from '../lib/feature';
+import * as webPollLib from '../lib/webPoll';
+import * as pollVoterLib from '../lib/pollVoters';
+import * as feedbackLib from '../lib/feedback';
+import * as userLib from '../lib/user';
+import errorHandler from '../lib/errorHandler';
+import * as response from '../lib/response';
+import WebPoll from '../../models/web_poll';
+import AnalyticsOptionSource from '../../models/analytics_option_source';
+import User from '../../models/user';
+import { activePollIdByUserId } from '../../lib/poll/get';
 
 let outputType = 'xml';
 

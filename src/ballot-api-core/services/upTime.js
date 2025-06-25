@@ -1,6 +1,6 @@
-import response from './lib/response';
-import emailLib from './lib/providers/email';
-import domainLib from './lib/domain';
+import response from '../lib/response';
+import emailLib from '../lib/providers/email';
+import domainLib from '../lib/domain';
 
 const checkDomains = async (event) => {
   try {

@@ -1,5 +1,4 @@
-import AWS from 'aws-sdk';
-import ActivePollId from '../models/active_poll_id';
+import ActivePollId from '../../models/active_poll_id';
 import { publishToSNS } from './publishToSNS';
 
 const period = 20; // the period of calling the next update in seconds;

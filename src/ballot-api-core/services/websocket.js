@@ -1,6 +1,5 @@
-import * as websocketLib from './lib/websocket';
-import * as snsLib from './lib/sns';
-import errorHandler from './lib/errorHandler';
+import * as websocketLib from '../lib/websocket';
+import errorHandler from '../lib/errorHandler';
 
 // Express route handler for /websocket/connect
 const onConnect = async (req, res) => {

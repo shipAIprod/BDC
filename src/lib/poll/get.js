@@ -531,6 +531,20 @@ export const pollAnalytics = async (pollId) => {
   }
 };
 
+export const getByPhoneNumber = async (toPhone) => {
+  try {
+    const poll = await Poll.findOne({
+      where: {
+        phoneNumber: +toPhone,
+      },
+      raw: true,
+    });
+    return poll;
+  } catch (e) {
+    return null;
+  }
+};
+
 export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '2017-01-01') => {
   try {
     const minDate = moment(startTime);
