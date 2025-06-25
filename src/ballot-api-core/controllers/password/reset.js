@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
-import * as response from '../lib/response';
-import PasswordResetCode from '../../models/password_reset_code';
-import AuthenticationUser from '../../models/authentication_user';
+import * as response from '../../lib/response';
+import PasswordResetCode from '../../../models/password_reset_code';
+import AuthenticationUser from '../../../models/authentication_user';
 
 export const handler = function (req, res) {
   const { token: resetCode, password } = req.body;

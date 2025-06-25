@@ -3,15 +3,15 @@ const bearerText = 'Bearer ';
 import bcrypt from 'bcryptjs';
 const uuid = require('uuid');
 const moment = require('moment');
-const { sha256 } = require('../utils/hash');
-import BallotError from '../lib/BallotError';
-import errorHandler from '../lib/errorHandler';
-import * as response from '../lib/response';
-import * as voterLib from '../lib/voter';
-import * as userLib from '../../lib/users';
-import * as cryptoLib from '../../lib/crypto';
-import * as whitelistLib from '../../lib/whitelist/index.js';
-import * as authenticationUser from '../lib/authenticationUser';
+const { sha256 } = require('../../utils/hash');
+import BallotError from '../../lib/BallotError';
+import errorHandler from '../../lib/errorHandler';
+import * as response from '../../lib/response';
+import * as voterLib from '../../lib/voter';
+import * as userLib from '../../../lib/users';
+import * as cryptoLib from '../../../lib/crypto';
+import * as whitelistLib from '../../../lib/whitelist/index.js';
+import * as authenticationUser from '../../lib/authenticationUser';
 
 const verifyToken = ({ jwtOwner, token }) =>
   new Promise((y, n) =>

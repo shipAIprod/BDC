@@ -1,9 +1,9 @@
 import { v4 as uuid } from 'uuid';
-import * as authenticationUser from '../lib/authenticationUser';
-import * as emailLib from '../lib/providers/email';
-import BallotError from '../lib/BallotError';
-import * as response from '../lib/response';
-import PasswordResetCode from '../../models/password_reset_code';
+import * as authenticationUser from '../../lib/authenticationUser';
+import * as emailLib from '../../lib/providers/email';
+import BallotError from '../../lib/BallotError';
+import * as response from '../../lib/response';
+import PasswordResetCode from '../../../models/password_reset_code';
 
 const saveForgetPasswordResetCode = async (userId) => {
   const resetCode = uuid();

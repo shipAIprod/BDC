@@ -1,11 +1,11 @@
 import { v4 as uuid } from 'uuid';
-import { sha256 } from '../utils/hash';
-import * as chatLib from '../lib/chat';
-import * as chatSettingsLib from '../lib/chatSettings';
-import * as client from '../lib/client';
-import BallotError from '../lib/BallotError';
-import * as response from '../lib/response';
-import * as userLib from '../lib/user';
+import { sha256 } from '../../utils/hash';
+import * as chatLib from '../../lib/chat';
+import * as chatSettingsLib from '../../lib/chatSettings';
+import * as client from '../../lib/client';
+import BallotError from '../../lib/BallotError';
+import * as response from '../../lib/response';
+import * as userLib from '../../lib/user';
 
 const broadcastUserUpdate = async ({
   action,

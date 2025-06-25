@@ -1,10 +1,10 @@
 import { Op } from 'sequelize';
-import Keywords from '../../models/keywords';
-import ActivePollId from '../../models/active_poll_id';
-import { publishToSNS } from '../services/publishToSNS';
-import responseAction from '../services/responseAction';
-import * as response from '../lib/response';
-import * as pollLib from '../../lib/poll';
+import Keywords from '../../../models/keywords';
+import ActivePollId from '../../../models/active_poll_id';
+import { publishToSNS } from '../../services/publishToSNS';
+import responseAction from '../../services/responseAction';
+import * as response from '../../lib/response';
+import * as pollLib from '../../../lib/poll';
 
 
 const getPollsByKeyword = async (keyword) => {

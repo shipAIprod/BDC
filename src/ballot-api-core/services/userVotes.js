@@ -4,6 +4,9 @@ import * as pollGroupLib from '../lib/pollGroup';
 import * as voterPointsLib from '../lib/voterPoints';
 import * as pointsLib from '../lib/points';
 import * as userLib from '../lib/user';
+import * as voterLib from '../lib/voter';
+import * as gameVoter from '../controllers/game/voter';
+import * as response from '../lib/response';
 import errorHandler from '../lib/errorHandler';
 import { getByPollId } from '../lib/webPoll';
 
@@ -218,5 +221,124 @@ export const registerVote = async (req, res) => {
         error: e.message || 'Unable to record vote',
       }),
     );
+  }
+};
+
+export const userInfoByExternalId = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const user = await userLib.getByExternalToken(token);
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'USER_INFO_BY_EXTERNAL_ID',
+        statusCode: 404,
+      });
+    }
+    res.send(response.success(user));
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getUserVotesSummary = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    const { pollGroupId } = req.params;
+    const { pageNumber, limit } = req.query;
+
+    if (!pollGroupId) {
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'GET_USER_VOTES_SUMMARY',
+        statusCode: 400,
+      });
+    }
+
+    const pageLimit = !limit || isNaN(+limit) ? 20 : +limit;
+    const page = !pageNumber || isNaN(+pageNumber) ? 1 : +pageNumber;
+
+    const votes = await voteLogsLib.getUserVotesSummary({
+      voterId,
+      pollGroupId,
+      limit: pageLimit,
+      page,
+    });
+
+    res.send(response.success(votes));
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getUserVotes = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    const pollId = req.query.pollId;
+    if (!voterId || !+pollId)
+      throw new BallotError({
+        message: 'missing parameters',
+        id: 'GET_USER_VOTES',
+        statusCode: 400,
+      });
+    res.send(
+      response.success(
+        await voteLogsLib.getUserVotesByPollId({
+          voterId,
+          pollId: +pollId,
+        }),
+      ),
+    );
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getVoterRank = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    const { accountName } = req.query;
+    const voters = await gameVoter.getAll(accountName, true);
+    const voter = voters.find((voter, index) => {
+      if (voter.voterId === voterId) {
+        voter.rank = index + 1;
+        return true;
+      }
+    });
+    res.send(response.success((voter || {}).rank));
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getVoterData = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    console.log('getVoterData', voterId);
+    if (!voterId)
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'GET_USER_DATA',
+        statusCode: 400,
+      });
+    const { name, email, picture, accountName } = await voterLib.getVoterById(voterId);
+    const voterPoints = await voterPointsLib.getVoterPoints(voterId);
+    res.send(
+      response.success({
+        voterId,
+        name,
+        email,
+        picture,
+        points: (voterPoints || { points: 0 }).points,
+        accountName,
+      }),
+    );
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
   }
 };

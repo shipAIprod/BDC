@@ -1,9 +1,7 @@
-import BallotError from '../lib/BallotError.js';
-import * as dbCacheLib from '../lib/dbCache.js';
-import * as voterLib from '../lib/voter.js';
-import * as voterPointsLib from '../lib/voterPoints.js';
+import BallotError from '../../lib/BallotError.js';
+import * as voterLib from '../../lib/voter.js';
+import * as voterPointsLib from '../../lib/voterPoints.js';
 
-const cacheKey = (accountName) => `votersFor-${accountName}`;
 
 export const getAll = async (accountName, sort) => {
   try {

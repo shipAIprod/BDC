@@ -1,8 +1,8 @@
-import * as response from '../lib/response.js';
-import * as chatLib from '../lib/chat.js';
+import * as response from '../../lib/response';
+import * as chatLib from '../../lib/chat';
 import axios from 'axios';
-import errorHandler from '../lib/errorHandler.js';
-import { getByAccountName } from '../lib/user.js';
+import errorHandler from '../../lib/errorHandler';
+import { getByAccountName } from '../../lib/user';
 
 const getUserInformationToNotify = async (accountName) => {
   if (!accountName) {
