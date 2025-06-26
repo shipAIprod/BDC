@@ -154,7 +154,7 @@ const getCountService = async ({
   }
 };
 
-const getCount = async (
+export const getCount = async (
   { userId, pollId, type, checkProfanity, checkArchived, hasVote, moderationEnabled, continueKey },
   count = 0,
 ) => {

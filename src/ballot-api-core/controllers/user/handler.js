@@ -10,6 +10,7 @@ import * as pollLib from '../../../lib/poll';
 import * as voterPointsLib from '../../lib/voterPoints';
 import * as feedbackLib from '../../lib/feedback';
 import * as gamingLib from '../../lib/gamification';
+import * as audienceQaHandler from '../audienceQa/handler';
 import { get } from 'lodash';
 
 const producerModeLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/on-air/producer`;
@@ -139,16 +140,29 @@ export const getQaList = async (req, res) => {
 export const getFeedbackCount = async (req, res) => {
   try {
     const { accountName } = req.params;
-    const user = await userLib.getByAccountName(accountName);
-    if (!user) {
+    const { pollId, type, checkProfanity, checkArchived, hasVote } = req.query;
+    if (!accountName || typeof accountName !== 'string') {
       throw new BallotError({
-        message: 'User not found',
+        message: 'Missing parameters',
         id: 'GET_FEEDBACK_COUNT',
-        statusCode: 404,
+        statusCode: 400,
       });
     }
-    const count = await userLib.getFeedbackCount(+user.userId);
-    res.send(response.success({ count }));
+    const user = await userLib.getByAccountName(accountName);
+    const { userId, feedbackModerationEnabled: moderationEnabled } = user;
+    res.send(
+      response.success(
+        await audienceQaHandler.getCount({
+          userId,
+          pollId,
+          moderationEnabled,
+          type: type || '',
+          checkProfanity: checkProfanity || true,
+          checkArchived: checkArchived || true,
+          hasVote: hasVote === 'true' || false,
+        }),
+      ),
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
