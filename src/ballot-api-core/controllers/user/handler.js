@@ -5,15 +5,11 @@ import * as featureLib from '../../lib/feature';
 import * as userTokenLib from '../../lib/userToken';
 import * as response from '../../lib/response';
 import * as gameVoter from '../game/voter';
-import * as gamingLib from '../../lib/gamification';
 import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../../lib/poll';
-import * as webPollLib from '../../lib/webPoll';
-import * as keywordLib from '../../lib/keywords';
-import * as pollVotersLib from '../../lib/pollVoters';
-import * as voteLogsLib from '../../lib/voteLogs';
 import * as voterPointsLib from '../../lib/voterPoints';
 import * as feedbackLib from '../../lib/feedback';
+import * as gamingLib from '../../lib/gamification';
 import { get } from 'lodash';
 
 const producerModeLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/on-air/producer`;
@@ -151,7 +147,7 @@ export const getFeedbackCount = async (req, res) => {
         statusCode: 404,
       });
     }
-    const count = await audienceQaLib.getFeedbackCount(+user.userId);
+    const count = await userLib.getFeedbackCount(+user.userId);
     res.send(response.success({ count }));
   } catch (e) {
     await errorHandler(e);
@@ -352,5 +348,85 @@ export const getLeaderBoardByPollGroup = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.send(response.failure(err));
+  }
+};
+
+export const getVoterDirectory = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const pageNumber = req.query.pageNumber || 1;
+    const limit = req.query.limit || 5;
+
+    const { accountName } = await userLib.getById(userId);
+
+    console.log('🚀 ~ getVoterDirectory ~ accountName:', accountName);
+    const voters = await gameVoter.getAll(accountName);
+    const votersCount = voters.length;
+    res.send(
+      response.success({
+        count: votersCount,
+        voters: voters
+          .slice((pageNumber - 1) * limit, pageNumber * limit)
+          .map(
+            ({
+              name,
+              email,
+              extras,
+              points,
+              voterId,
+              picture,
+              provider,
+              lastLoginDate,
+              birthday,
+            }) => ({
+              name,
+              email,
+              extras,
+              points,
+              voterId,
+              picture,
+              provider,
+              lastLoginDate,
+              birthday,
+            }),
+          ),
+      }),
+    );
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getRandomWinner = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { range, strategy } = req.query;
+    const { accountName } = await userLib.getById(userId);
+    let dateStart = new Date();
+    if (range === 'day') {
+      dateStart.setUTCHours(0, 0, 0, 0);
+    } else if (range === 'week') {
+      dateStart.setDate(dateStart.getDate() - 7);
+    } else if (range === 'month') {
+      dateStart.setDate(dateStart.getDate() - 30);
+    } else if (range === 'year') {
+      dateStart.setDate(dateStart.getDate() - 365);
+    } else {
+      dateStart.setDate(dateStart.getDate() - 9999999);
+    }
+    const voters = await gameVoter.getAll(accountName);
+    res.send(
+      response.success(
+        gamingLib.getWinner({
+          voters,
+          strategy,
+          dateStart,
+        }),
+      ),
+    );
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
   }
 };

@@ -1,6 +1,5 @@
 import express from 'express';
 const router = express.Router();
-import * as handler from '../../ballot-api-core/handler';
 import * as webVoting from '../../ballot-api-core/services/webVoting';
 import * as mobileCommonsHandler from '../../ballot-api-core/controllers/mobileCommons/handler';
 import * as audienceQaHandler from '../../ballot-api-core/controllers/audienceQa/handler';
@@ -19,6 +18,7 @@ import * as twilioHandler from '../../ballot-api-core/controllers/twillio/handle
 import * as userHandler from '../../ballot-api-core/controllers/user/handler';
 import * as pollHandler from '../../ballot-api-core/controllers/poll/handler';
 import * as pollGroupHandler from '../../ballot-api-core/controllers/pollGroup/handler';
+import * as domainHandler from '../../ballot-api-core/controllers/domain/handler';
 
 import authorize from '../../ballot-api-core/controllers/auth/handler';
 import { authorizeCustomer } from '../../ballot-api-core/controllers/auth/handler';
@@ -150,17 +150,17 @@ router.post(
 );
 
 // Domain routes
-router.get('/domains/trusted', handler.getTrustedDomains);
+router.get('/domains/trusted', domainHandler.getTrustedDomains);
 
 // Streaming routes
 router.get(
   '/poll/streaming/:accountName/duration/:duration',
-  handler.getStreamingPollByAccountName,
+  pollHandler.getStreamingPollByAccountName,
 );
 
 // Directory routes
-router.get('/voters', authorizeAppUser, handler.getVoterDirectory);
-router.get('/winner', authorizeAppUser, handler.getRandomWinner);
+router.get('/voters', authorizeAppUser, userHandler.getVoterDirectory);
+router.get('/winner', authorizeAppUser, userHandler.getRandomWinner);
 
 // Test routes
 router.get('/test-db', testDb.handler);

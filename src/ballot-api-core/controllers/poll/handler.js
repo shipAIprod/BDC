@@ -2,12 +2,12 @@ import { BallotError } from '../../../lib/errors/BallotError.js';
 import { response } from '../../lib/response.js';
 import { errorHandler } from '../../lib/errorHandler.js';
 import { getAccountName } from '../user/handler.js';
-import pollLib from '../../lib/poll.js';
-import webPollLib from '../../lib/webPoll.js';
-import keywordLib from '../../lib/keywords.js';
-import pollVotersLib from '../../lib/pollVoters.js';
-import voteLogsLib from '../../lib/voteLogs.js';
-import userLib from '../../lib/user.js';
+import * as pollLib from '../../lib/poll.js';
+import * as webPollLib from '../../lib/webPoll.js';
+import * as keywordLib from '../../lib/keywords.js';
+import * as pollVotersLib from '../../lib/pollVoters.js';
+import * as voteLogsLib from '../../lib/voteLogs.js';
+import * as userLib from '../../lib/user.js';
 
 export const processVote = async (event, res) => {
   try {
@@ -147,6 +147,31 @@ export const updateStartTimeStamp = async (req, res) => {
     res.send(response.success(data));
   } catch (e) {
     await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getStreamingPollByAccountName = async (req, res) => {
+  try {
+    const { accountName, duration } = req.params;
+    const user = await userLib.getByAccountName(accountName);
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'GET_STREAMING_POLL_BY_ACCOUNT_NAME',
+        statusCode: 404,
+      });
+    }
+    const streamingDuration = duration * 1000;
+    res.send(
+      response.success(
+        await webPollLib.getStreamingPoll({
+          userId: +user.userId,
+          streamingDuration,
+        }),
+      ),
+    );
+  } catch (e) {
     res.send(response.failure(e));
   }
 };
