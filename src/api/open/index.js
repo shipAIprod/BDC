@@ -86,7 +86,7 @@ export const getPollDetails = async (req, res, next) => {
 };
 
 export const getPollAnalytics = (req, res, next) => {
-  pollLib.ddb.getAnalyticsForPoll(
+  pollLib.db.getAnalyticsForPoll(
     req.poll.id,
     (analytics) => {
       req.poll.analytics = analytics;

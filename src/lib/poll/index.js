@@ -3,7 +3,7 @@ import * as create from './create';
 import * as update from './update';
 import * as report from './report';
 import * as remove from './remove';
-import * as ddb from './DDB';
+import * as db from './DB';
 
 export {
   get,
@@ -11,5 +11,5 @@ export {
   update,
   report,
   remove,
-  ddb,
+  db
 };

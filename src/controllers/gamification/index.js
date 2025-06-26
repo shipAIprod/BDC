@@ -1,4 +1,3 @@
-import connection from '../../modules/DDBConnection';
 import endpointSetting from '../../models/endpoint_setting';
 import * as EmailController from '../../api/email/email.controller';
 import * as userLib from '../../lib/users';

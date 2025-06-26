@@ -1,7 +1,5 @@
 import addGeneralLimits from './addGeneralLimits';
 import addPollKeyword from './addPollKeyword';
-import addRemovedPollsByHussain from './addRemovedPollsByHussain';
-import analyticsOptionSourceNewStructure from './analyticsOptionSourceNewStructure';
 import addWebPolls from './addWebPolls';
 import getAnalyticsForPoll from './getAnalyticsForPoll';
 import getKeyLetter from './getKeyLetter';
@@ -11,8 +9,6 @@ import resetPollVoters, { deletePollVoters, deleteFeedbackVoters } from './reset
 export {
   addGeneralLimits,
   addPollKeyword,
-  addRemovedPollsByHussain,
-  analyticsOptionSourceNewStructure,
   addWebPolls,
   getAnalyticsForPoll,
   getKeyLetter,

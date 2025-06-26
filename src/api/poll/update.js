@@ -203,11 +203,11 @@ const resetPoll = async (poll, sequenceHolder) => {
     optionsToResetVotes: 'all',
   });
 
-  await pollLib.ddb.resetPollVoters(poll.id);
+  await pollLib.db.resetPollVoters(poll.id);
 
   poll.type === 'poll'
-    ? await pollLib.ddb.deletePollVoters(poll.id)
-    : await pollLib.ddb.deleteFeedbackVoters(poll.id);
+    ? await pollLib.db.deletePollVoters(poll.id)
+    : await pollLib.db.deleteFeedbackVoters(poll.id);
 };
 
 export const reset = async (req, res, next) => {
