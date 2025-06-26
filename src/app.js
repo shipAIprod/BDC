@@ -45,6 +45,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
       // eslint-disable-next-line no-console
       console.error(err);
     } else if (err.status !== 400 && !err.skipSentry) {
+      console.error(err);
       Sentry.captureException(err);
     }
     !res.headersSent && res.status(err.status || 500).send({

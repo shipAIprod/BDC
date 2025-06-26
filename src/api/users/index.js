@@ -2,7 +2,6 @@ import hash from 'hash.js';
 import { body as checkBody } from 'express-validator';
 import { Op } from 'sequelize';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
-import connection from '../../modules/DDBConnection';
 import User from '../../models/user';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
@@ -66,10 +65,13 @@ export const create = [
   handleValidationErrors,
   async (req, res, next) => {
     try {
-      const { password, email, name, socialId, provider } = req.data || req.body;
-
-      console.log(req.data);
-      console.log(req.body);
+      const {
+        password,
+        email,
+        name,
+        socialId,
+        provider
+      } = req.data || req.body;
 
       const user = await User.create({
         password,

@@ -44,7 +44,7 @@
       <div class="page-end-marker" data-iframe-height="1">.</div>
       <OptionActionModal></OptionActionModal>
     </div>
-    <StayTuned v-if="stayTunedVisible && loaded && !isLoading" />
+    <StayTuned v-if="(stayTunedVisible && loaded && !isLoading) || (stayTunedVisible && isDynamicLink && !loaded && isPreview)" />
     <Unauthorized v-if="view === 'unauthorized'" />
     <notifications group="general" position="top right" />
   </section>
@@ -123,7 +123,8 @@ export default {
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
           (this.isDynamicLink &&
             (this.pollGroupId && ((this.gamePollGroupIds || []).length === 0 || !(this.gamePollGroupIds || []).includes(this.pollGroupId))) ||
-            !this.pollId)
+            !this.pollId ||
+            this.isDynamicLink && !this.loaded)
         )
     },
     brandClass() {
@@ -601,6 +602,13 @@ export default {
       this.switchView(view);
     } catch (err) {
       console.error(err);
+      Vue.notify({
+            group: 'general',
+            title: 'Failed to Load',
+            type: 'error',
+            text: 'Failed to load the poll',
+            duration: 5000
+          });
     } finally {
       this.isLoading = false;
     }

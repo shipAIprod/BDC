@@ -1,8 +1,6 @@
-import ddb from '../../modules/DDBConnection';
 import BallotError from '../errors/BallotError';
 import utils from '../../helpers/utils';
-
-const SCHEDULED_TASKS_TABLE_NAME = 'scheduled-tasks';
+import ScheduledTask from '../../models/scheduled_tasks';
 
 /**
  * @typedef {'AUDIENCE_QA'|'POLL'|'LEADERBOARD'} TaskType
@@ -16,7 +14,7 @@ const SCHEDULED_TASKS_TABLE_NAME = 'scheduled-tasks';
  * @property {Object} payload
  * @property {Boolean} isProcessed
  * @property {Number} createdAt
-*/
+ */
 
 /**
  * Create scheduled task in dynamo db
@@ -27,7 +25,22 @@ const SCHEDULED_TASKS_TABLE_NAME = 'scheduled-tasks';
  * @returns {Promise<Task>}
  */
 export const createTask = async ({ payload, type, email }) => {
-  
+  try {
+    const taskId = utils.uuidv4();
+    const task = {
+      taskId,
+      type,
+      email,
+      payload,
+      isProcessed: false,
+      createdAt: Date.now(),
+    };
+
+    await ScheduledTask.create(task);
+    return task;
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'CREATE_SCHEDULED_TASK' });
+  }
 };
 
 /**
@@ -36,4 +49,15 @@ export const createTask = async ({ payload, type, email }) => {
  * @returns {Promise<Task>}
  */
 export const getTaskById = async (taskId) => {
+  try {
+    const task = await ScheduledTask.findOne({
+      where: {
+        taskId,
+      },
+      raw: true,
+    });
+    return task;
+  } catch (err) {
+    throw new BallotError({ message: err, id: 'GET_TASK_BY_ID' });
+  }
 };

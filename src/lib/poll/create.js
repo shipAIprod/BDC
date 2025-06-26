@@ -5,7 +5,7 @@ import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
 import sequelize, { Op } from 'sequelize';
 
-export { default as insertDataIntoDDB } from './DDB/insertPollIntoDDB';
+export { default as insertDataIntoDDB } from './DB/insertPollIntoDDB';
 
 export const poll = async (userId, data) => {
   try {

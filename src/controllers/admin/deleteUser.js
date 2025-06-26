@@ -1,4 +1,3 @@
-import connection from '../../modules/DDBConnection';
 import MediumToken from '../../models/medium_token';
 import OnAirSchedule from '../../models/on_air_schedule';
 import PasswordReset from '../../models/password_reset';

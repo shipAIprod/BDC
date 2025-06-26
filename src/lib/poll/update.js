@@ -7,10 +7,11 @@ import PollSettings from '../../models/poll_settings';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import BallotError from '../errors/BallotError';
-import updatePoll from './DDB/updatePoll';
+import updatePoll from './DB/updatePoll';
 import * as remove from './remove';
 import * as create from './create';
-import { notifyClients, removePollId } from './DDB/removePoll';
+import controls from '../../controllers/gamification';
+import { notifyClients, removePollId } from './DB/removePoll';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
@@ -405,6 +406,7 @@ export const updateTextReply = async ({ pollId, textReply }) => {
   await updateTextReplyDDB({ pollId, textReply });
   await updateTextReplyRDS({ pollId, textReply });
 };
+
 
 export const setProperty = async ({ propertyName, value, pollId }) => {
   try {

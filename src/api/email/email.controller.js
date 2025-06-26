@@ -36,11 +36,6 @@ export const sendEmail = async ({ subject, body, email, attachment }) => {
     : { statusCode: 200, body: {} };
 };
 
-export const sendEmailTest = async (req, res) => {
-  const result = await sendEmail({subject: 'Test Email', body: 'This is a test email', email: 'julian.antonucci@newcombin.com'});
-  res.status(result.statusCode).json(result.body);
-};
-
 export const listRequest = async (req, res) => {
   try {
     const { email: message, type:  subject, list } = req.body;
