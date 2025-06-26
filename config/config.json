@@ -25,7 +25,7 @@
   },
   "prod": {
     "username": "admin",
-    "password": "WapFC0wCETlWFJ2bDunt",
+    "password": "J0AOnyz8EjLwN0ksrKg1",
     "database": "ballot_prod",
     "host": "engage-mysql-prod.cluster-c3iy0iwa6sja.us-east-2.rds.amazonaws.com",
     "dialect": "mysql",
