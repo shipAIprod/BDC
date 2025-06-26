@@ -24,14 +24,14 @@
     "AMPLITUDE_API_KEY": "4e53dda41835343e966a197ddaf31ebb"
   },
   "prod": {
-    "username": "excitem",
-    "password": "O4Ll#2C5nt#llUiXF$z?J4g$D0?bGM",
-    "database": "ballot_staging",
-    "host": "ballot-prod.cluster-chzlhqromgxp.us-east-1.rds.amazonaws.com",
+    "username": "admin",
+    "password": "WapFC0wCETlWFJ2bDunt",
+    "database": "ballot_prod",
+    "host": "engage-mysql-prod.cluster-c3iy0iwa6sja.us-east-2.rds.amazonaws.com",
     "dialect": "mysql",
-    "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
-    "AWS_SECRET": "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",
-    "SERVERLESS_REGION": "us-east-1",
+    "AWS_ACCESS_KEY": "AKIA34KZPB7WCWKJ652S",
+    "AWS_SECRET": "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",
+    "SERVERLESS_REGION": "us-east-2",
     "PUBNUB_PUBLISH_KEY": "pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909",
     "PUBNUB_SUBSCRIBE_KEY": "sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95",
     "AMPLITUDE_API_KEY": "2aeab0cda59159192ad5ee119f8e2a25"
