@@ -1,6 +1,7 @@
 import BallotError from '../../../lib/errors/BallotError';
 import errorHandler from '../../lib/errorHandler';
 import { getAccountName } from '../user/handler';
+import { publishToSNS } from '../../services/publishToSNS';
 import * as response  from '../../lib/response';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
@@ -8,24 +9,16 @@ import * as keywordLib from '../../lib/keywords';
 import * as pollVotersLib from '../../lib/pollVoters';
 import * as voteLogsLib from '../../lib/voteLogs';
 import * as userLib from '../../lib/user';
+import * as featureLib from '../../lib/feature';
 
-export const processVote = async (event, res) => {
+
+export const processVote = async (req, res) => {
   try {
-    const {
-      body: { pollId, voterId, answerId, answerText, voteId, accountName },
-    } = event;
-    const data = await pollLib.processVote({
-      pollId: +pollId,
-      voterId,
-      answerId: +answerId,
-      answerText,
-      voteId,
-      accountName,
-    });
-    res.send(response.success(data));
-  } catch (e) {
-    await errorHandler(e);
-    res.send(response.failure(e));
+    const result = await publishToSNS(req.body.data, req.body.poll);
+    res.json(result);
+  } catch (error) {
+    console.error('Error processing vote:', error);
+    res.status(500).json({ error: error.message });
   }
 };
 
@@ -105,8 +98,14 @@ export const getPollSettingsByAccountName = async (event, res) => {
 export const getPollResultsById = async (req, res) => {
   try {
     const { pollId } = req.params;
-    const data = await pollLib.getResults(+pollId);
-    res.send(response.success(data));
+    if (isNaN(Number(pollId))) {
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'GET_POLL_RESULTS_BY_ID',
+        statusCode: 400,
+      });
+    }
+    res.send(response.success(await pollLib.getResults(pollId)));
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
@@ -116,7 +115,46 @@ export const getPollResultsById = async (req, res) => {
 export const getPollSettings = async (req, res) => {
   try {
     const { pollId } = req.params;
-    const data = await pollLib.getSettingsById(+pollId);
+    const { voterId } = req.query;
+
+    if (isNaN(Number(pollId))) {
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'GET_POLL_SETTINGS_BY_ID',
+        statusCode: 400,
+      });
+    }
+    const webPoll = await webPollLib.getByPollId(pollId);
+    if (!webPoll) {
+      throw new BallotError({
+        message: 'Failed to get poll data',
+        id: 'GET_POLL_SETTINGS',
+        statusCode: 500,
+      });
+    }
+    // if (webPoll.product === 'pollGroup' && !voterId) {
+    //   throw new BallotError({
+    //     message: 'Unauthorized',
+    //     id: 'GET_POLL_SETTINGS',
+    //     statusCode: 401
+    //   });
+    // }
+    /**
+     * @todo get stayTuned page for SMS only poll
+     */
+    const poll = await pollLib.getById(pollId);
+    const keywords = await keywordLib.getByPollId(pollId);
+    const data = pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'static' });
+    const userInfo = await userLib.getById(webPoll.userId);
+    data.isFreeAccount = userLib.isFreeAccount(userInfo);
+    const voteId = !voterId
+      ? null
+      : await voteLogsLib.insertVoteStartTimeStamp({
+          voterId,
+          pollId: +pollId,
+          accountName: userInfo.accountName,
+        });
+    data.voteId = voteId;
     res.send(response.success(data));
   } catch (e) {
     await errorHandler(e);
@@ -127,8 +165,14 @@ export const getPollSettings = async (req, res) => {
 export const getPollFeatures = async (req, res) => {
   try {
     const { pollId } = req.params;
-    const data = await pollLib.getFeaturesById(+pollId);
-    res.send(response.success(data));
+    if (!pollId || isNaN(Number(pollId))) {
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'GET_POLL_FEATURES',
+        statusCode: 400,
+      });
+    }
+    res.send(response.success(await featureLib.getByPollId(+pollId)));
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
@@ -137,14 +181,29 @@ export const getPollFeatures = async (req, res) => {
 
 export const updateStartTimeStamp = async (req, res) => {
   try {
-    const { pollId, voterId } = req.params;
-    const { accountName } = req.body;
-    const data = await voteLogsLib.insertVoteStartTimeStamp({
+    const voterId = req.user && req.user.voterId;
+
+    const { voteId } = req.body;
+    if (!voteId) {
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'UPDATE_TIME_STAMP',
+        statusCode: 400,
+      });
+    }
+    if (!voterId) {
+      throw new BallotError({
+        message: 'Unauthorized',
+        id: 'UPDATE_TIME_STAMP',
+        statusCode: 401,
+      });
+    }
+
+    await voteLogsLib.updateVoteStartTimeStamp({
       voterId,
-      pollId: +pollId,
-      accountName,
+      voteId,
     });
-    res.send(response.success(data));
+    res.send(response.success({ voterId }));
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
