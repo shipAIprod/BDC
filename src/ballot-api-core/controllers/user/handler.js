@@ -6,7 +6,7 @@ import * as userTokenLib from '../../lib/userToken';
 import * as response from '../../lib/response';
 import * as gameVoter from '../game/voter';
 import * as pollGroupLib from '../../lib/pollGroup';
-import * as pollLib from '../../../lib/poll';
+import * as pollLib from '../../lib/poll';
 import * as voterPointsLib from '../../lib/voterPoints';
 import * as feedbackLib from '../../lib/feedback';
 import * as gamingLib from '../../lib/gamification';
@@ -91,7 +91,7 @@ export const getVoterQuestionsWithReplies = async (req, res) => {
         statusCode: 404,
       });
     }
-    const questions = await getVoterQuestionsWithReplies(voterId, +user.userId);
+    const questions = await feedbackLib.getVoterQuestions({ voterId, limit: 100 });
     res.send(response.success(questions));
   } catch (e) {
     await errorHandler(e);
@@ -110,7 +110,11 @@ export const getWordCloudList = async (req, res) => {
         statusCode: 404,
       });
     }
-    const wordCloud = await feedbackLib.getWordCloudList(+pollId, +user.userId);
+    const wordCloud = await feedbackLib.list({ 
+      pollId: +pollId, 
+      userId: +user.userId,
+      properties: { type: 'wordCloud' }
+    });
     res.send(response.success(wordCloud));
   } catch (e) {
     await errorHandler(e);
@@ -129,7 +133,11 @@ export const getQaList = async (req, res) => {
         statusCode: 404,
       });
     }
-    const qaList = await feedbackLib.getQaList(+pollId, +user.userId);
+    const qaList = await feedbackLib.list({ 
+      pollId: +pollId, 
+      userId: +user.userId,
+      properties: { type: 'qa' }
+    });
     res.send(response.success(qaList));
   } catch (e) {
     await errorHandler(e);
@@ -180,7 +188,7 @@ export const getVoterQuestionCount = async (req, res) => {
         statusCode: 404,
       });
     }
-    const count = await getVoterQuestionCount(voterId, +user.userId);
+    const count = await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId });
     res.send(response.success({ count }));
   } catch (e) {
     await errorHandler(e);

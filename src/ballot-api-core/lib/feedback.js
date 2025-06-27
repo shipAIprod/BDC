@@ -185,7 +185,7 @@ export const getRepliesForFeedback = async (feedbackId) => {
   }
 };
 
-exports.saveReply = async ({ parentFeedbackId, accountId, message }) => {
+export const saveReply = async ({ parentFeedbackId, accountId, message }) => {
   try {
     const reply = await Feedback.create({
       feedbackId: uuid.v4(),
@@ -205,7 +205,7 @@ exports.saveReply = async ({ parentFeedbackId, accountId, message }) => {
   }
 };
 
-exports.getVoterQuestions = async ({ voterId, limit, receivedTimeStamp = 0 }) => {
+export const getVoterQuestions = async ({ voterId, limit, receivedTimeStamp = 0 }) => {
   try {
     const questions = await Feedback.findAll({
       where: {
@@ -228,7 +228,7 @@ exports.getVoterQuestions = async ({ voterId, limit, receivedTimeStamp = 0 }) =>
   }
 };
 
-exports.getVoterQuestionCount = async ({ voterId, userId }) => {
+export const getVoterQuestionCount = async ({ voterId, userId }) => {
   try {
     const count = await Feedback.count({
       where: {
@@ -249,7 +249,7 @@ exports.getVoterQuestionCount = async ({ voterId, userId }) => {
   }
 };
 
-exports.getVoterAnswersCount = async ({ voterId, userId, pollId }) => {
+export const getVoterAnswersCount = async ({ voterId, userId, pollId }) => {
   try {
     const count = await Feedback.count({
       where: {
@@ -276,7 +276,7 @@ exports.getVoterAnswersCount = async ({ voterId, userId, pollId }) => {
  * @param {Number} pollId
  * @returns {Promise<Feedback[]>}
  */
-exports.getFeedbacksByPollId = async (pollId) => {
+export const getFeedbacksByPollId = async (pollId) => {
   try {
     const feedbacks = await Feedback.findAll({
       where: { pollId: +pollId },

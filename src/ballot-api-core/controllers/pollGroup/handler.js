@@ -1,13 +1,13 @@
-import { BallotError } from '../../../lib/errors/BallotError';
-import { response } from '../../lib/response';
-import { errorHandler } from '../../lib/errorHandler';
+import BallotError from '../../../lib/errors/BallotError';
+import errorHandler  from '../../lib/errorHandler';
+import * as response from '../../lib/response';
 import * as voteLogsLib from '../../lib/voteLogs';
-import * as pollGroupLib from '../../../lib/pollGroup';
+import * as pollGroupLib from '../../lib/pollGroup';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
 import * as keywordLib from '../../lib/keywords';
 import * as pollVotersLib from '../../lib/pollVoters';
-import * as userLib from '../../../lib/users';
+import * as userLib from '../../lib/user';
 
 // Helper function to get account name from path
 const getAccountName = (path) => {

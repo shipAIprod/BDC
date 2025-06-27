@@ -1,13 +1,13 @@
-import { BallotError } from '../../../lib/errors/BallotError.js';
-import { response } from '../../lib/response.js';
-import { errorHandler } from '../../lib/errorHandler.js';
-import { getAccountName } from '../user/handler.js';
-import * as pollLib from '../../lib/poll.js';
-import * as webPollLib from '../../lib/webPoll.js';
-import * as keywordLib from '../../lib/keywords.js';
-import * as pollVotersLib from '../../lib/pollVoters.js';
-import * as voteLogsLib from '../../lib/voteLogs.js';
-import * as userLib from '../../lib/user.js';
+import BallotError from '../../../lib/errors/BallotError';
+import errorHandler from '../../lib/errorHandler';
+import { getAccountName } from '../user/handler';
+import * as response  from '../../lib/response';
+import * as pollLib from '../../lib/poll';
+import * as webPollLib from '../../lib/webPoll';
+import * as keywordLib from '../../lib/keywords';
+import * as pollVotersLib from '../../lib/pollVoters';
+import * as voteLogsLib from '../../lib/voteLogs';
+import * as userLib from '../../lib/user';
 
 export const processVote = async (event, res) => {
   try {
@@ -105,7 +105,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
 export const getPollResultsById = async (req, res) => {
   try {
     const { pollId } = req.params;
-    const data = await pollLib.getResultsById(+pollId);
+    const data = await pollLib.getResults(+pollId);
     res.send(response.success(data));
   } catch (e) {
     await errorHandler(e);

@@ -54,8 +54,8 @@ router.get('/feedbacks/voted/:voterId', feedbackHandler.feedbackListVotedByUser)
 
 // User routes
 router.get('/user/:accountName/voter/:voterId/qa', userHandler.getVoterQuestionsWithReplies);
-router.get('/user/:accountName/poll/:pollId/wordcloud', userHandler.getWordCloudList);
-router.get('/user/:accountName/poll/:pollId/qa', userHandler.getQaList);
+router.get('/user/:accountName/poll/:pollId/wordcloud', feedbackHandler.getWordCloudWeightedList);
+router.get('/user/:accountName/poll/:pollId/qa', feedbackHandler.getQuestionAnswerList);
 router.get('/users/:accountName/qa/count', userHandler.getFeedbackCount);
 router.get('/user/:accountName/voter/:voterId/qa/count', userHandler.getVoterQuestionCount);
 router.get('/user/:accountName/features', userHandler.getUserFeatures);

@@ -1,6 +1,6 @@
-import BallotError from '../../lib/BallotError.js';
-import * as voterLib from '../../lib/voter.js';
-import * as voterPointsLib from '../../lib/voterPoints.js';
+import BallotError from '../../lib/BallotError';
+import * as voterLib from '../../lib/voter';
+import * as voterPointsLib from '../../lib/voterPoints';
 
 
 export const getAll = async (accountName, sort) => {

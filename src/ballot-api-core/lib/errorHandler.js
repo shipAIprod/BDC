@@ -6,7 +6,7 @@ Sentry.init({
   environment: process.env.AWS_SERVERLESS_STAGE,
 });
 
-const errorHandler = async (error) => {
+export const errorHandler = async (error) => {
   console.error('errorHandler', error);
   if (process.env.AWS_SERVERLESS_STAGE !== 'local' && (error || {}).statusCode !== 400) {
     Sentry.captureException(error);
