@@ -2,7 +2,6 @@ import BallotError from './BallotError';
 import UserToken from '../../models/user_token';
 import { sha256 } from '../utils/hash';
 import { v4 as uuid } from 'uuid';
-import utils from '../utils';
 
 export const getUserTokenById = async (userTokenId) => {
   try {
@@ -58,7 +57,7 @@ export const generateUserToken = async (userId, { producerMode }) => {
       token,
       userId,
       createdAt: new Date(),
-      expiresAt: utils.daysFromNow(14),
+      expiresAt: daysFromNow(14),
       producerMode,
     });
     return userToken.get({ plain: true });
@@ -69,6 +68,12 @@ export const generateUserToken = async (userId, { producerMode }) => {
       statusCode: 400,
     });
   }
+};
+
+function daysFromNow(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toUTCString();
 };
 
 export const deleteUserToken = async (userId, token) => {

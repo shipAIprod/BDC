@@ -3,12 +3,12 @@ import BallotError from './BallotError';
 
 Sentry.init({
   dsn: process.env.SENTRY_URL,
-  environment: process.env.AWS_STAGE,
+  environment: process.env.AWS_SERVERLESS_STAGE,
 });
 
 const errorHandler = async (error) => {
   console.error('errorHandler', error);
-  if (process.env.AWS_STAGE !== 'local' && (error || {}).statusCode !== 400) {
+  if (process.env.AWS_SERVERLESS_STAGE !== 'local' && (error || {}).statusCode !== 400) {
     Sentry.captureException(error);
     await Sentry.flush(2000);
   }

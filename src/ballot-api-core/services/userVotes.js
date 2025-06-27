@@ -1,0 +1,344 @@
+import * as BallotError from '../lib/BallotError';
+import * as voteLogsLib from '../lib/voteLogs';
+import * as pollGroupLib from '../lib/pollGroup';
+import * as voterPointsLib from '../lib/voterPoints';
+import * as pointsLib from '../lib/points';
+import * as userLib from '../lib/user';
+import * as voterLib from '../lib/voter';
+import * as gameVoter from '../controllers/game/voter';
+import * as response from '../lib/response';
+import errorHandler from '../lib/errorHandler';
+import { getByPollId } from '../lib/webPoll';
+
+const createResponse = (statusCode, payload) => ({
+  statusCode,
+  headers: {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Credentials': true,
+  },
+  body: JSON.stringify(payload),
+});
+
+export const votedPolls = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    res.send(
+      createResponse(200, {
+        data: await voteLogsLib.getPollsByVoterId(voterId),
+      }),
+    );
+  } catch (e) {
+    await errorHandler(e);
+    res.send(
+      createResponse(400, {
+        error: e.code || 'Failed to get polls',
+      }),
+    );
+  }
+};
+
+export const registerVote = async (req, res) => {
+  try {
+    const _voterId = req.user.id;
+    const { voteId } = req.params;
+    let { pollId, weight, id: optionId, answer, userCookie } = req.body;
+    const voterId = _voterId && _voterId !== '0' ? _voterId : userCookie;
+    console.log('registerVote', voterId, voteId, pollId, optionId, req.body);
+    pollId = +pollId;
+    weight = +weight || 1;
+    optionId = +optionId;
+
+    if (isNaN(pollId) || (isNaN(optionId) && !answer)) {
+      throw new BallotError({
+        message: 'Missing inputs',
+        id: 'REGISTER_VOTE',
+        statusCode: 400,
+      });
+    }
+
+    const voteLog = await voteLogsLib.getLogEntry({
+      voterId,
+      voteId,
+    });
+
+    console.log(
+      `Voter ID: [${voterId}]. Vote ID: [${voteId}]. Vote LOG: [${JSON.stringify(voteLog)}]`,
+    );
+
+    if (!voteLog) {
+      throw new BallotError({
+        message: 'Invalid vote',
+        id: 'REGISTER_VOTE',
+        statusCode: 400,
+      });
+    }
+    const poll = await getByPollId(pollId);
+    if (!poll) {
+      throw new BallotError({
+        message: 'Unknown poll',
+        id: 'REGISTER_VOTE',
+        statusCode: 400,
+      });
+    }
+
+    if (voteLog.pollId !== pollId) {
+      throw new BallotError({
+        message: 'Invalid vote',
+        id: 'REGISTER_VOTE',
+        statusCode: 400,
+      });
+    }
+
+    const votes = (
+      await voteLogsLib.getUserVotesByPollId({
+        voterId,
+        pollId: +pollId,
+      })
+    ).filter((log) => log.optionId);
+
+    const pollGroups = await pollGroupLib.getPollGroupsByUserId(poll.userId);
+    const pollGroupSettingsByPollId = pollGroups.reduce((res, pollGroup) => {
+      pollGroup.pollIds.forEach((pollId) => {
+        res[pollId] = {
+          gamingScoringAlgorithm: pollGroup.scoring || 'none',
+          leaderboardEnabled: !!pollGroup.leaderboardEnabled,
+        };
+      });
+
+      return res;
+    }, {});
+
+    const { gamingScoringAlgorithm } = pollGroupSettingsByPollId[pollId] || {
+      gamingScoringAlgorithm: 'none',
+    };
+
+    const { accountName, gamingPollGroups = [] } = await userLib.getById(poll.userId);
+
+    if ((votes || []).length && gamingScoringAlgorithm !== 'none' && !poll.multiSelect) {
+      throw new BallotError({
+        message: 'Already voted',
+        id: 'REGISTER_VOTE',
+        statusCode: 400,
+      });
+    }
+
+    const maxPoints =
+      gamingScoringAlgorithm === 'none'
+        ? 0
+        : await pointsLib.getMaxPoints({
+            pollId,
+            optionId,
+            answer,
+          });
+
+    let pollGroupId;
+    // verify pollId belongs to an active pollGroup, and get it's specific settings
+    if ((gamingPollGroups || []).length) {
+      for (const groupId of gamingPollGroups) {
+        const { pollIds } = await pollGroupLib.getPollGroupById(groupId);
+        const isPollFound = pollIds.includes(pollId);
+        if (isPollFound) {
+          pollGroupId = groupId;
+          break;
+        }
+      }
+    }
+    // if (!found) {
+    //   throw new BallotError({
+    //     message: 'Voting not allowed',
+    //     id: 'REGISTER_VOTE',
+    //     statusCode: 403
+    //   });
+    // }
+
+    const endTimeStamp = new Date().getTime();
+    const earnedPoints = !maxPoints
+      ? 0
+      : gamingScoringAlgorithm === 'points'
+      ? maxPoints
+      : pointsLib.getEarnedPoints({
+          points: +maxPoints,
+          startTimestamp: voteLog.startTimestamp,
+          endTimestamp: endTimeStamp,
+          timeLimit: poll.timeLimit,
+        });
+
+    await voteLogsLib.log({
+      voterId,
+      voteId,
+      optionId,
+      answer,
+      weight,
+      endTimeStamp,
+      points: earnedPoints,
+    });
+
+    const {
+      questions: [{ text: question, options }],
+      correctAnswerText,
+      correctOptionId,
+    } = poll;
+
+    /** @type {import('../lib/voterPoints').VoteHistory} */
+    const voteInfo = {
+      answer: answer || options.find((o) => o.id === optionId).text,
+      correctAnswer:
+        correctAnswerText ||
+        (correctOptionId ? options.find((o) => o.id === correctOptionId).text : null),
+      isCorrect: earnedPoints > 0,
+      points: earnedPoints || 0,
+      pollGroupId,
+      question,
+      time: endTimeStamp - voteLog.startTimestamp,
+      timestamp: Date.now(),
+      voteId,
+    };
+
+    // save voter points only for poll groups
+    if (pollGroupId) {
+      await voterPointsLib.saveVoterPoints(
+        {
+          voterId,
+          accountName,
+        },
+        voteInfo,
+      );
+    }
+    const responseObj = {
+      correct: earnedPoints > 0,
+    };
+    if (poll.showCorrectOption) {
+      responseObj.answer = {
+        optionId: poll.correctOptionId,
+        text: poll.correctAnswerText,
+      };
+    }
+    res.send(createResponse(200, responseObj));
+  } catch (e) {
+    await errorHandler(e);
+    res.send(
+      createResponse(400, {
+        error: e.message || 'Unable to record vote',
+      }),
+    );
+  }
+};
+
+export const userInfoByExternalId = async (req, res) => {
+  try {
+    const { token } = req.params;
+    const user = await userLib.getByExternalToken(token);
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'USER_INFO_BY_EXTERNAL_ID',
+        statusCode: 404,
+      });
+    }
+    res.send(response.success(user));
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getUserVotesSummary = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    const { pollGroupId } = req.params;
+    const { pageNumber, limit } = req.query;
+
+    if (!pollGroupId) {
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'GET_USER_VOTES_SUMMARY',
+        statusCode: 400,
+      });
+    }
+
+    const pageLimit = !limit || isNaN(+limit) ? 20 : +limit;
+    const page = !pageNumber || isNaN(+pageNumber) ? 1 : +pageNumber;
+
+    const votes = await voteLogsLib.getUserVotesSummary({
+      voterId,
+      pollGroupId,
+      limit: pageLimit,
+      page,
+    });
+
+    res.send(response.success(votes));
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getUserVotes = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    const pollId = req.query.pollId;
+    if (!voterId || !+pollId)
+      throw new BallotError({
+        message: 'missing parameters',
+        id: 'GET_USER_VOTES',
+        statusCode: 400,
+      });
+    res.send(
+      response.success(
+        await voteLogsLib.getUserVotesByPollId({
+          voterId,
+          pollId: +pollId,
+        }),
+      ),
+    );
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getVoterRank = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    const { accountName } = req.query;
+    const voters = await gameVoter.getAll(accountName, true);
+    const voter = voters.find((voter, index) => {
+      if (voter.voterId === voterId) {
+        voter.rank = index + 1;
+        return true;
+      }
+    });
+    res.send(response.success((voter || {}).rank));
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};
+
+export const getVoterData = async (req, res) => {
+  try {
+    const voterId = req.user.id;
+    console.log('getVoterData', voterId);
+    if (!voterId)
+      throw new BallotError({
+        message: 'Missing parameters',
+        id: 'GET_USER_DATA',
+        statusCode: 400,
+      });
+    const { name, email, picture, accountName } = await voterLib.getVoterById(voterId);
+    const voterPoints = await voterPointsLib.getVoterPoints(voterId);
+    res.send(
+      response.success({
+        voterId,
+        name,
+        email,
+        picture,
+        points: (voterPoints || { points: 0 }).points,
+        accountName,
+      }),
+    );
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure(e));
+  }
+};

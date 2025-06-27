@@ -6,6 +6,8 @@ import * as pollLib from '../poll';
 import { v4 as uuidv4 } from 'uuid';
 const jwt = require('jsonwebtoken');
 
+const JWT_SECRET = process.env.JWT_SECRET || 'secret';
+
 export const getAll = async ({ userId }) => {
   try {
     const whitelistItems = await Whitelist.findAll({
@@ -20,11 +22,34 @@ export const getAll = async ({ userId }) => {
 };
 
 export const getById = async ({ id }) => {
+  if (!id) {
+    throw new BallotError({
+      message: 'Whitelist ID is required',
+      id: 'GET_WHITELIST_INVALID_ID',
+    });
+  }
   try {
     const whitelistItem = await Whitelist.findByPk(id);
     return whitelistItem ? whitelistItem.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_WHITELIST' });
+  }
+};
+
+export const parseToken = async (token) => {
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    return decoded;
+  } catch (error) {
+    throw new BallotError({
+      message: 'Invalid or expired token',
+      id: 'PARSE_TOKEN_ERROR',
+      originalError: error,
+    });
   }
 };
 

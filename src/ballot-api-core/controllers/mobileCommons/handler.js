@@ -1,0 +1,95 @@
+import { Op } from 'sequelize';
+import Keywords from '../../../models/keywords';
+import ActivePollId from '../../../models/active_poll_id';
+import { publishToSNS } from '../../services/publishToSNS';
+import responseAction from '../../services/responseAction';
+import * as response from '../../lib/response';
+import * as pollLib from '../../../lib/poll';
+
+
+const getPollsByKeyword = async (keyword) => {
+  try {
+    const polls = await Keywords.findAll({
+      where: { keyword },
+      raw: true,
+    });
+    return polls;
+  } catch (error) {
+    return null;
+  }
+};
+
+const findActivePollFromList = async (polls) => {
+  try {
+    const pollIds = polls.map((poll) => poll.pollId);
+    const activePoll = await ActivePollId.findOne({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+      },
+      attributes: ['pollId'],
+      raw: true,
+    });
+    return activePoll;
+  } catch (error) {
+    return null;
+  }
+};
+
+const getKeywordData = async (keyword) => {
+  try {
+    const polls = await getPollsByKeyword(keyword);
+    if (!polls || !polls.length) return null;
+    const activePoll = await findActivePollFromList(polls);
+    return polls.find((poll) => poll.pollId === activePoll.pollId);
+  } catch (error) {
+    return null;
+  }
+};
+
+export const receiveShortCodeSMS = (event, res) =>
+  new Promise(async (resolve, reject) => {
+    // @todo validate request (need to find headers sent from mobile commons
+    let keyword, from;
+    try {
+      ({ keyword, from } = event.body);
+      if (typeof from !== 'string' || typeof keyword !== 'string') {
+        res.json(response.failure({ status: 400, message: 'Missing parameters' }));
+        return reject('Missing parameters');
+      }
+    } catch (error) {
+      res.json(response.failure({ status: 400, message: 'Missing parameters' }));
+      return reject('Missing parameters');
+    }
+    try {
+      keyword = keyword.toUpperCase();
+      const { pollId, optionText, userId } = await getKeywordData(keyword);
+      const poll = await pollLib.get.byId(pollId);
+      if (poll) {
+        let voteData = responseAction.getForTextInput(poll, {
+          To: null,
+          From: from,
+          Body: optionText,
+        });
+        voteData.userId = userId;
+        await publishToSNS(voteData, poll);
+        const responseData = {
+          phoneNumber: poll.phoneNumber,
+          question: poll.question,
+          options: poll.options.map((option) => option.text),
+          votedOption: optionText,
+        };
+        res.json(response.success(responseData));
+        resolve(responseData);
+      } else {
+        const errorMsg = `Could not find a poll associated with this keyword ${keyword}`;
+        res.json(response.failure({ status: 400, message: errorMsg }));
+        reject(errorMsg);
+      }
+    } catch (error) {
+      const errorMsg = `Could not find a poll associated with this keyword ${keyword}`;
+      res.json(response.failure({ status: 400, message: errorMsg }));
+      return reject(errorMsg);
+    }
+  });

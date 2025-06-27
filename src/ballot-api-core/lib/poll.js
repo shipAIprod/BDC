@@ -270,7 +270,7 @@ export const getViewModel = ({ poll, webPoll, keywords, viewType }) => {
     templateDescriptor.templateName = webPoll.templateName || 'general';
   }
   templateDescriptor.initPollId = (webPoll || {}).pollId;
-  templateDescriptor.pollLink = `${process.env.SERVER_LINK}/play/${webPoll.pollId}`;
+  templateDescriptor.pollLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${webPoll.pollId}`;
   templateDescriptor.pollInfo = formatPollInfo({ poll, webPoll, keywords });
   return templateDescriptor;
 };

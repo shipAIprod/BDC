@@ -43,7 +43,7 @@ export const broadcast = async ({ resource, instance, event, data }) => {
       ),
     );
   } catch (e) {
-    if (process.env.AWS_STAGE !== 'local') {
+    if (process.env.AWS_SERVERLESS_STAGE !== 'local') {
       Sentry.configureScope((scope) => {
         scope.setTag('resourceType', resource);
         scope.setTag('resourceId', instance);

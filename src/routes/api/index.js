@@ -1,26 +1,27 @@
 import express from 'express';
 const router = express.Router();
-import * as handler from '../../ballot-api-core/handler';
-import * as webVoting from '../../ballot-api-core/webVoting';
-import * as mobileCommonsHandler from '../../ballot-api-core/mobileCommons/handler';
-import * as audienceQaHandler from '../../ballot-api-core/audienceQa/handler';
-import * as feedbackHandler from '../../ballot-api-core/feedback/handler';
-import * as passwordForgot from '../../ballot-api-core/password/forgot';
-import * as passwordReset from '../../ballot-api-core/password/reset';
-import * as authSignup from '../../ballot-api-core/auth/signup';
-import * as authSignin from '../../ballot-api-core/auth/signin';
-import * as authVeevSignin from '../../ballot-api-core/auth/veevSignin';
-import * as userVotes from '../../ballot-api-core/userVotes';
-import * as authGet from '../../ballot-api-core/auth/get';
-import * as videoHandler from '../../ballot-api-core/video/handler';
-import * as chatHandler from '../../ballot-api-core/chat/handler';
-import * as checkPollAccess from '../../ballot-api-core/functions/check-poll-access-by-whitelist';
-import * as notificationsHandler from '../../ballot-api-core/notifications/handler';
+import * as webVoting from '../../ballot-api-core/services/webVoting';
+import * as mobileCommonsHandler from '../../ballot-api-core/controllers/mobileCommons/handler';
+import * as audienceQaHandler from '../../ballot-api-core/controllers/audienceQa/handler';
+import * as feedbackHandler from '../../ballot-api-core/controllers/feedback/handler';
+import * as passwordForgot from '../../ballot-api-core/controllers/password/forgot';
+import * as passwordReset from '../../ballot-api-core/controllers/password/reset';
+import * as auth from '../../ballot-api-core/controllers/auth/handler';
+import * as userVotes from '../../ballot-api-core/services/userVotes';
+import * as videoHandler from '../../ballot-api-core/controllers/video/handler';
+import * as chatHandler from '../../ballot-api-core/controllers/chat/handler';
+import * as whitelistService from '../../ballot-api-core/services/whitelistService';
+import * as notificationsHandler from '../../ballot-api-core/controllers/notifications/handler';
 import * as testDb from '../../ballot-api-core/functions/test-db';
-import * as websocket from '../../ballot-api-core/websocket';
+import * as websocket from '../../ballot-api-core/services/websocket';
+import * as twilioHandler from '../../ballot-api-core/controllers/twillio/handler';
+import * as userHandler from '../../ballot-api-core/controllers/user/handler';
+import * as pollHandler from '../../ballot-api-core/controllers/poll/handler';
+import * as pollGroupHandler from '../../ballot-api-core/controllers/pollGroup/handler';
+import * as domainHandler from '../../ballot-api-core/controllers/domain/handler';
 
-import authorize from '../../ballot-api-core/auth/authorize';
-import { handler as authorizeCustomer } from '../../ballot-api-core/auth/authorizeCustomer';
+import authorize from '../../ballot-api-core/controllers/auth/handler';
+import { authorizeCustomer } from '../../ballot-api-core/controllers/auth/handler';
 
 const {
   voterHandler: authorizeVoter,
@@ -30,10 +31,11 @@ const {
 
 // Twilio routes
 //TODO: check how these are receiving params
-router.post('/receiveSMS', handler.receiveTwilioSMS);
-router.post('/receiveSMSGatedAccess', handler.receiveTwilioSMSGatedAccess);
-router.post('/receiveCallGatedAccess', handler.receiveTwilioCallGatedAccess);
-router.post('/receiveCall', handler.receiveTwilioCall);
+router.post('/receiveSMS', twilioHandler.receiveTwilioSMS);
+router.post('/receiveSMSGatedAccess', twilioHandler.receiveTwilioSMSGatedAccess);
+router.post('/receiveCallGatedAccess', twilioHandler.receiveTwilioCallGatedAccess);
+router.post('/receiveCall', twilioHandler.receiveTwilioCall);
+router.post('/sendSMS', twilioHandler.sendSMS);
 
 // MobileCommons routes
 router.post('/mobileCommons/receiveSMS', mobileCommonsHandler.receiveShortCodeSMS);
@@ -43,18 +45,31 @@ router.post('/vote-allowed', webVoting.voteAllowed);
 router.post('/receiveWebVote', webVoting.receiveWebVote);
 
 // Feedback routes
-router.post('/logWebFeedback', handler.logWebFeedback);
-router.post('/logAudienceQuestion', handler.logAudienceQuestion);
-router.post('/feedback/reply', audienceQaHandler.replyToQuestion);
-router.get('/feedback/:feedbackId/reply', audienceQaHandler.getRepliesForFeedback);
-router.put('/feedback/vote', audienceQaHandler.voteForFeedback);
-router.get('/feedbacks/voted/:voterId', audienceQaHandler.feedbackListVotedByUser);
+router.post('/logWebFeedback', feedbackHandler.logWebFeedback);
+router.post('/logAudienceQuestion', audienceQaHandler.logAudienceQuestion);
+router.post('/feedback/reply', feedbackHandler.replyToQuestion);
+router.get('/feedback/:feedbackId/reply', feedbackHandler.getRepliesForFeedback);
+router.put('/feedback/vote', feedbackHandler.voteForFeedback);
+router.get('/feedbacks/voted/:voterId', feedbackHandler.feedbackListVotedByUser);
 
 // User routes
-router.get('/user/:accountName/voter/:voterId/qa', audienceQaHandler.getVoterQuestionsWithReplies);
-router.get('/user/:accountName/poll/:pollId/wordcloud', feedbackHandler.getWordCloudList);
-router.get('/user/:accountName/poll/:pollId/qa', feedbackHandler.getQaList);
+router.get('/user/:accountName/voter/:voterId/qa', userHandler.getVoterQuestionsWithReplies);
+router.get('/user/:accountName/poll/:pollId/wordcloud', userHandler.getWordCloudList);
+router.get('/user/:accountName/poll/:pollId/qa', userHandler.getQaList);
+router.get('/users/:accountName/qa/count', userHandler.getFeedbackCount);
+router.get('/user/:accountName/voter/:voterId/qa/count', userHandler.getVoterQuestionCount);
+router.get('/user/:accountName/features', userHandler.getUserFeatures);
+router.post('/user/:accountName/token', userHandler.generateUserToken);
+router.get('/user/:accountName/token', userHandler.getTokenByAccountName);
+router.delete('/user/:accountName/token/:userTokenId', userHandler.deleteUserToken);
+router.get('/user/:accountName/game/settings', userHandler.getUserGamingSettings);
+router.get('/user/:accountName/leaderboard', userHandler.getLeaderboard);
+router.get(
+  '/user/:accountName/pollgroup/:pollGroupId/leaderboard',
+  userHandler.getLeaderBoardByPollGroup,
+);
 
+// WebSocket routes
 router.post('/websocket/connect', websocket.onConnect);
 router.post('/websocket/join', websocket.joinGroup);
 router.post('/websocket/leave', websocket.leaveGroup);
@@ -62,71 +77,50 @@ router.post('/websocket/disconnect', websocket.onDisconnect);
 router.post('/websocket/broadcast', websocket.broadcast);
 router.post('/websocket/messages', websocket.sendMessages);
 
-router.get('/users/:accountName/qa/count', audienceQaHandler.getFeedbackCount);
-router.get('/user/:accountName/voter/:voterId/qa/count', audienceQaHandler.getVoterQuestionCount);
-router.get('/user/:accountName/features', handler.getUserFeatures);
-router.post('/user/:accountName/token', handler.generateUserToken);
-router.get('/user/:accountName/token', handler.getTokenByAccountName);
-router.delete('/user/:accountName/token/:userTokenId', handler.deleteUserToken);
-router.get('/user/:accountName/game/settings', handler.getUserGamingSettings);
-router.get('/user/email/:email/userId', authGet.userId);
-
 // QA routes
 router.get('/open/qa', authorizeCustomer, audienceQaHandler.getList);
 router.get('/public/qa/:accountName', audienceQaHandler.getList);
-
-// SMS routes
-router.post('/sendSMS', handler.sendSMS);
 
 // Password routes
 router.post('/password/forgot', passwordForgot.handler);
 router.put('/password/reset', passwordReset.handler);
 
 // Auth routes
-router.post('/user/signup', authSignup.handler);
-router.post('/user/signup/token', authSignup.registerAndGenerateToken);
-router.post('/user/signin', authSignin.handler);
-router.post('/user/signin/token', authSignin.loginByExternalToken);
-router.post('/user/:accountName/signin/:group', authVeevSignin.loginByEncryptedData);
+router.post('/user/signup', auth.signup);
+router.post('/user/signup/token', auth.registerAndGenerateToken);
+router.post('/user/signin', auth.signin);
+router.post('/user/signin/token', auth.loginByExternalToken);
+router.post('/user/:accountName/signin/:group', auth.loginByEncryptedData);
+router.get('/user/email/:email/userId', auth.userId);
 
 // Poll routes
 router.post('/poll/vote', webVoting.receiveWebVoteCustomerUrl);
-router.post('/poll/process-vote', handler.processVote);
-router.get('/poll/active/:accountName', handler.getActivePollIdByAccountName);
-router.get('/poll/:pollId/results', handler.getPollResultsById);
-router.get('/poll/:pollId/settings', handler.getPollSettings);
-router.get('/poll/:pollId/features', handler.getPollFeatures);
-router.put('/poll/start', authorizeVoter, handler.updateStartTimeStamp);
+router.post('/poll/process-vote', pollHandler.processVote);
+router.get('/poll/active/:accountName', pollHandler.getActivePollIdByAccountName);
+router.get('/poll/:pollId/results', pollHandler.getPollResultsById);
+router.get('/poll/:pollId/settings', pollHandler.getPollSettings);
+router.get('/poll/:pollId/features', pollHandler.getPollFeatures);
+router.put('/poll/start', authorizeVoter, pollHandler.updateStartTimeStamp);
 
 // Voter routes
 router.post('/voter/vote/:voteId', authorizeVoterOptional, userVotes.registerVote);
-router.get('/voter', authorizeVoter, handler.getVoterData);
-router.get('/voter/rank', authorizeVoter, handler.getVoterRank);
+router.get('/voter', authorizeVoter, userVotes.getVoterData);
+router.get('/voter/rank', authorizeVoter, userVotes.getVoterRank);
 router.get('/voter/polls', authorizeVoter, userVotes.votedPolls);
-router.get('/voter/votes', authorizeVoter, handler.getUserVotes);
-router.get('/voter/votessummary/:pollGroupId', authorizeVoterOptional, handler.getUserVotesSummary);
-router.get('/voter/externalToken/:token', authGet.userInfoByExternalId);
-
-// Leaderboard routes
-router.get('/user/:accountName/leaderboard', handler.getLeaderboard);
-router.get(
-  '/user/:accountName/pollgroup/:pollGroupId/leaderboard',
-  handler.getLeaderBoardByPollGroup,
-);
+router.get('/voter/votes', authorizeVoter, userVotes.getUserVotes);
+router.get('/voter/votessummary/:pollGroupId', authorizeVoterOptional, userVotes.getUserVotesSummary);
+router.get('/voter/externalToken/:token', userVotes.userInfoByExternalId);
 
 // Poll group routes
 router.get(
   '/pollgroup/:pollGroupId/voting-history/me',
   authorizeVoter,
-  handler.getUserVotingHistory,
+  pollGroupHandler.getUserVotingHistory,
 );
-router.get('/pollGroup/:pollGroupId/settings', handler.getPollGroupSettings);
-router.get('/pollGroup/active/:accountName', handler.getActivePollGroupSettings);
-router.get('/user/:accountName/poll/active/settings', handler.getPollSettingsByAccountName);
+router.get('/pollGroup/:pollGroupId/settings', pollGroupHandler.getPollGroupSettings);
+router.get('/pollGroup/active/:accountName', pollGroupHandler.getActivePollGroupSettings);
+router.get('/user/:accountName/poll/active/settings', pollGroupHandler.getPollSettingsByAccountName);
 
-// Directory routes
-router.get('/voters', authorizeAppUser, handler.getVoterDirectory);
-router.get('/winner', authorizeAppUser, handler.getRandomWinner);
 
 // Video routes
 router.get('/user/:accountName/video/token', videoHandler.getToken);
@@ -146,23 +140,27 @@ router.delete(
 );
 router.get('/user/:accountName/chat/settings', chatHandler.getChatSettings);
 
-// Domain routes
-router.get('/domains/trusted', handler.getTrustedDomains);
-
-// Streaming routes
-router.get(
-  '/poll/streaming/:accountName/duration/:duration',
-  handler.getStreamingPollByAccountName,
-);
-
 // Access routes
-router.get('/poll/:pollId/whitelist-access', authorizeVoterOptional, checkPollAccess.handler);
+router.get('/poll/:pollId/whitelist-access', authorizeVoterOptional, whitelistService.handler);
 
 // Notification routes
 router.post(
   '/notifications/chats/:chatId/channels/:channelId',
   notificationsHandler.notifyUsersByChatIdWithinChannel,
 );
+
+// Domain routes
+router.get('/domains/trusted', domainHandler.getTrustedDomains);
+
+// Streaming routes
+router.get(
+  '/poll/streaming/:accountName/duration/:duration',
+  pollHandler.getStreamingPollByAccountName,
+);
+
+// Directory routes
+router.get('/voters', authorizeAppUser, userHandler.getVoterDirectory);
+router.get('/winner', authorizeAppUser, userHandler.getRandomWinner);
 
 // Test routes
 router.get('/test-db', testDb.handler);
