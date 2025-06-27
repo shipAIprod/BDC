@@ -1,4 +1,4 @@
-import * as BallotError from '../lib/BallotError';
+import BallotError from '../lib/BallotError';
 import * as voteLogsLib from '../lib/voteLogs';
 import * as pollGroupLib from '../lib/pollGroup';
 import * as voterPointsLib from '../lib/voterPoints';

@@ -6,10 +6,10 @@ import * as featureLib from '../../lib/feature';
 import * as response from '../../lib/response';
 import * as webPollLib from '../../lib/webPoll';
 import * as recaptchaLib from '../../lib/recaptcha';
+import * as client from '../../lib/client';
 import { isVoteAllowed } from '../../services/webVoting';
 import { publishToSNS } from '../../services/publishToSNS';
 import { v4 as uuidv4 } from 'uuid';
-import * as client from '../../lib/client';
 import Feedback from '../../../models/feedback';
 import FeedbackVoter from '../../../models/feedback_voter';
 import { Op } from 'sequelize';
@@ -91,7 +91,7 @@ const getList = async (req) => {
   }
 };
 
-const getWordCloudWeightedList = async (req, res) => {
+export const getWordCloudWeightedList = async (req, res) => {
   try {
     res.send(
       response.success(
@@ -114,7 +114,7 @@ const getWordCloudWeightedList = async (req, res) => {
   }
 };
 
-const getQuestionAnswerList = async (req, res) => {
+export const getQuestionAnswerList = async (req, res) => {
   try {
     res.send(response.success(await getList(req)));
   } catch (e) {
