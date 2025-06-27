@@ -8,6 +8,7 @@ import * as webPollLib from '../../lib/webPoll';
 import * as keywordLib from '../../lib/keywords';
 import * as pollVotersLib from '../../lib/pollVoters';
 import * as userLib from '../../lib/user';
+import * as voterPointsLib from '../../lib/voterPoints';
 
 // Helper function to get account name from path
 const getAccountName = (path) => {
@@ -32,13 +33,14 @@ const getAccountName = (path) => {
 
 export const getUserVotingHistory = async (req, res) => {
   try {
-    const voterId = req.user.id;
     const { pollGroupId } = req.params;
-    const votes = await getUserVotingHistory({ voterId, pollGroupId });
-    res.send(response.success(votes));
-  } catch (e) {
-    await errorHandler(e);
-    res.send(response.failure(e));
+    const voterId = req.user.id;
+
+    const voterHistory = await voterPointsLib.getUserVotingHistory(voterId, pollGroupId);
+    res.send(response.success(voterHistory));
+  } catch (err) {
+    console.error(err);
+    res.send(response.failure(err));
   }
 };
 
@@ -88,17 +90,47 @@ export const getPollGroupSettings = async (req, res) => {
 
 export const getActivePollGroupSettings = async (req, res) => {
   try {
-    const accountName = getAccountName(req.params);
-    const user = await userLib.getByAccountName(accountName);
-    if (!user) {
+    const { accountName } = req.params;
+
+    if (!accountName) {
       throw new BallotError({
-        message: 'User not found',
-        id: 'GET_ACTIVE_POLL_GROUP_SETTINGS',
-        statusCode: 404,
+        message: 'Missing Parameters',
+        id: 'ACCOUNT_NAME',
+        statusCode: 400,
       });
     }
-    const pollGroup = await pollGroupLib.getActivePollGroupByUserId(+user.userId);
-    res.send(response.success(pollGroup));
+    const { gamingPollGroups = [] } = await userLib.getByAccountName(accountName);
+    res.send(
+      response.success(
+        await Promise.all(
+          gamingPollGroups.map(async (id) => {
+            const {
+              pollIds,
+              groupArticles,
+              groupResults,
+              label,
+              brandingName,
+              badgeImage,
+              timingContext,
+              showCongrats,
+              authenticationMethods,
+            } = await pollGroupLib.getPollGroupById(id);
+            return {
+              pollGroupId: id,
+              pollIds,
+              groupArticles,
+              groupResults,
+              label,
+              brandingName,
+              badgeImage,
+              timingContext,
+              showCongrats,
+              authenticationMethods,
+            };
+          }),
+        ),
+      ),
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
