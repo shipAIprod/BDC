@@ -93,10 +93,17 @@ const getList = async (req) => {
 
 export const getWordCloudWeightedList = async (req, res) => {
   try {
+    const listResult = await getList(req);
+    console.log('listResult: ', listResult);
+    // Check if getList returned an error response instead of an array
+    if (!Array.isArray(listResult)) {
+      return res.send(response.failure(listResult));
+    }
+
     res.send(
       response.success(
         Object.values(
-          (await getList(req)).reduce((r, e) => {
+          listResult.reduce((r, e) => {
             const key = e.message.trim();
             if (!r[key]) {
               r[key] = { tag: e.message.trim(), weight: 1 };
