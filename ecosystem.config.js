@@ -106,7 +106,7 @@ module.exports = {
       env_staging: {
         NODE_ENV: 'staging',
         SLS_ENV: 'staging',
-        CDN_ORIGIN: 'https://engageqa2.digitaljoy.media',
+        CDN_ORIGIN: 'https://eq2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engageqa2.digitaljoy.media',
         CACHE_URL: 'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
