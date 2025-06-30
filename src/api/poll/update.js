@@ -192,12 +192,12 @@ const getActivationLink = (req, res, next) => {
 const resetPoll = async (poll, sequenceHolder) => {
   const data = await analyticsLib.getResults(poll.id);
   data.reason = 'Results snapshot before poll reset';
-  const log = await logger.put({
-    message: JSON.stringify(data),
-    category: 'poll-resets',
-    sequenceToken: (sequenceHolder || {}).sequenceToken,
-  });
-  sequenceHolder.sequenceToken = log.nextSequenceToken;
+  //const log = await logger.put({
+  ///  message: JSON.stringify(data),
+  //  category: 'poll-resets',
+  //  sequenceToken: (sequenceHolder || {}).sequenceToken,
+  //});
+  //sequenceHolder.sequenceToken = log.nextSequenceToken;
   await analyticsLib.edit({
     poll,
     optionsToResetVotes: 'all',
@@ -220,7 +220,7 @@ export const reset = async (req, res, next) => {
         statusCode: 400,
       });
     }
-
+    console.log('pollId: ', pollId);
     const poll = await pollLib.get.byIdAndUserId(pollId, req.user.id);
     await pollLib.update.incrementRevision(pollId);
     await resetPoll(poll, {});
