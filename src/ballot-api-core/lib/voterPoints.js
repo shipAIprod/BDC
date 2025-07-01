@@ -1,7 +1,7 @@
 import { get, isNumber } from 'lodash';
 import BallotError from './BallotError';
 import VoterPoint from '../../models/voter_point';
-import User from '../../models/user';
+import AuthenticationUser from '../../models/authentication_user';
 
 /**
  * Get voter points record
@@ -241,7 +241,7 @@ export const getLeaderBoardByPollGroup = async (accountName, pollGroupId, limit 
       .slice(0, limit);
 
     const usersInfo = await Promise.all(
-      topVoters.map(({ voterId }) => User.findOne({ where: { userId: voterId }, raw: true })),
+      topVoters.map(({ voterId }) => AuthenticationUser.findOne({ where: { userId: voterId }, raw: true })),
     );
 
     topVoters.forEach((voter) => {

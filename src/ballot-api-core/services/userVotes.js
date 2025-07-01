@@ -4,6 +4,7 @@ import * as pollGroupLib from '../lib/pollGroup';
 import * as voterPointsLib from '../lib/voterPoints';
 import * as pointsLib from '../lib/points';
 import * as userLib from '../lib/user';
+import * as webPollLib from '../lib/webPoll';
 import * as voterLib from '../lib/voter';
 import * as gameVoter from '../controllers/game/voter';
 import * as response from '../lib/response';
@@ -246,27 +247,74 @@ export const getUserVotesSummary = async (req, res) => {
   try {
     const voterId = req.user.id;
     const { pollGroupId } = req.params;
-    const { pageNumber, limit } = req.query;
-
-    if (!pollGroupId) {
+    if (!voterId || !pollGroupId)
       throw new BallotError({
-        message: 'Missing parameters',
-        id: 'GET_USER_VOTES_SUMMARY',
+        message: 'missing parameters',
+        id: 'GET_USER_VOTE_SUMMARY',
         statusCode: 400,
       });
-    }
-
-    const pageLimit = !limit || isNaN(+limit) ? 20 : +limit;
-    const page = !pageNumber || isNaN(+pageNumber) ? 1 : +pageNumber;
-
-    const votes = await voteLogsLib.getUserVotesSummary({
-      voterId,
-      pollGroupId,
-      limit: pageLimit,
-      page,
-    });
-
-    res.send(response.success(votes));
+    const { accountName } = await voterLib.getVoterById(voterId);
+    const { pollIds } = await pollGroupLib.getPollGroupById(pollGroupId);
+    const summary = [];
+    await Promise.all(
+      pollIds.map(async (pollId) => {
+        const poll = await webPollLib.getByPollId(+pollId);
+        const voteData = await voteLogsLib.getUserLastVoteByPollId({
+          voterId: voterId,
+          pollId: +pollId,
+        });
+        if (poll) {
+          poll.questions.forEach((question) => {
+            let correct = false;
+            let answerText = '';
+            if (voteData) {
+              if (voteData.optionId) {
+                answerText = question.options.find((x) => x.id === voteData.optionId).text;
+                if (poll.correctOptionId && voteData.optionId === poll.correctOptionId) {
+                  correct = true;
+                }
+              }
+              if (voteData.answer) {
+                answerText = voteData.answer;
+                if (
+                  poll.correctAnswerText &&
+                  voteData.answer.toLowerCase() === poll.correctAnswerText.toLowerCase()
+                ) {
+                  correct = true;
+                }
+              }
+            }
+            summary.push({
+              pollId: pollId,
+              questionId: question.id,
+              questionText: question.text,
+              answerText: answerText,
+              correct: correct,
+              correctAnswerText: poll.correctAnswerText,
+              correctOptionId: poll.correctOptionId,
+              storyLinkImage: poll.storyLinkImage,
+              storyLinkText: poll.storyLinkText,
+              storyLinkURL: poll.storyLinkURL,
+            });
+          });
+        }
+      }),
+    );
+    const allVoters = await voterPointsLib.getVotersRanked(accountName);
+    const totalPosition = allVoters.findIndex((x) => x.voterId === voterId) + 1;
+    const totalParticipants = allVoters.length;
+    const quizVoters = allVoters.filter((x) => x.pollGroupsPoints.hasOwnProperty(pollGroupId));
+    const quizPosition = quizVoters.findIndex((x) => x.voterId === voterId) + 1;
+    const quizParticipants = quizVoters.length;
+    res.send(
+      response.success({
+        detail: summary.sort((a, b) => a.pollId - b.pollId),
+        quizPosition: quizPosition,
+        quizParticipants: quizParticipants,
+        totalPosition: totalPosition,
+        totalParticipants: totalParticipants,
+      }),
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
