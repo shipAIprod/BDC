@@ -1,5 +1,6 @@
 import * as scheduledTasksLib from '../../lib/scheduledTasks';
 import * as pollLib from '../../lib/poll';
+import * as csvLib from '../../ballot-api-core/lib/csv';
 
 /**
  * Request CSV export via email
@@ -28,6 +29,7 @@ export const requestCSV = async (req, res, next) => {
       }
     }
     const task = await scheduledTasksLib.createTask(req.body);
+    await csvLib.processTask(task);
     res.status(201).send(task);
   } catch (err) {
     next(err);

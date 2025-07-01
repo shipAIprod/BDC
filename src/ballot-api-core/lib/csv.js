@@ -1,18 +1,17 @@
 import moment from 'moment-timezone';
 import Pubnub from './pubnub';
 import BallotError from './BallotError';
-import database from '../lib/database';
-import feedbackLib from './feedback';
-import featureLib from './feature';
+import database from '../../lib/database';
+import * as feedbackLib from './feedback';
+import * as featureLib from './feature';
 import emailLib from './providers/email';
-import userLib from './user';
-import pollLib from './poll';
-import voteLogsLib from './voteLogs';
-import analyticsLib from './analyticsOptionSource';
-import webPollLib from './webPoll';
-import gameVoter from '../game/voter';
-import voterLib from '../lib/voter';
-import chatLib from '../lib/chat';
+import * as userLib from './user';
+import * as pollLib from './poll';
+import * as analyticsLib from './analyticsOptionSource';
+import * as webPollLib from './webPoll';
+import * as gameVoter from '../controllers/game/voter';
+import * as voterLib from '../lib/voter';
+import * as chatLib from '../lib/chat';
 import ScheduledTask from '../../models/scheduled_tasks';
 import PollVoter from '../../models/poll_voter';
 
