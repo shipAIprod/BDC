@@ -420,7 +420,6 @@ const getTemplateInfo = async ({
 const loadPlayTemplate = async (req, res, next) => {
   try {
     const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
-
     Object.assign(req.viewModel, {
       templateName: 'general',
       activePollLink: pollLinkBase,
@@ -440,6 +439,7 @@ const loadPlayTemplate = async (req, res, next) => {
     });
 
     const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
+    console.log('templateName', templateName);
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
@@ -453,6 +453,7 @@ const loadPlayTemplate = async (req, res, next) => {
       templateName === 'nextGen' &&
       process.env.CDN_ORIGIN.includes(req.get('host'))
     ) {
+      console.log('redirecting to nextGen');
       const queryIndex = req.originalUrl.indexOf('?');
       const query = (queryIndex >= 0) ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
       const pollId = req.playState !== 'dynamic' && req.pollId ? `/${req.pollId}` : '';
