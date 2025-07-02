@@ -9,14 +9,14 @@ import * as userInfoLib from '../userInfo';
 import BallotError from '../errors/BallotError';
 
 const bucketsByType = {
-  optionImage: 'ballot-upload',
-  tweetImage: 'ballot-upload',
-  logo: 'ballot-upload',
+  optionImage: 'engage-uploads',
+  tweetImage: 'engage-uploads',
+  logo: 'engage-uploads',
   'stay-tuned': 'static.excitem.com',
   background: 'static.excitem.com',
   headerImage: 'static.excitem.com',
   gameLogo: 'static.excitem.com',
-  badgeImage: 'ballot-upload'
+  badgeImage: 'engage-uploads'
 };
 
 const s3 = new AWS.S3();
