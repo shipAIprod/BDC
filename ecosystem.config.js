@@ -65,7 +65,7 @@ module.exports = {
         MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
         CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
         STATIC_BASE_PATH: 'https://static.digitaljoy.media',
-        UPLOADS_BASE_PATH: 'https://s3.amazonaws.com/engage-uploads/',
+        UPLOADS_BASE_PATH: 'https://engage-uploads.s3.amazonaws.com/',
         FACEBOOK_CLIENT_ID: '773563192653801',
         FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
         FACEBOOK_CALLBACK_URL:
