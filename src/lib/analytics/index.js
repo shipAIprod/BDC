@@ -79,7 +79,12 @@ export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
       }
     };
 
-    const addNewAnalytics = () => {
+    const addNewAnalytics = async () => {
+      // delete all analytics for the poll before adding new ones
+      await AnalyticsOptionSource.destroy({
+        where: { pollId },
+      });
+
       const analyticsData = createAnalyticsData();
 
       for (const option of options) {
@@ -102,7 +107,7 @@ export const edit = async ({ poll, optionsToResetVotes, seedVotes }) => {
     };
 
     return optionsToResetVotes === 'all'
-      ? addNewAnalytics()
+      ? await addNewAnalytics()
       : modifyExistingAnalytics();
   } catch (err) {
     throw new BallotError({ id: 'EDIT_ANALYTICS', message: err });
