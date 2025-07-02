@@ -2,6 +2,7 @@ import * as pollLib from '../../lib/poll';
 import * as analyticsLib from '../../lib/analytics';
 import * as responseLimitApi from '../responseLimit';
 import BallotError from '../../lib/errors/BallotError';
+import { insertWebPollIntoDDB } from '../../lib/poll/DB/insertPollIntoDDB';
 
 const editPollInRDS = async (req, res, next) => {
   try {
@@ -56,6 +57,7 @@ const editPollInDDB = async (req, res, next) => {
     } = req;
 
     const poll = await pollLib.get.byIdAndUserId(pollId, userId);
+    await insertWebPollIntoDDB({ poll, userData: { id: userId }, makePollActive: false });
     const optionsToResetVotes = {
       TW: [],
       FB: ''

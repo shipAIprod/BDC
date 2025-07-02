@@ -29,7 +29,7 @@ const clearPriorWebPollEndpointSettings = async (playEndpoint) => {
   return updatedWebPoll;
 };
 
-const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
+export const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
   const webPollData = {
     pollId: +poll.id,
     type: poll.type,
