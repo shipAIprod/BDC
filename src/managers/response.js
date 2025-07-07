@@ -1,5 +1,5 @@
 import { isNaN } from 'lodash';
-import Sentry from '@sentry/node';
+import * as Sentry from '@sentry/node';
 import database from '../lib/database';
 import User from '../models/user';
 

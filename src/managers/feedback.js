@@ -1,5 +1,5 @@
 import { isNaN } from 'lodash';
-import Sentry from '@sentry/node';
+import * as Sentry from '@sentry/node';
 import Clients from '../helpers/clients';
 import Feedback from '../models/feedback';
 import Cache from '../helpers/cache';

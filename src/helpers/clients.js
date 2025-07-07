@@ -1,4 +1,4 @@
-import Sentry from '@sentry/node';
+import * as Sentry from '@sentry/node';
 import SocketClient from 'socket.io-emitter';
 
 import websocketLib from '../controllers/websocket';
