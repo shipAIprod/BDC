@@ -14,7 +14,7 @@ const ChatSetting = database.define('chat_setting', {
   chatProfanityFilter: Sequelize.BOOLEAN,
   directChannelLabel: Sequelize.STRING,
   enableProtectedDomains: Sequelize.BOOLEAN,
-  groupChannelLabel: Sequelize.BOOLEAN,
+  groupChannelLabel: Sequelize.STRING,
   initializingChatLabel: Sequelize.STRING,
   inputBackgroundColor: Sequelize.STRING,
   messageAttachments: Sequelize.BOOLEAN,

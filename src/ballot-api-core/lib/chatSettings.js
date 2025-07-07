@@ -32,10 +32,18 @@ const DEFAULT_CHAT_SETTINGS = {
 
 export const getAll = async (chatId) => {
   try {
-    const data = await ChatSetting.findByPk(chatId);
+    const [chatSetting] = await ChatSetting.findOrCreate({
+      where: { chatId },
+      defaults: {
+        ...DEFAULT_CHAT_SETTINGS,
+      },
+    });
+
+    const data = chatSetting ? chatSetting.get({ plain: true }) : {};
+
     return {
       ...DEFAULT_CHAT_SETTINGS,
-      ...(data ? data.get({ plain: true }) : {}),
+      ...data,
     };
   } catch (e) {
     throw new BallotError({
