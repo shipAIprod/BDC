@@ -26,16 +26,16 @@ import * as templateLib from '../../lib/template';
 import * as emailLib from '../../lib/email';
 import * as responseLimitLib from '../../lib/responseLimit';
 import * as chatLib from '../../lib/chat';
+import * as chatSettingLib from '../../lib/chatSettings';
 import * as hubspotLib from '../../lib/hubspot';
 import gamify from '../../controllers/gamification';
-
 
 const mainMessagingServiceSID = process.env.TWILIO_MESSAGING_SID;
 
 const DDBThroughput = {
   local: 1,
   staging: 7,
-  prod: 30
+  prod: 30,
 };
 
 const unsubscribePlan = async (req, res, next) => {
@@ -44,12 +44,12 @@ const unsubscribePlan = async (req, res, next) => {
     await gamify.setCanGamify(req.user.id, false);
     await hubspotLib.updateContact(req.user.email, {
       accountStatus: 'Cancelled',
-      cancellationDate: Date.now()
+      cancellationDate: Date.now(),
     });
     await userSettingLib.updateByUserId({
-      userId : req.user.id,
-      data: { cancellationDate : Date.now() }
-    }); 
+      userId: req.user.id,
+      data: { cancellationDate: Date.now() },
+    });
     res.sendStatus(200);
   } catch (err) {
     next(err);
@@ -62,18 +62,18 @@ const validateCardParameters = [
   checkBody('paymentMethod', 'paymentMethod is required and should be a string').isString(),
   (req, res, next) => {
     const result = validationResult.withDefaults({
-      formatter: (error) => error.msg
+      formatter: (error) => error.msg,
     })(req);
 
     if (!result.isEmpty()) {
       throw new BallotError({
         id: 'VALIDATE_CARD_PARAMS',
         message: `Missing parameters. ${result.array().join(', ')}`,
-        statusCode: 400
+        statusCode: 400,
       });
     }
     next();
-  }
+  },
 ];
 
 const updateUserCardInfo = async (req, res, next) => {
@@ -85,13 +85,13 @@ const updateUserCardInfo = async (req, res, next) => {
       planId,
       amount,
       email,
-      paymentMethod
+      paymentMethod,
     );
     if (!customerId) {
       throw new BallotError({
         id: 'UPDATE_CARD_INFO',
         message: 'Error when creating stripe customer',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     if (created) {
@@ -117,7 +117,11 @@ const getGenericCallingCode = ({ countryCode }) => {
   try {
     return getCountryCallingCode(countryCode);
   } catch (err) {
-    throw new BallotError({ message: err, id: 'REGISTRATION_GET_GENERIC_CALLING_CODE', statusCode: 500 });
+    throw new BallotError({
+      message: err,
+      id: 'REGISTRATION_GET_GENERIC_CALLING_CODE',
+      statusCode: 500,
+    });
   }
 };
 
@@ -129,22 +133,15 @@ const changePhoneNumber = [
   async (req, res, next) => {
     try {
       const {
-        body: {
-          phoneNumber,
-          countryCode,
-          test: isTest
-        },
-        user: {
-          id: userId,
-          email
-        }
+        body: { phoneNumber, countryCode, test: isTest },
+        user: { id: userId, email },
       } = req;
 
       if (usersLib.isFreeAccount(req.user)) {
         throw new BallotError({
           id: 'FORBIDDEN',
           message: 'Please upgrade your account to use SMS polls',
-          statusCode: 403
+          statusCode: 403,
         });
       }
 
@@ -155,7 +152,7 @@ const changePhoneNumber = [
       const phoneSID = await twilioController.buyPhoneNumber({
         phoneNumber,
         email,
-        isTest
+        isTest,
       });
 
       await MessagingService.addPhoneNumber(mainMessagingServiceSID, phoneSID);
@@ -165,15 +162,15 @@ const changePhoneNumber = [
       await userSettingLib.updateByUserId({
         userId,
         data: {
-          phoneSID
-        }
+          phoneSID,
+        },
       });
 
       next();
     } catch (err) {
       next(err);
     }
-  }
+  },
 ];
 
 const updateUser = (req, res, next) => {
@@ -196,24 +193,32 @@ const updateUser = (req, res, next) => {
     if (updateStatus) {
       res.send({});
     } else {
-      next(new BallotError({
-        id: 'UPDATE_USER',
-        message: 'Failed to update user',
-        statusCode: 400
-      }));
+      next(
+        new BallotError({
+          id: 'UPDATE_USER',
+          message: 'Failed to update user',
+          statusCode: 400,
+        }),
+      );
     }
   };
 
   const updateField = (user, key, value) => {
-    UserUpdate(user, [key], [value], () => {
-      if (key === 'phoneNumber') {
-        responseLimitLib.updatePhoneNumber(user.id, Number(value), fieldsToChange.countryCode);
-      }
-      fieldUpdated(true);
-    }, (err) => {
-      console.log(err);
-      fieldUpdated(false);
-    });
+    UserUpdate(
+      user,
+      [key],
+      [value],
+      () => {
+        if (key === 'phoneNumber') {
+          responseLimitLib.updatePhoneNumber(user.id, Number(value), fieldsToChange.countryCode);
+        }
+        fieldUpdated(true);
+      },
+      (err) => {
+        console.log(err);
+        fieldUpdated(false);
+      },
+    );
   };
 
   for (const key in fieldsToChange) {
@@ -239,9 +244,7 @@ const getUniqueAccountName = async (cb) => {
 const giveInitialAccountName = async (req, res, next) => {
   try {
     const {
-      data: {
-        userId
-      }
+      data: { userId },
     } = req;
     const accountName = await getUniqueAccountName();
     await usersLib.updateAccountNameById(userId, accountName);
@@ -265,20 +268,21 @@ const insertUserSettings = async (req, res, next) => {
 const insertChatSettings = async (req, res, next) => {
   try {
     const {
-      data: {
-        accountName
-      }
+      data: { accountName },
     } = req;
     const channelId = utils.uuidv4();
 
     await chatLib.createChannel({
       channelId,
-      channelGroup: accountName
+      channelGroup: accountName,
     });
     await chatLib.setChannelMeta({
       name: 'Sample Channel',
       channelId,
-      channelGroup: accountName
+      channelGroup: accountName,
+    });
+    await chatSettingLib.updateSettings({
+      accountName,
     });
     next();
   } catch (err) {
@@ -299,13 +303,11 @@ const insertEndpointSettings = async (req, res, next) => {
 const insertDefaultFeatures = async (req, res, next) => {
   try {
     const {
-      data: {
-        userId
-      }
+      data: { userId },
     } = req;
     await Feature.addFeaturesForUser({
       group: undefined,
-      userId
+      userId,
     }); // @todo: Feature -> featureLib
     next();
   } catch (err) {
@@ -330,17 +332,9 @@ const addDefaultView = async (req, res, next) => {
 const checkForSpecialCodes = async (req, res, next) => {
   try {
     const {
-      body: {
-        appsumoCode: appsumoCodeInBody,
-        inviteCode: inviteCodeInBody
-      },
-      query: {
-        appsumoCode: appsumoCodeInQuery,
-        inviteCode: inviteCodeInQuery
-      },
-      user: {
-        id: userId
-      }
+      body: { appsumoCode: appsumoCodeInBody, inviteCode: inviteCodeInBody },
+      query: { appsumoCode: appsumoCodeInQuery, inviteCode: inviteCodeInQuery },
+      user: { id: userId },
     } = req;
     const appsumoCode = appsumoCodeInBody || appsumoCodeInQuery;
     const inviteCode = inviteCodeInBody || inviteCodeInQuery;
@@ -351,35 +345,33 @@ const checkForSpecialCodes = async (req, res, next) => {
       let redeemedCount = 1;
       await appsumoLib.redeemCode({
         userId,
-        code: appsumoCode
+        code: appsumoCode,
       });
       await usersLib.assignSource({
         userId,
         campaign: 'appsumo',
-        role: 'admin'
+        role: 'admin',
       });
       req.data.adminId = userId;
       req.data.plan = await appsumoLib.getPlanInfo(redeemedCount);
       await inviteLib.setLimit({
         userId,
-        limit: req.data.plan.numUsers - 1
+        limit: req.data.plan.numUsers - 1,
       });
     } else {
       await inviteLib.accept({
         token: inviteCode,
-        userId
+        userId,
       });
-      const {
-        userId: adminId
-      } = await inviteLib.getInvite({
+      const { userId: adminId } = await inviteLib.getInvite({
         invitedUserId: userId,
-        token: inviteCode
+        token: inviteCode,
       });
       const adminSource = await usersLib.getSource(adminId);
       await usersLib.assignSource({
         userId,
         campaign: adminSource && adminSource.substring(0, adminSource.indexOf('.')),
-        role: 'invitee'
+        role: 'invitee',
       });
       req.data.adminId = adminId;
       req.data.plan = null;
@@ -397,21 +389,19 @@ const checkForSpecialCodes = async (req, res, next) => {
 const giveInitialPlan = async (req, res, next) => {
   try {
     const {
-      data: {
-        userId
-      }
+      data: { userId },
     } = req;
     const plans = await planLib.getPlansByCharacteristics({
       location: 'us',
       userStatus: 's',
       length: 'month',
-      mediums: ['web', 'sms', 'twitter']
+      mediums: ['web', 'sms', 'twitter'],
     });
     if (!plans || !plans.length) {
       throw new BallotError({
         id: 'GET_INITIAL_PLAN',
         message: 'Failed to get initial plans',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     const freePlan = plans.find((plan) => plan.name === 'Engage');
@@ -419,7 +409,7 @@ const giveInitialPlan = async (req, res, next) => {
       throw new BallotError({
         id: 'GET_INITIAL_PLAN_FREE',
         message: 'Failed to find a free initial plan',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -429,7 +419,7 @@ const giveInitialPlan = async (req, res, next) => {
     await emailLib.sendPlanChangeEmail({
       subject: 'New user registered',
       user: req.data,
-      plan: freePlan
+      plan: freePlan,
     });
     next();
   } catch (err) {
@@ -442,9 +432,7 @@ const setDefaultTemplates = async (req, res, next) => {
     const { userId } = req.data;
     const templates = await templateLib.getAll();
 
-    await userTemplateLib.bulkCreate(
-      templates.map(({ templateId }) => ({ userId, templateId }))
-    );
+    await userTemplateLib.bulkCreate(templates.map(({ templateId }) => ({ userId, templateId })));
     next();
   } catch (err) {
     next(err);
@@ -463,36 +451,35 @@ const setInitialTours = async (req, res, next) => {
 
 const googleRecaptcha = (token) =>
   axios
-    .post('https://www.google.com/recaptcha/api/siteverify', {}, {
-      params: {
-        secret: process.env.GRECAPTCHA_SECRET_KEY,
-        response: token
-      }
-    })
+    .post(
+      'https://www.google.com/recaptcha/api/siteverify',
+      {},
+      {
+        params: {
+          secret: process.env.GRECAPTCHA_SECRET_KEY,
+          response: token,
+        },
+      },
+    )
     .then(({ data }) => data);
 
 const reCaptchaVerify = async (req, res, next) => {
-  const {
-    extra
-  } = req.body;
+  const { extra } = req.body;
   try {
     if (!extra || !extra.recaptchaToken) {
       throw new BallotError({
         id: 'CAPTCHA_VERIFY',
         message: 'Missing recaptchaToken',
-        statusCode: 400
+        statusCode: 400,
       });
     }
-    const {
-      success,
-      action,
-      score
-    } = await googleRecaptcha(extra.recaptchaToken);
-    if (!success || action !== 'signup' || score < 0.3) { // @todo: increase in future or migrate to another service
+    const { success, action, score } = await googleRecaptcha(extra.recaptchaToken);
+    if (!success || action !== 'signup' || score < 0.3) {
+      // @todo: increase in future or migrate to another service
       throw new BallotError({
         id: 'CAPTCHA_VERIFY',
         message: 'Possible BOT/FAKE request',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     next();
@@ -508,13 +495,14 @@ const processTextReplyUpdates = async (polls) => {
     const poll = polls.shift();
     await pollLib.update.updateTextReply({
       pollId: poll.id,
-      textReply: poll.poll_setting.textReply
+      textReply: poll.poll_setting.textReply,
     });
     numRequests++;
   }
-  polls.length && setTimeout(async () => {
-    await processTextReplyUpdates(polls);
-  }, 1000);
+  polls.length &&
+    setTimeout(async () => {
+      await processTextReplyUpdates(polls);
+    }, 1000);
 };
 
 export default {
@@ -534,5 +522,5 @@ export default {
   updateUser,
   updateUserCardInfo,
   giveInitialPlan,
-  validateCardParameters
+  validateCardParameters,
 };
