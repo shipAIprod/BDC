@@ -32,24 +32,20 @@ export const DEFAULT_CHAT_SETTINGS = {
   protectedDomains: [],
 };
 
-export const updateSettings = async ({ accountName, settings }) => {
+export const updateSettings = async ({ accountName, settings = {} }) => {
   try {
     if (settings.protectedDomains) {
-      settings.protectedDomains = settings.protectedDomains.map((domain) =>
-        domain.trim()
-      );
+      settings.protectedDomains = settings.protectedDomains.map((domain) => domain.trim());
       // remove empty strings and duplicates
       settings.protectedDomains = settings.protectedDomains.filter(
-        (domain, index, self) => domain && self.indexOf(domain) === index
+        (domain, index, self) => domain && self.indexOf(domain) === index,
       );
     }
 
     // Prepare update data by merging with defaults
     const updateData = {};
     for (const key in DEFAULT_CHAT_SETTINGS) {
-      updateData[key] = isUndefined(settings[key])
-        ? DEFAULT_CHAT_SETTINGS[key]
-        : settings[key];
+      updateData[key] = isUndefined(settings[key]) ? DEFAULT_CHAT_SETTINGS[key] : settings[key];
     }
 
     // Use findOrCreate to handle both new and existing records
