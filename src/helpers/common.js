@@ -23,27 +23,20 @@ const isUserLevelFeatureEnabled = async (userId, featureName) => {
       where: {
         userId: +userId,
         featureId: feature.id,
-      },
-      include: [
-        {
-          model: UserFeatureProperties,
-          required: false,
-        },
-      ],
+      }
     });
 
     if (!userFeature) {
       return false;
     }
 
-    if (userFeature.UserFeatureProperties && userFeature.UserFeatureProperties.length > 0) {
-      const enabledProperty = userFeature.UserFeatureProperties.find(
-        (prop) => prop.key === 'enabled',
-      );
-      return enabledProperty ? enabledProperty.value === 'true' : false;
-    }
+    const userFeatureProperty = await UserFeatureProperties.findOne({
+      where: {
+        userFeatureId: userFeature.id
+      },
+    });
 
-    return false;
+    return userFeatureProperty.value === 'true' || false;
   } catch (err) {
     throw new BallotError({
       message: err,
