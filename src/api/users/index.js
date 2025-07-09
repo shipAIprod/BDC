@@ -81,12 +81,7 @@ export const create = [
         socialId: socialId && provider ? socialId : undefined,
         provider: socialId && provider ? provider : undefined,
         audienceQa: true,
-        feedbackUpvotingEnabled: true,
-        feedbackModerationEnabled: true,
-        profanityFilterEnabled: true,
-        anonymityEnabled: true,
-        chat: true,
-        autoShowRepliesEnabled: true
+        feedbackUpvotingEnabled: true
       });
       req.data = req.data || {};
       req.data.accountName = null;
