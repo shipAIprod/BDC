@@ -506,7 +506,7 @@ export const activatePoll = async (user, pollToActivate) => {
     poll: pollToActivate,
     userData: user,
     makePollActive: true,
-    isNew: false,
+    isNew: true,
   });
 
   return poll ? poll.id : null;
