@@ -493,32 +493,21 @@ export const updateOptions = async ({
 export const activatePoll = async (user, pollToActivate) => {
   const poll = await get.active(user.id);
 
-  const promises = [];
-
-  poll &&
-    promises.push(
-      ...[
-        updateByKeyValues(poll.id, user.id, ['isActive'], [false]),
-        pollSettingByPollId(poll.id, { scheduled: false }),
-        removePollId(poll.id),
-        notifyClients(user.id, poll.id, false),
-        webPollLib.stopPoll(poll.id),
-      ]
-    );
-
-  promises.push(
-    ...[
-      updateByKeyValues(pollToActivate.id, user.id, ['isActive'], [true]),
-      create.insertDataIntoDDB({
-        poll: pollToActivate,
-        userData: user,
-        makePollActive: true,
-        isNew: false,
-      }),
-    ]
+  poll && (
+    await updateByKeyValues(poll.id, user.id, ['isActive'], [false]),
+    await pollSettingByPollId(poll.id, { scheduled: false }),
+    await removePollId(poll.id),
+    await notifyClients(user.id, poll.id, false),
+    await webPollLib.stopPoll(poll.id)
   );
 
-  await Promise.all(promises);
+  await updateByKeyValues(pollToActivate.id, user.id, ['isActive'], [true]),
+  await create.insertDataIntoDDB({
+    poll: pollToActivate,
+    userData: user,
+    makePollActive: true,
+    isNew: false,
+  });
 
   return poll ? poll.id : null;
 };
