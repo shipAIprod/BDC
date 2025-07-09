@@ -115,10 +115,12 @@ export function list({ pollId, userId, properties, refDateTime, order, limit }, 
         sortField = 'receivedTimeStamp';
       }
 
-      if (order && order === 'oldest') {
-        where.receivedTimeStamp = { [Op.lt]: refDateTime };
-      } else {
-        where.receivedTimeStamp = { [Op.gt]: refDateTime };
+      if (refDateTime) {
+        if (order && order === 'oldest') {
+          where.receivedTimeStamp = { [Op.lt]: refDateTime };
+        } else {
+          where.receivedTimeStamp = { [Op.gt]: refDateTime };
+        }
       }
 
       const options = {
