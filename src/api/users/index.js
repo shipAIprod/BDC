@@ -80,6 +80,13 @@ export const create = [
         verified: false,
         socialId: socialId && provider ? socialId : undefined,
         provider: socialId && provider ? provider : undefined,
+        audienceQa: true,
+        feedbackUpvotingEnabled: true,
+        feedbackModerationEnabled: true,
+        profanityFilterEnabled: true,
+        anonymityEnabled: true,
+        chat: true,
+        autoShowRepliesEnabled: true
       });
       req.data = req.data || {};
       req.data.accountName = null;
