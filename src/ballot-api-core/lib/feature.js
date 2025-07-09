@@ -1,9 +1,17 @@
-import * as userLib from './user';
+import FeaturesController from '../../controllers/user/feature';
 import * as pollLib from './poll';
 import { chatCallsEnabled } from './chat';
 
 const getByUserId = async (userId) => {
-  const user = await userLib.getById(userId);
+  const features = await FeaturesController.getUserFeatures(userId);
+  
+  // Transform array of feature objects to object with feature names as keys
+  const featuresObject = features.reduce((acc, feature) => {
+    acc[feature.name] = feature.enabled === 'true' || feature.enabled === true;
+    return acc;
+  }, {});
+
+  
   const {
     audienceQa,
     feedbackUpvotingEnabled,
@@ -13,7 +21,7 @@ const getByUserId = async (userId) => {
     chat,
     captchaEnabled,
     autoShowRepliesEnabled,
-  } = user;
+  } = featuresObject;
 
   return {
     audienceQa,
@@ -22,7 +30,7 @@ const getByUserId = async (userId) => {
     anonymityEnabled,
     profanityFilterEnabled,
     chat,
-    chatCallsEnabled: chatCallsEnabled(user),
+    chatCallsEnabled: chatCallsEnabled(featuresObject),
     captchaEnabled,
     autoShowRepliesEnabled,
   };
