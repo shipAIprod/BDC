@@ -35,6 +35,9 @@ export const create = async (userId) => {
 export const updateActivatingDate = async (userId, planLength, strict = false) => {
   try {
     const daysToExpiry = (await UserPlan.getTimeToExpiry(userId)) / 60 / 60 / 24;
+    console.log('daysToExpiry', daysToExpiry);
+    console.log('planLength', planLength);
+    console.log('strict', strict);
     if (!strict && planLength === 'month' && daysToExpiry > 30) return;
     return await UserSettings.update({
       activatingDate: (planLength === 'year')
