@@ -536,6 +536,7 @@ export const getByPhoneNumber = async (toPhone) => {
     const poll = await Poll.findOne({
       where: {
         phoneNumber: +toPhone,
+        isActive: true
       },
       include: [
         {
