@@ -122,6 +122,7 @@ export const list = async ({ pollId, userId, properties, refDateTime, order, lim
       refDateTime,
       order,
     });
+    console.log("🚀 ~ list ~ queryParams:", queryParams);
 
     const feedbacks = await Feedback.findAll({
       ...queryParams,

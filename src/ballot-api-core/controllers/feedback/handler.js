@@ -54,13 +54,9 @@ const validateParams = async (req, res, next) => {
 
 const getList = async (req) => {
   try {
-    const { refDateTime, order, sortBy, checkModeration, limit, selected } =
-      req.query;
+    const { refDateTime, order, sortBy, checkModeration, limit, selected } = req.query;
 
-    const {
-      poll: { pollId },
-      user: { userId },
-    } = req.data;
+    const { pollId, accountName: userId } = req.params;
 
     const stateExpression = selected ? { selected } : {};
     stateExpression.pollId = +pollId;
@@ -112,9 +108,9 @@ export const getWordCloudWeightedList = async (req, res) => {
               r[key].weight += 1;
             }
             return r;
-          }, {})
-        )
-      )
+          }, {}),
+        ),
+      ),
     );
   } catch (e) {
     await errorHandler(e);
@@ -146,8 +142,7 @@ const getFeedbackVotes = async (feedbackId, voterId) => {
 };
 
 const updateVoteCount = async (voterId, feedbackId, voteCount = 1) => {
-  voteCount =
-    !isNaN(+voteCount) && [-1, 1].indexOf(+voteCount) !== -1 ? +voteCount : 0;
+  voteCount = !isNaN(+voteCount) && [-1, 1].indexOf(+voteCount) !== -1 ? +voteCount : 0;
 
   const feedback = await Feedback.findByPk(feedbackId);
   if (!feedback || feedback.author === voterId) {
@@ -173,7 +168,7 @@ const updateVoteCount = async (voterId, feedbackId, voteCount = 1) => {
         feedbackId,
         author: { [Op.ne]: voterId },
       },
-    }
+    },
   );
 
   const updatedFeedback = await Feedback.findByPk(feedbackId);
@@ -260,23 +255,13 @@ export const voteForFeedback = async function (event, res) {
         statusCode: 400,
       });
     }
-    const { accountName } = feedback.userId
-      ? await userLib.getById(feedback.userId)
-      : '';
-    const { Attributes: data } = await updateVoteCount(
-      voterId,
-      feedbackId,
-      voteCount
-    );
+    const { accountName } = feedback.userId ? await userLib.getById(feedback.userId) : '';
+    const { Attributes: data } = await updateVoteCount(voterId, feedbackId, voteCount);
     if ((data || {}).feedbackId) {
       if (+voteCount === 1) {
         await saveVoter(voterId, feedbackId);
         returnData.voteAdded = true;
-      } else if (
-        +voteCount === -1 &&
-        feedbackVotes.Count &&
-        feedbackVotes.Items[0].voteId
-      ) {
+      } else if (+voteCount === -1 && feedbackVotes.Count && feedbackVotes.Items[0].voteId) {
         await removeVote(feedbackVotes.Items[0].voteId);
         returnData.voteRemoved = true;
       }
@@ -356,7 +341,7 @@ export const replyToQuestion = async (req, res) => {
         feedback: message,
         type: ['Feedback'],
       },
-      null
+      null,
     );
     await feedbackLib.markHasReply(feedbackId);
     res.send(response.success());
@@ -377,9 +362,7 @@ export const getRepliesForFeedback = async (req, res) => {
         statusCode: 400,
       });
     }
-    res.send(
-      response.success(await feedbackLib.getRepliesForFeedback(feedbackId))
-    );
+    res.send(response.success(await feedbackLib.getRepliesForFeedback(feedbackId)));
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
@@ -391,18 +374,12 @@ export const logWebFeedback = async (event, res) => {
     console.log('logWebFeedback: ', JSON.stringify(event.body));
     const { pollId: _pollId, message, voterId, recaptchaToken } = event.body;
     const pollId = _pollId && Number(_pollId);
-    if (
-      isNaN(pollId) ||
-      !message ||
-      !message.trim().length ||
-      !voterId ||
-      !voterId.trim().length
-    ) {
+    if (isNaN(pollId) || !message || !message.trim().length || !voterId || !voterId.trim().length) {
       res.send(
         response.failure({
           status: 400,
           message: 'Missing parameters',
-        })
+        }),
       );
     }
 
@@ -436,7 +413,7 @@ export const logWebFeedback = async (event, res) => {
         response.failure({
           status: 404,
           message: 'Poll not found',
-        })
+        }),
       );
     }
 
@@ -445,15 +422,14 @@ export const logWebFeedback = async (event, res) => {
     request.accountIdType = 'userId';
 
     const { captchaEnabled } = await featureLib.getByUserId(+request.userId);
-    captchaEnabled &&
-      (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
+    captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
     await publishToSNS(request, poll);
     res.send(
       response.success({
         status: 200,
         message: 'Received web feedback',
-      })
+      }),
     );
   } catch (err) {
     console.error(`Failed to log web feedback: [${err.message}]`, err);
@@ -461,7 +437,7 @@ export const logWebFeedback = async (event, res) => {
       response.failure({
         status: 500,
         message: err.message,
-      })
+      }),
     );
   }
 };

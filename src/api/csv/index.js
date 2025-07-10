@@ -10,22 +10,14 @@ import * as csvLib from '../../ballot-api-core/lib/csv';
  */
 export const requestCSV = async (req, res, next) => {
   try {
-    const {
-      type
-    } = req.body;
+    const { type } = req.body;
     if (['OE', 'POLL'].includes(type)) {
       const {
-        poll_questions: [{
-          question: text,
-          poll_options: pollOptions
-
-        }],
-        poll_setting: {
-          WEBVotingEnabled
-        }
+        poll_questions: [{ question: text, poll_options: pollOptions }],
+        poll_setting: { WEBVotingEnabled },
       } = await pollLib.get.byId(req.body.payload.pollId);
       if (!WEBVotingEnabled) {
-        req.body.payload = {...req.body.payload, ...{question: text, options: pollOptions}};
+        req.body.payload = { ...req.body.payload, ...{ question: text, options: pollOptions } };
       }
     }
     const task = await scheduledTasksLib.createTask(req.body);

@@ -258,22 +258,25 @@ const putPollDataIntoDDB = ({ poll, userData, makePollActive }) =>
     : putPollDataIntoDDBForInactivePoll({ poll, userData });
 
 const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
-  var pollData = poll;
-  var accountName = userData.accountName;
+  // Create a copy to avoid mutating the original object
+  const pollData = JSON.parse(JSON.stringify(poll));
+  const accountName = userData.accountName;
+
   if (makePollActive && (!pollData.isActive || isNew)) {
     pollData.isActive = true;
     clients.broadcast('/poll', accountName, 'newActive', pollData);
   }
+
   pollData.isActive = makePollActive;
   if (!pollData.poll_setting.WEBShowCorrectOption) {
     pollData.poll_setting.WEBCorrectOptionId = null;
     pollData.poll_setting.WEBCorrectAnswerText = null;
   }
+
   clients.broadcast('/poll', pollData.id, 'change', {
     delta: false,
     set: pollData,
   });
-  pollData.isActive = !makePollActive;
 };
 
 const insertData = async ({ poll, userData, makePollActive, isNew }) => {
