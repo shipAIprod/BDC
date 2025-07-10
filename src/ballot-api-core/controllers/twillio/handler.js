@@ -232,6 +232,7 @@ export const receiveTwilioCall = async (req, res) => {
   try {
     const event = {
       body: req.body,
+      headers: req.headers,
     };
 
     event.body.To = event.body.To || event.body.Called;
@@ -269,6 +270,7 @@ export const receiveTwilioCallGatedAccess = async (req, res) => {
   try {
     const event = {
       body: req.body,
+      headers: req.headers,
     };
 
     event.body.To = event.body.To || event.body.Called;
@@ -444,6 +446,7 @@ export const receiveTwilioSMS = async (req, res) => {
   try {
     const event = {
       body: req.body,
+      headers: req.headers,
     };
     console.log('🚀 ~ receiveTwilioSMS ~ event:', event);
 
@@ -480,6 +483,7 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
   try {
     const event = {
       body: req.body,
+      headers: req.headers,
     };
     console.log('🚀 ~ receiveTwilioSMSGatedAccess ~ event:', event);
 
