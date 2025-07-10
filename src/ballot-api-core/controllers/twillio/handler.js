@@ -400,6 +400,7 @@ const processTwilioSMS = async (event, context, callback) => {
 
     // ignore message if option not found for MC
     if (poll && poll.type === 'poll' && !action.optionId) return callback();
+    console.log('🚀 ~ processTwilioSMS ~ action:', action);
 
     await publishToSNS(action, poll);
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
