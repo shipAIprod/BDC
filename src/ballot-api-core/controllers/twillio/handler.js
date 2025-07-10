@@ -371,7 +371,7 @@ const processTwilioSMS = async (event, context, callback) => {
     if (!poll) {
       console.log('Query to DDB failed OR no active polls @ findPoll');
     }
-    if (poll && !poll.SMS_ON) {
+    if (poll && !poll.smsEnabled) {
       return callback();
     }
     if (poll && poll.whitelistId) {

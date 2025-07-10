@@ -537,9 +537,47 @@ export const getByPhoneNumber = async (toPhone) => {
       where: {
         phoneNumber: +toPhone,
       },
+      include: [
+        {
+          model: PollSettings,
+        },
+        {
+          model: PollQuestion,
+          include: PollOption,
+        }
+      ],
       raw: true,
     });
-    return poll;
+    
+    if (!poll) return null;
+    
+    // Flatten poll_setting properties to the poll level
+    const flattened = { ...poll };
+    if (poll.poll_setting) {
+      Object.keys(poll.poll_setting).forEach((key) => {
+        flattened[key] = poll.poll_setting[key];
+      });
+      delete flattened.poll_setting;
+    }
+    
+    // Map poll_options to poll.options and change 'option' to 'text'
+    if (poll.poll_questions && poll.poll_questions.length > 0) {
+      flattened.options = [];
+      poll.poll_questions.forEach((question) => {
+        if (question.poll_options && question.poll_options.length > 0) {
+          question.poll_options.forEach((option) => {
+            flattened.options.push({
+              id: option.id,
+              text: option.option, // Change 'option' to 'text'
+              questionId: option.questionId
+            });
+          });
+        }
+      });
+      delete flattened.poll_questions;
+    }
+    
+    return flattened;
   } catch (e) {
     return null;
   }
