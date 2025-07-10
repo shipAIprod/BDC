@@ -58,6 +58,7 @@ function isFeedback(text) {
 }
 
 function getForTextInput(poll, { To, From, Body }) {
+  console.log('🚀 ~ getForTextInput ~ poll:', poll);
   let pollOptionIds = [];
   const dateTime = new Date();
   let response = {
