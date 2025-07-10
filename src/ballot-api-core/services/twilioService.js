@@ -20,10 +20,10 @@ export const sendSMSWithMessagingService = (messagingServiceSid, to, message) =>
   });
 
 export const validateTwilioAuth = (event, twilioApiUrl) => {
-  console.log('validateTwilioAuth', event.headers['X-Twilio-Signature'], twilioApiUrl, event.body);
+  console.log('validateTwilioAuth', event.headers['x-twilio-signature'], twilioApiUrl, event.body);
   return twilio.validateRequest(
     twilioAuthToken,
-    event.headers['X-Twilio-Signature'],
+    event.headers['x-twilio-signature'],
     twilioApiUrl,
     event.body,
   );
