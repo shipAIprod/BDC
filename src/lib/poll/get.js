@@ -544,40 +544,85 @@ export const getByPhoneNumber = async (toPhone) => {
         {
           model: PollQuestion,
           include: PollOption,
-        }
+        },
       ],
-      raw: true,
     });
-    
+
     if (!poll) return null;
-    
-    // Flatten poll_setting properties to the poll level
-    const flattened = { ...poll };
-    if (poll.poll_setting) {
-      Object.keys(poll.poll_setting).forEach((key) => {
-        flattened[key] = poll.poll_setting[key];
-      });
-      delete flattened.poll_setting;
-    }
-    
-    // Map poll_options to poll.options and change 'option' to 'text'
-    if (poll.poll_questions && poll.poll_questions.length > 0) {
-      flattened.options = [];
-      poll.poll_questions.forEach((question) => {
+
+    const pollData = poll.toJSON();
+
+    // Transform the data to match the desired format
+    const transformed = {
+      pollId: pollData.id,
+      userId: pollData.userId,
+      isActive: !!pollData.isActive,
+      type: pollData.type,
+      phoneNumber: +pollData.phoneNumber,
+      whitelistId: pollData.whitelistId,
+      created: pollData.createdAt ? new Date(pollData.createdAt).getTime() : Date.now(),
+      lastUpdated: pollData.updatedAt ? new Date(pollData.updatedAt).getTime() : Date.now(),
+
+      // Authentication methods
+      authenticationMethods: {
+        email: !!(pollData.poll_setting && pollData.poll_setting.authenticationEmail),
+        facebook: !!(pollData.poll_setting && pollData.poll_setting.authenticationFacebook),
+        google: !!(pollData.poll_setting && pollData.poll_setting.authenticationGoogle),
+        microsoft: !!(pollData.poll_setting && pollData.poll_setting.authenticationMicrosoft),
+        passwordFree: !!(pollData.poll_setting && pollData.poll_setting.authenticationPasswordFree),
+      },
+
+      // Channel flags
+      CMS_ON: !!(pollData.poll_setting && pollData.poll_setting.cmsEnabled),
+      FB_ON: !!(pollData.poll_setting && pollData.poll_setting.facebookEnabled),
+      TW_ON: !!(pollData.poll_setting && pollData.poll_setting.twitterEnabled),
+      WEB_ON: !!(pollData.poll_setting && pollData.poll_setting.WEBVotingEnabled),
+      SMS_ON: !!(pollData.poll_setting && pollData.poll_setting.smsEnabled),
+
+      // Settings
+      generalLimit: (pollData.poll_setting && pollData.poll_setting.generalLimit) || -1,
+      generalLimitPeriod:
+        (pollData.poll_setting && pollData.poll_setting.generalLimitPeriod) || 'year',
+      textReply: (pollData.poll_setting && pollData.poll_setting.textReply) || '',
+      textReplyEnabled: pollData.poll_setting && pollData.poll_setting.smsEnabled ? 1 : 0,
+      anonymityEnabled: !!(pollData.poll_setting && pollData.poll_setting.anonymousVoting),
+      profanityFilterEnabled: !!(
+        pollData.poll_setting && pollData.poll_setting.profanityFilterEnabled
+      ),
+      isScheduled: !!(pollData.poll_setting && pollData.poll_setting.scheduled),
+
+      // Schedule
+      schedule: {
+        scheduled: !!(pollData.poll_setting && pollData.poll_setting.scheduled),
+        scheduledStart: pollData.poll_setting && pollData.poll_setting.scheduledStart,
+        scheduledStop: pollData.poll_setting && pollData.poll_setting.scheduledStop,
+      },
+
+      // Question and options
+      question:
+        (pollData.poll_questions &&
+          pollData.poll_questions[0] &&
+          pollData.poll_questions[0].question) ||
+        '',
+      options: [],
+    };
+
+    // Process options from poll_questions.poll_options
+    if (pollData.poll_questions && pollData.poll_questions.length > 0) {
+      pollData.poll_questions.forEach((question) => {
         if (question.poll_options && question.poll_options.length > 0) {
           question.poll_options.forEach((option) => {
-            flattened.options.push({
+            transformed.options.push({
               id: option.id,
-              text: option.option, // Change 'option' to 'text'
-              questionId: option.questionId
+              questionId: option.questionId,
+              text: option.optionText,
             });
           });
         }
       });
-      delete flattened.poll_questions;
     }
-    
-    return flattened;
+
+    return transformed;
   } catch (e) {
     return null;
   }
