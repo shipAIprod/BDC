@@ -367,6 +367,7 @@ const processTwilioSMS = async (event, context, callback) => {
       event.body.To = `1${event.body.To}`;
     }
     const poll = await pollLib.get.getByPhoneNumber(event.body.To);
+    console.log("🚀 ~ processTwilioSMS ~ poll 1:", poll);
     if (!poll) {
       console.log('Query to DDB failed OR no active polls @ findPoll');
     }
