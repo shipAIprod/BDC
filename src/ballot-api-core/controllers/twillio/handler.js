@@ -228,12 +228,30 @@ const processTwilioCall = async (event, callback) => {
   await respondToCallingUser(action, poll, callback);
 };
 
-export const receiveTwilioCall = async (event, context, callback, res) => {
+export const receiveTwilioCall = async (req, res) => {
   try {
+    const event = {
+      body: req.body,
+    };
+
     event.body.To = event.body.To || event.body.Called;
     event.body.From = event.body.From || event.body.Caller;
     await validateTwilioInbound(event, twilioCallApiUrl);
-    await processTwilioCall(event, callback);
+    await processTwilioCall(event, (error, result) => {
+      if (error) {
+        console.error('processTwilioCall error:', error);
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing call',
+          }),
+        );
+      }
+      if (result) {
+        res.set('Content-Type', 'text/xml');
+        return res.send(result);
+      }
+    });
 
     res.json(response.success({ message: 'Call received' }));
   } catch (error) {
@@ -247,24 +265,38 @@ export const receiveTwilioCall = async (event, context, callback, res) => {
   }
 };
 
-export const receiveTwilioCallGatedAccess = async (event, context, callback, res) => {
+export const receiveTwilioCallGatedAccess = async (req, res) => {
   try {
+    const event = {
+      body: req.body,
+    };
+
     event.body.To = event.body.To || event.body.Called;
     event.body.From = event.body.From || event.body.Caller;
     await validateTwilioInbound(event, twilioCallGatedApiUrl);
     const { To: recipientNumber, From: senderNumber, MessagingServiceSid: serviceSid } = event.body;
 
     if (!(await isClearedPhoneNumber({ recipientNumber, senderNumber, serviceSid }))) {
-      callback(null, sendCallText(defaultGatingText));
-      res.send(
-        response.failure({
-          status: 403,
-          message: 'Gated access denied',
-        }),
-      );
+      res.set('Content-Type', 'text/xml');
+      return res.send(sendCallText(defaultGatingText));
     }
 
-    await processTwilioCall(event, callback);
+    await processTwilioCall(event, (error, result) => {
+      if (error) {
+        console.error('processTwilioCall error:', error);
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing gated call',
+          }),
+        );
+      }
+      if (result) {
+        res.set('Content-Type', 'text/xml');
+        return res.send(result);
+      }
+    });
+
     res.json(response.success({ message: 'Gated call received' }));
   } catch (error) {
     console.error(`Failed to receive gated call: [${error.message}]`, error);
@@ -408,10 +440,29 @@ const isClearedPhoneNumber = async ({ recipientNumber, senderNumber, serviceSid 
   }
 };
 
-export const receiveTwilioSMS = async (event, context, callback, res) => {
+export const receiveTwilioSMS = async (req, res) => {
   try {
+    const event = {
+      body: req.body,
+    };
+    console.log('🚀 ~ receiveTwilioSMS ~ event:', event);
+
     await validateTwilioInbound(event, twilioTextApiUrl);
-    await processTwilioSMS(event, context, callback);
+    await processTwilioSMS(event, {}, (error, result) => {
+      if (error) {
+        console.error('processTwilioSMS error:', error);
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing SMS',
+          }),
+        );
+      }
+      if (result) {
+        res.set('Content-Type', 'text/xml');
+        return res.send(result);
+      }
+    });
 
     res.json(response.success({ message: 'SMS received' }));
   } catch (error) {
@@ -425,14 +476,19 @@ export const receiveTwilioSMS = async (event, context, callback, res) => {
   }
 };
 
-export const receiveTwilioSMSGatedAccess = async (event, context, callback, res) => {
+export const receiveTwilioSMSGatedAccess = async (req, res) => {
   try {
+    const event = {
+      body: req.body,
+    };
+    console.log('🚀 ~ receiveTwilioSMSGatedAccess ~ event:', event);
+
     await validateTwilioInbound(event, twilioTextGatedApiUrl);
     const { To: recipientNumber, From: senderNumber, MessagingServiceSid: serviceSid } = event.body;
 
     if (!(await isClearedPhoneNumber({ recipientNumber, senderNumber, serviceSid }))) {
       await twilioService.sendSMS(recipientNumber, senderNumber, defaultGatingText);
-      res.send(
+      return res.json(
         response.failure({
           status: 403,
           message: 'Gated access denied',
@@ -440,7 +496,22 @@ export const receiveTwilioSMSGatedAccess = async (event, context, callback, res)
       );
     }
 
-    await processTwilioSMS(event, context, callback);
+    await processTwilioSMS(event, {}, (error, result) => {
+      if (error) {
+        console.error('processTwilioSMS error:', error);
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing gated SMS',
+          }),
+        );
+      }
+      if (result) {
+        res.set('Content-Type', 'text/xml');
+        return res.send(result);
+      }
+    });
+
     res.json(response.success({ message: 'Gated SMS received' }));
   } catch (error) {
     console.error(`Failed to receive gated SMS: [${error.message}]`, error);
