@@ -388,6 +388,7 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     let action = responseAction.getForTextInput(poll, event.body);
+    console.log("🚀 ~ processTwilioSMS ~ action 1:", action);
     const { MessagingServiceSid: serviceSid } = event.body;
     if (
       typeof serviceSid === 'string' &&
