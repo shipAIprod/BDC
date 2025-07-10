@@ -41,7 +41,8 @@ export const processAnalytics = (analyticData, optionsMap) => {
     {},
   );
 
-  for (const source in data) {
+  const { createdAt, updatedAt, ...dataWithoutTimestamps } = data;
+  for (const source in dataWithoutTimestamps) {
     for (const optionId in data[source]) {
       statsMap[optionId][source] += data[source][optionId];
     }
