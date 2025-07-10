@@ -4,11 +4,13 @@ import PollOption from '../../models/poll_option';
 import PollSetting from '../../models/poll_settings';
 import BallotError from '../errors/BallotError';
 import sequelize, { Op } from 'sequelize';
+import User from '../../models/user';
 
 export { default as insertDataIntoDDB } from './DB/insertPollIntoDDB';
 
 export const poll = async (userId, data) => {
   try {
+    const user = await User.findByPk(userId);
     const pollData = await Poll.build({
       userId,
       isActive: data.isActive,
@@ -16,6 +18,7 @@ export const poll = async (userId, data) => {
       type: data.type,
       position: data.product === 'PollGroup' ? null : 0,
       label: data.label,
+      phoneNumber: user.phoneNumber
     }).save();
 
     await Poll.update(
