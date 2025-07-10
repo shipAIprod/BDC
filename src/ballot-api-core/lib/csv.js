@@ -315,6 +315,8 @@ const getPollCSV = async ({ userId, pollId, source, question: questionText, opti
       }
     : await webPollLib.getByPollId(pollId);
 
+  console.log('poll', poll);
+
   const [question] = poll.questions;
   const optionsMap = question.options.reduce(
     (map, option) => ({
@@ -324,11 +326,18 @@ const getPollCSV = async ({ userId, pollId, source, question: questionText, opti
     {},
   );
 
+  console.log('optionsMap', optionsMap);
+
   const { analytics, headers: _headers } = analyticsLib.processAnalytics(_analytics, optionsMap);
+
+  console.log('analytics', analytics);
+  console.log('headers', _headers);
 
   const analyticData = isEnterprise
     ? analytics.map(({ FB, ...analytic }) => analytic)
     : analytics.map(({ TW, FB, ...analytic }) => analytic);
+
+  console.log('analyticData', analyticData);
 
   const headers = isEnterprise
     ? _headers.filter((header) => !['FB'].includes(header))
