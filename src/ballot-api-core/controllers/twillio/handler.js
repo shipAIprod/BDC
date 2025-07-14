@@ -238,9 +238,14 @@ export const receiveTwilioCall = async (req, res) => {
     event.body.To = event.body.To || event.body.Called;
     event.body.From = event.body.From || event.body.Caller;
     await validateTwilioInbound(event, twilioCallApiUrl);
+
+    let responseSent = false;
     await processTwilioCall(event, (error, result) => {
+      if (responseSent) return;
+
       if (error) {
         console.error('processTwilioCall error:', error);
+        responseSent = true;
         return res.json(
           response.failure({
             status: 500,
@@ -249,12 +254,15 @@ export const receiveTwilioCall = async (req, res) => {
         );
       }
       if (result) {
+        responseSent = true;
         res.set('Content-Type', 'text/xml');
         return res.send(result);
       }
     });
 
-    res.json(response.success({ message: 'Call received' }));
+    if (!responseSent) {
+      res.json(response.success({ message: 'Call received' }));
+    }
   } catch (error) {
     console.error(`Failed to receive call: [${error.message}]`, error);
     res.json(
@@ -283,9 +291,13 @@ export const receiveTwilioCallGatedAccess = async (req, res) => {
       return res.send(sendCallText(defaultGatingText));
     }
 
+    let responseSent = false;
     await processTwilioCall(event, (error, result) => {
+      if (responseSent) return;
+
       if (error) {
         console.error('processTwilioCall error:', error);
+        responseSent = true;
         return res.json(
           response.failure({
             status: 500,
@@ -294,12 +306,15 @@ export const receiveTwilioCallGatedAccess = async (req, res) => {
         );
       }
       if (result) {
+        responseSent = true;
         res.set('Content-Type', 'text/xml');
         return res.send(result);
       }
     });
 
-    res.json(response.success({ message: 'Gated call received' }));
+    if (!responseSent) {
+      res.json(response.success({ message: 'Gated call received' }));
+    }
   } catch (error) {
     console.error(`Failed to receive gated call: [${error.message}]`, error);
     res.json(
@@ -454,9 +469,14 @@ export const receiveTwilioSMS = async (req, res) => {
     console.log('🚀 ~ receiveTwilioSMS ~ event:', event);
 
     await validateTwilioInbound(event, twilioTextApiUrl);
+
+    let responseSent = false;
     await processTwilioSMS(event, {}, (error, result) => {
+      if (responseSent) return;
+
       if (error) {
         console.error('processTwilioSMS error:', error);
+        responseSent = true;
         return res.json(
           response.failure({
             status: 500,
@@ -465,12 +485,15 @@ export const receiveTwilioSMS = async (req, res) => {
         );
       }
       if (result) {
+        responseSent = true;
         res.set('Content-Type', 'text/xml');
         return res.send(result);
       }
     });
 
-    res.json(response.success({ message: 'SMS received' }));
+    if (!responseSent) {
+      res.json(response.success({ message: 'SMS received' }));
+    }
   } catch (error) {
     console.error(`Failed to receive SMS: [${error.message}]`, error);
     res.json(
@@ -503,9 +526,13 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
       );
     }
 
+    let responseSent = false;
     await processTwilioSMS(event, {}, (error, result) => {
+      if (responseSent) return;
+
       if (error) {
         console.error('processTwilioSMS error:', error);
+        responseSent = true;
         return res.json(
           response.failure({
             status: 500,
@@ -514,12 +541,15 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
         );
       }
       if (result) {
+        responseSent = true;
         res.set('Content-Type', 'text/xml');
         return res.send(result);
       }
     });
 
-    res.json(response.success({ message: 'Gated SMS received' }));
+    if (!responseSent) {
+      res.json(response.success({ message: 'Gated SMS received' }));
+    }
   } catch (error) {
     console.error(`Failed to receive gated SMS: [${error.message}]`, error);
     res.json(
