@@ -167,7 +167,10 @@ export default {
       return (state.activeLinkParams || '').includes('h=1');
     },
     getPollResultsByIdLink(state) {
-      return `${process.env.VUE_APP_API_URL}${process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : ''}/api/poll/${state.pollId}/results`;
+      const baseUrl = process.env.VUE_APP_API_URL || '';
+      const environment = process.env.VUE_APP_ENVIRONMENT || '';
+      const pathSuffix = environment !== 'local' ? '/s' : '';
+      return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/results`;
     },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
