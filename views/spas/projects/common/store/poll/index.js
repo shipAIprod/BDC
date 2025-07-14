@@ -946,6 +946,8 @@ export default {
         state.voteLimitReached = !canVote;
       }
 
+      state.voteLimitReached = false;
+
       console.log('state.generalLimit', state.generalLimit, voterId);
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
