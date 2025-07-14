@@ -944,9 +944,10 @@ export default {
           voterId
         });
         state.voteLimitReached = !canVote;
+      }else{
+        state.voteLimitReached = false;
       }
 
-      state.voteLimitReached = false;
 
       console.log('state.generalLimit', state.generalLimit, voterId);
     },
