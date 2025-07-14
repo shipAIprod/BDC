@@ -22,6 +22,8 @@ const Feedback = database.define(
         model: 'feedback',
         key: 'feedbackId',
       },
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
     },
     pollId: {
       type: Sequelize.INTEGER,
@@ -46,7 +48,7 @@ const Feedback = database.define(
   },
   {
     freezeTableName: true,
-  }
+  },
 );
 
 export default Feedback;

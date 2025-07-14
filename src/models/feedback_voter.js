@@ -12,6 +12,8 @@ const FeedbackVoter = database.define('feedback_voter', {
       model: 'feedback',
       key: 'feedbackId',
     },
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE',
   },
   dateTime: Sequelize.DATE,
   voterId: Sequelize.STRING,

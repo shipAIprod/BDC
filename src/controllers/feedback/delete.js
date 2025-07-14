@@ -77,7 +77,7 @@ const deleteFeedback = ({ pollId, userId, state, accountName = null }, cb) => {
       cb(null, {
         state: 'processing',
       });
-    }
+    },
   );
 };
 
