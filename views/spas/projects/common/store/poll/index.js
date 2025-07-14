@@ -640,7 +640,7 @@ export default {
           poll_setting: settings,
           position
         } = data;
-        console.log('savePollSettings', pollId)
+        console.log('savePollSettings for pollId: ', pollId)
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
@@ -742,6 +742,7 @@ export default {
     },
     async loadPollSettings({ state, commit, dispatch, rootGetters, rootState }) {
       try {
+        console.log('loadPollSettings: starting');
         if ((state.previewData || {}).poll_setting) {
           dispatch('savePollSettings', {
             type: state.previewData.type,
@@ -848,6 +849,7 @@ export default {
     },
     async loadPollResults({commit, getters, state}) {
       try {
+        console.log('loadPollResults starting for pollId: ', state.pollId);
         if (!state.pollId) return;
         const {
           data
@@ -1066,7 +1068,7 @@ export default {
       }
     },
     updatePollSettings({dispatch, commit}, data) {
-      console.log('updatePollSettings', data);
+      console.log('updatePollSettings starting for data: ', data);
       try {
         const {
           payload: {
@@ -1081,8 +1083,11 @@ export default {
           if (state.viewType === 'presentation') {
             commit('setActive', set.id === state.pollId);
           } else {
+            console.log('updatePollSettings: saving poll settings for pollId: ', set.id);
             dispatch('savePollSettings', set);
+            console.log('updatePollSettings: loading poll results for pollId: ', set.id);
             dispatch('loadPollResults');
+            // TODO: verify again if vote is allowed?
           }
         }
       } catch (e) {
@@ -1090,7 +1095,7 @@ export default {
       }
     },
     setNewActivePoll({ state, dispatch, commit }, data) {
-      console.log('setNewActivePoll', data);
+      console.log('setNewActivePoll starting for data: ', data);
       if (
         (data.payload || {}).removedPollId
         && (data.payload || {}).removedPollId !== state.pollId
@@ -1106,8 +1111,11 @@ export default {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
         } else {
+          console.log('setNewActivePoll: saving poll settings for pollId: ', data.payload.id);
           dispatch('savePollSettings', data.payload);
+          console.log('setNewActivePoll: loading poll results for pollId: ', data.payload.id);
           dispatch('loadPollResults');
+          // TODO: verify again if vote is allowed?
         }
       }
     },
