@@ -1087,7 +1087,8 @@ export default {
             dispatch('savePollSettings', set);
             console.log('updatePollSettings: loading poll results for pollId: ', set.id);
             dispatch('loadPollResults');
-            // TODO: verify again if vote is allowed?
+            console.log('updatePollSettings: checking vote limit for pollId: ', set.id);
+            dispatch('checkVoteLimit');
           }
         }
       } catch (e) {
@@ -1115,7 +1116,8 @@ export default {
           dispatch('savePollSettings', data.payload);
           console.log('setNewActivePoll: loading poll results for pollId: ', data.payload.id);
           dispatch('loadPollResults');
-          // TODO: verify again if vote is allowed?
+          console.log('setNewActivePoll: checking vote limit for pollId: ', data.payload.id);
+          dispatch('checkVoteLimit');
         }
       }
     },
