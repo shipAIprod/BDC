@@ -264,7 +264,7 @@ const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
 
   if (makePollActive && (!pollData.isActive || isNew)) {
     pollData.isActive = true;
-    clients.broadcast('/poll', accountName, 'newActive', pollData);
+    await clients.broadcast('/poll', accountName, 'newActive', pollData);
   }
 
   pollData.isActive = makePollActive;
@@ -273,7 +273,7 @@ const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
     pollData.poll_setting.WEBCorrectAnswerText = null;
   }
 
-  clients.broadcast('/poll', pollData.id, 'change', {
+  await clients.broadcast('/poll', pollData.id, 'change', {
     delta: false,
     set: pollData,
   });
@@ -300,7 +300,7 @@ const insertData = async ({ poll, userData, makePollActive, isNew }) => {
     poll.poll_setting.product === 'engage' && (await removePollId(poll.id, userData.id));
     await TwitterHashtags.update(poll, makePollActive);
     await putPollDataIntoDDB({ poll, userData, makePollActive });
-    notifyClients({ poll, userData, makePollActive, isNew });
+    await notifyClients({ poll, userData, makePollActive, isNew });
   } catch (err) {
     throw new BallotError({ id: 'INSERT_DATA_INTO_DDB', message: err });
   }
