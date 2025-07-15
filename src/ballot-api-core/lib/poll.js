@@ -224,8 +224,8 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
               microsoft: poll.poll_setting.authenticationMicrosoft || false,
             }
           : {},
-      isOptInEnabled: webPoll.isOptInEnabled,
-      optInText: webPoll.optInText,
+      isOptInEnabled: poll && poll.poll_setting ? poll.poll_setting.isOptInEnabled : false,
+      optInText: poll && poll.poll_setting ? poll.poll_setting.optInText : '',
     },
     poll_questions: [
       {
