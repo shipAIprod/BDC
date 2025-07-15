@@ -215,7 +215,7 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
       stayTunedBackground: webPoll.stayTunedBackground,
       stayTunedTemplate: webPoll.stayTunedTemplate,
       authenticationMethods:
-        poll && poll.poll_setting
+        poll && poll.poll_setting && poll.poll_setting.product !== 'pollGroup'
           ? {
               email: poll.poll_setting.authenticationEmail || false,
               passwordFree: poll.poll_setting.authenticationPasswordFree || false,
