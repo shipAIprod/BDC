@@ -22,7 +22,10 @@ import * as responseLimitApi from '../responseLimit';
 export const stop = async (req, res, next) => {
   try {
     const pollId = req.body.pollId || (req.data || {}).pollIdToStop;
+    console.log('🚀 ~ stop ~ pollId:', pollId);
     const userId = ((req.data || req).user || {}).id;
+    console.log('🚀 ~ stop ~ userId:', userId);
+
     if (!pollId) {
       throw new BallotError({
         message: 'Missing parameter: poll Id is required.',
@@ -126,6 +129,9 @@ const activate = async (req, res, next) => {
       poll: pollToActivate,
       nextRoute,
     } = await pollLib.get.canBeActivated(pollId, req.user);
+    console.log('🚀 ~ activate ~ nextRoute:', nextRoute);
+    console.log('🚀 ~ activate ~ pollToActivate:', pollToActivate);
+    console.log('🚀 ~ activate ~ canActivate:', canActivate);
     if (nextRoute) return next();
     if (!canActivate) {
       throw new BallotError({
@@ -136,6 +142,7 @@ const activate = async (req, res, next) => {
     }
 
     const stoppedPollId = await pollLib.update.activatePoll(req.user, pollToActivate);
+    console.log('🚀 ~ activate ~ stoppedPollId:', stoppedPollId);
     req.returnData = { stoppedPollId };
     next();
   } catch (err) {
