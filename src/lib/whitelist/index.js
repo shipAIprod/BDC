@@ -21,7 +21,7 @@ export const getAll = async ({ userId }) => {
   }
 };
 
-export const getById = async ({ id }) => {
+export const getById = async (id) => {
   if (!id) {
     throw new BallotError({
       message: 'Whitelist ID is required',
@@ -42,7 +42,7 @@ export const parseToken = async (token) => {
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.decode(token, JWT_SECRET);
     return decoded;
   } catch (error) {
     throw new BallotError({

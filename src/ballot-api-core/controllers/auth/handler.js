@@ -200,7 +200,7 @@ const compareAsync = (param1, param2) => {
 };
 
 const extractToken = (headers) => {
-  const [type, token] = ((headers || {}).Authorization || '').split(' ');
+  const [type, token] = ((headers || {}).authorization || '').split(' ');
   return type === 'Bearer' ? token : null;
 };
 
@@ -219,7 +219,7 @@ export const loginByExternalToken = async (req, res) => {
     if (!user) {
       const userTokenInfo = await whitelistLib.parseToken(externalToken);
       const whitelist = await whitelistLib.getById(userTokenInfo.whitelistId);
-      const participants = JSON.parse(whitelist.participants);
+      const participants = whitelist.participants;
       const found = participants.filter((p) => p.email == userTokenInfo.userEmail);
       if (!found) {
         throw new BallotError({
@@ -238,8 +238,8 @@ export const loginByExternalToken = async (req, res) => {
           name: userTokenInfo.userEmail,
           birthday: '1970-01-01',
           accountName: userTokenInfo.accountName,
+          isWhitelist: true
         });
-
         await createUser({ body });
         user = await voterLib.getVoterByEmail(userTokenInfo.userEmail);
 
@@ -273,9 +273,12 @@ export const loginByExternalToken = async (req, res) => {
     await voterLib.saveLastLoginDate(user.userId);
     res.send(
       response.success({
-        authorization_token: token,
-        id: user.userId,
-        loginType,
+        body: JSON.stringify({
+          authorization_token: token,
+          id: user.userId,
+          loginType,
+          name: user.email
+        })
       }),
     );
   } catch (e) {
@@ -342,7 +345,7 @@ export const signup = async (req, res) => {
 };
 
 // @todo use async function also for simple signup
-export const createUser = async (event, res) => {
+export const createUser = async (event) => {
   try {
     const userInfo = loadUserFields(JSON.parse(event.body));
     if (userInfo.error) {
@@ -364,7 +367,7 @@ export const createUser = async (event, res) => {
     userInfo.password = hash;
 
     // @todo move to separate API after having authorization mechanism applied
-    if ((event.data || {}).generateToken) {
+    if ((event.data || {}).generateToken || JSON.parse(event.body).isWhitelist) {
       userInfo.externalToken = sha256(`${userInfo.userId}${Date.now()}`);
       const periodInMilliseconds = 120 * 24 * 60 * 60 * 1000;
       const expireDate = new Date(new Date().getTime() + periodInMilliseconds).getTime();

@@ -52,22 +52,6 @@ router.get('/feedback/:feedbackId/reply', feedbackHandler.getRepliesForFeedback)
 router.put('/feedback/vote', feedbackHandler.voteForFeedback);
 router.get('/feedbacks/voted/:voterId', feedbackHandler.feedbackListVotedByUser);
 
-// User routes
-router.get('/user/:accountName/voter/:voterId/qa', userHandler.getVoterQuestionsWithReplies);
-router.get('/user/:accountName/poll/:pollId/wordcloud', feedbackHandler.getWordCloudWeightedList);
-router.get('/user/:accountName/poll/:pollId/qa', feedbackHandler.getQuestionAnswerList);
-router.get('/users/:accountName/qa/count', userHandler.getFeedbackCount);
-router.get('/user/:accountName/voter/:voterId/qa/count', userHandler.getVoterQuestionCount);
-router.get('/user/:accountName/features', userHandler.getUserFeatures);
-router.post('/user/:accountName/token', userHandler.generateUserToken);
-router.get('/user/:accountName/token', userHandler.getTokenByAccountName);
-router.delete('/user/:accountName/token/:userTokenId', userHandler.deleteUserToken);
-router.get('/user/:accountName/game/settings', userHandler.getUserGamingSettings);
-router.get('/user/:accountName/leaderboard', userHandler.getLeaderboard);
-router.get(
-  '/user/:accountName/pollgroup/:pollGroupId/leaderboard',
-  userHandler.getLeaderBoardByPollGroup,
-);
 
 // WebSocket routes
 router.post('/websocket/connect', websocket.onConnect);
@@ -156,6 +140,23 @@ router.get('/domains/trusted', domainHandler.getTrustedDomains);
 router.get(
   '/poll/streaming/:accountName/duration/:duration',
   pollHandler.getStreamingPollByAccountName,
+);
+
+// User routes
+router.get('/user/:accountName/voter/:voterId/qa', userHandler.getVoterQuestionsWithReplies);
+router.get('/user/:accountName/poll/:pollId/wordcloud', feedbackHandler.getWordCloudWeightedList);
+router.get('/user/:accountName/poll/:pollId/qa', feedbackHandler.getQuestionAnswerList);
+router.get('/users/:accountName/qa/count', userHandler.getFeedbackCount);
+router.get('/user/:accountName/voter/:voterId/qa/count', userHandler.getVoterQuestionCount);
+router.get('/user/:accountName/features', userHandler.getUserFeatures);
+router.post('/user/:accountName/token', userHandler.generateUserToken);
+router.get('/user/:accountName/token', userHandler.getTokenByAccountName);
+router.delete('/user/:accountName/token/:userTokenId', userHandler.deleteUserToken);
+router.get('/user/:accountName/game/settings', userHandler.getUserGamingSettings);
+router.get('/user/:accountName/leaderboard', userHandler.getLeaderboard);
+router.get(
+  '/user/:accountName/pollgroup/:pollGroupId/leaderboard',
+  userHandler.getLeaderBoardByPollGroup,
 );
 
 // Directory routes
