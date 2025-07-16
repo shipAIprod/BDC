@@ -284,6 +284,7 @@ export const isWebOnly = (user) =>
 
 export const isOnExpiration = (user) => {
   if (!get(user, 'user_setting.deactivatingDate')) return false;
+
   const deactivatingDate = new Date(user.user_setting.deactivatingDate);
   const deletionDate =  new Date(deactivatingDate.getTime() + 30 * 24 * 60 * 60 * 1000);
   const currentDate = new Date();
