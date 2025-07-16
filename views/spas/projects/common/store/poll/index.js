@@ -664,7 +664,23 @@ export default {
         }
 
         // info: only execute this if the poll is not a poll group
-        
+        if (!rootGetters['pollGroup/pollGroupModeActive']) {
+          let authenticationMethods = {};
+          if (settings.authenticationMethods) {
+            authenticationMethods = settings.authenticationMethods;
+          } else {
+            authenticationMethods = {
+              "passwordFree": settings.authenticationPasswordFree,
+              "google": settings.authenticationGoogle,
+              "microsoft": settings.authenticationMicrosoft,
+              "email": settings.authenticationEmail,
+              "facebook": settings.authenticationFacebook
+            };
+          }
+          console.log('authenticationMethods', authenticationMethods);
+          commit('voter/setAuthenticationMethods', authenticationMethods, { root: true });
+        }
+
       } catch (e) {
         console.log('e', e);
         Sentry.captureException(e);
