@@ -15,7 +15,14 @@ export const getAll = [
         query: { pageNumber, limit, order = 'des', filter = '' }
       } = req;
 
-      const filters = filter.split(',');
+      const filters = filter ? filter.split(',') : [];
+      const filterMap = {
+        Live: 'Live',
+        Standard: 'Standard',
+        Active: 'Active',
+        Inactive: 'Inactive'
+      };
+      const filterMapped = filters.map((filter) => filterMap[filter]);
 
       // Parallel fetch of active poll groups, poll groups and polls
       const [
@@ -58,25 +65,27 @@ export const getAll = [
       ];
 
       // Apply filters
-      if (filters.includes('Live')) {
-        result = result.filter((item) => item.type === 'poll');
-      } else if (filters.includes('Standard')) {
-        result = result.filter((item) => item.type === 'pollgroup');
-      }
+      let filteredResults = [];
 
-      if (filters.includes('Active')) {
-        result = result.filter((item) => {
-          return item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive;
+      if (filterMapped.length > 0) {
+        const filtersMapped = {
+          'Live': (item) => item.type === 'poll',
+          'Standard': (item) => item.type === 'pollgroup',
+          'Active': (item) => item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive,
+          'Inactive': (item) => item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive
+        }
+
+        filteredResults = result.filter((item) => {
+          return filterMapped.map((filter) => filtersMapped[filter](item)).some((filter) => filter);
         });
-      } else if (filters.includes('Inactive')) {
-        result = result.filter((item) => {
-          return item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive;
-        });
+      } else {
+        filteredResults = result;
       }
 
       // Sort
-      if (!filters.includes('Live')) {
-        result = result.sort((a, b) => (
+      // Algorithm complexity: O(n log n)
+      if (!filterMapped.includes('Live')) {
+        filteredResults.sort((a, b) => (
           order === 'des'
             ? new Date(b.dateModified) - new Date(a.dateModified)
             : new Date(a.dateModified) - new Date(b.dateModified)
@@ -86,10 +95,10 @@ export const getAll = [
       // Apply pagination
       const startIndex = (pageNumber - 1) * limit;
       const endIndex = startIndex + parseInt(limit, 10);
-      const paginatedResult = result.slice(startIndex, endIndex);
+      const paginatedResult = filteredResults.slice(startIndex, endIndex);
 
       res.send({
-        itemTotal: result.length,
+        itemTotal: filteredResults.length,
         data: paginatedResult
       });
     } catch (e) {

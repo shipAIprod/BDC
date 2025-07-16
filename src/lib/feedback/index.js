@@ -92,6 +92,7 @@ export const getFeedbacksByIdsAndDateInBatches = async (pollIds = [], startTime)
 
       const results = await Promise.all(batchQueries);
 
+      // filter date in memory as query is throwing error
       results.forEach((result) => {
         const filteredItems = result.Items.filter(
           (item) => item.receivedTimeStamp &&

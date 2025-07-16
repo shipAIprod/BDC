@@ -321,6 +321,7 @@ export default {
           authorization_token: authorizationToken,
           id: voterId,
           loginType,
+          name,
           errorMessage
         } = JSON.parse(body);
         if (errorMessage) {
@@ -335,7 +336,7 @@ export default {
           authorizationToken,
           voterId,
           loginType,
-          name: ''
+          name: name || ''
         });
       } catch (e) {
         throw new Error(e);
