@@ -214,15 +214,16 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
       fontProvider: webPoll.fontProvider,
       stayTunedBackground: webPoll.stayTunedBackground,
       stayTunedTemplate: webPoll.stayTunedTemplate,
-      ...(poll && poll.poll_setting && poll.poll_setting.product !== 'pollGroup' && {
-        authenticationMethods: {
-          email: poll.poll_setting.authenticationEmail || false,
-          passwordFree: poll.poll_setting.authenticationPasswordFree || false,
-          facebook: poll.poll_setting.authenticationFacebook || false,
-          google: poll.poll_setting.authenticationGoogle || false,
-          microsoft: poll.poll_setting.authenticationMicrosoft || false,
-        },
-      }),
+      authenticationMethods:
+        poll && poll.poll_setting
+          ? {
+              email: poll.poll_setting.authenticationEmail || false,
+              passwordFree: poll.poll_setting.authenticationPasswordFree || false,
+              facebook: poll.poll_setting.authenticationFacebook || false,
+              google: poll.poll_setting.authenticationGoogle || false,
+              microsoft: poll.poll_setting.authenticationMicrosoft || false,
+            }
+          : {},
       isOptInEnabled: poll && poll.poll_setting ? poll.poll_setting.isOptInEnabled : false,
       optInText: poll && poll.poll_setting ? poll.poll_setting.optInText : '',
     },
