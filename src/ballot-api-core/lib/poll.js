@@ -241,10 +241,8 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
   if (poll && poll.poll_setting && poll.poll_setting.product === 'pollGroup') {
     try {
       const pollGroupData = await PollGroup.getPollGroupById(poll.pollGroupId);
-      console.log('pollGroupData', pollGroupData);
       data.poll_setting.authenticationMethods = pollGroupData ? pollGroupData.authenticationMethods : {};
     } catch (error) {
-      console.error('Error fetching poll group:', error);
       data.poll_setting.authenticationMethods = {};
     }
   } else if (poll && poll.poll_setting) {
@@ -269,7 +267,6 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
         });
       });
   }
-  console.log('data', data);
   return data;
 };
 
