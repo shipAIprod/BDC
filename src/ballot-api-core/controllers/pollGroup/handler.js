@@ -165,7 +165,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
     pollId = webPoll.pollId;
     const poll = pollId ? await pollLib.getById(pollId) : {};
     const keywords = pollId ? await keywordLib.getByPollId(pollId) : [];
-    const data = pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'dynamic' });
+    const data = await pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'dynamic' });
 
     data.audienceQaEnabled = user.audienceQa;
     data.audienceQaLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${accountName}/audienceQA`;

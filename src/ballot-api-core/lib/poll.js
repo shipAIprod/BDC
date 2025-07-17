@@ -4,6 +4,7 @@ import AnalyticsOptionSource from '../../models/analytics_option_source';
 import Poll from '../../models/poll';
 import WebPoll from '../../models/web_poll';
 import PollSetting from '../../models/poll_settings';
+import * as PollGroup from './pollGroup';
 
 /**
  * @typedef {Object} Poll
@@ -174,7 +175,8 @@ export const getById = async (pollId) => {
   }
 };
 
-const formatPollInfo = ({ poll, webPoll, keywords }) => {
+const formatPollInfo = async ({ poll, webPoll, keywords }) => {
+ 
   const data = {
     id: poll.id,
     isActive: poll.isActive,
@@ -214,16 +216,6 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
       fontProvider: webPoll.fontProvider,
       stayTunedBackground: webPoll.stayTunedBackground,
       stayTunedTemplate: webPoll.stayTunedTemplate,
-      authenticationMethods:
-        poll && poll.poll_setting
-          ? {
-              email: poll.poll_setting.authenticationEmail || false,
-              passwordFree: poll.poll_setting.authenticationPasswordFree || false,
-              facebook: poll.poll_setting.authenticationFacebook || false,
-              google: poll.poll_setting.authenticationGoogle || false,
-              microsoft: poll.poll_setting.authenticationMicrosoft || false,
-            }
-          : {},
       isOptInEnabled: poll && poll.poll_setting ? poll.poll_setting.isOptInEnabled : false,
       optInText: poll && poll.poll_setting ? poll.poll_setting.optInText : '',
     },
@@ -245,6 +237,28 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
     ],
   };
 
+  // Handle authentication methods based on poll type
+  if (poll && poll.poll_setting && poll.poll_setting.product === 'pollGroup') {
+    try {
+      const pollGroupData = await PollGroup.getPollGroupById(poll.pollGroupId);
+      console.log('pollGroupData', pollGroupData);
+      data.poll_setting.authenticationMethods = pollGroupData ? pollGroupData.authenticationMethods : {};
+    } catch (error) {
+      console.error('Error fetching poll group:', error);
+      data.poll_setting.authenticationMethods = {};
+    }
+  } else if (poll && poll.poll_setting) {
+    data.poll_setting.authenticationMethods = {
+      email: poll.poll_setting.authenticationEmail || false,
+      passwordFree: poll.poll_setting.authenticationPasswordFree || false,
+      facebook: poll.poll_setting.authenticationFacebook || false,
+      google: poll.poll_setting.authenticationGoogle || false,
+      microsoft: poll.poll_setting.authenticationMicrosoft || false,
+    };
+  } else {
+    data.poll_setting.authenticationMethods = {};
+  }
+
   if ((webPoll || {}).keywordsEnabled) {
     keywords.length &&
       data.poll_questions[0].poll_options.map((option) => {
@@ -255,11 +269,11 @@ const formatPollInfo = ({ poll, webPoll, keywords }) => {
         });
       });
   }
-
+  console.log('data', data);
   return data;
 };
 
-export const getViewModel = ({ poll, webPoll, keywords, viewType }) => {
+export const getViewModel = async ({ poll, webPoll, keywords, viewType }) => {
   const templateDescriptor = {};
   if (!webPoll) {
     return templateDescriptor;
@@ -271,7 +285,7 @@ export const getViewModel = ({ poll, webPoll, keywords, viewType }) => {
   }
   templateDescriptor.initPollId = (webPoll || {}).pollId;
   templateDescriptor.pollLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${webPoll.pollId}`;
-  templateDescriptor.pollInfo = formatPollInfo({ poll, webPoll, keywords });
+  templateDescriptor.pollInfo = await formatPollInfo({ poll, webPoll, keywords });
   return templateDescriptor;
 };
 

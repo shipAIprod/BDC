@@ -72,7 +72,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
     pollId = webPoll.pollId;
     const poll = pollId ? await pollLib.getById(pollId) : {};
     const keywords = pollId ? await keywordLib.getByPollId(pollId) : [];
-    const data = pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'dynamic' });
+    const data = await pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'dynamic' });
 
     data.audienceQaEnabled = user.audienceQa;
     data.audienceQaLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${accountName}/audienceQA`;
@@ -144,7 +144,7 @@ export const getPollSettings = async (req, res) => {
      */
     const poll = await pollLib.getById(pollId);
     const keywords = await keywordLib.getByPollId(pollId);
-    const data = pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'static' });
+    const data = await pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'static' });
     const userInfo = await userLib.getById(webPoll.userId);
     data.isFreeAccount = userLib.isFreeAccount(userInfo);
     const voteId = !voterId
