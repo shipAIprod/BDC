@@ -34,7 +34,7 @@
         <Question v-if="loaded" />
       </transition>
       <Options
-        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading && !voteLimitReached"
+        v-if="shouldShowOptions"
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll && !voteLimitReached"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
@@ -132,6 +132,10 @@ export default {
       return queryParams.group ? `style-${this.group}` : '';
     },
     showSignup() {
+      console.log("🚀 ~ showSignup ~ this.previewData:", this.previewData);
+      console.log("🚀 ~ showSignup ~ this.isAuthenticationEnabled:", this.isAuthenticationEnabled);
+      console.log("🚀 ~ showSignup ~ this.isAuthenticated:", this.isAuthenticated);
+      console.log("🚀 ~ showSignup ~ this.view:", this.view);
       return !this.previewData && this.isAuthenticationEnabled && !this.isAuthenticated && this.view !== 'unauthorized';
     },
     ...mapState([
@@ -226,9 +230,29 @@ export default {
           || this.WEBShowCorrectOption
         )
       );
+    },
+    shouldShowOptions() {
+      const result = !(!this.isVoteable && this.WEBOnPollClosing === 'tuned') && 
+                    this.loaded && 
+                    this.pollType === 'poll' && 
+                    !this.isNextPollLoading && 
+                    !this.voteLimitReached;
+      console.log('🚀 shouldShowOptions:', {
+        isVoteable: this.isVoteable,
+        WEBOnPollClosing: this.WEBOnPollClosing,
+        loaded: this.loaded,
+        pollType: this.pollType,
+        isNextPollLoading: this.isNextPollLoading,
+        voteLimitReached: this.voteLimitReached,
+        result: result
+      });
+      return result;
     }
   },
   watch: {
+    voteLimitReached(newVal, oldVal) {
+      console.log('🚀 App.vue - voteLimitReached changed from', oldVal, 'to', newVal);
+    },
     websocketConnected(connected) {
       console.log('websocketConnected', connected);
       if (connected) {

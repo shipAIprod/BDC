@@ -442,6 +442,7 @@ ul {
 .voting-disabled {
   .swpoll-vote {
     pointer-events: none;
+    display: none;
   }
 }
 
