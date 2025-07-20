@@ -11,38 +11,54 @@ import * as voterLib from '../../lib/voter';
 import * as userLib from '../../../lib/users';
 import * as cryptoLib from '../../../lib/crypto';
 import * as whitelistLib from '../../../lib/whitelist/index.js';
-import * as authenticationUser from '../../lib/authenticationUser';
+import {
+  findUserByEmailAndAccount,
+  findUserByEmail,
+} from '../../lib/authenticationUser';
 
 const verifyToken = ({ jwtOwner, token }) =>
-  new Promise((y, n) =>
+  new Promise((y, n) => {
+    // Validate token format before verification
+    const cleanToken = token.replace(bearerText, '');
+    if (!cleanToken || cleanToken === 'null' || cleanToken === 'undefined') {
+      return n(new Error('Invalid token format'));
+    }
+
     jwt.verify(
-      token.replace(bearerText, ''),
-      jwtOwner === 'appUser' ? process.env.APP_USER_JWT_SECRET : process.env.VOTER_JWT_SECRET,
-      (err, decoded) => (err ? n(err) : y(decoded)),
-    ),
-  );
+      cleanToken,
+      jwtOwner === 'appUser'
+        ? process.env.APP_USER_JWT_SECRET
+        : process.env.VOTER_JWT_SECRET,
+      (err, decoded) => (err ? n(err) : y(decoded))
+    );
+  });
 
 const authorize =
   (jwtOwner = 'voter', optional = false) =>
-    async (req, res, next) => {
-      try {
-        const token = req.headers.authorization;
-        let user = { id: 'unregistered' };
+  async (req, res, next) => {
+    try {
+      const token = req.headers.authorization;
+      let user = { id: 'unregistered' };
 
-        if (typeof token === 'string' && token.replace(bearerText, '') !== 'null') {
-          user = await verifyToken({ jwtOwner, token });
-        } else if (!optional) {
-          throw new Error('Unauthorized');
-        }
-
-        // Attach user to request for downstream handlers if needed
-        req.user = user;
-        next();
-      } catch (e) {
-        console.log('Failed to authorize', e);
-        res.status(401).json({ error: 'Unauthorized' });
+      if (
+        typeof token === 'string' &&
+        token.trim() !== '' &&
+        token.replace(bearerText, '') !== 'null' &&
+        token.replace(bearerText, '') !== 'undefined'
+      ) {
+        user = await verifyToken({ jwtOwner, token });
+      } else if (!optional) {
+        throw new Error('Unauthorized');
       }
-    };
+
+      // Attach user to request for downstream handlers if needed
+      req.user = user;
+      next();
+    } catch (e) {
+      console.log('Failed to authorize', e);
+      res.status(401).json({ error: 'Unauthorized' });
+    }
+  };
 
 export const authorizeCustomer = async (req, res, next) => {
   try {
@@ -51,7 +67,10 @@ export const authorizeCustomer = async (req, res, next) => {
     if (!authorizationToken) {
       throw new Error('Unauthorized');
     }
-    const buffer = new Buffer.from(authorizationToken.replace('Basic ', ''), 'base64');
+    const buffer = new Buffer.from(
+      authorizationToken.replace('Basic ', ''),
+      'base64'
+    );
     const [email, token] = buffer.toString('ascii').split(':');
     const user = await userLib.getByEmail(email);
     if (user && user.token === token) {
@@ -93,7 +112,9 @@ export const userInfo = async (req, res) => {
         statusCode: 400,
       });
     }
-    const { email, name, accountName, birthday } = await voterLib.getVoterById(voterId);
+    const { email, name, accountName, birthday } = await voterLib.getVoterById(
+      voterId
+    );
     return response.success({ email, name, accountName, birthday });
   } catch (e) {
     await errorHandler(e);
@@ -137,11 +158,44 @@ export const userInfoByExternalId = async (req, res) => {
 
 export const loginAsync = async (email, password, accountName) => {
   try {
-    const user = await authenticationUser.findUserByEmailAndAccount(email, accountName);
+    console.log('🚀 ~ loginAsync ~ email:', email, 'accountName:', accountName);
+
+    // First try to find user by email and accountName
+    let user = await findUserByEmailAndAccount(email, accountName);
+    console.log('🚀 ~ loginAsync ~ user found by email+accountName:', !!user);
+
+    // If not found, try to find by email only to see if accountName is different
+    if (!user) {
+      console.log('🚀 ~ loginAsync ~ trying to find user by email only...');
+      user = await findUserByEmail(email);
+      console.log('🚀 ~ loginAsync ~ user found by email only:', !!user);
+
+      if (user) {
+        console.log(
+          '🚀 ~ loginAsync ~ user found with different accountName:',
+          user.accountName
+        );
+        console.log('🚀 ~ loginAsync ~ expected accountName:', accountName);
+        // User exists but with different accountName - this might be the issue
+      }
+    }
+
     if (!user) {
       throw new Error('Incorrect email or password');
     }
+
+    console.log('🚀 ~ loginAsync ~ comparing passwords...');
+    console.log('🚀 ~ loginAsync ~ provided password length:', password.length);
+    console.log(
+      '🚀 ~ loginAsync ~ stored password hash length:',
+      user.password.length
+    );
+    console.log(
+      '🚀 ~ loginAsync ~ stored password hash starts with:',
+      user.password.substring(0, 10) + '...'
+    );
     await compareAsync(password, user.password);
+    console.log('🚀 ~ loginAsync ~ password comparison successful');
 
     const token = jwt.sign(
       {
@@ -150,8 +204,9 @@ export const loginAsync = async (email, password, accountName) => {
       process.env.VOTER_JWT_SECRET,
       {
         expiresIn: process.env.JWT_EXPIRATION_TIME,
-      },
+      }
     );
+    console.log('🚀 ~ loginAsync ~ token generated:', token);
 
     await voterLib.saveLastLoginDate(user.userId);
     return {
@@ -159,9 +214,10 @@ export const loginAsync = async (email, password, accountName) => {
       id: user.userId,
     };
   } catch (e) {
+    console.error('🚀 ~ loginAsync ~ error:', e.message, e.stack);
     throw new BallotError({
       message: 'Incorrect email or password',
-      id: 'LOGIN_GAMIFICATION_USER',
+      id: 'LOGIN_GAMIFICATION_USER_ERROR',
       statusCode: 401,
     });
   }
@@ -169,33 +225,77 @@ export const loginAsync = async (email, password, accountName) => {
 
 export const signin = async (req, res) => {
   try {
-    if (!req.body || typeof req.body.email !== 'string' || typeof req.body.password !== 'string') {
+    console.log('🚀 ~ signin ~ req.body:', req.body);
+    console.log('🚀 ~ signin ~ req.body.email:', req.body && req.body.email);
+    console.log(
+      '🚀 ~ signin ~ req.body.password:',
+      req.body && req.body.password ? '[HIDDEN]' : 'undefined'
+    );
+    console.log(
+      '🚀 ~ signin ~ req.body.accountName:',
+      req.body && req.body.accountName
+    );
+
+    if (
+      !req.body ||
+      typeof req.body.email !== 'string' ||
+      typeof req.body.password !== 'string'
+    ) {
+      console.log('🚀 ~ signin ~ validation failed');
       throw new BallotError({
         message: 'Missing credentials',
-        id: 'LOGIN_GAMIFICATION_USER',
+        id: 'LOGIN_GAMIFICATION_USER_MISSING_CREDENTIALS',
         statusCode: 401,
       });
     }
 
     try {
       const { email, password, accountName } = req.body;
+      console.log('🚀 ~ signin ~ calling loginAsync with:', {
+        email,
+        accountName,
+        password: '[HIDDEN]',
+      });
       const loginResult = await loginAsync(email, password, accountName);
+      console.log('🚀 ~ signin ~ login successful');
       res.send(response.success(loginResult));
     } catch (e) {
+      console.error('🚀 ~ signin ~ loginAsync failed:', e.message);
       throw new BallotError({
         message: 'Incorrect email or password',
-        id: 'LOGIN_GAMIFICATION_USER',
+        id: 'LOGIN_GAMIFICATION_USER_INCORRECT_CREDENTIALS',
         statusCode: 401,
       });
     }
   } catch (e) {
+    console.error('🚀 ~ signin ~ final error:', e.message);
     res.send(response.failure(e));
   }
 };
 
 const compareAsync = (param1, param2) => {
-  return new Promise(function (resolve, reject) {
-    bcrypt.compare(param1, param2, (err, res) => (err || !res ? reject(err) : resolve(res)));
+  return new Promise((resolve, reject) => {
+    console.log('🚀 ~ compareAsync ~ param1 (provided password):', param1);
+    console.log('🚀 ~ compareAsync ~ param2 (stored hash):', param2);
+
+    if (!param1 || !param2) {
+      console.log('🚀 ~ compareAsync ~ invalid parameters');
+      return reject(new Error('Invalid parameters for password comparison'));
+    }
+
+    bcrypt.compare(param1, param2, (err, result) => {
+      console.log('🚀 ~ compareAsync ~ bcrypt result:', result, 'error:', err);
+      if (err) {
+        console.log('🚀 ~ compareAsync ~ bcrypt error:', err);
+        return reject(new Error('Password comparison failed'));
+      }
+      if (!result) {
+        console.log('🚀 ~ compareAsync ~ password mismatch');
+        return reject(new Error('Password does not match'));
+      }
+      console.log('🚀 ~ compareAsync ~ password match successful');
+      resolve(result);
+    });
   });
 };
 
@@ -220,7 +320,9 @@ export const loginByExternalToken = async (req, res) => {
       const userTokenInfo = await whitelistLib.parseToken(externalToken);
       const whitelist = await whitelistLib.getById(userTokenInfo.whitelistId);
       const participants = whitelist.participants;
-      const found = participants.filter((p) => p.email == userTokenInfo.userEmail);
+      const found = participants.filter(
+        (p) => p.email == userTokenInfo.userEmail
+      );
       if (!found) {
         throw new BallotError({
           message: 'No user found',
@@ -232,15 +334,15 @@ export const loginByExternalToken = async (req, res) => {
       user = await voterLib.getVoterByEmail(userTokenInfo.userEmail);
       loginType = 'whitelist';
       if (!user) {
-        const body = JSON.stringify({
+        const userData = {
           email: userTokenInfo.userEmail,
           password: 'pass-for-whitelist-token',
           name: userTokenInfo.userEmail,
           birthday: '1970-01-01',
           accountName: userTokenInfo.accountName,
-          isWhitelist: true
-        });
-        await createUser({ body });
+          isWhitelist: true,
+        };
+        await createUserInternal(userData);
         user = await voterLib.getVoterByEmail(userTokenInfo.userEmail);
 
         if (!user) {
@@ -267,7 +369,7 @@ export const loginByExternalToken = async (req, res) => {
       process.env.VOTER_JWT_SECRET,
       {
         expiresIn: process.env.JWT_EXPIRATION_TIME,
-      },
+      }
     );
 
     await voterLib.saveLastLoginDate(user.userId);
@@ -277,9 +379,9 @@ export const loginByExternalToken = async (req, res) => {
           authorization_token: token,
           id: user.userId,
           loginType,
-          name: user.email
-        })
-      }),
+          name: user.email,
+        }),
+      })
     );
   } catch (e) {
     await errorHandler(e);
@@ -299,9 +401,9 @@ export const signup = async (req, res) => {
     }
     delete userInfo.error;
 
-    const existingUser = await authenticationUser.findUserByEmailAndAccount(
+    const existingUser = await findUserByEmailAndAccount(
       userInfo.email,
-      userInfo.accountName,
+      userInfo.accountName
     );
     if (existingUser) {
       if (userInfo.loginWithoutPass || userInfo.password === 'rAVe') {
@@ -313,7 +415,7 @@ export const signup = async (req, res) => {
           process.env.VOTER_JWT_SECRET,
           {
             expiresIn: process.env.JWT_EXPIRATION_TIME,
-          },
+          }
         );
 
         voterLib.saveLastLoginDate(existingUser.userId);
@@ -321,7 +423,7 @@ export const signup = async (req, res) => {
           response.success({
             authorization_token: token,
             id: existingUser.userId,
-          }),
+          })
         );
       } else {
         throw new BallotError({
@@ -338,16 +440,20 @@ export const signup = async (req, res) => {
     userInfo.provider = 'email';
 
     await voterLib.createVoter(userInfo);
-    res.send(response.success(await loginAsync(userInfo.email, password, userInfo.accountName)));
+    res.send(
+      response.success(
+        await loginAsync(userInfo.email, password, userInfo.accountName)
+      )
+    );
   } catch (e) {
     res.send(response.failure(e));
   }
 };
 
-// @todo use async function also for simple signup
-export const createUser = async (event) => {
+// Internal function for creating users (used by other functions)
+const createUserInternal = async (userData, options = {}) => {
   try {
-    const userInfo = loadUserFields(JSON.parse(event.body));
+    const userInfo = loadUserFields(userData);
     if (userInfo.error) {
       throw new Error(userInfo.error);
     }
@@ -367,22 +473,40 @@ export const createUser = async (event) => {
     userInfo.password = hash;
 
     // @todo move to separate API after having authorization mechanism applied
-    if ((event.data || {}).generateToken || JSON.parse(event.body).isWhitelist) {
+    if (options.generateToken || userData.isWhitelist) {
       userInfo.externalToken = sha256(`${userInfo.userId}${Date.now()}`);
       const periodInMilliseconds = 120 * 24 * 60 * 60 * 1000;
-      const expireDate = new Date(new Date().getTime() + periodInMilliseconds).getTime();
+      const expireDate = new Date(
+        new Date().getTime() + periodInMilliseconds
+      ).getTime();
       userInfo.tokenExpireDate = expireDate;
     }
 
     await voterLib.createVoter(userInfo);
-    event.data = {
-      ...event.data,
+    return {
       email: userInfo.email,
       password,
       externalToken: userInfo.externalToken,
     };
   } catch (e) {
     await errorHandler(e);
+    throw e;
+  }
+};
+
+// Express middleware for creating users
+export const createUser = async (req, res, next) => {
+  try {
+    const result = await createUserInternal(req.body, {
+      generateToken: (req.data || {}).generateToken,
+    });
+
+    req.data = {
+      ...req.data,
+      ...result,
+    };
+    next();
+  } catch (e) {
     res.send(response.failure(e));
   }
 };
@@ -430,7 +554,9 @@ function loadUserFields(data = {}) {
     },
     () => {
       email = email.toLowerCase();
-      const emailValidity = email.match(/^[a-z0-9'._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
+      const emailValidity = email.match(
+        /^[a-z0-9'._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i
+      );
       if (!emailValidity || !emailValidity.length) {
         return 'Invalid email';
       }
@@ -482,11 +608,12 @@ function loadUserFields(data = {}) {
   return response;
 }
 
-export const attachGenerateRequest = async (event) => {
-  event.data = {
-    ...event.data,
+export const attachGenerateRequest = async (req, res, next) => {
+  req.data = {
+    ...req.data,
     generateToken: true,
   };
+  next();
 };
 
 const loginOrSignUp = async ({ email, group, fullName, accountName }) => {
@@ -495,14 +622,14 @@ const loginOrSignUp = async ({ email, group, fullName, accountName }) => {
   } catch (e) {
     const users = await voterLib.checkDuplicateNames(fullName);
     const n = users.length ? ` ${users.length + 1}` : '';
-    const body = JSON.stringify({
+    const userData = {
       email: email,
       password: `${group}${email}${fullName}`,
       name: `${fullName}${n}`,
       birthday: '1970-01-01',
       accountName,
-    });
-    await createUser({ body });
+    };
+    await createUserInternal(userData);
     return await loginAsync(email, `${group}${email}${fullName}`);
   }
 };
@@ -526,7 +653,11 @@ export const loginByEncryptedData = async (req, res) => {
     } = await cryptoLib.decrypt(query);
 
     const fullName = `${firstName} ${lastName}`;
-    res.send(response.success(await loginOrSignUp({ email, group, fullName, accountName })));
+    res.send(
+      response.success(
+        await loginOrSignUp({ email, group, fullName, accountName })
+      )
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
@@ -540,7 +671,7 @@ export const registerAndGenerateToken = [
     res.json(
       response.success({
         token: (req.data || {}).externalToken || null,
-      }),
+      })
     ),
 ];
 
