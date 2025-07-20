@@ -5,13 +5,13 @@ import inboundVotersLib from '../../lib/inboundVoters';
 export const getAll = async (req, res, next) => {
   try {
     const {
-      params: {
-        id: userId
-      }
+      params: { id: userId },
     } = req;
-    res.send(await whitelistLib.getAll({
-      userId
-    }));
+    res.send(
+      await whitelistLib.getAll({
+        userId,
+      })
+    );
     next();
   } catch (e) {
     next(e);
@@ -21,13 +21,9 @@ export const getAll = async (req, res, next) => {
 export const getById = async (req, res, next) => {
   try {
     const {
-      params: {
-        id: id
-      }
+      params: { id: id },
     } = req;
-    res.send(await whitelistLib.getById({
-      id
-    }));
+    res.send(await whitelistLib.getById(id));
     next();
   } catch (e) {
     next(e);
@@ -37,23 +33,28 @@ export const getById = async (req, res, next) => {
 export const create = async (req, res, next) => {
   try {
     const {
-      body: {
-        whitelist
-      }
+      body: { whitelist },
     } = req;
     const data = {
-      whitelist
-    };   
+      whitelist,
+    };
     const id = await whitelistLib.create(data);
     //For Twilio Add PhoneNumbers
-    const phoneNumbers = data.whitelist.participants.map(p => parseInt(p.phone));
-    
+    const phoneNumbers = data.whitelist.participants.map((p) =>
+      parseInt(p.phone)
+    );
+
     if (phoneNumbers.lenght) {
-      const user = await userLib.getUserByAccountNameAsync(data.whitelist.userId);
-      await inboundVotersLib.batchAdd(parseInt(user.dataValues.userId), phoneNumbers);
+      const user = await userLib.getUserByAccountNameAsync(
+        data.whitelist.userId
+      );
+      await inboundVotersLib.batchAdd(
+        parseInt(user.dataValues.userId),
+        phoneNumbers
+      );
     }
-    
-    res.send({id: id});
+
+    res.send({ id: id });
   } catch (e) {
     next(e);
   }
@@ -62,20 +63,21 @@ export const create = async (req, res, next) => {
 export const update = async (req, res, next) => {
   try {
     const {
-      body: {
-        whitelist
-      }
+      body: { whitelist },
     } = req;
     const data = {
-      whitelist
-    };   
+      whitelist,
+    };
     const id = await whitelistLib.update(data);
     //For Twilio Add PhoneNumbers
-    const phoneNumbers = data.whitelist.participants.map(p => p.phone);
+    const phoneNumbers = data.whitelist.participants.map((p) => p.phone);
     const user = await userLib.getUserByAccountNameAsync(data.whitelist.userId);
-    if (phoneNumbers.some(num => !!num)) 
-      await inboundVotersLib.batchAdd(parseInt(user.dataValues.userId), parseInt(phoneNumbers));
-    res.send({id: id});
+    if (phoneNumbers.some((num) => !!num))
+      await inboundVotersLib.batchAdd(
+        parseInt(user.dataValues.userId),
+        parseInt(phoneNumbers)
+      );
+    res.send({ id: id });
   } catch (e) {
     next(e);
   }
@@ -84,12 +86,8 @@ export const update = async (req, res, next) => {
 export const remove = async (req, res, next) => {
   try {
     const {
-      user: {
-        accountName: userId
-      },
-      params: {
-        id: id,
-      }
+      user: { accountName: userId },
+      params: { id: id },
     } = req;
     await whitelistLib.remove({ id, userId });
     res.sendStatus(200);
@@ -101,15 +99,11 @@ export const remove = async (req, res, next) => {
 export const sendLink = async (req, res, next) => {
   try {
     const {
-      body: {
-        pollId,
-        whitelistId,
-        type
-      }
+      body: { pollId, whitelistId, type },
     } = req;
     await whitelistLib.sendLink({ type, id: pollId, whitelistId });
     res.sendStatus(200);
-} catch (e) {
+  } catch (e) {
     next(e);
   }
 };
