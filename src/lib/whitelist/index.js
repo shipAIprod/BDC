@@ -122,7 +122,7 @@ export const sendLink = async ({ type, id, whitelistId }) => {
     const isPollgroup = type === 'pollgroup';
     const pollId = isPollgroup ? id : id.toString();
     const label = await getPollLabel(type, id);
-    const whitelist = await getById({ id: whitelistId });
+    const whitelist = await getById(whitelistId);
     const participants = whitelist.participants;
     participants.forEach((p) => {
       const email = p.email;
