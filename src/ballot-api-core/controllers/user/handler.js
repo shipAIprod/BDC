@@ -38,7 +38,9 @@ export const getAccountName = (path) => {
 
 const getEnabledLinks = (token, permissions) => {
   return {
-    producerMode: permissions.producerMode ? `${producerModeLink}?token=${token}` : null,
+    producerMode: permissions.producerMode
+      ? `${producerModeLink}?token=${token}`
+      : null,
   };
 };
 
@@ -61,15 +63,16 @@ const attachUser = async (event, res, next) => {
   };
 
   if (pollGroupId) {
-    const { isOptInEnabled, optInText, gameLogo } = await pollGroupLib.getPollGroupById(
-      pollGroupId,
-    );
+    const { isOptInEnabled, optInText, gameLogo } =
+      await pollGroupLib.getPollGroupById(pollGroupId);
     event.data.isOptInEnabled = isOptInEnabled;
     event.data.optInText = optInText;
     user.gameLogo = get(gameLogo, 'uri');
   } else {
     if (!user.gamify) {
-      const { pollId } = (await pollLib.getActivePollIdByUserId(+user.userId)) || { pollId: null };
+      const { pollId } = (await pollLib.getActivePollIdByUserId(
+        +user.userId
+      )) || { pollId: null };
       const { isOptInEnabled, optInText } = pollId
         ? await pollLib.getById(pollId)
         : { isOptInEnabled: false, optInText: '' };
@@ -91,7 +94,10 @@ export const getVoterQuestionsWithReplies = async (req, res) => {
         statusCode: 404,
       });
     }
-    const questions = await feedbackLib.getVoterQuestions({ voterId, limit: 100 });
+    const questions = await feedbackLib.getVoterQuestions({
+      voterId,
+      limit: 100,
+    });
     res.send(response.success(questions));
   } catch (e) {
     await errorHandler(e);
@@ -110,10 +116,10 @@ export const getWordCloudList = async (req, res) => {
         statusCode: 404,
       });
     }
-    const wordCloud = await feedbackLib.list({ 
-      pollId: +pollId, 
+    const wordCloud = await feedbackLib.list({
+      pollId: +pollId,
       userId: +user.userId,
-      properties: { type: 'wordCloud' }
+      properties: { type: 'wordCloud' },
     });
     res.send(response.success(wordCloud));
   } catch (e) {
@@ -133,10 +139,10 @@ export const getQaList = async (req, res) => {
         statusCode: 404,
       });
     }
-    const qaList = await feedbackLib.list({ 
-      pollId: +pollId, 
+    const qaList = await feedbackLib.list({
+      pollId: +pollId,
       userId: +user.userId,
-      properties: { type: 'qa' }
+      properties: { type: 'qa' },
     });
     res.send(response.success(qaList));
   } catch (e) {
@@ -168,8 +174,8 @@ export const getFeedbackCount = async (req, res) => {
           checkProfanity: checkProfanity || true,
           checkArchived: checkArchived || true,
           hasVote: hasVote === 'true' || false,
-        }),
-      ),
+        })
+      )
     );
   } catch (e) {
     await errorHandler(e);
@@ -188,7 +194,10 @@ export const getVoterQuestionCount = async (req, res) => {
         statusCode: 404,
       });
     }
-    const count = await feedbackLib.getVoterQuestionCount({ voterId, userId: +user.userId });
+    const count = await feedbackLib.getVoterQuestionCount({
+      voterId,
+      userId: +user.userId,
+    });
     res.send(response.success({ count }));
   } catch (e) {
     await errorHandler(e);
@@ -228,12 +237,16 @@ export const generateUserToken = async (req, res) => {
     const permissions = {
       producerMode: true,
     };
-    const userToken = await userTokenLib.generateUserToken(+user.userId, permissions);
+    const userToken = await userTokenLib.generateUserToken(
+      +user.userId,
+      permissions
+    );
     res.send(
       response.success({
         userTokenId: userToken.userTokenId,
-        enabledLinks: userToken.token && getEnabledLinks(userToken.token, permissions),
-      }),
+        enabledLinks:
+          userToken.token && getEnabledLinks(userToken.token, permissions),
+      })
     );
   } catch (e) {
     await errorHandler(e);
@@ -262,10 +275,13 @@ export const getTokenByAccountName = async (req, res) => {
               userTokenId: userToken.userTokenId,
               enabledLinks:
                 userToken.token &&
-                getEnabledLinks(userToken.token, { producerMode: userToken.producerMode }),
-              expired: new Date().getTime() > new Date(userToken.expiresAt).getTime(),
-            },
-      ),
+                getEnabledLinks(userToken.token, {
+                  producerMode: userToken.producerMode,
+                }),
+              expired:
+                new Date().getTime() > new Date(userToken.expiresAt).getTime(),
+            }
+      )
     );
   } catch (e) {
     await errorHandler(e);
@@ -300,7 +316,11 @@ export const deleteUserToken = async (req, res) => {
         statusCode: 404,
       });
     }
-    res.send(response.success(await userTokenLib.deleteUserToken(+user.userId, userToken.token)));
+    res.send(
+      response.success(
+        await userTokenLib.deleteUserToken(+user.userId, userToken.token)
+      )
+    );
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
@@ -325,14 +345,14 @@ export const getUserGamingSettings = [
         gameLogo,
         isOptInEnabled,
         optInText,
-      }),
+      })
     );
   },
 ];
 
 export const getLeaderboard = async (req, res) => {
   try {
-    const accountName = req.accountName;
+    const accountName = req.params.accountName;
     const pageNumber = req.query.pageNumber || 1;
     const limit = req.query.limit || 5;
     if (req.service === 'ping') {
@@ -348,8 +368,8 @@ export const getLeaderboard = async (req, res) => {
             points,
             picture,
             voterId,
-          })),
-      ),
+          }))
+      )
     );
   } catch (e) {
     await errorHandler(e);
@@ -364,7 +384,7 @@ export const getLeaderBoardByPollGroup = async (req, res) => {
     const votersHistory = await voterPointsLib.getLeaderBoardByPollGroup(
       accountName,
       pollGroupId,
-      limit,
+      limit
     );
     res.send(response.success(votersHistory));
   } catch (err) {
@@ -410,9 +430,9 @@ export const getVoterDirectory = async (req, res) => {
               provider,
               lastLoginDate,
               birthday,
-            }),
+            })
           ),
-      }),
+      })
     );
   } catch (e) {
     await errorHandler(e);
@@ -444,8 +464,8 @@ export const getRandomWinner = async (req, res) => {
           voters,
           strategy,
           dateStart,
-        }),
-      ),
+        })
+      )
     );
   } catch (e) {
     await errorHandler(e);
