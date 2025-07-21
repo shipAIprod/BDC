@@ -7,7 +7,7 @@ import * as userLib from '../lib/user';
 import * as webPollLib from '../lib/webPoll';
 import * as voterLib from '../lib/voter';
 import * as gameVoter from '../controllers/game/voter';
-import * as response from '../lib/response';
+
 import errorHandler from '../lib/errorHandler';
 import { getByPollId } from '../lib/webPoll';
 
@@ -26,14 +26,14 @@ export const votedPolls = async (req, res) => {
     res.send(
       createResponse(200, {
         data: await voteLogsLib.getPollsByVoterId(voterId),
-      }),
+      })
     );
   } catch (e) {
     await errorHandler(e);
     res.send(
       createResponse(400, {
         error: e.code || 'Failed to get polls',
-      }),
+      })
     );
   }
 };
@@ -63,7 +63,9 @@ export const registerVote = async (req, res) => {
     });
 
     console.log(
-      `Voter ID: [${voterId}]. Vote ID: [${voteId}]. Vote LOG: [${JSON.stringify(voteLog)}]`,
+      `Voter ID: [${voterId}]. Vote ID: [${voteId}]. Vote LOG: [${JSON.stringify(
+        voteLog
+      )}]`
     );
 
     if (!voteLog) {
@@ -113,9 +115,15 @@ export const registerVote = async (req, res) => {
       gamingScoringAlgorithm: 'none',
     };
 
-    const { accountName, gamingPollGroups = [] } = await userLib.getById(poll.userId);
+    const { accountName, gamingPollGroups = [] } = await userLib.getById(
+      poll.userId
+    );
 
-    if ((votes || []).length && gamingScoringAlgorithm !== 'none' && !poll.multiSelect) {
+    if (
+      (votes || []).length &&
+      gamingScoringAlgorithm !== 'none' &&
+      !poll.multiSelect
+    ) {
       throw new BallotError({
         message: 'Already voted',
         id: 'REGISTER_VOTE',
@@ -185,7 +193,9 @@ export const registerVote = async (req, res) => {
       answer: answer || options.find((o) => o.id === optionId).text,
       correctAnswer:
         correctAnswerText ||
-        (correctOptionId ? options.find((o) => o.id === correctOptionId).text : null),
+        (correctOptionId
+          ? options.find((o) => o.id === correctOptionId).text
+          : null),
       isCorrect: earnedPoints > 0,
       points: earnedPoints || 0,
       pollGroupId,
@@ -202,7 +212,7 @@ export const registerVote = async (req, res) => {
           voterId,
           accountName,
         },
-        voteInfo,
+        voteInfo
       );
     }
     const responseObj = {
@@ -220,7 +230,7 @@ export const registerVote = async (req, res) => {
     res.send(
       createResponse(400, {
         error: e.message || 'Unable to record vote',
-      }),
+      })
     );
   }
 };
@@ -236,10 +246,18 @@ export const userInfoByExternalId = async (req, res) => {
         statusCode: 404,
       });
     }
-    res.send(response.success(user));
+    res.send(
+      createResponse(200, {
+        data: user,
+      })
+    );
   } catch (e) {
     await errorHandler(e);
-    res.send(response.failure(e));
+    res.send(
+      createResponse(400, {
+        error: e.message || 'Unable to get user info',
+      })
+    );
   }
 };
 
@@ -269,8 +287,13 @@ export const getUserVotesSummary = async (req, res) => {
             let answerText = '';
             if (voteData) {
               if (voteData.optionId) {
-                answerText = question.options.find((x) => x.id === voteData.optionId).text;
-                if (poll.correctOptionId && voteData.optionId === poll.correctOptionId) {
+                answerText = question.options.find(
+                  (x) => x.id === voteData.optionId
+                ).text;
+                if (
+                  poll.correctOptionId &&
+                  voteData.optionId === poll.correctOptionId
+                ) {
                   correct = true;
                 }
               }
@@ -278,7 +301,8 @@ export const getUserVotesSummary = async (req, res) => {
                 answerText = voteData.answer;
                 if (
                   poll.correctAnswerText &&
-                  voteData.answer.toLowerCase() === poll.correctAnswerText.toLowerCase()
+                  voteData.answer.toLowerCase() ===
+                    poll.correctAnswerText.toLowerCase()
                 ) {
                   correct = true;
                 }
@@ -298,26 +322,32 @@ export const getUserVotesSummary = async (req, res) => {
             });
           });
         }
-      }),
+      })
     );
     const allVoters = await voterPointsLib.getVotersRanked(accountName);
     const totalPosition = allVoters.findIndex((x) => x.voterId === voterId) + 1;
     const totalParticipants = allVoters.length;
-    const quizVoters = allVoters.filter((x) => x.pollGroupsPoints.hasOwnProperty(pollGroupId));
+    const quizVoters = allVoters.filter((x) =>
+      x.pollGroupsPoints.hasOwnProperty(pollGroupId)
+    );
     const quizPosition = quizVoters.findIndex((x) => x.voterId === voterId) + 1;
     const quizParticipants = quizVoters.length;
     res.send(
-      response.success({
+      createResponse(200, {
         detail: summary.sort((a, b) => a.pollId - b.pollId),
         quizPosition: quizPosition,
         quizParticipants: quizParticipants,
         totalPosition: totalPosition,
         totalParticipants: totalParticipants,
-      }),
+      })
     );
   } catch (e) {
     await errorHandler(e);
-    res.send(response.failure(e));
+    res.send(
+      createResponse(400, {
+        error: e.message || 'Unable to get user votes summary',
+      })
+    );
   }
 };
 
@@ -332,16 +362,20 @@ export const getUserVotes = async (req, res) => {
         statusCode: 400,
       });
     res.send(
-      response.success(
-        await voteLogsLib.getUserVotesByPollId({
+      createResponse(200, {
+        data: await voteLogsLib.getUserVotesByPollId({
           voterId,
           pollId: +pollId,
         }),
-      ),
+      })
     );
   } catch (e) {
     await errorHandler(e);
-    res.send(response.failure(e));
+    res.send(
+      createResponse(400, {
+        error: e.message || 'Unable to get user votes',
+      })
+    );
   }
 };
 
@@ -356,10 +390,18 @@ export const getVoterRank = async (req, res) => {
         return true;
       }
     });
-    res.send(response.success((voter || {}).rank));
+    res.send(
+      createResponse(200, {
+        data: (voter || {}).rank,
+      })
+    );
   } catch (e) {
     await errorHandler(e);
-    res.send(response.failure(e));
+    res.send(
+      createResponse(400, {
+        error: e.message || 'Unable to get voter rank',
+      })
+    );
   }
 };
 
@@ -373,20 +415,26 @@ export const getVoterData = async (req, res) => {
         id: 'GET_USER_DATA',
         statusCode: 400,
       });
-    const { name, email, picture, accountName } = await voterLib.getVoterById(voterId);
+    const { name, email, picture, accountName } = await voterLib.getVoterById(
+      voterId
+    );
     const voterPoints = await voterPointsLib.getVoterPoints(voterId);
     res.send(
-      response.success({
+      createResponse(200, {
         voterId,
         name,
         email,
         picture,
         points: (voterPoints || { points: 0 }).points,
         accountName,
-      }),
+      })
     );
   } catch (e) {
     await errorHandler(e);
-    res.send(response.failure(e));
+    res.send(
+      createResponse(400, {
+        error: e.message || 'Unable to get voter data',
+      })
+    );
   }
 };

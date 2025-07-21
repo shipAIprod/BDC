@@ -141,7 +141,7 @@ export const saveVoterPoints = async ({ voterId, accountName }, voteInfo) => {
           voterId,
           accountName,
         },
-        voteInfo,
+        voteInfo
       );
     } else {
       await updateVoterPoints(voteInfo, data);
@@ -188,7 +188,9 @@ export const getUserVotingHistory = async (voterId, pollGroupId) => {
   try {
     const voterHistory = await getVoterPoints(voterId);
     if (!voterHistory) return null;
-    const history = voterHistory.history.filter((h) => h.pollGroupId === pollGroupId);
+    const history = voterHistory.history.filter(
+      (h) => h.pollGroupId === pollGroupId
+    );
     return {
       ...voterHistory,
       history,
@@ -210,7 +212,11 @@ export const getUserVotingHistory = async (voterId, pollGroupId) => {
  * @param {Number} limit
  * @returns {Promise}
  */
-export const getLeaderBoardByPollGroup = async (accountName, pollGroupId, limit = 10) => {
+export const getLeaderBoardByPollGroup = async (
+  accountName,
+  pollGroupId,
+  limit = 10
+) => {
   try {
     const voters = await VoterPoint.findAll({
       where: { accountName },
@@ -222,10 +228,12 @@ export const getLeaderBoardByPollGroup = async (accountName, pollGroupId, limit 
         const points = get(voter, `pollGroupsPoints.${pollGroupId}`);
         if (isNumber(points)) {
           const groupHistory = get(voter, 'history', []).filter(
-            (h) => h.pollGroupId === pollGroupId,
+            (h) => h.pollGroupId === pollGroupId
           );
           const time = groupHistory.length
-            ? Math.round(groupHistory.reduce((sum, h) => sum + h.time, 0) / 1000)
+            ? Math.round(
+                groupHistory.reduce((sum, h) => sum + h.time, 0) / 1000
+              )
             : 0;
           list.push({
             voterId: voter.voterId,
@@ -241,11 +249,18 @@ export const getLeaderBoardByPollGroup = async (accountName, pollGroupId, limit 
       .slice(0, limit);
 
     const usersInfo = await Promise.all(
-      topVoters.map(({ voterId }) => AuthenticationUser.findOne({ where: { userId: voterId }, raw: true })),
+      topVoters.map(({ voterId }) =>
+        AuthenticationUser.findOne({ where: { userId: voterId }, raw: true })
+      )
     );
 
+    // Filter out null values from usersInfo
+    const validUsersInfo = usersInfo.filter((user) => user !== null);
+
     topVoters.forEach((voter) => {
-      const user = usersInfo.find(({ userId }) => userId === voter.voterId);
+      const user = validUsersInfo.find(
+        ({ userId }) => userId === voter.voterId
+      );
       Object.assign(voter, {
         name: get(user, 'name', 'Anonymous'),
       });
