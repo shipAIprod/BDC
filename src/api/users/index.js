@@ -229,7 +229,6 @@ export const saveUserTour = [
           user: { id: userId },
         },
       } = req;
-      console.log('ENTREEE');
       const expectedProps = Object.keys(Tour.get());
       console.log('expectedProps', expectedProps);
       const tourData = {};
