@@ -164,22 +164,6 @@ export const loginAsync = async (email, password, accountName) => {
     let user = await findUserByEmailAndAccount(email, accountName);
     console.log('🚀 ~ loginAsync ~ user found by email+accountName:', !!user);
 
-    // If not found, try to find by email only to see if accountName is different
-    if (!user) {
-      console.log('🚀 ~ loginAsync ~ trying to find user by email only...');
-      user = await findUserByEmail(email);
-      console.log('🚀 ~ loginAsync ~ user found by email only:', !!user);
-
-      if (user) {
-        console.log(
-          '🚀 ~ loginAsync ~ user found with different accountName:',
-          user.accountName
-        );
-        console.log('🚀 ~ loginAsync ~ expected accountName:', accountName);
-        // User exists but with different accountName - this might be the issue
-      }
-    }
-
     if (!user) {
       throw new Error('Incorrect email or password');
     }
