@@ -272,7 +272,7 @@ export const active = async (userId) => {
       where: { isActive: true, userId: +userId },
       include: [{ model: PollQuestion, include: PollOption }, PollSettings],
     });
-    return poll ? poll.toJSON() : null;
+    return poll ? poll.get({ plain: true }) : null;
   } catch (err) {
     throw new BallotError({ id: 'GET_ACTIVE', message: err });
   }
@@ -346,7 +346,14 @@ const batchGetVotePercentages = async (pollIds) => {
   }
 };
 
-export const paginatedList = async ({ userId, product, page, limit, filter, question }) => {
+export const paginatedList = async ({
+  userId,
+  product,
+  page,
+  limit,
+  filter,
+  question,
+}) => {
   try {
     const offset = (page && parseInt(page) && parseInt(page) - 1) || 0;
     limit = (limit && parseInt(limit)) || 10;
@@ -420,8 +427,9 @@ export const paginatedList = async ({ userId, product, page, limit, filter, ques
     polls.forEach((poll, index) => {
       const percentage = percentages[poll.id] || {};
       polls[index].dataValues.voteCount = Object.keys(percentage).reduce(
-        (sum, key) => (percentage.hasOwnProperty(key) ? sum + percentage[key] : sum),
-        0,
+        (sum, key) =>
+          percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
+        0
       );
     });
 
@@ -536,7 +544,7 @@ export const getByPhoneNumber = async (toPhone) => {
     const poll = await Poll.findOne({
       where: {
         phoneNumber: +toPhone,
-        isActive: true
+        isActive: true,
       },
       include: [
         {
@@ -561,32 +569,55 @@ export const getByPhoneNumber = async (toPhone) => {
       type: pollData.type,
       phoneNumber: +pollData.phoneNumber,
       whitelistId: pollData.whitelistId,
-      created: pollData.createdAt ? new Date(pollData.createdAt).getTime() : Date.now(),
-      lastUpdated: pollData.updatedAt ? new Date(pollData.updatedAt).getTime() : Date.now(),
+      created: pollData.createdAt
+        ? new Date(pollData.createdAt).getTime()
+        : Date.now(),
+      lastUpdated: pollData.updatedAt
+        ? new Date(pollData.updatedAt).getTime()
+        : Date.now(),
 
       // Authentication methods
       authenticationMethods: {
-        email: !!(pollData.poll_setting && pollData.poll_setting.authenticationEmail),
-        facebook: !!(pollData.poll_setting && pollData.poll_setting.authenticationFacebook),
-        google: !!(pollData.poll_setting && pollData.poll_setting.authenticationGoogle),
-        microsoft: !!(pollData.poll_setting && pollData.poll_setting.authenticationMicrosoft),
-        passwordFree: !!(pollData.poll_setting && pollData.poll_setting.authenticationPasswordFree),
+        email: !!(
+          pollData.poll_setting && pollData.poll_setting.authenticationEmail
+        ),
+        facebook: !!(
+          pollData.poll_setting && pollData.poll_setting.authenticationFacebook
+        ),
+        google: !!(
+          pollData.poll_setting && pollData.poll_setting.authenticationGoogle
+        ),
+        microsoft: !!(
+          pollData.poll_setting && pollData.poll_setting.authenticationMicrosoft
+        ),
+        passwordFree: !!(
+          pollData.poll_setting &&
+          pollData.poll_setting.authenticationPasswordFree
+        ),
       },
 
       // Channel flags
       CMS_ON: !!(pollData.poll_setting && pollData.poll_setting.cmsEnabled),
       FB_ON: !!(pollData.poll_setting && pollData.poll_setting.facebookEnabled),
       TW_ON: !!(pollData.poll_setting && pollData.poll_setting.twitterEnabled),
-      WEB_ON: !!(pollData.poll_setting && pollData.poll_setting.WEBVotingEnabled),
+      WEB_ON: !!(
+        pollData.poll_setting && pollData.poll_setting.WEBVotingEnabled
+      ),
       SMS_ON: !!(pollData.poll_setting && pollData.poll_setting.smsEnabled),
 
       // Settings
-      generalLimit: (pollData.poll_setting && pollData.poll_setting.generalLimit) || -1,
+      generalLimit:
+        (pollData.poll_setting && pollData.poll_setting.generalLimit) || -1,
       generalLimitPeriod:
-        (pollData.poll_setting && pollData.poll_setting.generalLimitPeriod) || 'year',
-      textReply: (pollData.poll_setting && pollData.poll_setting.textReply) || '',
-      textReplyEnabled: pollData.poll_setting && pollData.poll_setting.smsEnabled ? 1 : 0,
-      anonymityEnabled: !!(pollData.poll_setting && pollData.poll_setting.anonymousVoting),
+        (pollData.poll_setting && pollData.poll_setting.generalLimitPeriod) ||
+        'year',
+      textReply:
+        (pollData.poll_setting && pollData.poll_setting.textReply) || '',
+      textReplyEnabled:
+        pollData.poll_setting && pollData.poll_setting.smsEnabled ? 1 : 0,
+      anonymityEnabled: !!(
+        pollData.poll_setting && pollData.poll_setting.anonymousVoting
+      ),
       profanityFilterEnabled: !!(
         pollData.poll_setting && pollData.poll_setting.profanityFilterEnabled
       ),
@@ -595,8 +626,10 @@ export const getByPhoneNumber = async (toPhone) => {
       // Schedule
       schedule: {
         scheduled: !!(pollData.poll_setting && pollData.poll_setting.scheduled),
-        scheduledStart: pollData.poll_setting && pollData.poll_setting.scheduledStart,
-        scheduledStop: pollData.poll_setting && pollData.poll_setting.scheduledStop,
+        scheduledStart:
+          pollData.poll_setting && pollData.poll_setting.scheduledStart,
+        scheduledStop:
+          pollData.poll_setting && pollData.poll_setting.scheduledStop,
       },
 
       // Question and options
@@ -629,7 +662,10 @@ export const getByPhoneNumber = async (toPhone) => {
   }
 };
 
-export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '2017-01-01') => {
+export const getVotersDataByPollIdAndStartTime = async (
+  pollId,
+  startTime = '2017-01-01'
+) => {
   try {
     const minDate = moment(startTime);
 
@@ -651,9 +687,14 @@ export const getVotersDataByPollIdAndStartTime = async (pollId, startTime = '201
   }
 };
 
-export const getVotersDataByPollIdsAndStartTime = async (pollIds, startTime = '2017-01-01') => {
+export const getVotersDataByPollIdsAndStartTime = async (
+  pollIds,
+  startTime = '2017-01-01'
+) => {
   const list = await Promise.all(
-    pollIds.map((pollId) => getVotersDataByPollIdAndStartTime(pollId, startTime)),
+    pollIds.map((pollId) =>
+      getVotersDataByPollIdAndStartTime(pollId, startTime)
+    )
   );
   return list.flat();
 };
@@ -686,7 +727,10 @@ export const getGraphData = (items, startTime = '2017-01-01') => {
   };
 };
 
-export const pollVotesDataByStartTime = async (pollId, startTime = '2017-01-01') => {
+export const pollVotesDataByStartTime = async (
+  pollId,
+  startTime = '2017-01-01'
+) => {
   try {
     const items = await PollVoter.findAll({
       where: {
@@ -703,7 +747,8 @@ export const pollVotesDataByStartTime = async (pollId, startTime = '2017-01-01')
     const subPeriod = (Date.now() - new Date(startTime).getTime()) / 8;
 
     plainItems.forEach((item) => {
-      const timeDiff = new Date(item.dateTime).getTime() - new Date(startTime).getTime();
+      const timeDiff =
+        new Date(item.dateTime).getTime() - new Date(startTime).getTime();
       const index = Math.floor(timeDiff / subPeriod);
       if (index < 8) {
         countBySubperiod[index]++;
@@ -857,10 +902,15 @@ export const filterPollsByTextReply = (polls, { filter, replace }) => {
     if (
       poll.poll_setting &&
       poll.poll_setting.textReply &&
-      poll.poll_setting.textReply.toLowerCase().indexOf(filter.toLowerCase()) !== -1
+      poll.poll_setting.textReply
+        .toLowerCase()
+        .indexOf(filter.toLowerCase()) !== -1
     ) {
       if (typeof replace === 'string') {
-        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(filter, replace);
+        poll.poll_setting.textReply = poll.poll_setting.textReply.replace(
+          filter,
+          replace
+        );
       }
       matchingSet.push(poll);
     }
@@ -1050,7 +1100,10 @@ export const getUserPolls = async (userId, startDate, minimal = false) => {
   }
 };
 
-export const getVotersDataByPollIdsAndStartTimeInBatches = async (pollIds, startTime) => {
+export const getVotersDataByPollIdsAndStartTimeInBatches = async (
+  pollIds,
+  startTime
+) => {
   try {
     const BATCH_SIZE = 25;
     const items = [];

@@ -29,7 +29,11 @@ const clearPriorWebPollEndpointSettings = async (playEndpoint) => {
   return updatedWebPoll;
 };
 
-export const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) => {
+export const insertWebPollIntoDDB = async ({
+  poll,
+  userData,
+  makePollActive,
+}) => {
   const webPollData = {
     pollId: +poll.id,
     type: poll.type,
@@ -84,7 +88,8 @@ export const insertWebPollIntoDDB = async ({ poll, userData, makePollActive }) =
     correctAnswerText: poll.poll_setting.WEBCorrectAnswerText || null,
     correctOptionPoints: poll.poll_setting.WEBCorrectOptionPoints || false,
     callToActionText: poll.poll_setting.WEBCallToActionText || '',
-    callToActionSelectedBackground: poll.poll_setting.WEBCallToActionSelectedBackground || '',
+    callToActionSelectedBackground:
+      poll.poll_setting.WEBCallToActionSelectedBackground || '',
     resultsPageText: poll.poll_setting.WEBResultPageText || null,
     scheduled: !!poll.poll_setting.scheduled,
     scheduledStart: poll.poll_setting.scheduledStart
@@ -160,13 +165,14 @@ const editPollAttributes = async (poll) => {
       generalLimit: poll.poll_setting.generalLimit,
       generalLimitPeriod: poll.poll_setting.generalLimitPeriod,
       textReply:
-        poll.poll_setting.textReply || 'Thank you for voting. Powered by digitaljoyengage.com',
+        poll.poll_setting.textReply ||
+        'Thank you for voting. Powered by digitaljoyengage.com',
       whitelistId: poll.poll_setting.whitelistId,
       smsEnabled: poll.poll_setting.whitelistId ? true : false,
     },
     {
       where: { pollId: poll.id },
-    },
+    }
   );
 
   // Fetch updated record to match DynamoDB's ReturnValues: 'ALL_NEW'
@@ -184,7 +190,7 @@ const editPollCorrectOptionPoints = async (poll) => {
     },
     {
       where: { optionId: +poll.poll_setting.WEBCorrectOptionId },
-    },
+    }
   );
 
   return affectedCount;
@@ -224,6 +230,7 @@ const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
 };
 
 const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) => {
+  console.log('🚀 ~ putPollDataIntoDDBForActivePoll ~ poll:', poll);
   await insertPollIdsIntoDDB({
     poll,
     user: userData,
@@ -248,7 +255,7 @@ const putPollDataIntoDDBForInactivePoll = async ({ poll, userData }) =>
       poll.poll_setting.WEBCorrectOptionId &&
       poll.poll_setting.WEBCorrectOptionPoints
         ? await insertPollCorrectOptionPointsIntoDDB(poll)
-        : null,
+        : null
     )
     .then(async () => insertPollCorrectOptionPointsIntoDDB(poll));
 
@@ -280,6 +287,7 @@ const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
 };
 
 const insertData = async ({ poll, userData, makePollActive, isNew }) => {
+  console.log('🚀 ~ insertData ~ poll:', poll);
   try {
     if (poll.poll_setting.facebookEnabled) {
       userData.fbAccessToken = await getAccessToken(userData.id, fbMediumId);
@@ -297,7 +305,8 @@ const insertData = async ({ poll, userData, makePollActive, isNew }) => {
     }
 
     // Removing the poll if it's single poll for update active polls ids
-    poll.poll_setting.product === 'engage' && (await removePollId(poll.id, userData.id));
+    poll.poll_setting.product === 'engage' &&
+      (await removePollId(poll.id, userData.id));
     await TwitterHashtags.update(poll, makePollActive);
     await putPollDataIntoDDB({ poll, userData, makePollActive });
     await notifyClients({ poll, userData, makePollActive, isNew });
