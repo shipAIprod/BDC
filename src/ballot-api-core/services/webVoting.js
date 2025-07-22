@@ -50,7 +50,6 @@ const isVoteAllowed = async ({ pollId, voterId, userId = null }) => {
 export { isVoteAllowed };
 
 export const voteAllowed = async (event, res) => {
-  console.log('Received event', event);
   const { pollId, voterId, accountName } = event.body;
   const user = accountName ? await userLib.getByAccountName(accountName) : null;
 

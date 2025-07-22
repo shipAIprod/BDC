@@ -436,6 +436,8 @@ const loadPlayTemplate = async (req, res, next) => {
       previewData: JSON.stringify({}),
     });
 
+    console.log('req.viewModel: ', req.viewModel);
+
     const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
     console.log('templateName', templateName);
     if (templateName) {
@@ -450,8 +452,6 @@ const loadPlayTemplate = async (req, res, next) => {
     console.log('templateName: ', templateName);
     console.log('process.env.CDN_ORIGIN: ', process.env.CDN_ORIGIN);
     console.log('req.get(host): ', req.get('host'));
-    // TEMPORARILY DISABLED - nextGen redirect causing infinite loop
-    /*
     if (
       templateName === 'nextGen'
       //&& process.env.CDN_ORIGIN.includes(req.get('host'))
@@ -467,7 +467,6 @@ const loadPlayTemplate = async (req, res, next) => {
         `${process.env.NEXTGEN_CDN_ORIGIN}/poll${accountName}${pollId}${query}`
       );
     }
-    */
     req.viewModel.lastWebPollId = lastWebPollId;
 
     switch (req.playState) {
