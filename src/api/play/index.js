@@ -440,9 +440,9 @@ const loadPlayTemplate = async (req, res, next) => {
 
     const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
     console.log('templateName', templateName);
-    // if (templateName) {
-    //   req.viewModel.templateName = templateName;
-    // }
+    if (templateName) {
+      req.viewModel.templateName = templateName;
+    }
     Sentry.configureScope((scope) => {
       scope.setTag('host', req.get('host'));
       scope.setTag('templateName', templateName);
