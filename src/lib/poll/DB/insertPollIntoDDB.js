@@ -230,7 +230,6 @@ const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
 };
 
 const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) => {
-  console.log('🚀 ~ putPollDataIntoDDBForActivePoll ~ poll:', poll);
   await insertPollIdsIntoDDB({
     poll,
     user: userData,
@@ -287,19 +286,19 @@ const notifyClients = async ({ poll, userData, makePollActive, isNew }) => {
 };
 
 const insertData = async ({ poll, userData, makePollActive, isNew }) => {
-  console.log('🚀 ~ insertData ~ poll:', poll);
   try {
     if (poll.poll_setting.facebookEnabled) {
       userData.fbAccessToken = await getAccessToken(userData.id, fbMediumId);
     }
     if (!!poll.poll_setting.WEBVotingEnabled) {
       await insertWebPollIntoDDB({ poll, userData, makePollActive });
-      !!makePollActive &&
-        (await userInfoDDBLib.setLastActiveTemplate({
+      if (!!makePollActive) {
+        await userInfoDDBLib.setLastActiveTemplate({
           userId: userData.id,
           pollId: poll.id,
           templateName: (poll.poll_setting || {}).WEBTemplateName || 'nextGen',
-        }));
+        });
+      }
     } else {
       await removeWebPollFromDDB(poll);
     }
