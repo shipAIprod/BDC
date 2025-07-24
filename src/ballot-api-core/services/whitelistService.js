@@ -23,9 +23,7 @@ export const handler = async (req, res) => {
 
     console.log(`Received whitelist: [${JSON.stringify(whitelist)}]`);
 
-    const participants = whitelist ? JSON.parse(whitelist.participants) : [];
-
-    console.log(`Participants: [${JSON.stringify(participants)}]`);
+    const participants = whitelist ? whitelist.participants : [];
 
     const voteAllowed =
       whitelist && user
