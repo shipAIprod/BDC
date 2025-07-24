@@ -51,7 +51,7 @@ export const getTokenByUser = async (userId) => {
 export const generateUserToken = async (userId, { producerMode }) => {
   try {
     const token = sha256(`${userId}${new Date().getTime()}`);
-    const userTokenId = uuid.v4();
+    const userTokenId = uuid();
     const userToken = await UserToken.create({
       userTokenId,
       token,
@@ -74,7 +74,7 @@ function daysFromNow(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
   return d.toUTCString();
-};
+}
 
 export const deleteUserToken = async (userId, token) => {
   try {
