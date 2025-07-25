@@ -767,6 +767,16 @@ export default {
           //Is on preview, don´t show opt-in
           return [false, ''];
         } else {
+          // Check if user is authenticated and has voterId before loading poll settings
+          if (rootState.voter && rootState.voter.isAuthenticated && !rootState.voter.voterId) {
+            console.log('User is authenticated but voterId is not set, checking for valid session...');
+            try {
+              await dispatch('voter/checkForValidSession', state.accountName, { root: true });
+            } catch (e) {
+              console.warn('Failed to check for valid session:', e);
+            }
+          }
+          
           let pollSettingsUrl = `${state.pollSettingsLink}`
           pollSettingsUrl = pollSettingsUrl.includes('?') ? `${pollSettingsUrl}&id=${state.pollId}` : `${pollSettingsUrl}?id=${state.pollId}`;
 

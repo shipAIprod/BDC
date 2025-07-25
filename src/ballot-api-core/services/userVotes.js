@@ -7,6 +7,7 @@ import * as userLib from '../lib/user';
 import * as webPollLib from '../lib/webPoll';
 import * as voterLib from '../lib/voter';
 import * as gameVoter from '../controllers/game/voter';
+import moment from 'moment';
 
 import errorHandler from '../lib/errorHandler';
 import { getByPollId } from '../lib/webPoll';
@@ -150,14 +151,14 @@ export const registerVote = async (req, res) => {
     //   });
     // }
 
-    const endTimeStamp = new Date().getTime();
+    const endTimeStamp = moment().valueOf();
     const earnedPoints = !maxPoints
       ? 0
       : gamingScoringAlgorithm === 'points'
       ? maxPoints
       : pointsLib.getEarnedPoints({
           points: +maxPoints,
-          startTimestamp: voteLog.startTimestamp,
+          startTimestamp: voteLog.startTimeStamp,
           endTimestamp: endTimeStamp,
           timeLimit: poll.timeLimit,
         });
@@ -178,6 +179,8 @@ export const registerVote = async (req, res) => {
       correctOptionId,
     } = poll;
 
+    const startTimestamp = moment(voteLog.startTimeStamp).valueOf();
+
     /** @type {import('../lib/voterPoints').VoteHistory} */
     const voteInfo = {
       answer: answer || options.find((o) => o.id === optionId).text,
@@ -190,7 +193,7 @@ export const registerVote = async (req, res) => {
       points: earnedPoints || 0,
       pollGroupId,
       question,
-      time: endTimeStamp - voteLog.startTimestamp,
+      time: endTimeStamp - startTimestamp,
       timestamp: Date.now(),
       voteId,
     };
