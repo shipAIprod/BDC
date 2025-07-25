@@ -22,7 +22,7 @@ const handle = async (event) => {
   await userInfoLib.update({ userId, planId: plan.id, isChatExpired: false });
   const isRenewal = event.data.object.billing_reason === 'subscription_cycle';
   console.log('isRenewal', isRenewal);
-  await responseLimitLib.updateLimit({ plan, userId, isRenewal });
+  await responseLimitLib.updateLimit({ plan, userId }, isRenewal);
   await userSettingsLib.updateActivatingDate(userId, plan.length);
   await userSettingsLib.resetDeactivatingDate(userId);
   await track({
