@@ -10,7 +10,6 @@ const handle = async (event) => {
   if (!userId) return;
   console.log('User for invoice.payment_succeeded', userId, email, accountName);
 
-
   const planId = await planLib.getPlanId(userId);
   const plan = await planLib.getByPlanId(planId);
 
@@ -21,7 +20,9 @@ const handle = async (event) => {
     plan.responses *= 12;
   }
   await userInfoLib.update({ userId, planId: plan.id, isChatExpired: false });
-  await responseLimitLib.updateLimit({ plan, userId });
+  const isRenewal = event.data.object.billing_reason === 'subscription_cycle';
+  console.log('isRenewal', isRenewal);
+  await responseLimitLib.updateLimit({ plan, userId }, isRenewal);
   await userSettingsLib.updateActivatingDate(userId, plan.length);
   await userSettingsLib.resetDeactivatingDate(userId);
   await track({
