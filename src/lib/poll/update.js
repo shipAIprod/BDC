@@ -111,6 +111,9 @@ export const pollType = async (pollId, userId, pollType) =>
 export const pollLabel = async (pollId, userId, label) =>
   updateByKeyValues(pollId, userId, ['label'], [label]);
 
+export const pollWhitelistId = async (pollId, userId, whitelistId) =>
+  updateByKeyValues(pollId, userId, ['whitelistId'], [whitelistId]);
+
 export const pollQuestion = async (questionId, question, description) => {
   try {
     return await PollQuestion.update({ question, description }, { where: { id: questionId } });
