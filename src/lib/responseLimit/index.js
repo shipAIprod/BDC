@@ -242,8 +242,7 @@ export const migrateUserPlanData = async (startKey = null) => {
 
 const getBillingPeriod = (activatingDate) => {
   const planStartDate = new Date(activatingDate);
-  let today = new Date();
-  today.setMonth(today.getMonth() + 1);
+  const today = new Date();
   const monthsDiff = (today.getFullYear() - planStartDate.getFullYear()) * 12
     + (today.getMonth() - planStartDate.getMonth());
 
