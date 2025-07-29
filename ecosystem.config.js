@@ -47,13 +47,15 @@ module.exports = {
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'local',
         WSS_BROADCAST_SNS_TOPIC: 'engage-events-staging',
-        WSS_URL: 'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
+        WSS_URL:
+          'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
         API_ROOT: 'http://localhost:9000/',
         NEXTGEN_CDN_ORIGIN: 'http://localhost:8081/',
         stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
         stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
         stripeWebhookSecret: 'whsec_dxFIB5ETJdanSfwrRgjMwTBq8GzOtU36',
-        stripeEndpointAuth: '3e1dc25cf927b585db812387a94435fb0c05bb8d4099f6cd7b6b24f24cbe97ed',
+        stripeEndpointAuth:
+          '3e1dc25cf927b585db812387a94435fb0c05bb8d4099f6cd7b6b24f24cbe97ed',
         stripeEndpointAuthSecret:
           'f54667cdd9d4acbe75520fa10863d94561cbb6199f52b4aaf9c040c7e502c429',
         supportMail: 'eng@excitem.tv',
@@ -62,8 +64,10 @@ module.exports = {
         leadsMail: 'leads@excitem.tv',
         salesMail: 'sales@digitaljoy.media',
         DDB_THROUGHPUT: 1,
-        MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
-        CRON_AUTH_TOKEN_HASH: '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
+        MASTER_PASSWORD_HASH:
+          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+        CRON_AUTH_TOKEN_HASH:
+          '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
         STATIC_BASE_PATH: 'https://static.digitaljoy.media',
         UPLOADS_BASE_PATH: 'https://engage-uploads.s3.amazonaws.com/',
         FACEBOOK_CLIENT_ID: '773563192653801',
@@ -73,7 +77,8 @@ module.exports = {
         GOOGLE_CLIENT_ID:
           '136130520317-e1ikbnbntf0crn6qfv0knivlfj9u34c6.apps.googleusercontent.com',
         GOOGLE_CLIENT_SECRET: 'ohZp49V7oJW3W3mCJh8ivOTA',
-        GOOGLE_CALLBACK_URL: 'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
+        GOOGLE_CALLBACK_URL:
+          'https://lovely-chicken-10.localtunnel.me/api/v1/auth/google/callback',
         MICROSOFT_CLIENT_ID: '445cb3b8-62e6-42f9-80fe-97d8438a5b32',
         MICROSOFT_CLIENT_SECRET: 'DPf8Q~croojps~SJKlICowKHHBug1DtliSKzSaK3',
         MICROSOFT_CALLBACK_URL: '/s/api/v1/auth/microsoft/callback',
@@ -90,15 +95,18 @@ module.exports = {
         AWS_ACCOUNT_ID: '816768290796',
         //ballot-api-core env
         ENCRYPTION_SECRET_KEY: 'v2zvE1PekYZAWP36Yi1QvWowQSwMLHpF',
-        APP_USER_JWT_SECRET: '&fjNaVMPxIG0TGf%mNYAx5Es&GSU51v*2HBb3TqsrkFkv*82ar',
+        APP_USER_JWT_SECRET:
+          '&fjNaVMPxIG0TGf%mNYAx5Es&GSU51v*2HBb3TqsrkFkv*82ar',
         VOTER_JWT_SECRET: 'm$Yn1SHP&LuP7ODDRLSJgRliOK#haYOelAeN2uqN4VYqJOePa!',
         JWT_EXPIRATION_TIME: '2d',
         DB_CACHE_TTL: 60,
         DAX_URL: '',
         API_URL: 'http://localhost:9000/api/',
         SALT_ROUNDS: 12,
-        SENTRY_URL: 'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY: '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',
+        SENTRY_URL:
+          'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
+        SENDGRID_API_KEY:
+          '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',
         SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
@@ -108,7 +116,8 @@ module.exports = {
         SLS_ENV: 'staging',
         CDN_ORIGIN: 'https://eq2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engageqa2.digitaljoy.media',
-        CACHE_URL: 'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
+        CACHE_URL:
+          'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
         AWS_API_GW_CTRL_API_URL: 'https://engageqa2.digitaljoy.media/s',
@@ -116,8 +125,10 @@ module.exports = {
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'staging',
         WSS_BROADCAST_SNS_TOPIC: 'engage-events-staging',
-        WSS_URL: 'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
-        DATABASE_URL: 'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
+        WSS_URL:
+          'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
+        DATABASE_URL:
+          'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
         DATABASE_NAME: 'ballot_staging',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
@@ -125,9 +136,12 @@ module.exports = {
         NEXTGEN_CDN_ORIGIN: 'https://playqa2.digitaljoy.media',
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
-        MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
-        CRON_AUTH_TOKEN_HASH: '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
-        twitterAuthCallback: 'https://engageqa2.digitaljoy.media/confirm/twitter',
+        MASTER_PASSWORD_HASH:
+          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+        CRON_AUTH_TOKEN_HASH:
+          '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
+        twitterAuthCallback:
+          'https://engageqa2.digitaljoy.media/confirm/twitter',
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
         FACEBOOK_CALLBACK_URL: '/s/api/v1/auth/facebook/callback',
@@ -146,15 +160,18 @@ module.exports = {
         AWS_ACCOUNT_ID: '816768290796',
         //ballot-api-core env
         ENCRYPTION_SECRET_KEY: 'HGrSvtVsqLu2pLqb2tFA0ksWHZitNAsr',
-        APP_USER_JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
+        APP_USER_JWT_SECRET:
+          'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
         VOTER_JWT_SECRET: 'byDKxroeLbe@cY%LE4pkMQH#Aim1VJW0MXgJ3%it4mm&5lGMUL',
         JWT_EXPIRATION_TIME: '2d',
         B_CACHE_TTL: 60,
         DAX_URL: '',
         API_URL: 'https://engageqa2.digitaljoy.media/s/api/',
         SALT_ROUNDS: 12,
-        SENTRY_URL: 'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY: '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',
+        SENTRY_URL:
+          'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
+        SENDGRID_API_KEY:
+          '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',
         SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
@@ -164,15 +181,18 @@ module.exports = {
         SLS_ENV: 'preprod',
         CDN_ORIGIN: 'https://engagepre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
-        CACHE_URL: 'master.engage-redis-preprod.qmg9c3.use2.cache.amazonaws.com',
+        CACHE_URL:
+          'master.engage-redis-preprod.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'oggngq3qGQih*Yc@5HavDq0kx0RR^#eI4TEI&gFnTDMLc!qvm0',
         AWS_API_GW_CTRL_API_URL: 'https://engagepre2.digitaljoy.media/s',
         AUTH_API_URL: 'https://engagepre2.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'preprod',
-        WSS_URL: 'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/preprod/',
-        DATABASE_URL: 'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
+        WSS_URL:
+          'wss://zxegl8vmvc.execute-api.us-east-2.amazonaws.com/preprod/',
+        DATABASE_URL:
+          'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
         DATABASE_NAME: 'ballot_preprod',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
@@ -182,11 +202,15 @@ module.exports = {
         DDB_THROUGHPUT: 7,
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
-        MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
-        CRON_AUTH_TOKEN_HASH: 'e38d33d06aff204676538e197f6ca12fc633f125531b4334e888d2b460241e89',
-        twitterAuthCallback: 'https://engagepre2.digitaljoy.media/confirm/twitter',
+        MASTER_PASSWORD_HASH:
+          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+        CRON_AUTH_TOKEN_HASH:
+          'e38d33d06aff204676538e197f6ca12fc633f125531b4334e888d2b460241e89',
+        twitterAuthCallback:
+          'https://engagepre2.digitaljoy.media/confirm/twitter',
         FACEBOOK_CALLBACK_URL: '/s/api/v1/auth/facebook/callback',
-        GOOGLE_CLIENT_ID: '12551995897-768ljraj97pt5hcfa239p6ighkk92a4r.apps.googleusercontent.com',
+        GOOGLE_CLIENT_ID:
+          '12551995897-768ljraj97pt5hcfa239p6ighkk92a4r.apps.googleusercontent.com',
         GOOGLE_CLIENT_SECRET: 'LC2w7E3BEJfpFlwtTJ019QfY',
         GOOGLE_CALLBACK_URL: '/s/api/v1/auth/google/callback',
         MICROSOFT_CLIENT_ID: '85fe3da7-dacd-41b5-8506-8ba701acb1b2',
@@ -199,15 +223,18 @@ module.exports = {
         TWILIO_MESSAGING_SID: 'MGbe5cb26f456917413f8ec105aaf333c4',
         //ballot-api-core env
         ENCRYPTION_SECRET_KEY: 'bzZvztlyj4LEtB2DSe5iQWwAulTNxcCO',
-        APP_USER_JWT_SECRET: 'oggngq3qGQih*Yc@5HavDq0kx0RR^#eI4TEI&gFnTDMLc!qvm0',
+        APP_USER_JWT_SECRET:
+          'oggngq3qGQih*Yc@5HavDq0kx0RR^#eI4TEI&gFnTDMLc!qvm0',
         VOTER_JWT_SECRET: 'l!q64x6tX^zi9feDUY1BAdH%t3iU3L*atG#Z@260$&i#4UcQ0l',
         JWT_EXPIRATION_TIME: '2d',
         DB_CACHE_TTL: 120,
         DAX_URL: '',
-        API_URL: 'https://engagepre2.digitaljoy.media/s/api/',
+        API_URL: 'https://engage2.digitaljoy.media/s/api/',
         SALT_ROUNDS: 12,
-        SENTRY_URL: 'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY: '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',
+        SENTRY_URL:
+          'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
+        SENDGRID_API_KEY:
+          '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',
         SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
@@ -220,15 +247,16 @@ module.exports = {
         CACHE_URL: 'ballot-prod.argbxu.0001.use1.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd',
-        AWS_API_GW_CTRL_API_URL: 'https://vote.digitaljoy.media',
-        AUTH_API_URL: 'https://auth.digitaljoy.media',
+        AWS_API_GW_CTRL_API_URL: 'https://engage2.digitaljoy.media/s',
+        AUTH_API_URL: 'https://engage2.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'dev',
-        WSS_URL: 'wss://8cwbgzfltg.execute-api.us-east-1.amazonaws.com/prod/',
+        WSS_URL: 'wss://kt814jz67f.execute-api.us-east-2.amazonaws.com/prod/',
         twitterAppKey: '5idwQfaT2ySxOCQOFwXlqNCc9',
         twitterAppSecret: 'F91SJWyBpu2WyvKDDouHjXB1YwUbiQX0zy4nRWdhpRbKYkGRQp',
         twitterAuthCallback: 'https://engage2.digitaljoy.media/confirm/twitter',
-        DATABASE_URL: 'engage-mysql-prod.cluster-c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
+        DATABASE_URL:
+          'engage-mysql-prod.cluster-c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
         DATABASE_NAME: 'ballot_prod',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'J0AOnyz8EjLwN0ksrKg1',
@@ -244,8 +272,10 @@ module.exports = {
         DDB_THROUGHPUT: 30,
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
-        MASTER_PASSWORD_HASH: '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
-        CRON_AUTH_TOKEN_HASH: 'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3',
+        MASTER_PASSWORD_HASH:
+          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+        CRON_AUTH_TOKEN_HASH:
+          'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3',
         FACEBOOK_CALLBACK_URL: '/s/api/v1/auth/facebook/callback',
         GOOGLE_CLIENT_ID:
           '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
@@ -262,15 +292,18 @@ module.exports = {
         TWILIO_MESSAGING_SID: 'MG04d655a630101e9e6c56055c36eea8b2',
         //ballot-api-core env
         ENCRYPTION_SECRET_KEY: 'd1MewqU6K5cIoYerVGvoKQTPITZWuYVG',
-        APP_USER_JWT_SECRET: 'Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd',
+        APP_USER_JWT_SECRET:
+          'Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd',
         VOTER_JWT_SECRET: 'iF%oYIR8Wej2OWVJ@mutvjOsD^nLiHJ9iWgM*m!knMh6pc%nIE',
         JWT_EXPIRATION_TIME: '2d',
         DB_CACHE_TTL: 120,
         DAX_URL: '',
         API_URL: 'https://vote.digitaljoy.media/api/',
         SALT_ROUNDS: 12,
-        SENTRY_URL: 'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY: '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',
+        SENTRY_URL:
+          'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
+        SENDGRID_API_KEY:
+          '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',
         SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
