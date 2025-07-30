@@ -640,7 +640,6 @@ export default {
           poll_setting: settings,
           position
         } = data;
-        console.log('savePollSettings', pollId)
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
@@ -680,7 +679,6 @@ export default {
               "facebook": settings.authenticationFacebook
             };
           }
-          console.log('authenticationMethods', authenticationMethods);
           commit('voter/setAuthenticationMethods', authenticationMethods, { root: true });
         }
 
@@ -942,12 +940,14 @@ export default {
           voterId
         });
         state.voteLimitReached = !canVote;
+      }else{
+        state.voteLimitReached = false;
       }
 
       console.log('state.generalLimit', state.generalLimit, voterId);
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
-      console.log('vote!')
+      console.log('vote!');
       dispatch('completeVoting');
       const options = getters.selectedOptions;
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
@@ -1066,7 +1066,6 @@ export default {
       }
     },
     updatePollSettings({dispatch, commit}, data) {
-      console.log('updatePollSettings', data);
       try {
         const {
           payload: {
@@ -1083,6 +1082,7 @@ export default {
           } else {
             dispatch('savePollSettings', set);
             dispatch('loadPollResults');
+            dispatch('checkVoteLimit');
           }
         }
       } catch (e) {
@@ -1090,7 +1090,6 @@ export default {
       }
     },
     setNewActivePoll({ state, dispatch, commit }, data) {
-      console.log('setNewActivePoll', data);
       if (
         (data.payload || {}).removedPollId
         && (data.payload || {}).removedPollId !== state.pollId
@@ -1108,6 +1107,7 @@ export default {
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
+          dispatch('checkVoteLimit');
         }
       }
     },

@@ -283,12 +283,20 @@ export const isWebOnly = (user) =>
   (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
 
 export const isOnExpiration = (user) => {
-    if (!get(user, 'user_setting.deactivatingDate')) return false;
-    const deactivatingDate = new Date(new Date(user.user_setting.deactivatingDate).setHours(0, 0, 0, 0));
-    const deletionDate =  new Date(deactivatingDate.getTime() + 30 * 24 * 60 * 60 * 1000);
-    const currentDate = new Date((new Date()).setHours(0, 0, 0, 0));
-    return (currentDate > deactivatingDate && currentDate <= deletionDate)
-  };
+  if (!get(user, 'user_setting.deactivatingDate')) return false;
+
+  const deactivatingDate = new Date(user.user_setting.deactivatingDate);
+  const currentDate = new Date();
+  const isOnExpiration = (currentDate > deactivatingDate);
+  return isOnExpiration;
+  // TODO: as we are not deleting accounts for now, there is no need to check deletionDate
+  // const deletionDate =  new Date(deactivatingDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+  // return (currentDate > deactivatingDate && currentDate <= deletionDate)
+};
+
+export const isAppSumoUser = (user) => {
+  return user.source && user.source.includes('appsumo');
+};
 
 export const toJSON = (user) => {
   user.endpoint_settings = user.endpoint_settings || [{ canGamify: false, gamify: false }];
@@ -301,7 +309,8 @@ export const toJSON = (user) => {
     canGamify: +user.endpoint_settings[0].canGamify === 1,
     gamify: +user.endpoint_settings[0].canGamify === 1 &&
             +user.endpoint_settings[0].gamify === 1,
-    isOnExpiration: isOnExpiration(user)
+    isOnExpiration: isOnExpiration(user),
+    isAppSumoUser: isAppSumoUser(user)
   };
   delete copy.password;
   delete copy.salt;
