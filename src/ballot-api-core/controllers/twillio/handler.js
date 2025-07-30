@@ -160,8 +160,8 @@ const getReplyMessage = async (action, poll) => {
         });
       }
     }
-
-    if (poll.generalLimit !== -1 && totalVotes >= poll.generalLimit) {
+    console.log('🚀 ~ getReplyMessage ~ totalVotes:', totalVotes);
+    if (poll.generalLimit !== -1 && totalVotes > poll.generalLimit) {
       return {
         ...textMessage,
         body: 'Already voted',
