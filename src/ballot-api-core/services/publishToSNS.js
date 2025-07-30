@@ -19,7 +19,7 @@ async function publishToSNS(data, poll) {
   if (!data.type) {
     return null;
   }
-
+  let canVote = false;
   for (const responseType of data.type) {
     let message = JSON.parse(JSON.stringify(data));
     message.type = responseType;
@@ -50,16 +50,16 @@ async function publishToSNS(data, poll) {
       };
     }
     if (responseType === 'Vote') {
-      await VoteManager.injest(message);
+      canVote = await VoteManager.injest(message);
       await ResponseManager.injest(message);
     } else if (responseType === 'Feedback') {
-      await FeedbackManager.injest(message);
+      const canVote = await FeedbackManager.injest(message);
       await ResponseManager.injest(message);
     }
     // Return value for Feedback/Vote
     // If you want to return something, you can return { voterId: data.voterId };
   }
-  return { voterId: data.voterId };
+  return { voterId: data.voterId, canVote };
 }
 
 function pushToSNS(message, responseType) {
