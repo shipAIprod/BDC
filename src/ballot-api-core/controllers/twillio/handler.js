@@ -136,37 +136,37 @@ function sendCall(state, prompt, language, poll, callback = null) {
   return callback(null, client.toString());
 }
 
-const getReplyMessage = async (action, poll) => {
+const getReplyMessage = async (action, poll, canVote = false) => {
   console.log('getReplyMessage', action, poll);
   const textMessage = {
     body: '',
     to: action.voterId,
     from: action.accountId,
   };
-
   try {
-    let totalVotes = 0;
     if (poll.generalLimit !== -1) {
       if (action.optionId) {
-        totalVotes = await pollVotersLib.getPollVotesCount({
-          voterId: action.voterId,
-          pollId: poll.pollId,
-        });
+        if (!canVote) {
+          return {
+            ...textMessage,
+            body: 'Already voted',
+          };
+        }
       } else {
-        totalVotes = await feedbackLib.getVoterAnswersCount({
+        const totalVotes = await feedbackLib.getVoterAnswersCount({
           voterId: action.voterId,
           userId: poll.userId,
           pollId: poll.pollId,
         });
+        if (totalVotes >= poll.generalLimit) {
+          return {
+            ...textMessage,
+            body: 'Already voted',
+          };
+        }
       }
     }
 
-    if (poll.generalLimit !== -1 && totalVotes >= poll.generalLimit) {
-      return {
-        ...textMessage,
-        body: 'Already voted',
-      };
-    }
   } catch (err) {
     console.error(err);
   }
@@ -419,9 +419,9 @@ const processTwilioSMS = async (event, context, callback) => {
     if (poll && poll.type === 'poll' && !action.optionId) return callback();
     console.log('🚀 ~ processTwilioSMS ~ action:', action);
 
-    await publishToSNS(action, poll);
+    const { canVote } = await publishToSNS(action, poll);
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
-      const messageData = await getReplyMessage(action, poll);
+      const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
     }
   } catch (err) {

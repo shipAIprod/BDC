@@ -159,11 +159,12 @@ const injest = async (inputData) => {
   console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
   const canVote = await Cache.canVoteOnPoll(inputData);
   console.log('🚀 ~ injest ~ canVote:', canVote);
-  if (!canVote) return;
+  if (!canVote) return canVote;
 
   processVote(inputData);
   await insertToPollVoters(inputData);
   await processVotes();
+  return canVote;
 };
 
 export default {
