@@ -80,7 +80,7 @@ const editPollInDDB = async (req, res, next) => {
       optionsToResetVotes,
     });
     await clients.broadcast('/poll', poll.id, 'change', {
-      delta: false,
+      delta: true,
       set: poll,
     });
     res.send({ pollId: req.body.pollId });
