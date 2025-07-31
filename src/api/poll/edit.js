@@ -79,6 +79,7 @@ const editPollInDDB = async (req, res, next) => {
       poll,
       optionsToResetVotes,
     });
+    await clients.broadcast('/poll', poll.accountName, 'newActive', poll);
     await clients.broadcast('/poll', poll.id, 'change', {
       delta: false,
       set: poll,
