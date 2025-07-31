@@ -4,6 +4,7 @@ import * as responseLimitApi from '../responseLimit';
 import BallotError from '../../lib/errors/BallotError';
 import { insertWebPollIntoDDB } from '../../lib/poll/DB/insertPollIntoDDB';
 import { notifyClients } from '../../lib/poll/DB/removePoll';
+import clients from '../event/clients';
 
 const editPollInRDS = async (req, res, next) => {
   try {
@@ -78,7 +79,10 @@ const editPollInDDB = async (req, res, next) => {
       poll,
       optionsToResetVotes,
     });
-    await notifyClients(userId, poll.id, false);
+    await clients.broadcast('/poll', poll.id, 'change', {
+      delta: false,
+      set: poll,
+    });
     res.send({ pollId: req.body.pollId });
   } catch (err) {
     next(err);
