@@ -5,6 +5,7 @@ import BallotError from '../../lib/errors/BallotError';
 import { insertWebPollIntoDDB } from '../../lib/poll/DB/insertPollIntoDDB';
 import { notifyClients } from '../../lib/poll/DB/removePoll';
 import clients from '../event/clients';
+import * as userLib from '../../lib/users';
 
 const editPollInRDS = async (req, res, next) => {
   try {
@@ -55,6 +56,7 @@ const editPollInDDB = async (req, res, next) => {
     } = req;
 
     const poll = await pollLib.get.byIdAndUserId(pollId, userId);
+    console.log('🚀 ~ editPollInDDB ~ poll:', poll);
     await insertWebPollIntoDDB({
       poll,
       userData: { id: userId },
@@ -79,7 +81,13 @@ const editPollInDDB = async (req, res, next) => {
       poll,
       optionsToResetVotes,
     });
-    await clients.broadcast('/poll', poll.accountName, 'newActive', poll);
+    const user = await userLib.getOne(userId);
+    const accountName = user.accountName;
+
+    if (accountName) {
+      await clients.broadcast('/poll', accountName, 'newActive', poll);
+    }
+
     await clients.broadcast('/poll', poll.id, 'change', {
       delta: false,
       set: poll,
