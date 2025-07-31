@@ -83,6 +83,7 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PREPROD_DJA
                 VERSION_LABEL: $VERSION_LABEL_PREPROD_DJA
                 WAIT: 'true'
+                FILE_EXISTS_BEHAVIOR: 'OVERWRITE'
     DJA-prod:
       - step:
           name: '[DJA-PROD] Checkout and Zip'
@@ -116,6 +117,7 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PROD_DJA
                 VERSION_LABEL: $VERSION_LABEL_PROD_DJA
                 WAIT: 'true'
+                FILE_EXISTS_BEHAVIOR: 'OVERWRITE'
     preprod:
       - step:
           name: '[PrePROD] Deploy'
