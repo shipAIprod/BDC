@@ -22,9 +22,7 @@ import * as responseLimitApi from '../responseLimit';
 export const stop = async (req, res, next) => {
   try {
     const pollId = req.body.pollId || (req.data || {}).pollIdToStop;
-    console.log('🚀 ~ stop ~ pollId:', pollId);
     const userId = ((req.data || req).user || {}).id;
-    console.log('🚀 ~ stop ~ userId:', userId);
 
     if (!pollId) {
       throw new BallotError({
@@ -99,7 +97,7 @@ export const remove = async (req, res, next) => {
       pollId,
       userId,
       ['isDeleted', 'isActive'],
-      [true, false],
+      [true, false]
     );
     await pollLib.remove.removePollDDB({
       pollId,
@@ -129,9 +127,6 @@ const activate = async (req, res, next) => {
       poll: pollToActivate,
       nextRoute,
     } = await pollLib.get.canBeActivated(pollId, req.user);
-    console.log('🚀 ~ activate ~ nextRoute:', nextRoute);
-    console.log('🚀 ~ activate ~ pollToActivate:', pollToActivate);
-    console.log('🚀 ~ activate ~ canActivate:', canActivate);
     if (nextRoute) return next();
     if (!canActivate) {
       throw new BallotError({
@@ -141,8 +136,10 @@ const activate = async (req, res, next) => {
       });
     }
 
-    const stoppedPollId = await pollLib.update.activatePoll(req.user, pollToActivate);
-    console.log('🚀 ~ activate ~ stoppedPollId:', stoppedPollId);
+    const stoppedPollId = await pollLib.update.activatePoll(
+      req.user,
+      pollToActivate
+    );
     req.returnData = { stoppedPollId };
     next();
   } catch (err) {
@@ -163,7 +160,9 @@ export const activateWeb = async (req, res, next) => {
       });
     }
 
-    await pollLib.update.pollSettingByPollId(pollId, { WEBVotingEnabled: !!enable });
+    await pollLib.update.pollSettingByPollId(pollId, {
+      WEBVotingEnabled: !!enable,
+    });
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
       set: {
@@ -255,7 +254,9 @@ export const isScheduledPollAuthTokenValid = async (req, res, next) => {
   const { token } = req.body;
 
   const authToken = hash.sha256().update(token).digest('hex');
-  authToken === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
+  authToken === process.env.CRON_AUTH_TOKEN_HASH
+    ? next()
+    : res.status(401).end();
 };
 
 export const returnActivationResult = (req, res) => {
@@ -343,5 +344,9 @@ export const setProperty = async (req, res, next) => {
 };
 
 export const activatePoll = [responseLimitApi.checkResponseLimit, activate];
-export const activateUsingLink = [getActivationLink, activate, returnActivationResult];
+export const activateUsingLink = [
+  getActivationLink,
+  activate,
+  returnActivationResult,
+];
 export const start = [activate, returnActivationResult];
