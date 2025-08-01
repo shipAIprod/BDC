@@ -72,16 +72,17 @@ pipelines:
       - step:
           name: '[DJA-PREPROD] Deploy'
           script:
-            - apk add --no-cache python3 py3-pip
-            - pip3 install awscli
-            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
-            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
-            - export AWS_DEFAULT_REGION=us-east-2
-            # Registrar la revisión
-            - aws deploy register-application-revision --application-name $APPLICATION_NAME_DEV_DJA --revision revisionType=S3,s3Location="{bucket=$S3_BUCKET_PREPROD_DJA,key=ballot-app.zip,bundleType=zip}"
-            # Crear deployment con OVERWRITE
-            - DEPLOYMENT_ID=$(aws deploy create-deployment --application-name $APPLICATION_NAME_DEV_DJA --deployment-group $DEPLOYMENT_GROUP_PREPROD_DJA --revision revisionType=S3,s3Location="{bucket=$S3_BUCKET_PREPROD_DJA,key=ballot-app.zip,bundleType=zip}" --file-exists-behavior OVERWRITE --query 'deploymentId' --output text)
-            - aws deploy wait deployment-successful --deployment-id $DEPLOYMENT_ID
+            - pipe: atlassian/aws-code-deploy:0.2.10
+              variables:
+                AWS_DEFAULT_REGION: 'us-east-2'
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                COMMAND: 'deploy'
+                APPLICATION_NAME: $APPLICATION_NAME_DEV_DJA
+                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PREPROD_DJA
+                S3_BUCKET: $S3_BUCKET_PREPROD_DJA
+                VERSION_LABEL: $VERSION_LABEL_PREPROD_DJA
+                WAIT: 'true'
     DJA-prod:
       - step:
           name: '[DJA-PROD] Checkout and Zip'
@@ -115,7 +116,6 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PROD_DJA
                 VERSION_LABEL: $VERSION_LABEL_PROD_DJA
                 WAIT: 'true'
-                FILE_EXISTS_BEHAVIOR: 'OVERWRITE'
     preprod:
       - step:
           name: '[PrePROD] Deploy'
