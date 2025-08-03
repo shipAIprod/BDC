@@ -396,20 +396,20 @@ const getTemplateInfo = async ({
   pollId,
 }) => {
   try {
-    if (playState === 'dynamic') {
-      const { lastActiveTemplate, lastWebPollId } =
-        await userInfoDDBLib.getByAccountName(accountName);
-      return {
-        templateName: lastActiveTemplate || model.templateName,
-        pollId: lastWebPollId,
-      };
-    } else {
-      const { templateName } = await webPollLib.getByPollId(+pollId);
-      return {
-        templateName: templateName || model.templateName,
-        pollId: +pollId,
-      };
-    }
+    // if (playState === 'dynamic') {
+    //   const { lastActiveTemplate, lastWebPollId } =
+    //     await userInfoDDBLib.getByAccountName(accountName);
+    //   return {
+    //     templateName: lastActiveTemplate || model.templateName,
+    //     pollId: lastWebPollId,
+    //   };
+    // } else {
+    const { templateName } = await webPollLib.getByPollId(+pollId);
+    return {
+      templateName: templateName || model.templateName,
+      pollId: +pollId,
+    };
+    // }
   } catch (e) {
     return model.templateName;
   }

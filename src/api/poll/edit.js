@@ -56,7 +56,6 @@ const editPollInDDB = async (req, res, next) => {
     } = req;
 
     const poll = await pollLib.get.byIdAndUserId(pollId, userId);
-    console.log('🚀 ~ editPollInDDB ~ poll:', poll);
     await insertWebPollIntoDDB({
       poll,
       userData: { id: userId },
