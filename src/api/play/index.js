@@ -436,8 +436,6 @@ const loadPlayTemplate = async (req, res, next) => {
       previewData: JSON.stringify({}),
     });
 
-    console.log('req.viewModel: ', req.viewModel);
-
     const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
     console.log('templateName', templateName);
     if (templateName) {
@@ -493,6 +491,7 @@ const loadPlayTemplate = async (req, res, next) => {
             accountName: req.accountName,
           },
         });
+        console.log('req.viewModel inside dynamic case: ', req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
         break;
       default:
