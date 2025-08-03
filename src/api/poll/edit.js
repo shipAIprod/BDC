@@ -6,6 +6,7 @@ import { insertWebPollIntoDDB } from '../../lib/poll/DB/insertPollIntoDDB';
 import { notifyClients } from '../../lib/poll/DB/removePoll';
 import clients from '../event/clients';
 import * as userLib from '../../lib/users';
+import * as userInfoDDBLib from '../../lib/userInfo';
 
 const editPollInRDS = async (req, res, next) => {
   try {
@@ -61,6 +62,16 @@ const editPollInDDB = async (req, res, next) => {
       userData: { id: userId },
       makePollActive: false,
     });
+
+    const currentActivePoll = await pollLib.get.active(userId);
+    if (currentActivePoll.id === poll.id) {
+      await userInfoDDBLib.setLastActiveTemplate({
+        userId: userId,
+        pollId: poll.id,
+        templateName: (poll.poll_setting || {}).WEBTemplateName || 'nextGen',
+      });
+    }
+
     const optionsToResetVotes = {
       TW: [],
       FB: '',
@@ -80,17 +91,7 @@ const editPollInDDB = async (req, res, next) => {
       poll,
       optionsToResetVotes,
     });
-    const user = await userLib.getOne(userId);
-    const accountName = user.accountName;
 
-    if (accountName) {
-      await clients.broadcast('/poll', accountName, 'newActive', poll);
-    }
-
-    await clients.broadcast('/poll', poll.id, 'change', {
-      delta: false,
-      set: poll,
-    });
     res.send({ pollId: req.body.pollId });
   } catch (err) {
     next(err);
