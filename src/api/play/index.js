@@ -437,7 +437,6 @@ const loadPlayTemplate = async (req, res, next) => {
     });
 
     const { templateName, pollId: lastWebPollId } = await getTemplateInfo(req);
-    console.log('templateName', templateName);
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
@@ -447,14 +446,10 @@ const loadPlayTemplate = async (req, res, next) => {
       scope.setTag('origin', req.get('origin'));
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
-    console.log('templateName: ', templateName);
-    console.log('process.env.CDN_ORIGIN: ', process.env.CDN_ORIGIN);
-    console.log('req.get(host): ', req.get('host'));
     if (
       templateName === 'nextGen'
       // && process.env.CDN_ORIGIN.includes(req.get('host'))
     ) {
-      console.log('redirecting to nextGen');
       const queryIndex = req.originalUrl.indexOf('?');
       const query =
         queryIndex >= 0 ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
@@ -491,7 +486,6 @@ const loadPlayTemplate = async (req, res, next) => {
             accountName: req.accountName,
           },
         });
-        console.log('req.viewModel inside dynamic case: ', req.viewModel);
         res.render(req.viewModel.templateName, req.viewModel);
         break;
       default:
