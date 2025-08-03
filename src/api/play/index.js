@@ -395,6 +395,7 @@ const getTemplateInfo = async ({
   viewModel: model,
   pollId,
 }) => {
+  console.log('🚀 ~ getTemplateInfo ~ pollId:', pollId);
   try {
     // if (playState === 'dynamic') {
     //   const { lastActiveTemplate, lastWebPollId } =
@@ -404,9 +405,10 @@ const getTemplateInfo = async ({
     //     pollId: lastWebPollId,
     //   };
     // } else {
-    const { templateName } = await webPollLib.getByPollId(+pollId);
+    const webPoll = await webPollLib.getByPollId(+pollId);
+    console.log('🚀 ~ getTemplateInfo ~ webPoll:', webPoll);
     return {
-      templateName: templateName || model.templateName,
+      templateName: webPoll.templateName || model.templateName,
       pollId: +pollId,
     };
     // }
