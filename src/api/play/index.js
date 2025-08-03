@@ -451,8 +451,8 @@ const loadPlayTemplate = async (req, res, next) => {
     console.log('process.env.CDN_ORIGIN: ', process.env.CDN_ORIGIN);
     console.log('req.get(host): ', req.get('host'));
     if (
-      templateName === 'nextGen' &&
-      process.env.CDN_ORIGIN.includes(req.get('host'))
+      templateName === 'nextGen'
+      // && process.env.CDN_ORIGIN.includes(req.get('host'))
     ) {
       console.log('redirecting to nextGen');
       const queryIndex = req.originalUrl.indexOf('?');

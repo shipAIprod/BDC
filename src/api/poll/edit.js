@@ -92,6 +92,10 @@ const editPollInDDB = async (req, res, next) => {
       optionsToResetVotes,
     });
 
+    await clients.broadcast('/poll', poll.id, 'change', {
+      delta: false,
+      set: poll,
+    });
     res.send({ pollId: req.body.pollId });
   } catch (err) {
     next(err);
