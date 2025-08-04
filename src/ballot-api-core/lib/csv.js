@@ -297,10 +297,11 @@ const getFormattedDateTime = (date = new Date()) => {
  * @param {Array} params.options
  * @returns {Promise<String>}
  */
-const getPollCSV = async ({ userId, pollId, source, question: questionText, options }) => {
-  const [isEnterprise, voters, _analytics] = await Promise.all([
+const getPollCSV = async ({ userId, pollId, question: questionText, options, whitelistId }) => {
+  const [isEnterprise, SMSVoters, WEBVoters, _analytics] = await Promise.all([
     userLib.isEnterprise(userId),
-    getVotersByPollId(pollId, source),
+    getVotersByPollId(pollId, 'SMS'),
+    getVotersByPollId(pollId, 'WEB'),
     analyticsLib.getByPollId(pollId),
   ]);
 
@@ -357,18 +358,48 @@ const getPollCSV = async ({ userId, pollId, source, question: questionText, opti
     }),
   ]);
 
-  if (voters.length) {
+  if (SMSVoters.length || WEBVoters.length) {
     csvBuilder.addLine(['']);
     csvBuilder.addLine(['Participant Data']);
-    csvBuilder.addLine(['Note: These are the phone numbers of those who participated through SMS']);
-    csvBuilder.addLine(['Option Voted For', 'Participant Phone Number', 'Submission Date']);
-    voters
-      .map((v) => [
-        `Response ${v.optionText}`,
-        v.isAnonymous ? 'Anonymous' : v.voterId,
-        getFormattedDateTime(new Date(v.dateTime)).replace(',', ''),
-      ])
-      .forEach(csvBuilder.addLine);
+    if ( SMSVoters.length) {
+      csvBuilder.addLine(['Note: These are the phone numbers of those who participated through SMS']);
+      csvBuilder.addLine(['Option Voted For', 'Participant Phone Number', 'Submission Date']);
+      SMSVoters
+        .map((v) => [
+          `Response ${v.optionText}`,
+          v.isAnonymous ? 'Anonymous' : v.voterId,
+          getFormattedDateTime(new Date(v.dateTime)).replace(',', ''),
+        ])
+        .forEach(csvBuilder.addLine);
+    }
+    if (WEBVoters.length && whitelistId) {
+      csvBuilder.addLine(['Note: These are the emails of those who participated through WEB']);
+      csvBuilder.addLine(['Option Voted For', 'Participant Email', 'Submission Date']);
+      
+      // Get unique voter IDs (excluding anonymous voters)
+      const voterIds = [...new Set(WEBVoters.filter((v) => !v.isAnonymous).map((v) => v.voterId))];
+      
+      // Fetch voter information from AuthenticationUser
+      let voterInfoMap = {};
+      if (voterIds.length > 0) {
+        const voters = await voterLib.getVotersByIds(voterIds);
+        voterInfoMap = voters.reduce((map, voter) => {
+          map[voter.userId] = voter;
+          return map;
+        }, {});
+      }
+      
+      WEBVoters
+        .map((v) => {
+          const voterInfo = voterInfoMap[v.voterId];
+          return [
+            `Response ${optionsMap[v.optionId]}`,
+            v.isAnonymous ? 'Anonymous' : (voterInfo ? voterInfo.email || 'N/A' : 'N/A'),
+            getFormattedDateTime(new Date(v.dateTime)).replace(',', ''),
+          ];
+        })
+        .forEach(csvBuilder.addLine);
+    }
   }
 
   return csvBuilder.getCSV();
