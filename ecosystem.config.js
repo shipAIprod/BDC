@@ -179,7 +179,7 @@ module.exports = {
       env_preprod: {
         NODE_ENV: 'preprod',
         SLS_ENV: 'preprod',
-        CDN_ORIGIN: 'https://engagepre2.digitaljoy.media',
+        CDN_ORIGIN: 'https://epre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
         CACHE_URL:
           'master.engage-redis-preprod.qmg9c3.use2.cache.amazonaws.com',
@@ -229,7 +229,7 @@ module.exports = {
         JWT_EXPIRATION_TIME: '2d',
         DB_CACHE_TTL: 120,
         DAX_URL: '',
-        API_URL: 'https://engage2.digitaljoy.media/s/api/',
+        API_URL: 'https://engagepre2.digitaljoy.media/s/api/',
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
@@ -241,8 +241,8 @@ module.exports = {
       },
       env_prod: {
         NODE_ENV: 'prod',
-        SLS_ENV: 'dev',
-        CDN_ORIGIN: 'https://engage2.digitaljoy.media',
+        SLS_ENV: 'prod',
+        CDN_ORIGIN: 'https://eprod.digitaljoy.media',
         SERVER_ORIGIN: 'https://engage2.digitaljoy.media',
         CACHE_URL: 'master.engage-redis-prod.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
@@ -298,7 +298,7 @@ module.exports = {
         JWT_EXPIRATION_TIME: '2d',
         DB_CACHE_TTL: 120,
         DAX_URL: '',
-        API_URL: 'https://vote.digitaljoy.media/api/',
+        API_URL: 'https://engage2.digitaljoy.media/s/api/',
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
