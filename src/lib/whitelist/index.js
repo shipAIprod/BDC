@@ -1,10 +1,11 @@
 import Whitelist from '../../models/whitelist';
 import BallotError from '../errors/BallotError';
-import { sendEmail } from '../../api/email/email.controller';
 import * as pollGroupLib from '../pollGroup';
 import * as pollLib from '../poll';
 import { v4 as uuidv4 } from 'uuid';
 const jwt = require('jsonwebtoken');
+import * as sendGrid from '../../ballot-api-core/lib/providers/email/sendgrid';
+
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret';
 
@@ -138,10 +139,11 @@ export const sendLink = async ({ type, id, whitelistId }) => {
         whitelist.userId
       }${isPollgroup ? `/pollgroup/${id}` : ''}?extToken=${token}`;
       const body = `Hello ${p.name},<br/>You have been invited to take part in the ${label}.<br/>Please click <a href="${link}">here</a> to participate. <br/><br/>Thank you, <br/>Digital Joy Team`;
-      sendEmail({
+      
+      sendGrid.email({
+        to: email,
         subject: `Invitation to participate in the ${label}`,
-        body,
-        email,
+        body
       });
     });
   } catch (err) {
