@@ -244,7 +244,7 @@ module.exports = {
         SLS_ENV: 'dev',
         CDN_ORIGIN: 'https://engage2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engage2.digitaljoy.media',
-        CACHE_URL: 'ballot-prod.argbxu.0001.use1.cache.amazonaws.com',
+        CACHE_URL: 'master.engage-redis-prod.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd',
         AWS_API_GW_CTRL_API_URL: 'https://engage2.digitaljoy.media/s',
