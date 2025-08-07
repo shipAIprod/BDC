@@ -211,7 +211,7 @@ const resetPoll = async (poll, sequenceHolder) => {
 
   await pollLib.db.resetPollVoters(poll.id);
 
-  poll.type === 'poll'
+  return poll.type === 'poll'
     ? await pollLib.db.deletePollVoters(poll.id)
     : await pollLib.db.deleteFeedbackVoters(poll.id);
 };
