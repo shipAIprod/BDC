@@ -193,7 +193,7 @@ module.exports = {
           'wss://zxegl8vmvc.execute-api.us-east-2.amazonaws.com/preprod/',
         DATABASE_URL:
           'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
-        DATABASE_NAME: 'ballot_preprod',
+        DATABASE_NAME: 'ballot_staging',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',
