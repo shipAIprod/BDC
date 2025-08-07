@@ -139,6 +139,9 @@ export default {
     ]),
     ...mapState('poll', [
       'activeLinkParams',
+      'brandingName',
+      'brandingImage',
+      'brandingLink',
       'showAdmin',
       'showTimer',
       'WEBHeaderImageURI',
@@ -212,7 +215,10 @@ export default {
       'isNextPollLoading'
     ]),
     showBranding() {
-      return !this.stayTunedVisible && (this.brandingName || this.brandingImage);
+      // Check branding from both poll and pollGroup states
+      const pollBranding = this.$store.state.poll.brandingName || this.$store.state.poll.brandingImage;
+      const pollGroupBranding = this.$store.state.pollGroup.brandingName || this.$store.state.pollGroup.brandingImage;
+      return !this.stayTunedVisible && (pollBranding || pollGroupBranding);
     },
     showThankYou() {
       return !this.pollGroupModeActive || (

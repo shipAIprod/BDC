@@ -98,6 +98,9 @@ const state = {
   colorCache: {},
   qaListURL: '',
   wordCloudListURL: '',
+  brandingName: '',
+  brandingImage: '',
+  brandingLink: '',
   features: {},
   showOptionModal: false,
   optionActionText: '',
@@ -359,6 +362,15 @@ export default {
     },
     setVoteExists(state, value) {
       state.voteExists = value;
+    },
+    setBrandingName(state, brandingName) {
+      state.brandingName = brandingName;
+    },
+    setBrandingImage(state, brandingImage) {
+      state.brandingImage = brandingImage;
+    },
+    setBrandingLink(state, brandingLink) {
+      state.brandingLink = brandingLink;
     },
     setOptions(state, {options, WEBCorrectOptionId, WEBShowCorrectOption, playLink}) {
       state.options = options.map(
@@ -635,7 +647,10 @@ export default {
             poll_options: options
           }],
           poll_setting: settings,
-          position
+          position,
+          brandingName,
+          brandingImage,
+          brandingLink
         } = data;
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
@@ -653,6 +668,18 @@ export default {
           playLink: getters.playLink
         });
         commit('updatePollSettings', settings);
+
+        // Set branding fields
+        if (brandingName !== undefined) {
+          commit('setBrandingName', brandingName);
+        }
+        if (brandingImage !== undefined) {
+          commit('setBrandingImage', brandingImage);
+        }
+        if (brandingLink !== undefined) {
+          commit('setBrandingLink', brandingLink);
+        }
+
         commit('loadFont', {
           id: settings.fontId,
           provider: 'google'
@@ -763,7 +790,7 @@ export default {
           dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
-          
+
           //Is on preview, don´t show opt-in
           return [false, ''];
         } else {
@@ -776,7 +803,7 @@ export default {
               console.warn('Failed to check for valid session:', e);
             }
           }
-          
+
           let pollSettingsUrl = `${state.pollSettingsLink}`
           pollSettingsUrl = pollSettingsUrl.includes('?') ? `${pollSettingsUrl}&id=${state.pollId}` : `${pollSettingsUrl}?id=${state.pollId}`;
 
@@ -819,6 +846,9 @@ export default {
             isFreeAccount,
             voteId,
             voteExists,
+            brandingName,
+            brandingImage,
+            brandingLink,
           } = response.data || { pollInfo: {} };
 
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
@@ -834,7 +864,12 @@ export default {
           } else if (state.group === 'bbl') {
             pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
-          dispatch('savePollSettings', pollInfo);
+          dispatch('savePollSettings', {
+            ...pollInfo,
+            brandingName,
+            brandingImage,
+            brandingLink
+          });
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
           if (voteExists) {
