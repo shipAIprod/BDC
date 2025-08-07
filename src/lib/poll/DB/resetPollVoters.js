@@ -7,6 +7,10 @@ const cache = Redis.createClient({
   port: process.env.CACHE_PORT || 6379,
 });
 
+cache.on('connect', () => console.log('Redis connected on poll voters'));
+
+cache.on('error', (err) => console.log('Redis error on poll voters:', err));
+
 /**
  * Reset votes of voters from Redis
  * @param pollId
