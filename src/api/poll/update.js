@@ -228,6 +228,7 @@ export const reset = async (req, res, next) => {
     }
     console.log('pollId: ', pollId);
     const poll = await pollLib.get.byIdAndUserId(pollId, req.user.id);
+    console.log('poll: ', poll);
     await pollLib.update.incrementRevision(pollId);
     await resetPoll(poll, {});
     res.send({ poll });
