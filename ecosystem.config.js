@@ -182,7 +182,7 @@ module.exports = {
         CDN_ORIGIN: 'https://epre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
         CACHE_URL:
-          'master.engage-redis-preprod.qmg9c3.use2.cache.amazonaws.com',
+          'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'oggngq3qGQih*Yc@5HavDq0kx0RR^#eI4TEI&gFnTDMLc!qvm0',
         AWS_API_GW_CTRL_API_URL: 'https://engagepre2.digitaljoy.media/s',
