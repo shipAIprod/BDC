@@ -464,8 +464,8 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
       plan.responses -= plan.previousPlan.responses;
       plan.clearUsedResponses = true;
     }
-    await responseLimitLib.updateLimit({ plan, userId: user.id });
   }
+  await responseLimitLib.updateLimit({ plan, userId: user.id });
 
   const chatCallsEnabled = !isFree(plan);
   console.log('Updating user info for changed plan');
