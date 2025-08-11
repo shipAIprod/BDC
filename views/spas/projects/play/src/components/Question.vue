@@ -3,7 +3,7 @@
     <h2 :style="{ color: questionTextColor }">{{ question }}</h2>
     <h3 v-if="description"
       class="description" :style="{ color: questionTextColor }">
-      {{ description }}
+      {{ getDescription() }}
     </h3>
   </section>
 </template>
@@ -21,6 +21,15 @@ export default {
       'fontLoaded',
       'questionTextColor'
     ])
+  },
+  methods: {
+    getDescription() {
+      const link = this.description.split(' ').find(word => word.includes('http') || word.includes('www.'));
+      if (link) {
+        return this.description.replace(link, `<a href="${link}" target="_blank">${link}</a>`);
+      }
+      return this.description;
+    }
   }
 };
 </script>
