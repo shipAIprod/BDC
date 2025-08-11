@@ -452,7 +452,7 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
   if (plan.id > 2 && plan.id !== 8) {
     await updatePollTextReplies(user.id);
   }
-
+  plan.recurring = true; // TODO: CHECK WHY I NEED TO DO THIS EX: src/api/stripe/invoice.js line 18
   await userSettingsLib.resetDeactivatingDate(user.id);
   if (!plan.recurring) {
     await userSettingsLib.updateActivatingDate(user.id, plan.length);
