@@ -303,7 +303,7 @@ module.exports = {
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
-          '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',
+          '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',
         SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
