@@ -32,7 +32,6 @@ export const registerVote = async (req, res) => {
     const { voteId } = req.params;
     let { pollId, weight, id: optionId, answer, userCookie } = req.body;
     const voterId = _voterId && _voterId !== '0' ? _voterId : userCookie;
-    console.log('registerVote', voterId, voteId, pollId, optionId, req.body);
     pollId = +pollId;
     weight = +weight || 1;
     optionId = +optionId;
@@ -383,7 +382,6 @@ export const getVoterRank = async (req, res) => {
 export const getVoterData = async (req, res) => {
   try {
     const voterId = req.user.id;
-    console.log('getVoterData', voterId);
     if (!voterId)
       throw new BallotError({
         message: 'Missing parameters',
