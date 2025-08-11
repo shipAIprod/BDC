@@ -15,7 +15,6 @@ const sns = new aws.SNS();
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
 async function publishToSNS(data, poll) {
-  console.log('init SNS push ', data, poll);
   if (!data.type) {
     return null;
   }
@@ -23,7 +22,6 @@ async function publishToSNS(data, poll) {
   for (const responseType of data.type) {
     let message = JSON.parse(JSON.stringify(data));
     message.type = responseType;
-    console.log('publishToSNS', 1);
     if (poll) {
       message.pollInfo = poll;
     }
@@ -31,18 +29,14 @@ async function publishToSNS(data, poll) {
       await pushToSNS(message, responseType);
       continue;
     }
-    console.log('publishToSNS', 3);
     const userInfo = await getUserInfo(message);
-    console.log('getUserInfo response', userInfo);
     if (!userInfo) return null;
     message.userInfo = userInfo;
-    console.log('message.userInfo', message.userInfo);
     message.userId = message.userInfo.userId;
     message.planActivatingDate = message.userInfo.planActivatingDate;
     message.planLengthName = message.userInfo.planLengthName;
 
     const atLimit = await checkResponseCount(message);
-    console.log('checkResponseCount', atLimit);
     if (atLimit) {
       throw {
         message: 'Response Limit reached. Not publishing to SNS',
@@ -119,7 +113,6 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
       return 0;
     }
 
-    console.log('planActivatingDate:', planActivatingDate);
 
     // Calculate current billing period
     const planStartDate = new Date(planActivatingDate);
@@ -175,7 +168,6 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
       raw: true,
     });
 
-    console.log('votes', votes);
 
     return votes.length;
   } catch (e) {
@@ -185,20 +177,16 @@ const getMonthlyResponseCount = async (userId, planActivatingDate) => {
 };
 
 async function checkResponseCount({ userInfo }) {
-  console.log('Checking response count for user:', userInfo.userId);
   const monthlyLimit =
     userInfo.planLengthName === 'year' ? getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
   const monthlyResponseCount = await getMonthlyResponseCount(
     userInfo.userId,
     userInfo.planActivatingDate,
   );
-  console.log('monthlyLimit', monthlyLimit);
-  console.log('monthlyResponseCount', monthlyResponseCount);
   let atLimit = false;
   if (monthlyResponseCount >= monthlyLimit) {
     atLimit = true;
   }
-  console.log('atLimit', atLimit);
   // Fire and forget notification
   checkResponsePercent({
     ...userInfo,
@@ -237,7 +225,6 @@ async function checkResponsePercent({ responseCount, planLimit, email, userId, n
 }
 
 async function getUserInfo(data) {
-  console.log('getUserInfo', data);
   if (data.userId) {
     return await getUserInfoByUserId(data.userId);
   } else if (data.accountId) {
@@ -248,7 +235,6 @@ async function getUserInfo(data) {
 }
 
 async function getUserInfoByUserId(userId) {
-  console.log('getUserInfoByUserId', userId);
   try {
     const user = await User.findByPk(+userId);
     if (!user) {
@@ -263,7 +249,6 @@ async function getUserInfoByUserId(userId) {
 }
 
 async function getUserInfoByPhoneNumber(phoneNumber) {
-  console.log('getUserInfoByPhoneNumber', phoneNumber);
   try {
     const user = await User.findOne({
       where: {
