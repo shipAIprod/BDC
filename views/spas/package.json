@@ -12,7 +12,7 @@
     "local": "find projects/* -maxdepth 1 -iname \"package.json\" -exec bash -c \"npm --prefix \\$(dirname {}) run local\" \\;",
     "staging": "find projects/* -maxdepth 1 -iname \"package.json\" -exec bash -c \"npm --prefix \\$(dirname {}) run staging\" \\;",
     "preprod": "cross-env NODE_ENV=production find projects/* -maxdepth 1 -iname \"package.json\" -exec bash -c \"npm --prefix \\$(dirname {}) run preprod\" \\;",
-    "prod": "find projects/* -maxdepth 1 -iname \"package.json\" -exec bash -c \"npm --prefix \\$(dirname {}) run build\" \\;"
+    "prod": "find projects/* -maxdepth 1 -iname \"package.json\" -exec bash -c \"npm --prefix \\$(dirname {}) run prod\" \\;"
   },
   "dependencies": {
     "@sentry/tracing": "^6.2.0",
