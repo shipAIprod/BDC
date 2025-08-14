@@ -6,7 +6,16 @@
   }">
     <button :style="{ fontFamily: fontFamilyCSS }" 
       @click="followNextLink"
-    >{{buttonTitle}}
+      :disabled="isVoting && !this.hasNextPoll"
+    >
+      <span v-if="isVoting && !this.hasNextPoll" class="icon">  
+        <fa-icon
+          :icon="'spinner'"
+          size="1x"
+          :spin="true"
+        />
+      </span>
+      <span v-else>{{buttonTitle}}</span>
     </button>
   </section>
 </template>
@@ -17,6 +26,10 @@ import { mapState, mapGetters, mapActions } from 'vuex';
 export default {
   name: 'NextButton',
   props: {
+    isVoting : {
+      type: Boolean,
+      default: false
+    }
   },
   computed: {
     ...mapState('poll', [
