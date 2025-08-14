@@ -975,7 +975,7 @@ export default {
               'Content-Type': 'application/json',
             }
           });
-          await registerVote(data);
+          return await registerVote(data);
         }
       } catch (e) {
         console.log('e', e);
