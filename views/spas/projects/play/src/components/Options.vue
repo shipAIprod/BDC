@@ -50,7 +50,7 @@
       <VoteButton v-if="loaded && showMultiVote" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
+      <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded) " :isVoting="isVotingPoll" />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -74,7 +74,8 @@ export default {
   },
   data() {
     return {
-      submitVote: () => {}
+      submitVote: () => {},
+      isVotingPoll: false
     };
   },
   computed: {
@@ -186,10 +187,15 @@ export default {
       }
 
       this.toggleSelection(option.id);
-      !this.showMultiVote && this.vote({
-        recaptchaToken,
-        registerVote: this.registerVote
-      });
+      if (!this.showMultiVote) {
+        this.isVotingPoll = true;
+        this.vote({
+          recaptchaToken,
+          registerVote: this.registerVote
+        }).then(() => {
+          this.isVotingPoll = false;
+        });
+      }
 
       if (!this.showMultiVote && option.nextLink) {
         if (option.nextLinkType === 'textBlob') {
