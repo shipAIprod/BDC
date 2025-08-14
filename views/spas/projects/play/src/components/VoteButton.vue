@@ -9,7 +9,7 @@
       :class="{ multivote: showMultiVote }"
       id="btn-multivote"
       v-on:click="submit($event)"
-      v-if="!(!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || next)"
+      v-if="!(!isVoteable || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || next)"
     >
     <span v-if="isVoting && !this.hasNextPoll" class="icon">  
       <fa-icon

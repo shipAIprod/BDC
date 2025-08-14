@@ -7,6 +7,7 @@
     <button :style="{ fontFamily: fontFamilyCSS }" 
       @click="followNextLink"
       :disabled="isVoting && !this.hasNextPoll"
+      v-if="!(pollType === 'qa')"
     >
       <span v-if="isVoting && !this.hasNextPoll" class="icon">  
         <fa-icon
@@ -41,7 +42,8 @@ export default {
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
-      'nextLink'
+      'nextLink',
+      'pollType'
     ]),
     ...mapGetters('pollGroup', [
       'hasNextPoll',
