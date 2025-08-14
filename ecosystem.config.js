@@ -49,7 +49,7 @@ module.exports = {
       stripeEndpointAuth: '3e1dc25cf927b585db812387a94435fb0c05bb8d4099f6cd7b6b24f24cbe97ed',
       stripeEndpointAuthSecret: 'f54667cdd9d4acbe75520fa10863d94561cbb6199f52b4aaf9c040c7e502c429',
       supportMail: 'eng@excitem.tv',
-      engSupportMail: 'support@digitaljoy.media',
+      engSupportMail: 'supportdesk@digitaljoy.media',
       marketingMail: 'eng@excitem.tv',
       leadsMail: 'leads@excitem.tv',
       salesMail: 'sales@digitaljoy.media',
