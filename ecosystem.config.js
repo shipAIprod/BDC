@@ -59,7 +59,7 @@ module.exports = {
         stripeEndpointAuthSecret:
           'f54667cdd9d4acbe75520fa10863d94561cbb6199f52b4aaf9c040c7e502c429',
         supportMail: 'eng@excitem.tv',
-        engSupportMail: 'support@digitaljoy.media',
+        engSupportMail: 'supportdesk@digitaljoy.media',
         marketingMail: 'eng@excitem.tv',
         leadsMail: 'leads@excitem.tv',
         salesMail: 'sales@digitaljoy.media',
@@ -107,21 +107,21 @@ module.exports = {
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
       env_staging: {
         NODE_ENV: 'staging',
         SLS_ENV: 'staging',
-        CDN_ORIGIN: 'https://eq2.digitaljoy.media',
-        SERVER_ORIGIN: 'https://engageqa2.digitaljoy.media',
+        CDN_ORIGIN: 'https://eq.digitaljoy.media',
+        SERVER_ORIGIN: 'https://engageqa.digitaljoy.media',
         CACHE_URL:
           'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
-        AWS_API_GW_CTRL_API_URL: 'https://engageqa2.digitaljoy.media/s',
-        AUTH_API_URL: 'https://engageqa2.digitaljoy.media/s',
+        AWS_API_GW_CTRL_API_URL: 'https://engageqa.digitaljoy.media/s',
+        AUTH_API_URL: 'https://engageqa.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'staging',
         WSS_BROADCAST_SNS_TOPIC: 'engage-events-staging',
@@ -133,7 +133,7 @@ module.exports = {
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',
-        NEXTGEN_CDN_ORIGIN: 'https://playqa2.digitaljoy.media',
+        NEXTGEN_CDN_ORIGIN: 'https://playqa.digitaljoy.media',
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
         MASTER_PASSWORD_HASH:
@@ -141,7 +141,7 @@ module.exports = {
         CRON_AUTH_TOKEN_HASH:
           '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
         twitterAuthCallback:
-          'https://engageqa2.digitaljoy.media/confirm/twitter',
+          'https://engageqa.digitaljoy.media/confirm/twitter',
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
         FACEBOOK_CALLBACK_URL: '/s/api/v1/auth/facebook/callback',
@@ -166,13 +166,13 @@ module.exports = {
         JWT_EXPIRATION_TIME: '2d',
         B_CACHE_TTL: 60,
         DAX_URL: '',
-        API_URL: 'https://engageqa2.digitaljoy.media/s/api/',
+        API_URL: 'https://engageqa.digitaljoy.media/s/api/',
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -235,7 +235,7 @@ module.exports = {
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -303,8 +303,8 @@ module.exports = {
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+          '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',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },

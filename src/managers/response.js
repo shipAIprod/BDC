@@ -31,6 +31,19 @@ const saveResponses = async () => {
 
 const updateResponseCount = async (userId, count) => {
   return await database.transaction(async (t) => {
+    // Set responseCount to 0 only if it's null
+    await User.update(
+      { responseCount: 0 },
+      {
+        where: {
+          id: userId,
+          responseCount: null,
+        },
+        transaction: t,
+      }
+    );
+
+    // Now increment the responseCount
     await User.increment('responseCount', {
       by: count,
       where: { id: userId },
