@@ -114,14 +114,14 @@ module.exports = {
       env_staging: {
         NODE_ENV: 'staging',
         SLS_ENV: 'staging',
-        CDN_ORIGIN: 'https://eq2.digitaljoy.media',
-        SERVER_ORIGIN: 'https://engageqa2.digitaljoy.media',
+        CDN_ORIGIN: 'https://eq.digitaljoy.media',
+        SERVER_ORIGIN: 'https://engageqa.digitaljoy.media',
         CACHE_URL:
           'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
-        AWS_API_GW_CTRL_API_URL: 'https://engageqa2.digitaljoy.media/s',
-        AUTH_API_URL: 'https://engageqa2.digitaljoy.media/s',
+        AWS_API_GW_CTRL_API_URL: 'https://engageqa.digitaljoy.media/s',
+        AUTH_API_URL: 'https://engageqa.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'staging',
         WSS_BROADCAST_SNS_TOPIC: 'engage-events-staging',
@@ -133,7 +133,7 @@ module.exports = {
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',
-        NEXTGEN_CDN_ORIGIN: 'https://playqa2.digitaljoy.media',
+        NEXTGEN_CDN_ORIGIN: 'https://playqa.digitaljoy.media',
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
         MASTER_PASSWORD_HASH:
@@ -141,7 +141,7 @@ module.exports = {
         CRON_AUTH_TOKEN_HASH:
           '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
         twitterAuthCallback:
-          'https://engageqa2.digitaljoy.media/confirm/twitter',
+          'https://engageqa.digitaljoy.media/confirm/twitter',
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
         FACEBOOK_CALLBACK_URL: '/s/api/v1/auth/facebook/callback',
@@ -166,7 +166,7 @@ module.exports = {
         JWT_EXPIRATION_TIME: '2d',
         B_CACHE_TTL: 60,
         DAX_URL: '',
-        API_URL: 'https://engageqa2.digitaljoy.media/s/api/',
+        API_URL: 'https://engageqa.digitaljoy.media/s/api/',
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
