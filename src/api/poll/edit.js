@@ -21,6 +21,9 @@ const editPollInRDS = async (req, res, next) => {
         deletedOptions,
         label,
         whitelistId,
+        brandingName,
+        brandingImage,
+        brandingLink,
       },
       user: { id: userId },
     } = req;
@@ -36,6 +39,9 @@ const editPollInRDS = async (req, res, next) => {
         deletedOptions,
       }),
     ]);
+    if (brandingName !== undefined || brandingImage !== undefined || brandingLink !== undefined) {
+      await pollLib.update.pollBranding(pollId, userId, { brandingName, brandingImage, brandingLink });
+    }
 
     if (req.body.WEB) {
       await pollLib.update.correctOptionId(req.body);
@@ -64,7 +70,7 @@ const editPollInDDB = async (req, res, next) => {
     });
 
     const currentActivePoll = await pollLib.get.active(userId);
-    if (currentActivePoll.id === poll.id) {
+    if (currentActivePoll && currentActivePoll.id === poll.id) {
       await userInfoDDBLib.setLastActiveTemplate({
         userId: userId,
         pollId: poll.id,

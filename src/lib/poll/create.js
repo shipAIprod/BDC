@@ -19,7 +19,10 @@ export const poll = async (userId, data) => {
       position: data.product === 'PollGroup' ? null : 0,
       label: data.label,
       phoneNumber: user.phoneNumber,
-      whitelistId: data.whitelistId
+      whitelistId: data.whitelistId,
+      brandingName: data.brandingName,
+      brandingImage: data.brandingImage,
+      brandingLink: data.brandingLink
     }).save();
 
     await Poll.update(
