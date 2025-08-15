@@ -65,7 +65,7 @@ module.exports = {
         salesMail: 'sales@digitaljoy.media',
         DDB_THROUGHPUT: 1,
         MASTER_PASSWORD_HASH:
-          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+          '66b3ffa22afc3d75665229bd043412debcfa723a05d9eb7e79439912b5706e9f',
         CRON_AUTH_TOKEN_HASH:
           '861949948490c938527833bd520fd7ff97cdc2f512b62a24bfefb251d7a2504d',
         STATIC_BASE_PATH: 'https://static.digitaljoy.media',
@@ -137,7 +137,7 @@ module.exports = {
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
         MASTER_PASSWORD_HASH:
-          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+          '66b3ffa22afc3d75665229bd043412debcfa723a05d9eb7e79439912b5706e9f',
         CRON_AUTH_TOKEN_HASH:
           '1bb2b500b7cdab822c4bfb9282099ded5587118df3c6834660d375c547a801f4',
         twitterAuthCallback:
@@ -203,7 +203,7 @@ module.exports = {
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
         MASTER_PASSWORD_HASH:
-          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+          '66b3ffa22afc3d75665229bd043412debcfa723a05d9eb7e79439912b5706e9f',
         CRON_AUTH_TOKEN_HASH:
           'e38d33d06aff204676538e197f6ca12fc633f125531b4334e888d2b460241e89',
         twitterAuthCallback:
@@ -242,26 +242,26 @@ module.exports = {
       env_prod: {
         NODE_ENV: 'prod',
         SLS_ENV: 'prod',
-        CDN_ORIGIN: 'https://eprod.digitaljoy.media',
-        SERVER_ORIGIN: 'https://engage2.digitaljoy.media',
+        CDN_ORIGIN: 'https://e.digitaljoy.media',
+        SERVER_ORIGIN: 'https://engage.digitaljoy.media',
         CACHE_URL: 'master.engage-redis-prod.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd',
-        AWS_API_GW_CTRL_API_URL: 'https://engage2.digitaljoy.media/s',
-        AUTH_API_URL: 'https://engage2.digitaljoy.media/s',
+        AWS_API_GW_CTRL_API_URL: 'https://engage.digitaljoy.media/s',
+        AUTH_API_URL: 'https://engage.digitaljoy.media/s',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'dev',
         WSS_URL: 'wss://kt814jz67f.execute-api.us-east-2.amazonaws.com/prod/',
         twitterAppKey: '5idwQfaT2ySxOCQOFwXlqNCc9',
         twitterAppSecret: 'F91SJWyBpu2WyvKDDouHjXB1YwUbiQX0zy4nRWdhpRbKYkGRQp',
-        twitterAuthCallback: 'https://engage2.digitaljoy.media/confirm/twitter',
+        twitterAuthCallback: 'https://engage.digitaljoy.media/confirm/twitter',
         DATABASE_URL:
           'engage-mysql-prod.cluster-c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
         DATABASE_NAME: 'ballot_prod',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'J0AOnyz8EjLwN0ksrKg1',
         API_ROOT: '/s/',
-        NEXTGEN_CDN_ORIGIN: 'https://play2.digitaljoy.media',
+        NEXTGEN_CDN_ORIGIN: 'https://play.digitaljoy.media',
         stripePublishableKey: 'pk_live_1ka4HVUg0OI4Ec5qb9XGviJ6',
         stripeSecretKey: 'sk_live_X59H7debpkc21anAVQqmQ7Zy',
         stripeWebhookSecret: 'whsec_lygWaX8A7MUegGB4eWB8NJYnjI94sUp6',
@@ -273,7 +273,7 @@ module.exports = {
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
         MASTER_PASSWORD_HASH:
-          '4fcc5a0be9ee68904f20f7b15a3648c56cd56c23f4a3bea3c88c9935b579d2d0',
+          '66b3ffa22afc3d75665229bd043412debcfa723a05d9eb7e79439912b5706e9f',
         CRON_AUTH_TOKEN_HASH:
           'c6f8c17da32d3eff4b076964daed164c6ebef47a3e23c38689878f6a05e596d3',
         FACEBOOK_CALLBACK_URL: '/s/api/v1/auth/facebook/callback',
@@ -298,7 +298,7 @@ module.exports = {
         JWT_EXPIRATION_TIME: '2d',
         DB_CACHE_TTL: 120,
         DAX_URL: '',
-        API_URL: 'https://engage2.digitaljoy.media/s/api/',
+        API_URL: 'https://engage.digitaljoy.media/s/api/',
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
