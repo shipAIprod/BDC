@@ -59,7 +59,7 @@ module.exports = {
         stripeEndpointAuthSecret:
           'f54667cdd9d4acbe75520fa10863d94561cbb6199f52b4aaf9c040c7e502c429',
         supportMail: 'eng@excitem.tv',
-        engSupportMail: 'support@digitaljoy.media',
+        engSupportMail: 'supportdesk@digitaljoy.media',
         marketingMail: 'eng@excitem.tv',
         leadsMail: 'leads@excitem.tv',
         salesMail: 'sales@digitaljoy.media',
@@ -107,7 +107,7 @@ module.exports = {
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -172,7 +172,7 @@ module.exports = {
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -235,7 +235,7 @@ module.exports = {
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -304,7 +304,7 @@ module.exports = {
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'support@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
