@@ -296,10 +296,10 @@ export const getMonthlyResponseCount = async (userId) => {
       return 0;
     }
 
-    const [startMonthYear, endMonthYear, currentPeriodStart, currentPeriodEnd] =
+    const [, , currentPeriodStart, currentPeriodEnd] =
       getBillingPeriod(userSettings.activatingDate);
 
-    const pollIds = userPolls.map((poll) => poll.id);
+    const pollIds = userPolls.map((userPoll) => userPoll.pollId);
     const totalCount = await PollVoter.count({
       where: {
         pollId: {
