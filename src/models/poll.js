@@ -35,6 +35,9 @@ const Poll = database.define('poll', {
     },
   },
   phoneNumber: Sequelize.STRING,
+  brandingName: Sequelize.STRING,
+  brandingImage: Sequelize.STRING,
+  brandingLink: Sequelize.STRING,
 });
 
 Poll.beforeUpdate((poll, options) => {

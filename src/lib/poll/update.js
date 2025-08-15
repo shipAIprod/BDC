@@ -114,6 +114,30 @@ export const pollLabel = async (pollId, userId, label) =>
 export const pollWhitelistId = async (pollId, userId, whitelistId) =>
   updateByKeyValues(pollId, userId, ['whitelistId'], [whitelistId]);
 
+export const pollBranding = async (pollId, userId, brandingData) => {
+  const { brandingName, brandingImage, brandingLink } = brandingData;
+  const keys = [];
+  const values = [];
+
+  if (brandingName !== undefined) {
+    keys.push('brandingName');
+    values.push(brandingName);
+  }
+  if (brandingImage !== undefined) {
+    keys.push('brandingImage');
+    values.push(brandingImage);
+  }
+  if (brandingLink !== undefined) {
+    keys.push('brandingLink');
+    values.push(brandingLink);
+  }
+
+  if (keys.length > 0) {
+    return updateByKeyValues(pollId, userId, keys, values);
+  }
+  return null;
+};
+
 export const pollQuestion = async (questionId, question, description) => {
   try {
     return await PollQuestion.update({ question, description }, { where: { id: questionId } });

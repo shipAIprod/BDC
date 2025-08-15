@@ -17,7 +17,15 @@ import { mapState } from 'vuex';
 export default {
   name: 'BrandingHeader',
   computed: {
-    ...mapState('pollGroup', ['brandingName', 'brandingImage', 'brandingLink'])
+    brandingName() {
+      return this.$store.state.poll.brandingName || this.$store.state.pollGroup.brandingName;
+    },
+    brandingImage() {
+      return this.$store.state.poll.brandingImage || this.$store.state.pollGroup.brandingImage;
+    },
+    brandingLink() {
+      return this.$store.state.poll.brandingLink || this.$store.state.pollGroup.brandingLink;
+    }
   }
 };
 </script>
