@@ -392,7 +392,7 @@ const processTwilioSMS = async (event, context, callback) => {
     if (poll && poll.whitelistId) {
       const whitelist = await whitelistLib.getById(poll.whitelistId);
       if (whitelist && whitelist.participants) {
-        const participants = JSON.parse(whitelist.participants);
+        const participants = whitelist.participants;
         const found = participants.find((p) => p.phone.replace(/^\+/, '') === event.body.From);
         if (!found) {
           console.log(
