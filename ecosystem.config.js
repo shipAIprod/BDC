@@ -43,7 +43,7 @@ module.exports = {
         AWS_API_GW_ACCESS_KEY: 'AKIA34KZPB7WCWKJ652S',
         AWS_API_GW_ACCESS_SECRET: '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',
         AWS_API_GW_CTRL_API_URL: 'http://localhost:9000',
-        AUTH_API_URL: 'http://localhost:9000',
+        AUTH_API_URL: 'https://authl.digitaljoy.media',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'local',
         WSS_BROADCAST_SNS_TOPIC: 'engage-events-staging',
@@ -121,7 +121,7 @@ module.exports = {
         CACHE_PORT: 6379,
         JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
         AWS_API_GW_CTRL_API_URL: 'https://engageqa.digitaljoy.media/s',
-        AUTH_API_URL: 'https://engageqa.digitaljoy.media/s',
+        AUTH_API_URL: 'https://authqa.digitaljoy.media',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'staging',
         WSS_BROADCAST_SNS_TOPIC: 'engage-events-staging',
@@ -188,7 +188,7 @@ module.exports = {
         CACHE_PORT: 6379,
         JWT_SECRET: 'oggngq3qGQih*Yc@5HavDq0kx0RR^#eI4TEI&gFnTDMLc!qvm0',
         AWS_API_GW_CTRL_API_URL: 'https://engagepre2.digitaljoy.media/s',
-        AUTH_API_URL: 'https://engagepre2.digitaljoy.media/s',
+        AUTH_API_URL: 'https://authpre.digitaljoy.media',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'preprod',
         WSS_URL:
@@ -251,8 +251,13 @@ module.exports = {
         CACHE_URL: 'master.engage-redis-prod.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd',
+<<<<<<< HEAD
         AWS_API_GW_CTRL_API_URL: 'https://engage2.digitaljoy.media/s',
         AUTH_API_URL: 'https://engage2.digitaljoy.media/s',
+=======
+        AWS_API_GW_CTRL_API_URL: 'https://engage.digitaljoy.media/s',
+        AUTH_API_URL: 'https://auth.digitaljoy.media',
+>>>>>>> 1cf9d0524 (feat: update with correct auth api urls)
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'dev',
         WSS_URL: 'wss://kt814jz67f.execute-api.us-east-2.amazonaws.com/prod/',
