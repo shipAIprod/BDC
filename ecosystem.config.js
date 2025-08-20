@@ -251,13 +251,8 @@ module.exports = {
         CACHE_URL: 'master.engage-redis-prod.qmg9c3.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'Z6NiOcOTnia4c*y&xeCyYROejE!G&&3y*ZgYrh5&MlHTTNUaGd',
-<<<<<<< HEAD
-        AWS_API_GW_CTRL_API_URL: 'https://engage2.digitaljoy.media/s',
-        AUTH_API_URL: 'https://engage2.digitaljoy.media/s',
-=======
         AWS_API_GW_CTRL_API_URL: 'https://engage.digitaljoy.media/s',
         AUTH_API_URL: 'https://auth.digitaljoy.media',
->>>>>>> 1cf9d0524 (feat: update with correct auth api urls)
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'dev',
         WSS_URL: 'wss://kt814jz67f.execute-api.us-east-2.amazonaws.com/prod/',
