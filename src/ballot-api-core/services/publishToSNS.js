@@ -14,29 +14,37 @@ const sns = new aws.SNS();
  * It previously published messages to SNS for Vote and Feedback types, but has been refactored to directly call
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
-async function publishToSNS(data, poll) {
+async function publishToSNS(data, poll, usaNumber = false) {
   if (!data.type) {
+    console.log('no type found in data', data);
     return null;
   }
   let canVote = false;
   for (const responseType of data.type) {
+    console.log('gonna publishToSNS for responseType', responseType);
     let message = JSON.parse(JSON.stringify(data));
     message.type = responseType;
+    console.log('gonna publishToSNS for message', message);
     if (poll) {
+      console.log('gonna publishToSNS for poll', poll);
       message.pollInfo = poll;
     }
     if (['Vote', 'Feedback'].indexOf(responseType) === -1) {
+      console.log('gonna publishToSNS for pushToSNS', message);
       await pushToSNS(message, responseType);
       continue;
     }
-    const userInfo = await getUserInfo(message);
+    console.log('gonna getUserInfo', message);
+    const userInfo = await getUserInfo(message, usaNumber);
     if (!userInfo) return null;
     message.userInfo = userInfo;
     message.userId = message.userInfo.userId;
     message.planActivatingDate = message.userInfo.planActivatingDate;
     message.planLengthName = message.userInfo.planLengthName;
 
+    console.log('gonna checkResponseCount');
     const atLimit = await checkResponseCount(message);
+    console.log('atLimit', atLimit);
     if (atLimit) {
       throw {
         message: 'Response Limit reached. Not publishing to SNS',
@@ -53,6 +61,7 @@ async function publishToSNS(data, poll) {
     // Return value for Feedback/Vote
     // If you want to return something, you can return { voterId: data.voterId };
   }
+  console.log('return canVote', canVote);
   return { voterId: data.voterId, canVote };
 }
 
@@ -224,11 +233,11 @@ async function checkResponsePercent({ responseCount, planLimit, email, userId, n
   }
 }
 
-async function getUserInfo(data) {
+async function getUserInfo(data, usaNumber = false) {
   if (data.userId) {
     return await getUserInfoByUserId(data.userId);
   } else if (data.accountId) {
-    return await getUserInfoByPhoneNumber(data.accountId);
+    return await getUserInfoByPhoneNumber(data.accountId, usaNumber);
   } else {
     return null;
   }
@@ -248,13 +257,22 @@ async function getUserInfoByUserId(userId) {
   }
 }
 
-async function getUserInfoByPhoneNumber(phoneNumber) {
+async function getUserInfoByPhoneNumber(phoneNumber, usaNumber = false) {
   try {
-    const user = await User.findOne({
+    let user = await User.findOne({
       where: {
         phoneNumber: +phoneNumber,
       },
     });
+
+    if (!user && usaNumber) {
+      user = await User.findOne({
+        where: {
+          phoneNumber: +(phoneNumber.substring(1)),
+        },
+      });
+    }
+
     if (!user) {
       return null;
     } else {
