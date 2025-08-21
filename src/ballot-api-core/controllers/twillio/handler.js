@@ -365,6 +365,7 @@ const validateTwilioInbound = (event, url) =>
 
 const processTwilioSMS = async (event, context, callback) => {
   try {
+    let usaNumber = false;
     if (!event.body.To) {
       return callback();
     }
@@ -375,8 +376,10 @@ const processTwilioSMS = async (event, context, callback) => {
     // Need to be careful in future as we add more countries (don't want them falling into this case)
     if (event.body.To.length === 10) {
       event.body.To = `1${event.body.To}`;
+      usaNumber = true;
     }
-    const poll = await pollLib.get.getByPhoneNumber(event.body.To);
+
+    const poll = await pollLib.get.getByPhoneNumber(event.body.To, usaNumber);
     console.log('🚀 ~ processTwilioSMS ~ poll 1:', poll);
     if (!poll) {
       console.log('Query to DDB failed OR no active polls @ findPoll');
