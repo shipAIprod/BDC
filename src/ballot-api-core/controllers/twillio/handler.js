@@ -226,7 +226,7 @@ const processTwilioCall = async (event, callback) => {
     return callback();
   }
   let action = responseAction.getForCallInput(poll, event.body);
-  await publishToSNS(action, poll);
+  await publishToSNS(action, poll, usaNumber);
   await respondToCallingUser(action, poll, callback);
 };
 
