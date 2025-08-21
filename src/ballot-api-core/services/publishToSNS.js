@@ -15,6 +15,7 @@ const sns = new aws.SNS();
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
 async function publishToSNS(data, poll, usaNumber = false) {
+  console.log('executing publishToSNS', data, poll, usaNumber);
   if (!data.type) {
     console.log('no type found in data', data);
     return null;
@@ -234,11 +235,15 @@ async function checkResponsePercent({ responseCount, planLimit, email, userId, n
 }
 
 async function getUserInfo(data, usaNumber = false) {
+  console.log("executing getUserInfo")
   if (data.userId) {
+    console.log("call getUserInfoByUserId")
     return await getUserInfoByUserId(data.userId);
   } else if (data.accountId) {
+    console.log("call getUserInfoByPhoneNumber")
     return await getUserInfoByPhoneNumber(data.accountId, usaNumber);
   } else {
+    console.log("returning null")
     return null;
   }
 }
@@ -258,7 +263,9 @@ async function getUserInfoByUserId(userId) {
 }
 
 async function getUserInfoByPhoneNumber(phoneNumber, usaNumber = false) {
+  console.log('executing getUserInfoByPhoneNumber', phoneNumber, usaNumber);
   try {
+    console.log('call User.findOne with phoneNumber', phoneNumber);
     let user = await User.findOne({
       where: {
         phoneNumber: +phoneNumber,
@@ -266,6 +273,7 @@ async function getUserInfoByPhoneNumber(phoneNumber, usaNumber = false) {
     });
 
     if (!user && usaNumber) {
+      console.log('call User.findOne with phoneNumber', phoneNumber.substring(1));
       user = await User.findOne({
         where: {
           phoneNumber: +(phoneNumber.substring(1)),
@@ -274,8 +282,10 @@ async function getUserInfoByPhoneNumber(phoneNumber, usaNumber = false) {
     }
 
     if (!user) {
+      console.log('returning null');
       return null;
     } else {
+      console.log('returning user', user);
       return user.get({ plain: true });
     }
   } catch (err) {
