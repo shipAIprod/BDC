@@ -429,7 +429,7 @@ const processTwilioSMS = async (event, context, callback) => {
     if (poll && poll.type === 'poll' && !action.optionId) return callback();
     console.log('🚀 ~ processTwilioSMS ~ action:', action);
 
-    const { canVote } = await publishToSNS(action, poll);
+    const { canVote } = await publishToSNS(action, poll, usaNumber);
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
