@@ -208,14 +208,21 @@ async function sendMessage(textMessage, callback = null) {
 }
 
 const processTwilioCall = async (event, callback) => {
+  let usaNumber = false;
+  if (event.body.To.length === 12 && event.body.To.startsWith('+')) {
+    usaNumber = true;
+  }
+
   event.body.To = event.body.To.replace(/^\+/, '');
+
   // Special case: For some US numbers, Twilio doesn't send the country code
   // Need to be careful in future as we add more countries (don't want them falling into this case)
   if (event.body.To.length === 10) {
     event.body.To = `1${event.body.To}`;
+    usaNumber = true;
   }
 
-  const poll = await pollLib.get.getByPhoneNumber(event.body.To);
+  const poll = await pollLib.get.getByPhoneNumber(event.body.To, usaNumber);
   if (!poll) {
     console.log('Query to DDB failed OR no active polls @ findPoll');
   }
@@ -374,6 +381,11 @@ const processTwilioSMS = async (event, context, callback) => {
     if (!event.body.To) {
       return callback();
     }
+
+    if (event.body.To.length === 12 && event.body.To.startsWith('+')) {
+      usaNumber = true;
+    }
+
     event.body.To = event.body.To.replace(/^\+/, '');
     event.body.From = event.body.From.replace(/^\+/, '');
 
