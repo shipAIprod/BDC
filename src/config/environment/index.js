@@ -1,5 +1,6 @@
 /* eslint import/no-dynamic-require:0 global-require:0 */
 import _ from 'lodash';
+import oauthConfig from '../oauth';
 
 const base = {
   env: process.env.NODE_ENV,
@@ -26,6 +27,8 @@ const base = {
     issuer: 'digitaljoy.media',
     expires: '2h',
   },
+
+  oauth: oauthConfig.oauth
 };
 
 // Export the config object based on the NODE_ENV

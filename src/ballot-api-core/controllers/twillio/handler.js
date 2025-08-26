@@ -208,14 +208,21 @@ async function sendMessage(textMessage, callback = null) {
 }
 
 const processTwilioCall = async (event, callback) => {
+  let usaNumber = false;
+  if (event.body.To.length === 12 && event.body.To.startsWith('+')) {
+    usaNumber = true;
+  }
+
   event.body.To = event.body.To.replace(/^\+/, '');
+
   // Special case: For some US numbers, Twilio doesn't send the country code
   // Need to be careful in future as we add more countries (don't want them falling into this case)
   if (event.body.To.length === 10) {
     event.body.To = `1${event.body.To}`;
+    usaNumber = true;
   }
 
-  const poll = await pollLib.get.getByPhoneNumber(event.body.To);
+  const poll = await pollLib.get.getByPhoneNumber(event.body.To, usaNumber);
   if (!poll) {
     console.log('Query to DDB failed OR no active polls @ findPoll');
   }
@@ -224,7 +231,7 @@ const processTwilioCall = async (event, callback) => {
     return callback();
   }
   let action = responseAction.getForCallInput(poll, event.body);
-  await publishToSNS(action, poll);
+  await publishToSNS(action, poll, usaNumber);
   await respondToCallingUser(action, poll, callback);
 };
 
@@ -370,9 +377,15 @@ const validateTwilioInbound = (event, url) =>
 
 const processTwilioSMS = async (event, context, callback) => {
   try {
+    let usaNumber = false;
     if (!event.body.To) {
       return callback();
     }
+
+    if (event.body.To.length === 12 && event.body.To.startsWith('+')) {
+      usaNumber = true;
+    }
+
     event.body.To = event.body.To.replace(/^\+/, '');
     event.body.From = event.body.From.replace(/^\+/, '');
 
@@ -380,8 +393,10 @@ const processTwilioSMS = async (event, context, callback) => {
     // Need to be careful in future as we add more countries (don't want them falling into this case)
     if (event.body.To.length === 10) {
       event.body.To = `1${event.body.To}`;
+      usaNumber = true;
     }
-    const poll = await pollLib.get.getByPhoneNumber(event.body.To);
+
+    const poll = await pollLib.get.getByPhoneNumber(event.body.To, usaNumber);
     console.log('🚀 ~ processTwilioSMS ~ poll 1:', poll);
     if (!poll) {
       console.log('Query to DDB failed OR no active polls @ findPoll');
@@ -392,7 +407,7 @@ const processTwilioSMS = async (event, context, callback) => {
     if (poll && poll.whitelistId) {
       const whitelist = await whitelistLib.getById(poll.whitelistId);
       if (whitelist && whitelist.participants) {
-        const participants = JSON.parse(whitelist.participants);
+        const participants = whitelist.participants;
         const found = participants.find((p) => p.phone.replace(/^\+/, '') === event.body.From);
         if (!found) {
           console.log(
@@ -419,7 +434,7 @@ const processTwilioSMS = async (event, context, callback) => {
     if (poll && poll.type === 'poll' && !action.optionId) return callback();
     console.log('🚀 ~ processTwilioSMS ~ action:', action);
 
-    const { canVote } = await publishToSNS(action, poll);
+    const { canVote } = await publishToSNS(action, poll, usaNumber);
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
