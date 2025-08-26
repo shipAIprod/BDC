@@ -1,4 +1,4 @@
-import User from '../../api/users/user.model';
+import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import UserEventCode from '../../controllers/user/eventCode';
 import BallotError from '../../lib/errors/BallotError';
@@ -155,7 +155,6 @@ export const updateResponses = async (newResponses, userId) => {
       { planLimit: +newResponses },
       { where: { userId: +userId } }
     );
-
     const updatedUserInfo = await User.findOne({
       where: { userId: +userId },
       raw: true,
