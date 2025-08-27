@@ -1109,6 +1109,7 @@ export default {
     },
     updatePollSettings({dispatch, commit}, data) {
       try {
+        console.log('Poll settings updated:', data);
         const {
           payload: {
             delta,
@@ -1120,8 +1121,12 @@ export default {
           commit('setWebVotingEnabled', set);
         } else {
           if (state.viewType === 'presentation') {
+            console.log('Presentation view - updating poll settings:', set);
             commit('setActive', set.id === state.pollId);
+            dispatch('savePollSettings', set);
+            dispatch('loadPollResults');
           } else {
+            console.log('Dynamic view - updating poll settings:', set);
             dispatch('savePollSettings', set);
             dispatch('loadPollResults');
             dispatch('checkVoteLimit');
@@ -1146,6 +1151,7 @@ export default {
       } else {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
+          // TODO
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
