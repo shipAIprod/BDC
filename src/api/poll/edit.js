@@ -24,6 +24,7 @@ const editPollInRDS = async (req, res, next) => {
         brandingName,
         brandingImage,
         brandingLink,
+        position,
       },
       user: { id: userId },
     } = req;
@@ -33,6 +34,7 @@ const editPollInRDS = async (req, res, next) => {
       pollLib.update.pollLabel(pollId, userId, label),
       pollLib.update.pollWhitelistId(pollId, userId, whitelistId),
       pollLib.update.pollQuestion(questionId, question, description),
+      pollLib.update.pollPositionByValue(pollId, userId, position),
       pollLib.update.updateOptions({
         questionId,
         options,
