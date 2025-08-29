@@ -307,6 +307,14 @@ export const positionsOnPollDeletion = async (pollId, userId) => {
   }
 };
 
+export const pollPositionByValue = async (pollId, userId, position) => {
+  try {
+    return await Poll.update({ position }, { where: { id: pollId, userId } });
+  } catch (err) {
+    throw new BallotError({ id: 'POLL_POSITION_BY_VALUE', message: err });
+  }
+};
+
 export const pollPosition = async ({ userId, pollId, oldPosition, newPosition }) => {
   try {
     if (oldPosition === newPosition) return;
