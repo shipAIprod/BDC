@@ -15,9 +15,10 @@ export const requestCSV = async (req, res, next) => {
       const {
         poll_questions: [{ question: text, poll_options: pollOptions }],
         poll_setting: { WEBVotingEnabled },
+        whitelistId
       } = await pollLib.get.byId(req.body.payload.pollId);
       if (!WEBVotingEnabled) {
-        req.body.payload = { ...req.body.payload, ...{ question: text, options: pollOptions } };
+        req.body.payload = { ...req.body.payload, ...{ question: text, options: pollOptions }, whitelistId };
       }
     }
     const task = await scheduledTasksLib.createTask(req.body);
