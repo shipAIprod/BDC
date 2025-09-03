@@ -138,7 +138,8 @@ export const sendLink = async ({ type, id, whitelistId }) => {
       const link = `${process.env.NEXTGEN_CDN_ORIGIN}/${view}/${
         whitelist.userId
       }${isPollgroup ? `/pollgroup/${id}` : ''}?extToken=${token}`;
-      const unsubscribeLink = `${process.env.NEXTGEN_CDN_ORIGIN}/unsubscribe?token=${token}`;
+      const unsubscribeLink = `${process.env.NEXTGEN_CDN_ORIGIN}/${view}/${
+        whitelist.userId}${isPollgroup ? `/pollgroup/${id}` : ''}?extToken=${token}`;
       const bodyStart = `Hello ${p.name},<br/>You have been invited to take part in the ${label}.` +
         `<br/>Please click <a href="${link}">here</a> to participate. ` +
         '<br/><br/>Thank you, <br/>Digital Joy Team<br/><br/>';
