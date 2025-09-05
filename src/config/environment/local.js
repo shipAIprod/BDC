@@ -2,7 +2,7 @@
 // ==================================
 module.exports = {
   sequelize: {
-    uri: 'mysql://admin:WapFC0wCETlWFJ2bDunt@engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com/ballot_staging',
+    uri: 'mysql://admin:WapFC0wCETlWFJ2bDunt@engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com/ballot_staging_r',
     options: {
       dialect: 'mysql',
       //storage: './dev.db',
