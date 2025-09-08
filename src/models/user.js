@@ -128,6 +128,11 @@ const User = database.define(
     },
     timeZone: Sequelize.STRING,
     serviceSid: Sequelize.STRING,
+    isPaidUser: {
+      type: Sequelize.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     freezeTableName: true,
