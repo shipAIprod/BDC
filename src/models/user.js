@@ -112,6 +112,7 @@ const User = database.define(
     gamingScoringAlgorithm: Sequelize.STRING,
     inviteLimit: Sequelize.INTEGER,
     isChatExpired: Sequelize.BOOLEAN,
+    isPaidUser: Sequelize.BOOLEAN,
     lastActiveTemplate: Sequelize.STRING,
     lastWebPollId: Sequelize.INTEGER,
     leaderboardEnabled: Sequelize.BOOLEAN,
