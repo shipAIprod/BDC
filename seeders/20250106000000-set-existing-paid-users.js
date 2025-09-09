@@ -3,8 +3,7 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    // Get free plan IDs dynamically from database
-    // Based on ballot-trigger logic: freeTierId = 1, webOnlyPlanId = 8
+    // Get free plan IDs from database
     const [freeTierPlans] = await queryInterface.sequelize.query(
       "SELECT id FROM plans WHERE tierId = 1",
       { type: Sequelize.QueryTypes.SELECT }
