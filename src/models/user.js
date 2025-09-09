@@ -112,6 +112,7 @@ const User = database.define(
     gamingScoringAlgorithm: Sequelize.STRING,
     inviteLimit: Sequelize.INTEGER,
     isChatExpired: Sequelize.BOOLEAN,
+    isPaidUser: Sequelize.BOOLEAN,
     lastActiveTemplate: Sequelize.STRING,
     lastWebPollId: Sequelize.INTEGER,
     leaderboardEnabled: Sequelize.BOOLEAN,
@@ -128,6 +129,11 @@ const User = database.define(
     },
     timeZone: Sequelize.STRING,
     serviceSid: Sequelize.STRING,
+    isPaidUser: {
+      type: Sequelize.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     freezeTableName: true,

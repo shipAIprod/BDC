@@ -1,5 +1,6 @@
 import BallotError from '../../lib/errors/BallotError';
 import UserSettings from '../../models/user_settings';
+import User from '../../models/user';
 import Coupon from './coupon';
 
 const stripe = require('stripe')(process.env.stripeSecretKey, {
@@ -10,6 +11,15 @@ const updateSubscriptionByUserId = async (subscriptionId, userId) => {
   try {
     await UserSettings.update({
       stripeSubscriptionId: subscriptionId
+    }, {
+      where: {
+        userId
+      }
+    });
+
+    // Also set isPaidUser flag to true when user gets a Stripe subscription
+    await User.update({
+      isPaidUser: true
     }, {
       where: {
         userId
