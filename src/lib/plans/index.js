@@ -36,6 +36,39 @@ const DDBThroughput = {
 export const ENTERPRISE_PLAN_ID = 12;
 export const WEB_ONLY_PLAN_ID = 8;
 
+// Free plan IDs (hardcoded)
+const FREE_PLAN_IDS = [1, 8]; // 1 = Free tier, 8 = Web only
+
+/**
+ * Check if a plan ID is considered a free plan
+ * @param {number} planId - The plan ID to check
+ * @returns {boolean} - True if the plan is free
+ */
+export const isFreePlan = async (planId) => {
+  // Check hardcoded free plans first
+  if (FREE_PLAN_IDS.includes(planId)) {
+    return true;
+  }
+
+  // Check if it's a ChatFree or ChatFreeExpired plan
+  try {
+    const plan = await Plan.findOne({
+      include: [{
+        model: PlanTier,
+        where: {
+          name: ['ChatFree', 'ChatFreeExpired']
+        }
+      }],
+      where: { id: planId }
+    });
+
+    return !!plan;
+  } catch (err) {
+    // If we can't determine, assume it's paid for safety
+    return false;
+  }
+};
+
 export const isFree = (plan) => plan.price === 0 || plan.recurringPrice === 0;
 
 export const isChatExpired = (user) =>
@@ -294,16 +327,22 @@ export const assignWebOnlyPlan = async (userId) => {
 
 export const updatePlan = async (planId, userId) => {
   try {
-    return User.update(
-      {
-        planId,
+    // Determine if the new plan is free
+    const isFree = await isFreePlan(planId);
+
+    // Only update isPaidUser if the new plan is paid (set to true)
+    // If the new plan is free, we don't change isPaidUser to preserve
+    // the "ever been paid" status
+    const updateData = { planId };
+    if (!isFree) {
+      updateData.isPaidUser = true;
+    }
+
+    return User.update(updateData, {
+      where: {
+        userId,
       },
-      {
-        where: {
-          userId,
-        },
-      }
-    );
+    });
   } catch (err) {
     throw new BallotError({
       message: err,
