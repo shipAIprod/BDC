@@ -16,7 +16,7 @@ export default async (userId, data) => {
     }
   }
 
-  const FBHashTagPostURL = `https://graph.facebook.com/v3.2/${fbPageId}/feed?message=${message}&method=post&access_token=${token}`;
+  const FBHashTagPostURL = `https://graph.facebook.com/v19.0/${fbPageId}/feed?message=${message}&method=post&access_token=${token}`;
 
   return await axios.get(FBHashTagPostURL).then((res) => JSON.parse(res.body));
 };
