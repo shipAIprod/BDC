@@ -33,7 +33,7 @@ export const handler = function (req, res) {
       );
     }
 
-    changePassword(user.userId, password, (err, response) => {
+    changePassword(user.userId, password, (err, result) => {
       if (err) {
         res.send(response.failure(err));
       }
