@@ -6,7 +6,7 @@ import AuthenticationUser from '../../../models/authentication_user';
 export const handler = function (req, res) {
   const { token: resetCode, password } = req.body;
   if (!resetCode) {
-    res.send(
+    return res.send(
       response.failure({
         status: 400,
         message: 'Reset token was not provided',
@@ -14,7 +14,7 @@ export const handler = function (req, res) {
     );
   }
   if (!password) {
-    res.send(
+    return res.send(
       response.failure({
         status: 400,
         message: 'New password was not provided',
@@ -25,7 +25,7 @@ export const handler = function (req, res) {
   findUserByResetCode(resetCode, (user) => {
     const now = new Date().getTime();
     if (!user || user.expireDate < now) {
-      res.send(
+      return res.send(
         response.failure({
           status: 400,
           message: 'This link is invalid or has expired, please request another one',
@@ -35,10 +35,10 @@ export const handler = function (req, res) {
 
     changePassword(user.userId, password, (err, result) => {
       if (err) {
-        res.send(response.failure(err));
+        return res.send(response.failure(err));
       }
       removeResetToken(resetCode, () => {
-        res.send(
+        return res.send(
           response.success({
             message: 'password reset',
           }),
