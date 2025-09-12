@@ -50,7 +50,7 @@ module.exports = {
         WSS_URL:
           'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
         API_ROOT: 'http://localhost:9000/',
-        NEXTGEN_CDN_ORIGIN: 'http://localhost:8081/',
+        NEXTGEN_CDN_ORIGIN: 'http://localhost:8081',
         stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
         stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
         stripeWebhookSecret: 'whsec_dxFIB5ETJdanSfwrRgjMwTBq8GzOtU36',
