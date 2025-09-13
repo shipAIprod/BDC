@@ -282,7 +282,6 @@ export const isWebOnly = (user) =>
   (user.plan || {}).plan_medium_config && planLib.isWebOnly(user.plan.plan_medium_config);
 
 export const isOnExpiration = (user) => {
-  console.log("isOnExpiration user: ", user);
   if (!get(user, 'user_setting.deactivatingDate')) return false;
 
   console.log("isOnExpiration: ", user.user_setting.deactivatingDate);

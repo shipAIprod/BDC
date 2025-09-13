@@ -71,9 +71,9 @@
               required
             />
           </div>
-          
+
           <div v-if="isOptInEnabled" class="optIn">
-            <input              
+            <input
               type="checkbox"
               id="signUpOptIn"
               name="optIn"
@@ -111,7 +111,7 @@
             required
           />
           <div v-if="isOptInEnabled" class="optIn">
-            <input              
+            <input
               type="checkbox"
               id="signUpOptIn"
               name="optIn"
@@ -503,7 +503,7 @@ export default {
           group: 'general',
           title: 'Password reset failed',
           type: 'error',
-          text: 'Password must be at least  and contain at least one symbol (!@#$%^&*=)',
+          text: 'Password must be at least 8 characters and contain at least one symbol (!@#$%^&*=)',
           duration: 5000
         });
         return;
@@ -906,7 +906,7 @@ button {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  
+
   label {
     color: #c8cbd2;
     font-size: 16px;
