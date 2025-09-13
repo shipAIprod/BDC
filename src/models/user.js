@@ -129,6 +129,10 @@ const User = database.define(
     },
     timeZone: Sequelize.STRING,
     serviceSid: Sequelize.STRING,
+    externalToken: {
+      type: Sequelize.STRING,
+      allowNull: true,
+    },
     isPaidUser: {
       type: Sequelize.BOOLEAN,
       allowNull: false,

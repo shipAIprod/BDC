@@ -71,48 +71,27 @@ export const forStopPoll = (req, res) => {
 };
 
 export const forFeedback = (req, res) => {
-  if (!req.feedbackList || !req.feedbackList.length) {
+  if (!req.unifiedData || !req.unifiedData.length) {
     if (req.query.output === 'xml') {
       return res.send(js2xmlparser.parse('comments', { count: 0 }));
     } else {
       return res.send({ comments: { count: 0 } });
     }
   }
-  let feedback;
-  const returnValue = { count: '' + req.feedbackList.length, comment: [] };
-  for (let i = 0; i < req.feedbackList.length; ++i) {
-    feedback = req.feedbackList[i];
+
+  const returnValue = { count: '' + req.unifiedData.length, comment: [] };
+  
+  for (let i = 0; i < req.unifiedData.length; ++i) {
+    const item = req.unifiedData[i];
 
     returnValue.comment.push({
-      source: feedback.source,
-      from: feedback.author,
-      text: feedback.message,
-      commentID: feedback.feedbackId,
-      creationDate: moment(feedback.receivedTimeStamp).format(
-        'YYYY-MM-DD HH:mm:ss'
-      )
+      source: item.source,
+      from: item.from,
+      text: item.text,
+      commentID: item.commentId,
+      creationDate: moment(item.creationDate).format('YYYY-MM-DD H:mm:ss'),
+      type: item.type // 'feedback' or 'vote'
     });
-  }
-
-  // Add poll voters information if available
-  if (req.pollVotersList && req.pollVotersList.length > 0) {
-    let voter;
-    const votersValue = { count: '' + req.pollVotersList.length, voter: [] };
-    for (let i = 0; i < req.pollVotersList.length; ++i) {
-      voter = req.pollVotersList[i];
-
-      votersValue.voter.push({
-        voteId: voter.voteId,
-        voterId: voter.voterId,
-        pollId: voter.pollId,
-        optionId: voter.optionId,
-        optionText: voter.optionText,
-        source: voter.source,
-        isAnonymous: voter.isAnonymous,
-        voteDate: moment(voter.dateTime).format('YYYY-MM-DD HH:mm:ss')
-      });
-    }
-    returnValue.voters = votersValue;
   }
 
   if (req.query.output === 'xml') {
