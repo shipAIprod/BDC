@@ -121,21 +121,39 @@ export const getFeedback = (req, res, next) => {
         : false
   };
 
-  // @todo: Migrate to SLS
+  // Get feedback data
   getFeedbackController.list(
     {
       userId: req.userFromCustomerAPI.id,
       properties: stateExpression
     },
-    (err, data) => {
+    (err, feedbackData) => {
       if (err) {
         console.log('error when getting feedback list ', err);
         return res.send(
           customerApi.errorHandler(500, 'Error when getting feedback', output)
         );
       }
-      req.feedbackList = data;
-      next();
+      req.feedbackList = feedbackData;
+
+      // Always get poll voters data
+      getFeedbackController.getPollVotersByUserId(
+        {
+          userId: req.userFromCustomerAPI.id,
+          properties: {}
+        },
+        (voterErr, voterData) => {
+          if (voterErr) {
+            console.log('error when getting poll voters list ', voterErr);
+            // Don't fail the request, just log the error and continue without voters
+            console.log(voterData);
+            req.pollVotersList = [];
+          } else {
+            req.pollVotersList = voterData;
+          }
+          next();
+        }
+      );
     }
   );
 };

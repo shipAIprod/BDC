@@ -94,6 +94,27 @@ export const forFeedback = (req, res) => {
     });
   }
 
+  // Add poll voters information if available
+  if (req.pollVotersList && req.pollVotersList.length > 0) {
+    let voter;
+    const votersValue = { count: '' + req.pollVotersList.length, voter: [] };
+    for (let i = 0; i < req.pollVotersList.length; ++i) {
+      voter = req.pollVotersList[i];
+
+      votersValue.voter.push({
+        voteId: voter.voteId,
+        voterId: voter.voterId,
+        pollId: voter.pollId,
+        optionId: voter.optionId,
+        optionText: voter.optionText,
+        source: voter.source,
+        isAnonymous: voter.isAnonymous,
+        voteDate: moment(voter.dateTime).format('YYYY-MM-DD HH:mm:ss')
+      });
+    }
+    returnValue.voters = votersValue;
+  }
+
   if (req.query.output === 'xml') {
     res.send(js2xmlparser.parse('comments', returnValue));
   } else {
