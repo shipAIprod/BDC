@@ -180,10 +180,12 @@ export function getPollVotersByUserId({ userId, properties, refDateTime, order, 
       limit = limit || 100;
       order = order || false;
 
-      // First, get all polls for this user
+      // First, get all polls for this user with limit
       const userPolls = await Poll.findAll({
         where: { userId: userId },
         attributes: ['id'],
+        order: [['createdAt', 'DESC']],
+        limit: 50, // Limit to recent polls to avoid timeout
         raw: true
       });
 
@@ -228,9 +230,12 @@ export function getPollVotersByUserId({ userId, properties, refDateTime, order, 
         limit: limit !== -1 ? limit : null,
       };
 
-      // Execute query with poll options
+      // Execute query with poll options - optimized for production
       const voterItems = await PollVoter.findAll({
-        ...options,
+        where,
+        order: [[sortField, 'DESC']],
+        limit: Math.min(limit !== -1 ? limit : 100, 200), // Cap at 200 for performance
+        attributes: ['voteId', 'voterId', 'pollId', 'optionId', 'optionText', 'source', 'isAnonymous', 'dateTime'],
         include: [{
           model: PollOption,
           attributes: ['optionText'],
@@ -269,21 +274,30 @@ export function getUnifiedCommentsAndVotes({ userId, properties, refDateTime, or
         return callback ? callback(true) : reject('userId is required');
       }
 
-      // Get both feedback and poll voters
-      const [feedbackData, voterData] = await Promise.all([
+      // Get both feedback and poll voters with reduced limits for performance
+      const reducedLimit = Math.min(limit || 100, 50); // Reduce limit for performance
+      
+      // Add timeout to prevent gateway timeout
+      const timeoutPromise = new Promise((_, timeoutReject) => {
+        setTimeout(() => timeoutReject(new Error('Query timeout')), 25000); // 25 second timeout
+      });
+
+      const dataPromise = Promise.all([
         new Promise((resolve, reject) => {
-          list({ userId, properties, refDateTime, order, limit }, (err, data) => {
+          list({ userId, properties, refDateTime, order, limit: reducedLimit }, (err, data) => {
             if (err) reject(err);
             else resolve(data || []);
           });
         }),
         new Promise((resolve, reject) => {
-          getPollVotersByUserId({ userId, properties, refDateTime, order, limit }, (err, data) => {
+          getPollVotersByUserId({ userId, properties, refDateTime, order, limit: reducedLimit }, (err, data) => {
             if (err) reject(err);
             else resolve(data || []);
           });
         })
       ]);
+
+      const [feedbackData, voterData] = await Promise.race([dataPromise, timeoutPromise]);
 
       // Transform feedback data to unified format
       const unifiedFeedback = feedbackData.map(feedback => ({
