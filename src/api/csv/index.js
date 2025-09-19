@@ -19,6 +19,9 @@ export const requestCSV = async (req, res, next) => {
       } = await pollLib.get.byId(req.body.payload.pollId);
       if (!WEBVotingEnabled) {
         req.body.payload = { ...req.body.payload, ...{ question: text, options: pollOptions }, whitelistId };
+      } else {
+        // Asegurar que whitelistId se mantenga en el payload incluso cuando WEBVotingEnabled es true
+        req.body.payload = { ...req.body.payload, whitelistId };
       }
     }
     const task = await scheduledTasksLib.createTask(req.body);
