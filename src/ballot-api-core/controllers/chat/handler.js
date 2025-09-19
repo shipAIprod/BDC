@@ -272,10 +272,15 @@ export const listChannels = [
     const { accountName } = req.params;
     const channels = await chatLib.listChannels(accountName);
     const formattedChannels = channels.map((channel) => {
+      const getUpdatedURL = () => {
+        const avatarId = channel.custom.avatar.split('/').pop();
+        return `${process.env.CHAT_S3_URL}${avatarId}`;
+      };
       if (channel.custom.avatar) {
         channel.avatar =
-          channel.custom.avatar.includes('/static') ||
-          channel.custom.avatar.includes(process.env.CHAT_S3_URL)
+          channel.custom.avatar.includes('ballot-chat')
+            ? getUpdatedURL(channel.custom.avatar)
+            : channel.custom.avatar.includes('/static') || channel.custom.avatar.includes(process.env.CHAT_S3_URL)
             ? channel.custom.avatar
             : `${process.env.CHAT_S3_URL}${channel.custom.avatar}`;
       }
