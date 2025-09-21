@@ -158,6 +158,7 @@ const getReplyMessage = async (action, poll, canVote = false) => {
           userId: poll.userId,
           pollId: poll.pollId,
         });
+        console.log('🚀 ~ getReplyMessage ~ totalVotes:', totalVotes);
         if (totalVotes >= poll.generalLimit) {
           return {
             ...textMessage,
