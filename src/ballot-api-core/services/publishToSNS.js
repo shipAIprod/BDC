@@ -44,10 +44,14 @@ async function publishToSNS(data, poll) {
       };
     }
     if (responseType === 'Vote') {
+      console.log('call VoteManager.injest');
       canVote = await VoteManager.injest(message);
+      console.log('retrieved canVote', canVote);
       await ResponseManager.injest(message);
     } else if (responseType === 'Feedback') {
+      console.log('call FeedbackManager.injest');
       canVote = await FeedbackManager.injest(message);
+      console.log('retrieved canVote', canVote);
       await ResponseManager.injest(message);
     }
     // Return value for Feedback/Vote
