@@ -153,13 +153,7 @@ const getReplyMessage = async (action, poll, canVote = false) => {
           };
         }
       } else {
-        const totalVotes = await feedbackLib.getVoterAnswersCount({
-          voterId: action.voterId,
-          userId: poll.userId,
-          pollId: poll.pollId,
-        });
-        console.log('🚀 ~ getReplyMessage ~ totalVotes:', totalVotes);
-        if (totalVotes > poll.generalLimit) {
+        if (!canVote) {
           return {
             ...textMessage,
             body: 'Already voted',
