@@ -159,7 +159,7 @@ const getReplyMessage = async (action, poll, canVote = false) => {
           pollId: poll.pollId,
         });
         console.log('🚀 ~ getReplyMessage ~ totalVotes:', totalVotes);
-        if (totalVotes >= poll.generalLimit) {
+        if (totalVotes > poll.generalLimit) {
           return {
             ...textMessage,
             body: 'Already voted',
