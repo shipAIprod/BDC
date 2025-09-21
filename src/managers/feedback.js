@@ -209,9 +209,11 @@ const processFeedback = async (feedbackInfo) => {
 const injest = async (inputData) => {
   console.log(`${new Date()}: Feedback injest: [${JSON.stringify(inputData)}]`);
   const canVote = await Cache.canVoteOnPoll(inputData);
-  if (!canVote) return;
+  console.log('🚀 ~ injest ~ canVote:', canVote);
+  if (!canVote) return canVote;
   await processFeedback(inputData);
   await onTick();
+  return canVote;
 };
 
 export default {
