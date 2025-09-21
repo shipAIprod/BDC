@@ -56,7 +56,7 @@ async function publishToSNS(data, poll, usaNumber = false) {
       canVote = await VoteManager.injest(message);
       await ResponseManager.injest(message);
     } else if (responseType === 'Feedback') {
-      const canVote = await FeedbackManager.injest(message);
+      canVote = await FeedbackManager.injest(message);
       await ResponseManager.injest(message);
     }
     // Return value for Feedback/Vote
