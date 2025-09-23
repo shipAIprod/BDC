@@ -52,7 +52,8 @@ export const getAll = [
           id: item.pollGroupId,
           dateModified: item.dateModified,
           type: 'pollgroup',
-          data: item
+          data: item,
+          position: item.polls && item.polls.length ? item.polls[0].position : null
         })),
         ...polls.map((item) => ({
           label: item.label || item.poll_questions[0].question,
@@ -73,7 +74,7 @@ export const getAll = [
           'Standard': (item) => item.type === 'pollgroup',
           'Active': (item) => item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive,
           'Inactive': (item) => item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive
-        }
+        };
 
         filteredResults = result.filter((item) => {
           return filterMapped.map((filter) => filtersMapped[filter](item)).some((filter) => filter);

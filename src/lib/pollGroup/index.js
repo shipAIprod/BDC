@@ -107,7 +107,7 @@ export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
         {
           model: Poll,
           attributes: ['id', 'position'],
-          order: [['position', 'ASC']],
+          order: [['isActive', 'DESC'], ['position', 'ASC']],
           required: false,
           separate: true,
         },
