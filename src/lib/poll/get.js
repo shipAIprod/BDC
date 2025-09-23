@@ -539,25 +539,33 @@ export const pollAnalytics = async (pollId) => {
   }
 };
 
-export const getByPhoneNumber = async (toPhone) => {
+export const getByPhoneNumber = async (toPhone, usaNumber = false) => {
   try {
-    const poll = await Poll.findOne({
+    console.log('🚀 ~ getByPhoneNumber ~ toPhone:', toPhone);
+    console.log('🚀 ~ getByPhoneNumber ~ usaNumber:', usaNumber);
+    const findPollByPhoneNumber = async (phone) => await Poll.findOne({
       where: {
-        phoneNumber: +toPhone,
-        isActive: true,
+        phoneNumber: +phone,
+        isActive: true
       },
       include: [
-        {
-          model: PollSettings,
-        },
-        {
-          model: PollQuestion,
-          include: PollOption,
-        },
-      ],
+        { model: PollSettings },
+        { model: PollQuestion, include: PollOption }
+      ]
     });
 
-    if (!poll) return null;
+    let poll = await findPollByPhoneNumber(toPhone);
+    console.log('🚀 ~ getByPhoneNumber ~ poll:', poll);
+
+    if (!poll && toPhone.length === 11 && usaNumber) {
+      console.log('🚀 ~ getByPhoneNumber ~ poll 2:', poll);
+      poll = await findPollByPhoneNumber(toPhone.substring(1));
+    }
+
+    if (!poll) {
+      console.log('🚀 ~ getByPhoneNumber ~ poll 3:', poll);
+      return null;
+    }
 
     const pollData = poll.toJSON();
 
@@ -658,7 +666,7 @@ export const getByPhoneNumber = async (toPhone) => {
 
     return transformed;
   } catch (e) {
-    return null;
+    return null;q
   }
 };
 
