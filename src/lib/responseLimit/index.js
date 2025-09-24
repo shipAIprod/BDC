@@ -7,6 +7,7 @@ import BallotError from '../errors/BallotError';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import WebPoll from '../../models/web_poll';
+import PollVoter from '../../models/poll_voter';
 
 export const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
@@ -299,8 +300,16 @@ export const getMonthlyResponseCount = async (userId) => {
       getBillingPeriod(userSettings.activatingDate);
 
     const pollIds = userPolls.map((userPoll) => userPoll.pollId);
-    const user = await User.findByPk(userId);
-    const totalCount = user.responseCount;
+    const totalCount = await PollVoter.count({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+        dateTime: {
+          [Op.between]: [currentPeriodStart, currentPeriodEnd],
+        },
+      },
+    });
 
     return totalCount;
   } catch (e) {
