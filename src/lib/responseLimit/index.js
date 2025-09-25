@@ -8,6 +8,7 @@ import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import WebPoll from '../../models/web_poll';
 import PollVoter from '../../models/poll_voter';
+import Feedback from '../../models/feedback';
 
 export const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
@@ -311,7 +312,18 @@ export const getMonthlyResponseCount = async (userId) => {
       },
     });
 
-    return totalCount;
+    const feedbackCount = await Feedback.count({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+        receivedTimeStamp: {
+          [Op.between]: [currentPeriodStart, currentPeriodEnd],
+        },
+      },
+    });
+
+    return totalCount + feedbackCount;
   } catch (e) {
     console.error('Error getting monthly count:', e);
     throw e;
