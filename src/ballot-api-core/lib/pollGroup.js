@@ -28,7 +28,8 @@ export const getPollGroupById = async (pollGroupId) => {
       include: [
         {
           model: Poll,
-          attributes: ['id'],
+          attributes: ['id', 'position'],
+          order: [['position', 'ASC']],
         },
       ],
     });
@@ -39,7 +40,7 @@ export const getPollGroupById = async (pollGroupId) => {
 
     const plainPollGroup = pollGroup.get({ plain: true });
     // Extract pollIds from the related polls
-    plainPollGroup.pollIds = plainPollGroup.polls.map((poll) => poll.id);
+    plainPollGroup.pollIds = plainPollGroup.polls.sort((a, b) => a.position - b.position).map((poll) => poll.id);
     // Remove the polls array since we only need the IDs
     delete plainPollGroup.polls;
 
