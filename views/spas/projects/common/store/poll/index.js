@@ -1010,7 +1010,7 @@ export default {
               'Content-Type': 'application/json',
             }
           });
-          return await registerVote(data);
+          await registerVote(data);
         }
       } catch (e) {
         console.log('e', e);
