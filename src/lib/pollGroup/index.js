@@ -10,11 +10,13 @@ const transformPollGroup = (pollGroup) => {
   if (!pollGroup) return null;
 
   const plainPollGroup = pollGroup.get({ plain: true });
+  const sortedPolls = plainPollGroup.polls.sort((a, b) => a.position - b.position);
 
   return {
     ...plainPollGroup,
     pollGroupId: plainPollGroup.id,
-    pollIds: plainPollGroup.polls.map((poll) => poll.id) || [],
+    polls: sortedPolls,
+    pollIds: sortedPolls.map((poll) => poll.id) || [],
   };
 };
 
@@ -104,8 +106,10 @@ export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
       include: [
         {
           model: Poll,
-          attributes: ['id'],
+          attributes: ['id', 'position'],
+          order: [['isActive', 'DESC'], ['position', 'ASC']],
           required: false,
+          separate: true,
         },
       ],
       order: [['dateCreated', 'DESC']],
@@ -129,8 +133,9 @@ export const getOne = async (pollGroupId) => {
       include: [
         {
           model: Poll,
-          attributes: ['id'],
+          attributes: ['id', 'position'],
           required: false,
+          order: [['position', 'ASC']],
         },
       ],
     });
@@ -157,8 +162,9 @@ export const findByLabel = async ({ userId, label }) => {
       include: [
         {
           model: Poll,
-          attributes: ['id'],
+          attributes: ['id', 'position'],
           required: false,
+          order: [['position', 'ASC']],
         },
       ],
     });
@@ -184,11 +190,14 @@ export const getOneByUserId = async ({ userId, pollGroupId }) => {
       include: [
         {
           model: Poll,
-          attributes: ['id'],
+          attributes: ['id', 'position'],
           required: false,
+          where: { isDeleted: false },
+          order: [['position', 'ASC']],
         },
       ],
     });
+
     return transformPollGroup(pollGroup);
   } catch (err) {
     throw new BallotError({

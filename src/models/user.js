@@ -112,6 +112,7 @@ const User = database.define(
     gamingScoringAlgorithm: Sequelize.STRING,
     inviteLimit: Sequelize.INTEGER,
     isChatExpired: Sequelize.BOOLEAN,
+    isPaidUser: Sequelize.BOOLEAN,
     lastActiveTemplate: Sequelize.STRING,
     lastWebPollId: Sequelize.INTEGER,
     leaderboardEnabled: Sequelize.BOOLEAN,
@@ -121,7 +122,11 @@ const User = database.define(
     planLengthName: Sequelize.STRING,
     planLimit: Sequelize.INTEGER,
     profanityFilterEnabled: Sequelize.BOOLEAN,
-    responseCount: Sequelize.INTEGER,
+    responseCount: {
+      type: Sequelize.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+    },
     timeZone: Sequelize.STRING,
     serviceSid: Sequelize.STRING,
     externalToken: {

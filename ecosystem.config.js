@@ -50,7 +50,7 @@ module.exports = {
         WSS_URL:
           'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
         API_ROOT: 'http://localhost:9000/',
-        NEXTGEN_CDN_ORIGIN: 'http://localhost:8081/',
+        NEXTGEN_CDN_ORIGIN: 'http://localhost:8081',
         stripePublishableKey: 'pk_test_x92KXQbyZ2QdschTVW8h3NAo',
         stripeSecretKey: 'sk_test_GbCK3jYIUQe5uAXZBhdeOarW',
         stripeWebhookSecret: 'whsec_dxFIB5ETJdanSfwrRgjMwTBq8GzOtU36',
@@ -128,7 +128,7 @@ module.exports = {
           'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
         DATABASE_URL:
           'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
-        DATABASE_NAME: 'ballot_staging',
+        DATABASE_NAME: 'ballot_staging_recovered',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',

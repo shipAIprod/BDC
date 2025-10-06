@@ -1,7 +1,7 @@
 const sgMail = require('@sendgrid/mail');
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
-const email = ({ to, subject, body, attachment }) => {
+const email = ({ to, subject, body, attachment, headers }) => {
   const message = {
     to,
     from: {
@@ -9,7 +9,8 @@ const email = ({ to, subject, body, attachment }) => {
       email: process.env.SENDGRID_FROM_EMAIL
     },
     subject,
-    html: body
+    html: body,
+    headers: headers || {}
   };
 
   if (attachment && attachment.data && attachment.type) {

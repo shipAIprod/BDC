@@ -56,7 +56,12 @@ const getList = async (req) => {
   try {
     const { refDateTime, order, sortBy, checkModeration, limit, selected } = req.query;
 
-    const { pollId, accountName: userId } = req.params;
+    const { pollId, accountName } = req.params;
+    let userId = null;
+    if (accountName) {
+      const user = await userLib.getByAccountName(accountName);
+      userId = user ? user.userId : null;
+    }
 
     const stateExpression = selected ? { selected } : {};
     stateExpression.pollId = +pollId;
@@ -76,7 +81,7 @@ const getList = async (req) => {
     }
 
     return await feedbackLib.list({
-      userId,
+      userId: userId ? +userId : null,
       properties: stateExpression,
       refDateTime: refDateTime,
       order,

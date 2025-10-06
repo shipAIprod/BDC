@@ -312,6 +312,9 @@ export const setProperty = async (req, res, next) => {
       'feedbackModerationEnabled',
       'profanityFilterEnabled',
       'anonymousVoting',
+      'brandingName',
+      'brandingImage',
+      'brandingLink',
     ];
     const { propertyName, value, pollId } = req.body;
     if (!allowedProperties.includes(propertyName)) {

@@ -381,7 +381,7 @@ export const paginatedList = async ({
         userId,
         isDeleted: false,
       },
-      order: [['position', 'ASC']],
+      order: [['isActive', 'DESC'], ['position', 'ASC']],
       limit,
       offset: offset * limit,
       include: [

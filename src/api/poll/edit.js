@@ -21,6 +21,10 @@ const editPollInRDS = async (req, res, next) => {
         deletedOptions,
         label,
         whitelistId,
+        brandingName,
+        brandingImage,
+        brandingLink,
+        position,
       },
       user: { id: userId },
     } = req;
@@ -30,12 +34,16 @@ const editPollInRDS = async (req, res, next) => {
       pollLib.update.pollLabel(pollId, userId, label),
       pollLib.update.pollWhitelistId(pollId, userId, whitelistId),
       pollLib.update.pollQuestion(questionId, question, description),
+      pollLib.update.pollPositionByValue(pollId, userId, position),
       pollLib.update.updateOptions({
         questionId,
         options,
         deletedOptions,
       }),
     ]);
+    if (brandingName !== undefined || brandingImage !== undefined || brandingLink !== undefined) {
+      await pollLib.update.pollBranding(pollId, userId, { brandingName, brandingImage, brandingLink });
+    }
 
     if (req.body.WEB) {
       await pollLib.update.correctOptionId(req.body);
