@@ -155,7 +155,6 @@ export const updateResponses = async (newResponses, userId) => {
       { planLimit: +newResponses },
       { where: { userId: +userId } }
     );
-
     const updatedUserInfo = await User.findOne({
       where: { userId: +userId },
       raw: true,

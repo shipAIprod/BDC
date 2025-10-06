@@ -211,7 +211,7 @@ const resetPoll = async (poll, sequenceHolder) => {
 
   await pollLib.db.resetPollVoters(poll.id);
 
-  poll.type === 'poll'
+  return poll.type === 'poll'
     ? await pollLib.db.deletePollVoters(poll.id)
     : await pollLib.db.deleteFeedbackVoters(poll.id);
 };
@@ -226,12 +226,12 @@ export const reset = async (req, res, next) => {
         statusCode: 400,
       });
     }
-    console.log('pollId: ', pollId);
     const poll = await pollLib.get.byIdAndUserId(pollId, req.user.id);
     await pollLib.update.incrementRevision(pollId);
     await resetPoll(poll, {});
     res.send({ poll });
   } catch (err) {
+    console.log('err: ', err);
     next(err);
   }
 };
