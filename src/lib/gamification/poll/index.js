@@ -1,23 +1,15 @@
-import ddb from '../../../modules/DDBConnection';
+import AuthenticationUser from '../../../models/authentication_user';
 import BallotError from '../../errors/BallotError';
 
 export const getVoterInfo = async (voterId) => {
   try {
-    return await ddb.get({
-      Key: {
-        userId: voterId
-      },
-      TableName: `serverless-authentication-users-${process.env.SLS_ENV}`
-    })
-    .promise()
-    .then(({ Item }) =>
-      Item
-    );
+    const user = await AuthenticationUser.findByPk(voterId);
+    return user ? user.get({ plain: true }) : null;
   } catch (e) {
     throw new BallotError({
       message: e,
       id: 'GET_VOTER_INFO',
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };

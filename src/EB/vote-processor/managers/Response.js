@@ -1,7 +1,7 @@
 const { isNaN } = require('lodash');
 const Sentry = require('@sentry/node');
-
-const docClient = require('../helpers/DDBConnection');
+const database = require('../lib/database');
+const { default: User } = require('../../../models/user');
 
 const responses = {};
 
@@ -29,19 +29,20 @@ const saveResponses = async () => {
 };
 
 const updateResponseCount = async (userId, count) => {
-  return await docClient
-    .update({
-      TableName: 'user-info',
-      Key: {
-        userId: +userId,
-      },
-      UpdateExpression: 'set responseCount = responseCount + :val',
-      ExpressionAttributeValues: {
-        ':val': +count,
-      },
-      ReturnValues: 'ALL_NEW',
-    })
-    .promise();
+  return await database.transaction(async (t) => {
+    await User.increment('responseCount', {
+      by: count,
+      where: { id: userId },
+      transaction: t,
+    });
+
+    const updatedUser = await User.findByPk(userId, {
+      transaction: t,
+      raw: true,
+    });
+
+    return updatedUser;
+  });
 };
 
 module.exports = {

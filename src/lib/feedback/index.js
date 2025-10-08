@@ -1,108 +1,86 @@
 import moment from 'moment';
-import ddb from '../../modules/DDBConnection';
+import { Op } from 'sequelize';
+import Feedback from '../../models/feedback';
 import BallotError from '../../lib/errors/BallotError';
 import { getMonthsToFilter } from '../utils/dateFilters';
 
 export const remove = async function (feedbackId) {
   try {
-    const { Attributes: feedback } = await ddb.delete({
-      TableName: 'feedback',
-      Key: {
-        feedbackId
-      },
-      ReturnValues: 'ALL_OLD'
-    }).promise();
-    return feedback;
+    const feedback = await Feedback.findByPk(feedbackId);
+    if (!feedback) {
+      return null;
+    }
+    await Feedback.destroy({ where: { parentFeedbackId: feedbackId } });
+    await feedback.destroy();
+    return feedback.get({ plain: true });
   } catch (e) {
-    throw new BallotError({ message: e, id: 'REMOVE_FEEDBACK', statusCode: 500 });
+    throw new BallotError({
+      message: e,
+      id: 'REMOVE_FEEDBACK',
+      statusCode: 500,
+    });
   }
 };
 
 export const getByPollId = async (pollId) => {
-  const feedbacks = [];
-
-  const params = {
-    TableName: 'feedback',
-    IndexName: 'pollId-receivedTimeStamp-index',
-    KeyConditionExpression: 'pollId = :pollId',
-    ExpressionAttributeValues: {
-      ':pollId': pollId,
-    },
-  };
-
-  do {
-    const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-    feedbacks.push(...Items);
-    params.ExclusiveStartKey = LastEvaluatedKey;
-  } while (params.ExclusiveStartKey);
-
-  return feedbacks;
+  try {
+    const feedbacks = await Feedback.findAll({
+      where: { pollId },
+      order: [['receivedTimeStamp', 'ASC']],
+    });
+    return feedbacks.map((feedback) => feedback.get({ plain: true }));
+  } catch (e) {
+    throw new BallotError({ message: e, id: 'GET_FEEDBACKS', statusCode: 500 });
+  }
 };
 
 export const getFeedbackByPollIdAndDate = async (pollId, startDate) => {
-  const params = {
-    TableName: 'feedback',
-    IndexName: 'pollId-receivedTimeStamp-index',
-    KeyConditionExpression: 'pollId = :pollId',
-    ExpressionAttributeValues: {
-      ':pollId': pollId,
-    }
-  };
-
-  const minDate = moment(startDate).valueOf();
-
-  const items = [];
-  do {
-    const { Items, LastEvaluatedKey } = await ddb.query(params).promise();
-
-    const filteredItems = Items.filter((item) => item.receivedTimeStamp >= minDate);
-    items.push(...filteredItems);
-    params.ExclusiveStartKey = LastEvaluatedKey;
-  } while (params.ExclusiveStartKey);
-
-  return items;
+  try {
+    const minDate = moment(startDate).valueOf();
+    const feedbacks = await Feedback.findAll({
+      where: {
+        pollId,
+        receivedTimeStamp: {
+          [Op.gte]: minDate,
+        },
+      },
+      order: [['receivedTimeStamp', 'ASC']],
+    });
+    return feedbacks.map((feedback) => feedback.get({ plain: true }));
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_FEEDBACKS_BY_DATE',
+      statusCode: 500,
+    });
+  }
 };
 
 export const getFeedbacksByIdsAndDate = async (pollIds = [], startTime) => {
-  const list = await Promise.all(pollIds.map((pollId) => getFeedbackByPollIdAndDate(pollId, startTime)));
-
+  const list = await Promise.all(
+    pollIds.map((pollId) => getFeedbackByPollIdAndDate(pollId, startTime)),
+  );
   return list.flat();
 };
 
 export const getFeedbacksByIdsAndDateInBatches = async (pollIds = [], startTime) => {
   try {
-    const BATCH_SIZE = 25;
-    const items = [];
-    const minDate = moment(startTime).valueOf();
+    const minDate = moment(startTime);
+    const monthsToFilter = getMonthsToFilter(startTime);
 
-    // Process pollIds in batches
-    for (let i = 0; i < pollIds.length; i += BATCH_SIZE) {
-      const batchPollIds = pollIds.slice(i, i + BATCH_SIZE);
-      const batchQueries = batchPollIds.map((pollId) => {
-        const params = {
-          TableName: 'feedback',
-          IndexName: 'pollId-receivedTimeStamp-index',
-          KeyConditionExpression: 'pollId = :pollId',
-          ExpressionAttributeValues: {
-            ':pollId': pollId
-          }
-        };
-        return ddb.query(params).promise();
-      });
+    const feedbacks = await Feedback.findAll({
+      where: {
+        pollId: {
+          [Op.in]: pollIds,
+        },
+        receivedTimeStamp: {
+          [Op.gte]: minDate,
+        },
+      },
+      order: [['receivedTimeStamp', 'ASC']],
+    });
 
-      const results = await Promise.all(batchQueries);
-
-      // filter date in memory as query is throwing error
-      results.forEach((result) => {
-        const filteredItems = result.Items.filter(
-          (item) => item.receivedTimeStamp &&
-                 moment(item.receivedTimeStamp).valueOf() >= minDate
-        );
-        items.push(...filteredItems);
-      });
-    }
-
-    return items;
+    return feedbacks.map((feedback) => feedback.get({ plain: true }));
   } catch (err) {
     throw new BallotError({ id: 'BATCH_GET_FEEDBACKS', message: err });
   }

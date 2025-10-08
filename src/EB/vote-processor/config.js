@@ -7,7 +7,7 @@ const config = {
     accountId: process.env.AWS_ACCOUNT_ID,
     accessKeyId: process.env.AWS_ACCESS_KEY,
     secretAccessKey: process.env.AWS_SECRET,
-    region: process.env.AWS_REGION_ID,
+    region: process.env.SERVERLESS_REGION,
     daxUrl: process.env.DAX_URL,
     broadcastSnsTopic: process.env.WSS_BROADCAST_SNS_TOPIC
   },

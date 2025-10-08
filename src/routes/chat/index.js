@@ -9,73 +9,64 @@ router.param('channelId', chatApi.attachChannel);
 
 router.use(chatApi.isChatFreeExpired);
 
-router.post('/settings',
-  chatApi.updateSettings
+router.post('/settings', chatApi.updateSettings);
+
+router.post(
+  '/channel',
+  assetApi
+    .uploadImageToBucket(process.env.CHAT_S3_BUCKET)
+    .fields([{ name: 'avatar' }, { name: 'banner' }]),
+  chatApi.createChannel,
 );
 
-router.post('/channel',
-  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).fields([{ name: 'avatar' }, { name: 'banner' }]),
-  chatApi.createChannel
+router.put(
+  '/channel/:channelId',
+  assetApi
+    .uploadImageToBucket(process.env.CHAT_S3_BUCKET)
+    .fields([{ name: 'avatar' }, { name: 'banner' }]),
+  chatApi.updateChannel,
 );
 
-router.put('/channel/:channelId',
-  assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).fields([{ name: 'avatar' }, { name: 'banner' }]),
-  chatApi.updateChannel
-);
+router.delete('/channel/:channelId', chatApi.removeChannel);
 
-router.delete('/channel/:channelId',
-  chatApi.removeChannel
-);
+router.delete('/channel/:channelId/message/:id', chatApi.checkOwner, chatApi.removeMessage);
 
-router.delete('/channel/:channelId/message/:id',
+router.post('/channel/:channelId/message/:id/action', chatApi.checkOwner, chatApi.createAction);
+
+router.delete(
+  '/channel/:channelId/message/:id/action/:actionId',
   chatApi.checkOwner,
-  chatApi.removeMessage
+  chatApi.removeAction,
 );
 
-router.post('/channel/:channelId/message/:id/action',
-  chatApi.checkOwner,
-  chatApi.createAction
-);
-
-router.delete('/channel/:channelId/message/:id/action/:actionId',
-  chatApi.checkOwner,
-  chatApi.removeAction
-);
-
-router.get('/channel/:channelId/messages/download',
+router.get(
+  '/channel/:channelId/messages/download',
   chatApi.attachChannelMessages,
   chatApi.attachUsers,
-  chatApi.getChannelMessagesDownload
+  chatApi.getChannelMessagesDownload,
 );
 
-router.delete('/messages',
-  chatApi.checkOwner,
-  chatApi.resetMessages
-);
+router.delete('/messages', chatApi.checkOwner, chatApi.resetMessages);
 
-router.delete('/guest',
-  chatApi.attachUsers,
-  chatApi.removeAllUsers
-);
+router.delete('/guest', chatApi.attachUsers, chatApi.removeAllUsers);
 
-router.post('/guest',
+router.post(
+  '/guest',
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.isEmailUnique,
   chatApi.isExternalIdUnique,
-  chatApi.createUser
+  chatApi.createUser,
 );
 
-router.put('/guest/:guestId',
+router.put(
+  '/guest/:guestId',
   chatApi.checkGuestOwner,
   assetApi.uploadImageToBucket(process.env.CHAT_S3_BUCKET).single('avatar'),
   chatApi.isEmailUnique,
   chatApi.isExternalIdUnique,
-  chatApi.updateUser
+  chatApi.updateUser,
 );
 
-router.delete('/guest/:guestId',
-  chatApi.checkGuestOwner,
-  chatApi.removeUser
-);
+router.delete('/guest/:guestId', chatApi.checkGuestOwner, chatApi.removeUser);
 
-module.exports = router;
+export default router;

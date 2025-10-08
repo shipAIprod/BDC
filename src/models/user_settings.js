@@ -54,6 +54,14 @@ const UserSettings = database.define('user_settings', {
   captchaEnabled: {
     type: Sequelize.BOOLEAN,
     default: false
+  },
+  last_login_date: {
+    type: Sequelize.DATE,
+    allowNull: true
+  },
+  cancellationDate: {
+    type: Sequelize.DATE,
+    allowNull: true
   }
 });
 

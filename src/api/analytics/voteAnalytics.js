@@ -1,6 +1,7 @@
 'use strict';
 
-import connection from '../../modules/DDBConnection';
+import { Op } from 'sequelize';
+import VoteLog from '../../models/vote_log';
 
 function aggregateReturnData(data, dateStart, dateEnd) {
   const pointCount = 60;
@@ -30,40 +31,39 @@ function aggregateReturnData(data, dateStart, dateEnd) {
 }
 
 function getAnalyticsData(dateStart, dateEnd, pollId, callback) {
-  const params = {
-    TableName : "poll-vote-analytics",
-    KeyConditionExpression: "pollId = :pollId and #timestamp between :start and :end",
-    ExpressionAttributeNames: {
-      "#timestamp": "timestamp"
+  VoteLog.findAll({
+    where: {
+      pollId: pollId,
+      dateTime: {
+        [Op.between]: [dateStart, dateEnd],
+      },
     },
-    ExpressionAttributeValues: {
-      ":start": Date.parse(dateStart),
-      ":end": Date.parse(dateEnd),
-      ":pollId": pollId
-    }
-  };
-
-  connection.query(params, function(err, data) {
-    if (err || !data || !data.Items) {
+  })
+    .then((results) => {
+      if (!results) {
+        return callback('Failed to get analytics for the poll');
+      }
+      // Convert to plain objects for compatibility
+      const items = results.map((r) => r.get({ plain: true }));
+      return callback(null, aggregateReturnData(items, +dateStart, +dateEnd));
+    })
+    .catch((err) => {
       return callback('Failed to get analytics for the poll');
-    } else {
-      return callback(null, aggregateReturnData(data.Items, +dateStart, +dateEnd));
-    }
-  });
+    });
 }
 
-export default function(req, res) {
+export default function (req, res) {
   const range = req.query.range;
   const pollId = +req.params.pollId;
-  let days = 1/24; // default range is an hour
+  let days = 1 / 24; // default range is an hour
 
   if (!pollId || isNaN(parseInt(pollId))) {
-    return res.status(400).json({error: 'Invalid pollId provided'});
+    return res.status(400).json({ error: 'Invalid pollId provided' });
   }
 
   let startDate = new Date();
   let dateEnd = new Date();
-  switch(range) {
+  switch (range) {
     case 'day':
       days = 1;
       break;
@@ -78,7 +78,7 @@ export default function(req, res) {
   startDate.setDate(startDate.getDate() - days);
   getAnalyticsData(startDate, dateEnd, pollId, (error, data) => {
     if (error) {
-      return res.status(400).json({error});
+      return res.status(400).json({ error });
     }
     res.status(200).json(data);
   });

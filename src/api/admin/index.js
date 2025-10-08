@@ -43,9 +43,9 @@ router.get(
   pollApi.list.getPollList,
   openApi.responseHandlerForPollList
 );
-router.post('/keyword', pollLib.ddb.addPollKeyword);
-router.delete('/keyword', pollLib.ddb.removePollKeyword);
-router.get('/keyword/:userId', pollLib.ddb.getKeyLetter);
+router.post('/keyword', pollLib.db.addPollKeyword);
+router.delete('/keyword', pollLib.db.removePollKeyword);
+router.get('/keyword/:userId', pollLib.db.getKeyLetter);
 
 router.param('userId', userApi.attachToRequest);
 router.use(

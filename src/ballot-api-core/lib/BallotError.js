@@ -1,0 +1,11 @@
+class BallotError extends Error {
+  constructor({ message, id = 'UNKNOWN', statusCode = 500 }) {
+    super(`[${statusCode}] ${message}`);
+    this.name = 'BallotError';
+    this.id = id;
+    this.status = statusCode;
+    Error.captureStackTrace(this, BallotError);
+  }
+}
+
+module.exports = BallotError;

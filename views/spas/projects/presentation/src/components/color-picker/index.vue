@@ -110,8 +110,19 @@ export default {
     ...mapActions([
       'setPageSetting'
     ]),
+    updateColorPickerWording() {
+      const hueInput = document.querySelector('.vacp-range-input-label-text--hue');
+      const alphaInput = document.querySelector('.vacp-range-input-label-text--alpha');
+      hueInput.textContent = 'Color';
+      alphaInput.textContent = 'Opacity';
+    },
     showPicker() {
       this.isColorPickerVisible = !this.isColorPickerVisible;
+      if (this.isColorPickerVisible) {
+        this.$nextTick(() => {
+          this.updateColorPickerWording();
+        });
+      }
     },
     updateColor(ev) {
       this.customSelectorColor = (ev.colors || {}).hex || ev.cssColor;

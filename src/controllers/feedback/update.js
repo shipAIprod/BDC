@@ -1,73 +1,88 @@
-import connection from '../../modules/DDBConnection';
+import Feedback from '../../models/feedback';
 import * as getFeedback from '../../controllers/feedback/get';
-import clients from "../../api/event/clients";
+import clients from '../../api/event/clients';
 
-export const state = (userId, feedbackId, newState) => new Promise((resolve, reject) => {
-  const additionalUpdateExpression = newState === 'starred' ? ', #starredTimeStamp = :starredTimeStamp' : '';
-  const params = {
-    TableName: "feedback",
-    Key: {
-      "feedbackId": feedbackId
-    },
-    UpdateExpression: `set #state = :state ${additionalUpdateExpression}`,
-    ConditionExpression: "userId = :userId",
-    ExpressionAttributeNames: {
-      "#state": "state"
-    },
-    ExpressionAttributeValues: {
-      ":state": newState,
-      ":userId": +userId
-    },
-    ReturnValues: "ALL_NEW"
-  };
-
-  if (newState === 'starred') {
-    params.ExpressionAttributeNames["#starredTimeStamp"] = 'starredTimeStamp';
-    params.ExpressionAttributeValues[":starredTimeStamp"] = +(new Date());
-  }
-
-  connection.update(params, function(err, data) {
-    if (err) {
-      return reject(err);
-    }
-    const { Attributes: feedback } = data;
-    resolve(feedback);
-  });
-});
-
-export const archiveAll = ({ userId, pollId, accountName = null }) => new Promise((resolve, reject) => {
-  getFeedback.list({
-    pollId,
-    order: 'latest',
-    limit: -1,
-    userId,
-    properties: {}
-  }, (err, data) => {
-    if (err) {
-      return reject(err);
-    }
-    if (!data || !data.length) {
-      return resolve({
-        state: 'noFeedback'
-      });
-    }
+export const state = (userId, feedbackId, newState) =>
+  new Promise(async (resolve, reject) => {
     try {
-      for (let i = 0; i < data.length; i++) {
-        state(
-          userId,
-          data[i].feedbackId,
-          'archived'
+      const updateValues = {
+        state: newState,
+      };
+
+      if (newState === 'starred') {
+        updateValues.starredTimeStamp = new Date();
+      }
+
+      // First update the record (MySQL returns [affectedCount])
+      const [affectedCount] = await Feedback.update(updateValues, {
+        where: {
+          feedbackId: feedbackId,
+          userId: +userId,
+        },
+      });
+
+      if (affectedCount === 0) {
+        return reject(
+          new Error('No feedback found or user does not have permission')
         );
       }
-    } catch (e) {
-      reject(e);
+
+      // Then fetch the updated record to return it (MySQL doesn't support returning)
+      const updatedFeedback = await Feedback.findOne({
+        where: {
+          feedbackId: feedbackId,
+        },
+      });
+
+      if (!updatedFeedback) {
+        return reject(new Error('Failed to retrieve updated feedback'));
+      }
+
+      resolve(updatedFeedback.get({ plain: true }));
+    } catch (error) {
+      reject(error);
     }
-    accountName && clients.broadcast('/user', accountName, 'feedback', {
-      delta: true,
-      set: [{ action: 'reset' }]
-    });
-    resolve({
-      state: 'processing'
-    });
   });
-});
+
+export const archiveAll = ({ userId, pollId, accountName = null }) =>
+  new Promise((resolve, reject) => {
+    getFeedback.list(
+      {
+        pollId,
+        order: 'latest',
+        limit: -1,
+        userId,
+        properties: {},
+      },
+      async (err, data) => {
+        if (err) {
+          return reject(err);
+        }
+
+        if (!data || !data.length) {
+          return resolve({
+            state: 'noFeedback',
+          });
+        }
+
+        try {
+          await Promise.all(
+            data.map((item) => state(userId, item.feedbackId, 'archived'))
+          );
+
+          if (accountName) {
+            clients.broadcast('/user', accountName, 'feedback', {
+              delta: true,
+              set: [{ action: 'reset' }],
+            });
+          }
+
+          resolve({
+            state: 'processing',
+          });
+        } catch (error) {
+          reject(error);
+        }
+      }
+    );
+  });

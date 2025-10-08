@@ -8,4 +8,4 @@ router.post('/sendEmail', api.sendLink);
 router.post('/:id', api.create);
 router.put('/:id', api.update);
 router.delete('/:id', api.remove);
-module.exports = router;
+export default router;

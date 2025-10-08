@@ -14,9 +14,7 @@ export const prepareData = (req, res, next) => {
 
 const stopWebPoll = async (req, res, next) => {
   try {
-    const {
-      pollIdToStop: pollId
-    } = req.data || {};
+    const { pollIdToStop: pollId } = req.data || {};
     if (!pollId) {
       return next();
     }
@@ -58,7 +56,7 @@ export const gatherDemoWebPollData = (req, res, next) => {
       storyLinkImage: null,
       storyLinkText: null,
       storyLinkURL: null,
-      widgetVoting: true
+      widgetVoting: true,
     },
     anonymousVoting: false,
     isActive: true,
@@ -68,34 +66,34 @@ export const gatherDemoWebPollData = (req, res, next) => {
         text: 'Multi-Choice',
         optionImage: '833dac145f0b4e02ce591504981a34b8',
         nextLink: '',
-        nextLinkType: ''
+        nextLinkType: '',
       },
       {
         text: 'Open Ended',
         optionImage: 'ba26dfc8fc95b4f4cc5e24bdf145b362',
         nextLink: '',
-        nextLinkType: ''
+        nextLinkType: '',
       },
       {
         text: 'Word Cloud',
         optionImage: 'd4074419d855c69fa1197adbe629a203',
         nextLink: '',
-        nextLinkType: ''
-      }
+        nextLinkType: '',
+      },
     ],
     profanityFilterEnabled: false,
-    question: 'Sample Question: What\'s your favorite type of poll?',
+    question: "Sample Question: What's your favorite type of poll?",
     scheduled: false,
     scheduledStart: null,
     scheduledStop: null,
     sideEffects: [],
     sources: {
-      WEB: true
+      WEB: true,
     },
     textReply: 'Thank you. Powered by Digital Joy',
     type: 'poll',
     voteLimit: 1,
-    voteLimitPeriod: 'year'
+    voteLimitPeriod: 'year',
   };
   next();
 };
@@ -110,11 +108,6 @@ const checkIfActivePollExist = async (req, res, next) => {
 
     await pollLib.update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false]);
     await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
-    await pollLib.remove.removePollDDB({
-      pollId: poll.id,
-      isDeletion: false,
-      userId: req.userId
-    });
 
     req.data = req.data || {};
     req.data.pollIdToStop = +poll.id;
@@ -127,14 +120,12 @@ const checkIfActivePollExist = async (req, res, next) => {
 const createPollInMedias = async (req, res, next) => {
   const ERROR_ID = 'CREATE_POLL_IN_MEDIAS';
   try {
-    const {
-      sources
-    } = req.body;
-    if (!sources || ! Object.keys(sources).filter((key) => sources[key]).length) {
+    const { sources } = req.body;
+    if (!sources || !Object.keys(sources).filter((key) => sources[key]).length) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'no_source_selected',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -149,7 +140,7 @@ const createPollInMedias = async (req, res, next) => {
 
 const insertIntoRDS = async (req, res, next) => {
   if (req.body.product === 'engage') {
-    await pollLib.update.pollPositions(req.userId); 
+    await pollLib.update.pollPositions(req.userId);
   }
 
   const pollId = await pollLib.create.poll(req.userId, req.body);
@@ -159,7 +150,6 @@ const insertIntoRDS = async (req, res, next) => {
   req.body.questionId = questionId;
 
   await pollLib.create.bulkInsertOptions(req.body);
-
 
   if ((req.body.WEB || {}).correctOptionId) {
     await pollLib.update.correctOptionId(req.body);
@@ -181,21 +171,18 @@ export const insertIntoDDB = async (req, res, next) => {
   try {
     const {
       userId,
-      body: {
-        demoPoll,
-        pollId
-      }
+      body: { demoPoll, pollId },
     } = req;
 
     const poll = await pollLib.get.byIdAndUserId(pollId, userId);
     const options = {
       poll,
-      optionsToResetVotes: 'all'
+      optionsToResetVotes: 'all',
     };
 
     if (demoPoll) {
       options.seedVotes = {
-        WEB: () => Math.round(Math.random() * 99) + 1
+        WEB: () => Math.round(Math.random() * 99) + 1,
       };
     }
 
@@ -216,17 +203,9 @@ export const insertIntoDDB = async (req, res, next) => {
 export const successHandler = async (req, res, next) => {
   try {
     const {
-      user: {
-        email
-      },
+      user: { email },
       userId,
-      body: {
-        pollId,
-        question,
-        options,
-        type,
-        sources
-      }
+      body: { pollId, question, options, type, sources },
     } = req;
     const mediums = [];
     for (const name in sources) {
@@ -240,8 +219,8 @@ export const successHandler = async (req, res, next) => {
         question,
         numOptions: options.length,
         type,
-        mediums
-      }
+        mediums,
+      },
     });
     (req.data || {}).newUser ? next() : res.send({ pollId });
   } catch (err) {
@@ -252,17 +231,15 @@ export const successHandler = async (req, res, next) => {
 export const isQuestionMissing = async (req, res, next) => {
   try {
     const {
-      body: {
-        question
-      },
-      user
+      body: { question },
+      user,
     } = req;
     const poll = await pollLib.get.byPollByQuestionAndUserId(question, user.id);
     if (poll) {
       throw new BallotError({
         id: 'QUESTION_EXISTS',
         message: 'Poll Exists',
-        statusCode: 400
+        statusCode: 400,
       });
     }
     next();
@@ -279,5 +256,5 @@ export const createPoll = [
   createPollInMedias,
   insertIntoRDS,
   insertIntoDDB,
-  successHandler
+  successHandler,
 ];

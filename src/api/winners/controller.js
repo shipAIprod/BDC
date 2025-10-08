@@ -1,49 +1,53 @@
 import Winner from '../../models/winners';
-import connection from '../../modules/DDBConnection';
-
+import AuthenticationUser from '../../models/authentication_user';
 
 function getWinners(req, res, next) {
-  Winner.findAll({where: {userId: req.user.id},
-    order: [['id', 'DESC']]
+  Winner.findAll({
+    where: { userId: req.user.id },
+    order: [['id', 'DESC']],
   })
-  .then(winners => {
-    res.status(200).json(winners);
-  })
-  .catch(err => {
-    res.status(400).end();
-  });
+    .then((winners) => {
+      res.status(200).json(winners);
+    })
+    .catch((err) => {
+      res.status(400).end();
+    });
 }
 
 function saveWinner(req, res, next) {
   const winnerId = req.body.winnerId,
-        userId = req.user.id,
-        env = process.env.NODE_ENV === 'prod' ? 'dev' : process.env.NODE_ENV;
+    userId = req.user.id;
 
   if (!winnerId || !userId) {
-    return res.status(400).json({error: 'Missing parameter'});
+    return res.status(400).json({ error: 'Missing parameter' });
   }
-  connection.get({
-    Key: {
-      userId: winnerId,
-    },
-    TableName: `serverless-authentication-users-${env}`
-  }, (err, data) => {
-    if (err || !data || !data.Item) {
-      return res.status(400).json({error: 'There is no user with this ID'});
-    } else {
-      Winner.create({
+
+  AuthenticationUser.findOne({
+    where: { userId: winnerId },
+  })
+    .then((user) => {
+      if (!user) {
+        return res.status(400).json({ error: 'There is no user with this ID' });
+      }
+
+      return Winner.create({
         winnerId,
         userId,
-        email: data.Item.email,
-        name: data.Item.name
-      }).then(winner => {
-        res.json({winnerId: winner.id});
+        email: user.email,
+        name: user.name,
       });
-    }
-  });
+    })
+    .then((winner) => {
+      if (winner) {
+        res.json({ winnerId: winner.id });
+      }
+    })
+    .catch((err) => {
+      res.status(400).json({ error: 'Error saving winner' });
+    });
 }
 
 export default {
   getWinners,
-  saveWinner
-}
+  saveWinner,
+};

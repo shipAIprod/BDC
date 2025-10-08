@@ -86,7 +86,7 @@ export const getPollDetails = async (req, res, next) => {
 };
 
 export const getPollAnalytics = (req, res, next) => {
-  pollLib.ddb.getAnalyticsForPoll(
+  pollLib.db.getAnalyticsForPoll(
     req.poll.id,
     (analytics) => {
       req.poll.analytics = analytics;
@@ -121,20 +121,20 @@ export const getFeedback = (req, res, next) => {
         : false
   };
 
-  // @todo: Migrate to SLS
-  getFeedbackController.list(
+  // Get unified comments and votes data
+  getFeedbackController.getUnifiedCommentsAndVotes(
     {
       userId: req.userFromCustomerAPI.id,
       properties: stateExpression
     },
-    (err, data) => {
+    (err, unifiedData) => {
       if (err) {
-        console.log('error when getting feedback list ', err);
+        console.log('error when getting unified data ', err);
         return res.send(
           customerApi.errorHandler(500, 'Error when getting feedback', output)
         );
       }
-      req.feedbackList = data;
+      req.unifiedData = unifiedData;
       next();
     }
   );

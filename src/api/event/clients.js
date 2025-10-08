@@ -9,7 +9,15 @@ const supportedResourceTypes = {
   '/poll': ['newActive', 'change', 'results', 'feedback'],
   '/OATemplate': ['newActive'],
   '/ACEPoll': ['roomName', 'noAccount', 'newActive', 'stopped', 'activate', 'results'],
-  '/user': ['feedback', 'chatChannel', 'resetChatMessages', 'chatUser', 'chatSettings', 'stream', 'pollGroup']
+  '/user': [
+    'feedback',
+    'chatChannel',
+    'resetChatMessages',
+    'chatUser',
+    'chatSettings',
+    'stream',
+    'pollGroup',
+  ],
 };
 
 function logger(message) {
@@ -36,16 +44,14 @@ function subscriptionSetup(socket) {
     return AceController.subscriptionSetup(socket);
   }
   socket.on('register', (resourceIds) => {
-    if (!resourceIds ||
-       !Array.isArray(resourceIds)) {
+    if (!resourceIds || !Array.isArray(resourceIds)) {
       logger('Missing resourceIds');
       return;
     }
     let resourceId = null;
     for (const index in resourceIds) {
       resourceId = resourceIds[index];
-      if (!resourceId ||
-         !['string', 'number'].includes(typeof resourceId)) {
+      if (!resourceId || !['string', 'number'].includes(typeof resourceId)) {
         logger('Invalid resourceId');
         continue;
       }
@@ -54,16 +60,14 @@ function subscriptionSetup(socket) {
     }
   });
   socket.on('deregister', (resourceIds) => {
-    if (!resourceIds ||
-       !Array.isArray(resourceIds)) {
+    if (!resourceIds || !Array.isArray(resourceIds)) {
       logger('Missing resourceIds');
       return;
     }
     let resourceId = null;
     for (const index in resourceIds) {
       resourceId = resourceIds[index];
-      if (!resourceId ||
-         !['string', 'number'].includes(typeof resourceId)) {
+      if (!resourceId || !['string', 'number'].includes(typeof resourceId)) {
         logger('Invalid resourceId');
         continue;
       }
@@ -81,14 +85,18 @@ const broadcast = async (resourceType, resourceId, event, message) => {
     if (!server) {
       throw new Error('Server is not ready');
     }
-    if (typeof resourceType !== 'string' ||
+    if (
+      typeof resourceType !== 'string' ||
       !['string', 'number'].includes(typeof resourceId) ||
       typeof event !== 'string' ||
-      typeof message === 'undefined') {
+      typeof message === 'undefined'
+    ) {
       throw new Error('Missing parameters');
     }
-    if (!supportedResourceTypes[resourceType] ||
-      !supportedResourceTypes[resourceType].includes(event)) {
+    if (
+      !supportedResourceTypes[resourceType] ||
+      !supportedResourceTypes[resourceType].includes(event)
+    ) {
       throw new Error('Unsupported resourceType / event');
     }
 
@@ -97,7 +105,7 @@ const broadcast = async (resourceType, resourceId, event, message) => {
       resourceType,
       resourceId,
       eventName: event,
-      payload: message
+      payload: message,
     });
   } catch (e) {
     if (process.env.NODE_ENV !== 'local') {
@@ -118,7 +126,9 @@ const getRooms = async (resourceType, roomList) => {
   try {
     return new Promise((resolve, reject) => {
       if (roomList) {
-         return resolve(Object.keys(roomList).filter(key => key.indexOf(`${resourceType}#`) === -1));
+        return resolve(
+          Object.keys(roomList).filter((key) => key.indexOf(`${resourceType}#`) === -1),
+        );
       }
       server.of('/ACEPoll').adapter.allRooms((err, rooms) => {
         if (err) return reject(err);
@@ -133,5 +143,5 @@ const getRooms = async (resourceType, roomList) => {
 export default {
   setup,
   broadcast,
-  getRooms
+  getRooms,
 };

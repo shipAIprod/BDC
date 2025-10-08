@@ -39,7 +39,7 @@ router.get(
   pollApi.create.gatherDemoWebPollData,
   pollApi.create.prepareData,
   pollApi.create.createPoll,
-  authApi.socialCallback
+  authApi.socialCallback,
 );
 router.get('/:provider/callback', authApi.completeSocialAuth);
 router.get('/:provider/init', authApi.initSocialAuth);
@@ -49,10 +49,10 @@ router.use(
   expressJwt({
     secret: config.jwt.secret,
     requestProperty: 'token',
-    credentialsRequired: false
-  })
+    credentialsRequired: false,
+  }),
 );
 
 router.post('/refresh', authApi.refresh);
 
-module.exports = router;
+export default router;

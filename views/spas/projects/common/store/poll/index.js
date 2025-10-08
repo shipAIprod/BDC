@@ -98,6 +98,9 @@ const state = {
   colorCache: {},
   qaListURL: '',
   wordCloudListURL: '',
+  brandingName: '',
+  brandingImage: '',
+  brandingLink: '',
   features: {},
   showOptionModal: false,
   optionActionText: '',
@@ -167,13 +170,10 @@ export default {
       return (state.activeLinkParams || '').includes('h=1');
     },
     getPollResultsByIdLink(state) {
-      const domainNameSuffix = {
-        prod: '',
-        staging: 'qa',
-        preprod: 'pre',
-        local: 'l'
-      };
-      return `https://vote${domainNameSuffix[state.environment]}.digitaljoy.media/api/poll/${state.pollId}/results`;
+      const baseUrl = process.env.VUE_APP_API_URL || '';
+      const environment = process.env.VUE_APP_ENVIRONMENT || '';
+      const pathSuffix = environment !== 'local' ? '/s' : '';
+      return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/results`;
     },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
@@ -362,6 +362,15 @@ export default {
     },
     setVoteExists(state, value) {
       state.voteExists = value;
+    },
+    setBrandingName(state, brandingName) {
+      state.brandingName = brandingName;
+    },
+    setBrandingImage(state, brandingImage) {
+      state.brandingImage = brandingImage;
+    },
+    setBrandingLink(state, brandingLink) {
+      state.brandingLink = brandingLink;
     },
     setOptions(state, {options, WEBCorrectOptionId, WEBShowCorrectOption, playLink}) {
       state.options = options.map(
@@ -638,7 +647,10 @@ export default {
             poll_options: options
           }],
           poll_setting: settings,
-          position
+          position,
+          brandingName,
+          brandingImage,
+          brandingLink
         } = data;
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
@@ -656,6 +668,18 @@ export default {
           playLink: getters.playLink
         });
         commit('updatePollSettings', settings);
+
+        // Set branding fields
+        if (brandingName !== undefined) {
+          commit('setBrandingName', brandingName);
+        }
+        if (brandingImage !== undefined) {
+          commit('setBrandingImage', brandingImage);
+        }
+        if (brandingLink !== undefined) {
+          commit('setBrandingLink', brandingLink);
+        }
+
         commit('loadFont', {
           id: settings.fontId,
           provider: 'google'
@@ -766,10 +790,20 @@ export default {
           dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
-          
+
           //Is on preview, don´t show opt-in
           return [false, ''];
         } else {
+          // Check if user is authenticated and has voterId before loading poll settings
+          if (rootState.voter && rootState.voter.isAuthenticated && !rootState.voter.voterId) {
+            console.log('User is authenticated but voterId is not set, checking for valid session...');
+            try {
+              await dispatch('voter/checkForValidSession', state.accountName, { root: true });
+            } catch (e) {
+              console.warn('Failed to check for valid session:', e);
+            }
+          }
+
           let pollSettingsUrl = `${state.pollSettingsLink}`
           pollSettingsUrl = pollSettingsUrl.includes('?') ? `${pollSettingsUrl}&id=${state.pollId}` : `${pollSettingsUrl}?id=${state.pollId}`;
 
@@ -812,6 +846,9 @@ export default {
             isFreeAccount,
             voteId,
             voteExists,
+            brandingName,
+            brandingImage,
+            brandingLink,
           } = response.data || { pollInfo: {} };
 
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
@@ -827,7 +864,12 @@ export default {
           } else if (state.group === 'bbl') {
             pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
-          dispatch('savePollSettings', pollInfo);
+          dispatch('savePollSettings', {
+            ...pollInfo,
+            brandingName,
+            brandingImage,
+            brandingLink
+          });
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
           if (voteExists) {
@@ -1067,6 +1109,7 @@ export default {
     },
     updatePollSettings({dispatch, commit}, data) {
       try {
+        console.log('Poll settings updated:', data);
         const {
           payload: {
             delta,
@@ -1078,8 +1121,12 @@ export default {
           commit('setWebVotingEnabled', set);
         } else {
           if (state.viewType === 'presentation') {
+            console.log('Presentation view - updating poll settings:', set);
             commit('setActive', set.id === state.pollId);
+            dispatch('savePollSettings', set);
+            dispatch('loadPollResults');
           } else {
+            console.log('Dynamic view - updating poll settings:', set);
             dispatch('savePollSettings', set);
             dispatch('loadPollResults');
             dispatch('checkVoteLimit');
@@ -1104,6 +1151,7 @@ export default {
       } else {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
+          // TODO
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');

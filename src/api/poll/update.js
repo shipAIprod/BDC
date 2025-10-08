@@ -4,7 +4,7 @@ import hash from 'hash.js';
 import * as analyticsLib from '../../lib/analytics';
 import { getUserIdByLink } from '../../controllers/poll/presentation';
 import logger from '../../controllers/aws/logging';
-import {UnauthorizedError} from '../../lib/errors/http';
+import { UnauthorizedError } from '../../lib/errors/http';
 import clients from '../event/clients';
 import * as userLib from '../../lib/users';
 import ActivationLock from '../../controllers/poll/activationLock';
@@ -23,11 +23,12 @@ export const stop = async (req, res, next) => {
   try {
     const pollId = req.body.pollId || (req.data || {}).pollIdToStop;
     const userId = ((req.data || req).user || {}).id;
+
     if (!pollId) {
       throw new BallotError({
         message: 'Missing parameter: poll Id is required.',
         id: 'FAILED_TO_STOP_POLL',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -41,9 +42,11 @@ export const stop = async (req, res, next) => {
 export const updatePollPosition = async (req, res, next) => {
   try {
     const { pollId, oldPosition, newPosition } = req.body;
-    if (typeof pollId !== 'number' ||
-       typeof oldPosition !== 'number' ||
-       typeof newPosition !== 'number') {
+    if (
+      typeof pollId !== 'number' ||
+      typeof oldPosition !== 'number' ||
+      typeof newPosition !== 'number'
+    ) {
       return res.status(400).end();
     }
 
@@ -51,7 +54,7 @@ export const updatePollPosition = async (req, res, next) => {
       userId: req.user.id,
       pollId,
       oldPosition,
-      newPosition
+      newPosition,
     });
 
     res.sendStatus(200);
@@ -71,7 +74,7 @@ export const stopUsingLink = (req, res) => {
       return res.sendStatus(400);
     }
     req.user = {
-      id: userId
+      id: userId,
     };
     return stop(req, res);
   });
@@ -87,16 +90,21 @@ export const remove = async (req, res, next) => {
   try {
     const {
       query: { pollId },
-      user: { id: userId }
+      user: { id: userId },
     } = req;
 
-    await pollLib.update.updateByKeyValues(pollId, userId, ['isDeleted', 'isActive'], [true, false]);
+    await pollLib.update.updateByKeyValues(
+      pollId,
+      userId,
+      ['isDeleted', 'isActive'],
+      [true, false]
+    );
     await pollLib.remove.removePollDDB({
       pollId,
       isDeletion: true,
-      userId
+      userId,
     });
-    await webPollLib.stopPoll(pollId);
+    //await webPollLib.stopPoll(pollId);
     await pollLib.update.positionsOnPollDeletion(pollId, userId);
     res.sendStatus(200);
   } catch (err) {
@@ -105,36 +113,39 @@ export const remove = async (req, res, next) => {
 };
 
 const activate = async (req, res, next) => {
-  let lock = null;
+  // let lock = null;
   try {
     const {
       body: { pollId },
-      user: { id: userId }
+      user: { id: userId },
     } = req;
 
+    // lock = await ActivationLock.set(userId);
 
-    lock = await ActivationLock.set(userId);
-
-    const { canActivate,
+    const {
+      canActivate,
       poll: pollToActivate,
-      nextRoute
+      nextRoute,
     } = await pollLib.get.canBeActivated(pollId, req.user);
     if (nextRoute) return next();
     if (!canActivate) {
       throw new BallotError({
         id: 'ACTIVATE_POLL',
         message: 'Can not activate',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
-    const stoppedPollId = await pollLib.update.activatePoll(req.user, pollToActivate);
+    const stoppedPollId = await pollLib.update.activatePoll(
+      req.user,
+      pollToActivate
+    );
     req.returnData = { stoppedPollId };
     next();
   } catch (err) {
     next(err);
   } finally {
-    lock && lock.unlock();
+    // lock && lock.unlock();
   }
 };
 
@@ -145,18 +156,20 @@ export const activateWeb = async (req, res, next) => {
       throw new BallotError({
         id: 'ACTIVATE_WEB',
         message: 'Missing pollId',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
-    await pollLib.update.pollSettingByPollId(pollId, { WEBVotingEnabled: !!enable });
+    await pollLib.update.pollSettingByPollId(pollId, {
+      WEBVotingEnabled: !!enable,
+    });
     clients.broadcast('/poll', req.body.pollId, 'change', {
       delta: true,
       set: {
         poll_setting: {
-          WEBVotingEnabled: !!req.body.enable
-        }
-      }
+          WEBVotingEnabled: !!req.body.enable,
+        },
+      },
     });
 
     res.sendStatus(200);
@@ -176,7 +189,7 @@ const getActivationLink = (req, res, next) => {
       return res.status(400).end();
     }
     req.user = {
-      id: userId
+      id: userId,
     };
     next();
   });
@@ -185,22 +198,22 @@ const getActivationLink = (req, res, next) => {
 const resetPoll = async (poll, sequenceHolder) => {
   const data = await analyticsLib.getResults(poll.id);
   data.reason = 'Results snapshot before poll reset';
-  const log = await logger.put({
-    message: JSON.stringify(data),
-    category: 'poll-resets',
-    sequenceToken: (sequenceHolder || {}).sequenceToken
-  });
-  sequenceHolder.sequenceToken = log.nextSequenceToken;
+  //const log = await logger.put({
+  ///  message: JSON.stringify(data),
+  //  category: 'poll-resets',
+  //  sequenceToken: (sequenceHolder || {}).sequenceToken,
+  //});
+  //sequenceHolder.sequenceToken = log.nextSequenceToken;
   await analyticsLib.edit({
     poll,
-    optionsToResetVotes: 'all'
+    optionsToResetVotes: 'all',
   });
 
-  await pollLib.ddb.resetPollVoters(poll.id);
+  await pollLib.db.resetPollVoters(poll.id);
 
-  poll.type === 'poll'
-    ? await pollLib.ddb.deletePollVoters(poll.id)
-    : await pollLib.ddb.deleteFeedbackVoters(poll.id);
+  return poll.type === 'poll'
+    ? await pollLib.db.deletePollVoters(poll.id)
+    : await pollLib.db.deleteFeedbackVoters(poll.id);
 };
 
 export const reset = async (req, res, next) => {
@@ -210,15 +223,15 @@ export const reset = async (req, res, next) => {
       throw new BallotError({
         id: 'RESET_POLL',
         message: 'pollId not provided',
-        statusCode: 400
+        statusCode: 400,
       });
     }
-
     const poll = await pollLib.get.byIdAndUserId(pollId, req.user.id);
     await pollLib.update.incrementRevision(pollId);
     await resetPoll(poll, {});
     res.send({ poll });
   } catch (err) {
+    console.log('err: ', err);
     next(err);
   }
 };
@@ -238,12 +251,12 @@ export const resetAll = async (req, res) => {
 };
 
 export const isScheduledPollAuthTokenValid = async (req, res, next) => {
-  const {
-    token
-  } = req.body;
+  const { token } = req.body;
 
   const authToken = hash.sha256().update(token).digest('hex');
-  authToken === process.env.CRON_AUTH_TOKEN_HASH ? next() : res.status(401).end();
+  authToken === process.env.CRON_AUTH_TOKEN_HASH
+    ? next()
+    : res.status(401).end();
 };
 
 export const returnActivationResult = (req, res) => {
@@ -274,19 +287,15 @@ export const checkSocketRoom = async (req, res, next) => {
 export const allowedToUpdate = async (req, res, next) => {
   try {
     const {
-      body: {
-        pollId
-      },
-      user: {
-        id: userId
-      }
+      body: { pollId },
+      user: { id: userId },
     } = req;
     const poll = await pollLib.get.byIdAndUserId(pollId, userId);
     if (!poll) {
       throw new BallotError({
         id: 'ALLOWED_TO_UPDATE',
         message: 'Not allowed to update',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
@@ -302,33 +311,34 @@ export const setProperty = async (req, res, next) => {
       'feedbackUpvotingEnabled',
       'feedbackModerationEnabled',
       'profanityFilterEnabled',
-      'anonymousVoting'
+      'anonymousVoting',
+      'brandingName',
+      'brandingImage',
+      'brandingLink',
     ];
-    const {
-      propertyName,
-      value,
-      pollId
-    } = req.body;
+    const { propertyName, value, pollId } = req.body;
     if (!allowedProperties.includes(propertyName)) {
       throw new BallotError({
         id: 'SET_PROPERTY',
         message: 'Invalid property',
-        statusCode: 400
+        statusCode: 400,
       });
     }
 
     await pollLib.update.setProperty({
       propertyName,
       value,
-      pollId
+      pollId,
     });
     clients.broadcast('/poll', pollId, 'feedback', {
       delta: true,
-      set: [{
-        action: 'featureChange',
-        propertyName,
-        value
-      }]
+      set: [
+        {
+          action: 'featureChange',
+          propertyName,
+          value,
+        },
+      ],
     });
     res.send();
   } catch (err) {
@@ -337,5 +347,9 @@ export const setProperty = async (req, res, next) => {
 };
 
 export const activatePoll = [responseLimitApi.checkResponseLimit, activate];
-export const activateUsingLink = [getActivationLink, activate, returnActivationResult];
+export const activateUsingLink = [
+  getActivationLink,
+  activate,
+  returnActivationResult,
+];
 export const start = [activate, returnActivationResult];
