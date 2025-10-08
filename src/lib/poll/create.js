@@ -158,7 +158,7 @@ const collectOptionsDataToInsert = (data) => {
       optionImage: option.optionImage || null,
       TWHashtag: option.TWHashtag || null,
       isDeleted: false,
-      order: 2,
+      order: option.order || (i + 1), // Use provided order or fallback to index + 1
       nextLink: option.nextLink || null,
       nextLinkType: option.nextLinkType || null,
     });
