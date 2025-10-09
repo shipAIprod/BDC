@@ -34,7 +34,7 @@
         <Question v-if="loaded" />
       </transition>
       <Options
-        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading && !voteLimitReached"
+        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && (pollType === 'poll' || pollType === 'ranking') && !isNextPollLoading && !voteLimitReached"
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll && !voteLimitReached"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
