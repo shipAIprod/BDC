@@ -60,11 +60,12 @@ export const voteAllowed = async (event, res) => {
 export const receiveWebVote = async (event, res) => {
   console.log('-----receiveWebVote-----: ' + JSON.stringify(event.body));
   const {
-    body: { pollId: _pollId, id: optionId, userCookie, count, recaptchaToken },
+    body: { pollId: _pollId, id: optionId, options: rankingOptions, userCookie, count, recaptchaToken },
     headers: { service },
   } = event;
 
   const pollId = _pollId && Number(_pollId);
+
   if (service === 'ping') {
     res.send(response.success());
   }
@@ -79,29 +80,7 @@ export const receiveWebVote = async (event, res) => {
       });
     }
 
-    if (
-      isNaN(pollId) ||
-      !optionId ||
-      isNaN(Number(optionId)) ||
-      !userCookie ||
-      !userCookie.trim().length
-    ) {
-      throw new BallotError({
-        message: 'Unable to find poll.',
-        id: 'RECEIVE_WEB_VOTE',
-        statusCode: 400,
-      });
-    }
-
-    const voteRequest = {
-      pollId,
-      userCookie,
-      count: count || 1,
-      optionId: +optionId,
-      source: 'WEB',
-      type: ['Vote'],
-      dateTime: new Date().toUTCString(),
-    };
+    // TODO: again getting poll from database???
     const poll = await webPollLib.getByPollId(pollId);
     if (!poll) {
       throw new BallotError({
@@ -111,14 +90,97 @@ export const receiveWebVote = async (event, res) => {
       });
     }
 
-    voteRequest.userId = poll.userId;
-    voteRequest.voterId = voteRequest.userCookie;
+    // Check if this is a ranking poll
+    const isRankingPoll = poll.poll ? poll.poll.type === 'ranking' : poll.type === 'ranking';
 
-    const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
-    captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
+    // TODO: verify duplicated vote after this is properly working
+    if (isRankingPoll) {
+      // Validate ranking poll vote
+      if (
+        isNaN(pollId) ||
+        !rankingOptions ||
+        !Array.isArray(rankingOptions) ||
+        rankingOptions.length === 0 ||
+        !userCookie ||
+        !userCookie.trim().length
+      ) {
+        console.log('Invalid ranking poll vote data.');
+        throw new BallotError({
+          message: 'Invalid ranking poll vote data.',
+          id: 'RECEIVE_WEB_VOTE',
+          statusCode: 400,
+        });
+      }
 
-    await publishToSNS(voteRequest, poll);
-    res.send(response.success({ message: 'Vote received successfully' }));
+      // Validate ranking options structure
+      for (const option of rankingOptions) {
+        if (!option.optionId || !option.order ||
+            isNaN(Number(option.optionId)) ||
+            isNaN(Number(option.order))) {
+          console.log('Invalid ranking option structure.');
+          throw new BallotError({
+            message: 'Invalid ranking option structure.',
+            id: 'RECEIVE_WEB_VOTE',
+            statusCode: 400,
+          });
+        }
+      }
+
+      const voteRequest = {
+        pollId,
+        userCookie,
+        count: count || 1,
+        rankingData: rankingOptions,
+        source: 'WEB',
+        type: ['Vote'],
+        dateTime: new Date().toUTCString(),
+      };
+
+      voteRequest.userId = poll.userId;
+      voteRequest.voterId = voteRequest.userCookie;
+
+      const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
+      captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
+
+      await publishToSNS(voteRequest, poll);
+      res.send(response.success({ message: 'Ranking vote received successfully' }));
+    } else {
+      console.log('isRankingPoll:', isRankingPoll);
+      // Handle regular poll vote
+      if (
+        isNaN(pollId) ||
+        !optionId ||
+        isNaN(Number(optionId)) ||
+        !userCookie ||
+        !userCookie.trim().length
+      ) {
+        console.log('Invalid regular poll vote data.');
+        throw new BallotError({
+          message: 'Unable to find poll.',
+          id: 'RECEIVE_WEB_VOTE',
+          statusCode: 400,
+        });
+      }
+
+      const voteRequest = {
+        pollId,
+        userCookie,
+        count: count || 1,
+        optionId: +optionId,
+        source: 'WEB',
+        type: ['Vote'],
+        dateTime: new Date().toUTCString(),
+      };
+
+      voteRequest.userId = poll.userId;
+      voteRequest.voterId = voteRequest.userCookie;
+
+      const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
+      captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
+
+      await publishToSNS(voteRequest, poll);
+      res.send(response.success({ message: 'Vote received successfully' }));
+    }
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));

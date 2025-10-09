@@ -6,9 +6,104 @@
     'show-results': (view === 'correctAnswer' && WEBResultsEnabled === true) || (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
-    'has-multi-select': showMultiVote
+    'has-multi-select': showMultiVote,
+    'is-ranking-poll': isRankingPoll
   }]">
-    <transition-group appear name="option-list" tag="ul" @after-enter="onAfterEnter">
+    <!-- Ranking Poll Interface -->
+    <div v-if="isRankingPoll" class="ranking-poll-container">
+      <!-- Ranking Drop Zone -->
+      <div class="ranking-drop-zone">
+        <div v-if="safeRankedOptions.length === 0" class="ranking-placeholder">
+          <p :style="{ color: answerTextColor }">Drag to reorder your options</p>
+        </div>
+        <draggable
+          v-model="rankedOptions"
+          :group="{ name: 'ranking', pull: true, put: true }"
+          @start="onDragStart"
+          @end="onDragEnd"
+          handle=".drag-handle"
+          class="ranking-options"
+          :class="{ 'is-empty': safeRankedOptions.length === 0 }"
+          :animation="200"
+          ghostClass="ghost"
+        >
+          <transition-group name="flip-list" tag="div" class="ranking-list">
+            <div
+              v-for="(option, index) in safeRankedOptions"
+              :key="option.id"
+              class="ranking-option ranked"
+              :style="{ borderColor: answerBackgroundColor }"
+            >
+              <div class="drag-handle">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                  <circle cx="3" cy="3" r="1"/>
+                  <circle cx="9" cy="3" r="1"/>
+                  <circle cx="3" cy="6" r="1"/>
+                  <circle cx="9" cy="6" r="1"/>
+                  <circle cx="3" cy="9" r="1"/>
+                  <circle cx="9" cy="9" r="1"/>
+                </svg>
+              </div>
+              <div class="ranking-number">{{ index + 1 }}</div>
+              <div class="option-content">
+                <div v-if="option.formattedImage" class="option-image">
+                  <img :src="option.formattedImage" alt="">
+                </div>
+                <div class="option-text">
+                  <p :style="{ color: answerTextColor }">{{ option.text }}</p>
+                </div>
+              </div>
+            </div>
+          </transition-group>
+        </draggable>
+      </div>
+
+      <!-- Available Options Zone -->
+      <div class="available-options-zone">
+        <draggable
+          v-model="availableOptions"
+          :group="{ name: 'ranking', pull: true, put: true }"
+          @start="onDragStart"
+          @end="onDragEnd"
+          handle=".drag-handle"
+          class="available-options"
+          :animation="200"
+          ghostClass="ghost"
+        >
+          <transition-group name="flip-list" tag="div">
+            <div
+              v-for="option in safeAvailableOptions"
+              :key="option.id"
+              class="ranking-option available"
+              :style="{ borderColor: answerBackgroundColor }"
+            >
+              <div class="drag-handle">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                  <circle cx="3" cy="3" r="1"/>
+                  <circle cx="9" cy="3" r="1"/>
+                  <circle cx="3" cy="6" r="1"/>
+                  <circle cx="9" cy="6" r="1"/>
+                  <circle cx="3" cy="9" r="1"/>
+                  <circle cx="9" cy="9" r="1"/>
+                </svg>
+              </div>
+              <div class="option-circle"></div>
+              <div class="option-content">
+                <div v-if="option.formattedImage" class="option-image">
+                  <img :src="option.formattedImage" alt="">
+                </div>
+                <div class="option-text">
+                  <p :style="{ color: answerTextColor }">{{ option.text }}</p>
+                </div>
+              </div>
+            </div>
+          </transition-group>
+        </draggable>
+      </div>
+    </div>
+
+    <!-- Regular Poll Interface -->
+    <transition-group v-else appear name="option-list" tag="ul" @after-enter="onAfterEnter">
       <li
         @click="submitVote(option, $event)"
         :class="[`option-list swpoll-vote item${index + 1} showanswer`, {
@@ -47,7 +142,7 @@
       </li>
     </transition-group>
     <transition appear :name="'button-' + options.length">
-      <VoteButton v-if="loaded && showMultiVote" />
+      <VoteButton v-if="loaded && (showMultiVote || (isRankingPoll && hasRankedOptions))" />
     </transition>
     <transition appear name="next-button">
       <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded) " :isVoting="isVotingPoll" />
@@ -60,6 +155,9 @@
 
 <script>
 import { mapState, mapGetters, mapMutations, mapActions } from 'vuex';
+import draggable from 'vuedraggable';
+import axios from 'axios';
+import UserToken from '../../../common/classes/UserToken';
 
 import VoteButton from './VoteButton';
 import NextButton from './NextButton';
@@ -70,12 +168,15 @@ export default {
   components: {
     VoteButton,
     NextButton,
-    StoryButton
+    StoryButton,
+    draggable
   },
   data() {
     return {
       submitVote: () => {},
-      isVotingPoll: false
+      isVotingPoll: false,
+      rankedOptions: [],
+      availableOptions: []
     };
   },
   computed: {
@@ -95,7 +196,10 @@ export default {
       'WEBStoryLinkURL',
       'voteLimitReached',
       'WEBCanSkip',
-      'WEBShowCorrectOption'
+      'WEBShowCorrectOption',
+      'pollId',
+      'revision',
+      'templateLinks'
     ]),
     ...mapState('voter', [
       'view',
@@ -105,8 +209,24 @@ export default {
       'showMultiVote',
       'selectedMaxOptions',
       'captchaEnabled',
-      'isTimerEnded'
+      'isTimerEnded',
+      'pollType'
     ]),
+    isRankingPoll() {
+      const result = this.pollType === 'ranking';
+      console.log('🔍 isRankingPoll:', result, 'pollType:', this.pollType);
+      return result;
+    },
+    // Safe filtered arrays for rendering only (not for v-model binding)
+    safeRankedOptions() {
+      return this.rankedOptions.filter(option => option && option.id);
+    },
+    safeAvailableOptions() {
+      return this.availableOptions.filter(option => option && option.id);
+    },
+    hasRankedOptions() {
+      return this.safeRankedOptions.length > 0;
+    },
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
       'hasNextPoll',
@@ -137,6 +257,14 @@ export default {
           window.location.href = this.nextLink;
         }
       }
+    },
+    options: {
+      handler(newOptions) {
+        if (this.isRankingPoll && newOptions.length > 0 && this.availableOptions.length === 0) {
+          this.initializeRankingOptions();
+        }
+      },
+      immediate: true
     }
   },
   methods: {
@@ -212,10 +340,91 @@ export default {
       if (+el.getAttribute('data-index') === this.options.length - 1) {
         this.$emit('on-options-loaded');
       }
+    },
+    onDragStart() {
+      console.log('🔍 Drag started');
+    },
+    onDragEnd() {
+      // Clean up any undefined values that vuedraggable might have introduced
+      this.rankedOptions = this.rankedOptions.filter(o => o && o.id);
+      this.availableOptions = this.availableOptions.filter(o => o && o.id);
+
+      console.log('🔍 Drag ended');
+      console.log('🔍 Ranked options:', this.rankedOptions.map(o => o.text));
+      console.log('🔍 Available options:', this.availableOptions.map(o => o.text));
+    },
+    shuffleArray(array) {
+      // Fisher-Yates shuffle algorithm
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    },
+    initializeRankingOptions() {
+      if (this.isRankingPoll && this.options.length > 0) {
+        // Shuffle options to hide the correct order
+        this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
+        this.rankedOptions = [];
+        console.log('🔍 Initialized ranking options (shuffled):', this.availableOptions);
+      }
+    },
+    async submitRankingVote() {
+      if (!this.isRankingPoll || this.safeRankedOptions.length === 0) return;
+
+      let recaptchaToken = null;
+      if (this.captchaEnabled) {
+        await this.$recaptchaLoaded();
+        recaptchaToken = await this.$recaptcha('vote');
+      }
+
+      this.isVotingPoll = true;
+
+      try {
+        // Only send the ranked options with their order
+        const rankingData = this.safeRankedOptions.map((option, index) => ({
+          optionId: option.id,
+          order: index + 1
+        }));
+
+        const data = {
+          pollId: this.pollId,
+          options: rankingData,
+          userCookie: new UserToken().getByPollId(this.pollId, this.revision),
+          count: 1,
+          recaptchaToken
+        };
+
+        console.log('🔍 Submitting ranking vote:', data);
+
+        await axios.post(this.templateLinks.submitVote, data, {
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        await this.registerVote(data);
+        this.isVotingPoll = false;
+      } catch (e) {
+        console.log('Ranking vote error:', e);
+        this.isVotingPoll = false;
+      }
     }
   },
   created() {
     this.submitVote = this.throttle(this._submitVote, 100);
+  },
+  mounted() {
+    console.log('🔍 Options Component Mounted');
+    console.log('🔍 pollType:', this.pollType);
+    console.log('🔍 isRankingPoll:', this.isRankingPoll);
+    console.log('🔍 options:', this.options);
+
+    // Initialize ranking options if needed
+    if (this.isRankingPoll && this.options.length > 0) {
+      this.initializeRankingOptions();
+    }
   }
 }
 </script>
@@ -852,6 +1061,228 @@ ul {
       margin: 0 3px;
       .text p {
         top: -20px;
+      }
+    }
+  }
+}
+
+// Ranking Poll Styles
+.is-ranking-poll {
+  // Add extra margin for vote button when ranking poll
+  #btn-multivote {
+    margin-top: 24px;
+  }
+}
+
+.ranking-poll-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .ghost {
+    opacity: 0.4;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .ranking-drop-zone {
+    min-height: 140px;
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+    position: relative;
+
+    &:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .ranking-placeholder {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: calc(100% - 32px);
+      pointer-events: none; // Allow dragging through placeholder
+      z-index: 0;
+
+      p {
+        color: rgba(255, 255, 255, 0.5);
+        font-style: italic;
+        margin: 0;
+        font-size: 14px;
+      }
+    }
+
+    .ranking-options {
+      min-height: 100px;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+
+      .ranking-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 100px;
+        width: 100%;
+      }
+    }
+  }
+
+  .available-options-zone {
+    .available-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+
+  .ranking-option {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    cursor: move;
+    transition: all 0.2s ease;
+    position: relative;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    &.ranked {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .drag-handle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-right: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: grab;
+      flex-shrink: 0;
+
+      &:active {
+        cursor: grabbing;
+      }
+
+      svg {
+        pointer-events: none;
+      }
+    }
+
+    .ranking-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 14px;
+      color: #fff;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .option-circle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    .option-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0; // Allow text truncation
+
+      .option-image {
+        width: 40px;
+        height: 40px;
+        border-radius: 4px;
+        overflow: hidden;
+        flex-shrink: 0;
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .option-text {
+        flex: 1;
+        min-width: 0; // Allow text truncation
+
+        p {
+          margin: 0;
+          font-size: 16px;
+          line-height: 1.4;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
+  }
+}
+
+// Transition for draggable items
+.flip-list-move {
+  transition: transform 0.3s;
+}
+
+// Mobile responsive styles for ranking polls
+@media only screen and (max-width: 650px) {
+  .ranking-poll-container {
+    .ranking-option {
+      padding: 12px;
+
+      .drag-handle {
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+      }
+
+      .ranking-number {
+        width: 28px;
+        height: 28px;
+        font-size: 12px;
+        margin-right: 8px;
+      }
+
+      .option-content {
+        gap: 8px;
+
+        .option-image {
+          width: 32px;
+          height: 32px;
+        }
+
+        .option-text p {
+          font-size: 14px;
+        }
       }
     }
   }
