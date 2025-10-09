@@ -49,6 +49,9 @@ export default {
       'fontLoaded',
       'next'
     ]),
+    ...mapState('pollGroup', [
+      'pollGroupModeActive'
+    ]),
     ...mapGetters('poll', [
       'selectedOptions',
       'fontFamilyCSS',
@@ -62,6 +65,9 @@ export default {
       'accountName',
       'nextLink',
       'options'
+    ]),
+    ...mapGetters('pollGroup', [
+      'hasNextPoll'
     ]),
     hasRankingOptions() {
       // Check if parent component has ranked options

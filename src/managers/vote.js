@@ -58,6 +58,12 @@ const broadcast = async (pollId) => {
   });
 };
 
+const processRankingPollVote = (voteInfo) => {
+  const { rankingData } = voteInfo;
+  console.log('Processing ranking poll vote with data:', rankingData);
+  return;
+};
+
 /**
  * @param {Object} voteInfo
  * @param {Number} voteInfo.optionId
@@ -66,9 +72,15 @@ const broadcast = async (pollId) => {
  * @param {Number} voteInfo.count
  */
 const processVote = (voteInfo) => {
-  const { optionId, pollId, source, count: _count } = voteInfo;
+  const { optionId, pollId, source, count: _count, isRankingPoll = false } = voteInfo;
 
   const count = +_count || 1;
+
+  if (isRankingPoll) {
+    console.log('Processing ranking poll vote with data:', voteInfo.rankingData);
+    processRankingPollVote(voteInfo);
+    return;
+  }
 
   // TODO: SLS should be checking all of this, remove from here
   if (isUndefined(optionId) || isUndefined(pollId) || isUndefined(source)) {
@@ -140,17 +152,21 @@ const insertToPollVoters = async ({
   optionId,
   feedback: optionText,
   dateTime,
+  rankingData,
 }) => {
+  console.log('insertToPollVoters: rankingData:', rankingData);
   const isAnonymous = await common.isAnonymous({ pollId });
 
+  // For ranking polls, optionId can be null since we store all options in rankingData
   return PollVoter.create({
     voteId: utils.uuidv4(),
-    optionId,
+    optionId: optionId || null, // Allow null for ranking polls
     pollId,
     voterId,
     dateTime,
     source,
     optionText,
+    rankingData,
     isAnonymous: isAnonymous ? 1 : 0,
   });
 };
@@ -161,7 +177,27 @@ const injest = async (inputData) => {
   console.log('🚀 ~ injest ~ canVote:', canVote);
   if (!canVote) return canVote;
 
-  processVote(inputData);
+  // Check if this is a ranking poll
+  const isRankingPoll = inputData.rankingData && Array.isArray(inputData.rankingData);
+
+  if (isRankingPoll) {
+    // For ranking polls, process each ranked option
+    console.log('Processing ranking poll vote with data:', inputData.rankingData);
+    // TODO: it should be just one vote being proccesed, not multiple. it doesn't matter the amount of options as rankign data could have 2 or more
+    for (const rankedOption of inputData.rankingData) {
+      processVote({
+        ...inputData,
+        optionId: rankedOption.optionId,
+        count: inputData.count || 1,
+        isRankingPoll,
+        rankingData: inputData.rankingData,
+      });
+    }
+  } else {
+    // For regular polls, process normally
+    processVote(inputData);
+  }
+
   await insertToPollVoters(inputData);
   await processVotes();
   return canVote;
