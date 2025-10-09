@@ -10,18 +10,19 @@
     'is-ranking-poll': isRankingPoll
   }]">
     <!-- Ranking Poll Interface -->
-    <div v-if="isRankingPoll" class="ranking-poll-container">
+    <div v-if="isRankingPoll" class="ranking-poll-container" :class="{ 'voting-disabled': votingComplete }">
       <!-- Ranking Drop Zone -->
       <div class="ranking-drop-zone">
-        <div v-if="safeRankedOptions.length === 0" class="ranking-placeholder">
+        <div v-if="safeRankedOptions.length === 0 && !votingComplete" class="ranking-placeholder">
           <p :style="{ color: answerTextColor }">Drag to reorder your options</p>
         </div>
         <draggable
           v-model="rankedOptions"
-          :group="{ name: 'ranking', pull: true, put: true }"
+          :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
           @start="onDragStart"
           @end="onDragEnd"
           handle=".drag-handle"
+          :disabled="votingComplete"
           class="ranking-options"
           :class="{ 'is-empty': safeRankedOptions.length === 0 }"
           :animation="200"
@@ -59,13 +60,14 @@
       </div>
 
       <!-- Available Options Zone -->
-      <div class="available-options-zone">
+      <div class="available-options-zone" v-if="!votingComplete">
         <draggable
           v-model="availableOptions"
-          :group="{ name: 'ranking', pull: true, put: true }"
+          :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
           @start="onDragStart"
           @end="onDragEnd"
           handle=".drag-handle"
+          :disabled="votingComplete"
           class="available-options"
           :animation="200"
           ghostClass="ghost"
@@ -213,9 +215,7 @@ export default {
       'pollType'
     ]),
     isRankingPoll() {
-      const result = this.pollType === 'ranking';
-      console.log('🔍 isRankingPoll:', result, 'pollType:', this.pollType);
-      return result;
+      return this.pollType === 'ranking';
     },
     // Safe filtered arrays for rendering only (not for v-model binding)
     safeRankedOptions() {
@@ -273,7 +273,8 @@ export default {
       'setOptionActionText'
     ]),
     ...mapActions('poll', [
-      'vote'
+      'vote',
+      'completeVoting'
     ]),
     ...mapActions('voter', [
       'registerVote',
@@ -342,16 +343,12 @@ export default {
       }
     },
     onDragStart() {
-      console.log('🔍 Drag started');
+      // Drag started
     },
     onDragEnd() {
       // Clean up any undefined values that vuedraggable might have introduced
       this.rankedOptions = this.rankedOptions.filter(o => o && o.id);
       this.availableOptions = this.availableOptions.filter(o => o && o.id);
-
-      console.log('🔍 Drag ended');
-      console.log('🔍 Ranked options:', this.rankedOptions.map(o => o.text));
-      console.log('🔍 Available options:', this.availableOptions.map(o => o.text));
     },
     shuffleArray(array) {
       // Fisher-Yates shuffle algorithm
@@ -367,7 +364,6 @@ export default {
         // Shuffle options to hide the correct order
         this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
         this.rankedOptions = [];
-        console.log('🔍 Initialized ranking options (shuffled):', this.availableOptions);
       }
     },
     async submitRankingVote() {
@@ -396,8 +392,6 @@ export default {
           recaptchaToken
         };
 
-        console.log('🔍 Submitting ranking vote:', data);
-
         await axios.post(this.templateLinks.submitVote, data, {
           headers: {
             'Content-Type': 'application/json',
@@ -405,6 +399,10 @@ export default {
         });
 
         await this.registerVote(data);
+
+        // Mark voting as complete to show thank you message
+        await this.completeVoting();
+
         this.isVotingPoll = false;
       } catch (e) {
         console.log('Ranking vote error:', e);
@@ -416,12 +414,6 @@ export default {
     this.submitVote = this.throttle(this._submitVote, 100);
   },
   mounted() {
-    console.log('🔍 Options Component Mounted');
-    console.log('🔍 pollType:', this.pollType);
-    console.log('🔍 isRankingPoll:', this.isRankingPoll);
-    console.log('🔍 options:', this.options);
-
-    // Initialize ranking options if needed
     if (this.isRankingPoll && this.options.length > 0) {
       this.initializeRankingOptions();
     }
@@ -1079,6 +1071,20 @@ ul {
   flex-direction: column;
   gap: 16px;
   margin-bottom: 16px;
+
+  &.voting-disabled {
+    pointer-events: none;
+    opacity: 0.7;
+
+    .drag-handle {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .ranking-option {
+      cursor: default;
+    }
+  }
 
   .ghost {
     opacity: 0.4;

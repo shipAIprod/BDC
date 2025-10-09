@@ -30,13 +30,13 @@ export const registerVote = async (req, res) => {
   try {
     const _voterId = req.user.id;
     const { voteId } = req.params;
-    let { pollId, weight, id: optionId, answer, userCookie } = req.body;
+    let { pollId, weight, id: optionId, answer, userCookie, options: rankingOptions } = req.body;
     const voterId = _voterId && _voterId !== '0' ? _voterId : userCookie;
     pollId = +pollId;
     weight = +weight || 1;
     optionId = +optionId;
 
-    if (isNaN(pollId) || (isNaN(optionId) && !answer)) {
+    if (isNaN(pollId) || (isNaN(optionId) && !answer && !rankingOptions)) {
       throw new BallotError({
         message: 'Missing inputs',
         id: 'REGISTER_VOTE',
@@ -78,6 +78,9 @@ export const registerVote = async (req, res) => {
         statusCode: 400,
       });
     }
+
+    console.log('registerVote oterId:', voterId);
+    console.log('registerVote pollId:', pollId);
 
     const votes = (
       await voteLogsLib.getUserVotesByPollId({
