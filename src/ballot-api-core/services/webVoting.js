@@ -93,7 +93,9 @@ export const receiveWebVote = async (event, res) => {
     // Check if this is a ranking poll
     const isRankingPoll = poll.poll ? poll.poll.type === 'ranking' : poll.type === 'ranking';
 
-    // TODO: verify duplicated vote after this is properly working
+    console.log('isRankingPoll:', isRankingPoll);
+
+    // TODO: verify duplicated code after this is properly working
     if (isRankingPoll) {
       // Validate ranking poll vote
       if (
@@ -104,7 +106,6 @@ export const receiveWebVote = async (event, res) => {
         !userCookie ||
         !userCookie.trim().length
       ) {
-        console.log('Invalid ranking poll vote data.');
         throw new BallotError({
           message: 'Invalid ranking poll vote data.',
           id: 'RECEIVE_WEB_VOTE',
@@ -117,7 +118,6 @@ export const receiveWebVote = async (event, res) => {
         if (!option.optionId || !option.order ||
             isNaN(Number(option.optionId)) ||
             isNaN(Number(option.order))) {
-          console.log('Invalid ranking option structure.');
           throw new BallotError({
             message: 'Invalid ranking option structure.',
             id: 'RECEIVE_WEB_VOTE',
@@ -145,7 +145,6 @@ export const receiveWebVote = async (event, res) => {
       await publishToSNS(voteRequest, poll);
       res.send(response.success({ message: 'Ranking vote received successfully' }));
     } else {
-      console.log('isRankingPoll:', isRankingPoll);
       // Handle regular poll vote
       if (
         isNaN(pollId) ||
@@ -154,7 +153,6 @@ export const receiveWebVote = async (event, res) => {
         !userCookie ||
         !userCookie.trim().length
       ) {
-        console.log('Invalid regular poll vote data.');
         throw new BallotError({
           message: 'Unable to find poll.',
           id: 'RECEIVE_WEB_VOTE',
