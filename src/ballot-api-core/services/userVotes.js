@@ -28,6 +28,7 @@ export const votedPolls = async (req, res) => {
 
 export const registerVote = async (req, res) => {
   try {
+    console.log('registerVote: START');
     const _voterId = req.user.id;
     const { voteId } = req.params;
     let { pollId, weight, id: optionId, answer, userCookie, options: rankingOptions } = req.body;
@@ -35,6 +36,18 @@ export const registerVote = async (req, res) => {
     pollId = +pollId;
     weight = +weight || 1;
     optionId = +optionId;
+
+    console.log('registerVote: START');
+    console.log('registerVote: voterId:', voterId);
+    console.log('registerVote: pollId:', pollId);
+    console.log('registerVote: optionId:', optionId);
+    console.log('registerVote: answer:', answer);
+    console.log('registerVote: rankingOptions:', rankingOptions);
+
+    console.log('registerVote: isNaN(pollId):', isNaN(pollId));
+    console.log('registerVote: isNaN(optionId):', isNaN(optionId));
+    console.log('registerVote: !answer:', !answer);
+    console.log('registerVote: !rankingOptions:', !rankingOptions);
 
     if (isNaN(pollId) || (isNaN(optionId) && !answer && !rankingOptions)) {
       throw new BallotError({
@@ -79,7 +92,7 @@ export const registerVote = async (req, res) => {
       });
     }
 
-    console.log('registerVote oterId:', voterId);
+    console.log('registerVote voterId:', voterId);
     console.log('registerVote pollId:', pollId);
 
     const votes = (

@@ -66,12 +66,14 @@ export const receiveWebVote = async (event, res) => {
 
   const pollId = _pollId && Number(_pollId);
 
+  console.log('pollId:', pollId);
+
   if (service === 'ping') {
     res.send(response.success());
   }
   try {
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
-
+    console.log('voteAllowed:', voteAllowed);
     if (!voteAllowed) {
       throw new BallotError({
         message: 'Already voted',
@@ -82,6 +84,7 @@ export const receiveWebVote = async (event, res) => {
 
     // TODO: again getting poll from database???
     const poll = await webPollLib.getByPollId(pollId);
+    console.log('poll:', poll);
     if (!poll) {
       throw new BallotError({
         message: 'There is no poll with this ID',
