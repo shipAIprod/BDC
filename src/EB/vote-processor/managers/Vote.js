@@ -69,6 +69,7 @@ const broadcast = async (pollId) => {
  * @param {Number} voteInfo.count
  */
 const processVote = (voteInfo) => {
+  console.log('~~~~~~~~~~~~~~~~~~~~~~ EB: processVote for pollId:', voteInfo.pollId, 'and optionId:', voteInfo.optionId, 'before isRankingPoll:', voteInfo.isRankingPoll, '~~~~~~~~~~~~~~~~~~~~~~');
   const { optionId, pollId, source, count: _count } = voteInfo;
 
   const count = +_count || 1;

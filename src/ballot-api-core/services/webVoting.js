@@ -92,20 +92,30 @@ export const receiveWebVote = async (event, res) => {
 
     // Check if this is a ranking poll
     const isRankingPoll = poll.poll ? poll.poll.type === 'ranking' : poll.type === 'ranking';
+    const userCookieInvalid = !userCookie || !userCookie.trim().length;
+    const pollIdInvalid = isNaN(pollId);
+    let message = '';
 
+    console.log('userCookieInvalid:', userCookieInvalid);
+    console.log('pollIdInvalid:', pollIdInvalid);
     console.log('isRankingPoll:', isRankingPoll);
 
-    // TODO: verify duplicated code after this is properly working
+    const voteRequest = {
+      pollId,
+      userCookie,
+      count: count || 1,
+      source: 'WEB',
+      type: ['Vote'],
+      dateTime: new Date().toUTCString(),
+      userId: poll.userId,
+      voterId: userCookie,
+    };
+
     if (isRankingPoll) {
+      const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length === 0;
+      console.log('rankingOptionsInvalid:', rankingOptionsInvalid);
       // Validate ranking poll vote
-      if (
-        isNaN(pollId) ||
-        !rankingOptions ||
-        !Array.isArray(rankingOptions) ||
-        rankingOptions.length === 0 ||
-        !userCookie ||
-        !userCookie.trim().length
-      ) {
+      if (pollIdInvalid || rankingOptionsInvalid || userCookieInvalid) {
         throw new BallotError({
           message: 'Invalid ranking poll vote data.',
           id: 'RECEIVE_WEB_VOTE',
@@ -126,33 +136,14 @@ export const receiveWebVote = async (event, res) => {
         }
       }
 
-      const voteRequest = {
-        pollId,
-        userCookie,
-        count: count || 1,
-        rankingData: rankingOptions,
-        source: 'WEB',
-        type: ['Vote'],
-        dateTime: new Date().toUTCString(),
-      };
+      voteRequest.rankingData = rankingOptions;
 
-      voteRequest.userId = poll.userId;
-      voteRequest.voterId = voteRequest.userCookie;
-
-      const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
-      captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
-
-      await publishToSNS(voteRequest, poll);
-      res.send(response.success({ message: 'Ranking vote received successfully' }));
+      message = 'Ranking vote received successfully';
     } else {
+      const optionIdInvalid = !optionId ||isNaN(Number(optionId));
+      console.log('optionIdInvalid:', optionIdInvalid);
       // Handle regular poll vote
-      if (
-        isNaN(pollId) ||
-        !optionId ||
-        isNaN(Number(optionId)) ||
-        !userCookie ||
-        !userCookie.trim().length
-      ) {
+      if (pollIdInvalid || optionIdInvalid || userCookieInvalid) {
         throw new BallotError({
           message: 'Unable to find poll.',
           id: 'RECEIVE_WEB_VOTE',
@@ -160,25 +151,18 @@ export const receiveWebVote = async (event, res) => {
         });
       }
 
-      const voteRequest = {
-        pollId,
-        userCookie,
-        count: count || 1,
-        optionId: +optionId,
-        source: 'WEB',
-        type: ['Vote'],
-        dateTime: new Date().toUTCString(),
-      };
+      voteRequest.optionId = +optionId;
 
-      voteRequest.userId = poll.userId;
-      voteRequest.voterId = voteRequest.userCookie;
-
-      const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
-      captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
-
-      await publishToSNS(voteRequest, poll);
-      res.send(response.success({ message: 'Vote received successfully' }));
+      message = 'Vote received successfully';
     }
+
+    const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
+    captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
+
+    console.log('gonna publishToSNS with isRankingPoll:', isRankingPoll);
+    await publishToSNS(voteRequest, poll, {isRankingPoll});
+    res.send(response.success({ message }));
+
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));

@@ -14,8 +14,10 @@ const sns = new aws.SNS();
  * It previously published messages to SNS for Vote and Feedback types, but has been refactored to directly call
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
-async function publishToSNS(data, poll, usaNumber = false) {
-  console.log('executing publishToSNS', data, poll, usaNumber);
+async function publishToSNS(data, poll, extraData = {}) {
+  const { isUsaNumber = false, isRankingPoll = false } = extraData;
+
+  console.log('executing publishToSNS', data, poll.pollId, extraData);
   if (!data.type) {
     console.log('no type found in data', data);
     return null;
@@ -27,7 +29,7 @@ async function publishToSNS(data, poll, usaNumber = false) {
     message.type = responseType;
     console.log('gonna publishToSNS for message', message);
     if (poll) {
-      console.log('gonna publishToSNS for poll', poll);
+      console.log('gonna publishToSNS for poll', poll.pollId);
       message.pollInfo = poll;
     }
     if (['Vote', 'Feedback'].indexOf(responseType) === -1) {
@@ -35,8 +37,8 @@ async function publishToSNS(data, poll, usaNumber = false) {
       await pushToSNS(message, responseType);
       continue;
     }
-    console.log('gonna getUserInfo', message);
-    const userInfo = await getUserInfo(message, usaNumber);
+    console.log('gonna getUserInfo', message.voterId);
+    const userInfo = await getUserInfo(message, isUsaNumber);
     if (!userInfo) return null;
     message.userInfo = userInfo;
     message.userId = message.userInfo.userId;
@@ -54,14 +56,27 @@ async function publishToSNS(data, poll, usaNumber = false) {
     }
     if (responseType === 'Vote') {
       console.log('call VoteManager.injest');
-      canVote = await VoteManager.injest(message);
-      console.log('retrieved canVote', canVote);
-      await ResponseManager.injest(message);
+      try {
+        canVote = await VoteManager.injest(message, isRankingPoll);
+        console.log('retrieved canVote', canVote);
+        await ResponseManager.injest(message);
+      } catch (err) {
+        console.error('Error in VoteManager.injest:', err);
+        console.error('Error stack:', err.stack);
+        console.error('Message data:', JSON.stringify(message, null, 2));
+        throw err;
+      }
     } else if (responseType === 'Feedback') {
       console.log('call FeedbackManager.injest');
-      canVote = await FeedbackManager.injest(message);
-      console.log('retrieved canVote', canVote);
-      await ResponseManager.injest(message);
+      try {
+        canVote = await FeedbackManager.injest(message);
+        console.log('retrieved canVote', canVote);
+        await ResponseManager.injest(message);
+      } catch (err) {
+        console.error('Error in FeedbackManager.injest:', err);
+        console.error('Error stack:', err.stack);
+        throw err;
+      }
     }
     // Return value for Feedback/Vote
     // If you want to return something, you can return { voterId: data.voterId };
@@ -238,14 +253,14 @@ async function checkResponsePercent({ responseCount, planLimit, email, userId, n
   }
 }
 
-async function getUserInfo(data, usaNumber = false) {
+async function getUserInfo(data, isUsaNumber = false) {
   console.log("executing getUserInfo")
   if (data.userId) {
     console.log("call getUserInfoByUserId")
     return await getUserInfoByUserId(data.userId);
   } else if (data.accountId) {
     console.log("call getUserInfoByPhoneNumber")
-    return await getUserInfoByPhoneNumber(data.accountId, usaNumber);
+    return await getUserInfoByPhoneNumber(data.accountId, isUsaNumber);
   } else {
     console.log("returning null")
     return null;
@@ -266,8 +281,8 @@ async function getUserInfoByUserId(userId) {
   }
 }
 
-async function getUserInfoByPhoneNumber(phoneNumber, usaNumber = false) {
-  console.log('executing getUserInfoByPhoneNumber', phoneNumber, usaNumber);
+async function getUserInfoByPhoneNumber(phoneNumber, isUsaNumber = false) {
+  console.log('executing getUserInfoByPhoneNumber', phoneNumber, isUsaNumber);
   try {
     console.log('call User.findOne with phoneNumber', phoneNumber);
     let user = await User.findOne({
@@ -276,7 +291,7 @@ async function getUserInfoByPhoneNumber(phoneNumber, usaNumber = false) {
       },
     });
 
-    if (!user && usaNumber) {
+    if (!user && isUsaNumber) {
       console.log('call User.findOne with phoneNumber', phoneNumber.substring(1));
       user = await User.findOne({
         where: {
