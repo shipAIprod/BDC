@@ -231,15 +231,23 @@ const processVotes = async () => {
         console.error('processVotes: Background broadcast error (non-fatal):', err.message);
       });
 
-      console.log('processVotes: calling updateAnalyticsByPollId');
-      // Save analytics to database
-      await updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
-      console.log('processVotes: updateAnalyticsByPollId complete');
-
-      console.log('processVotes: cleaning up');
-      delete analytics[pollId];
-      delete votes[pollId];
-      console.log('processVotes: cleanup complete');
+      // Save analytics in the background - don't await it, don't let it block
+      console.log('processVotes: triggering updateAnalyticsByPollId (fire-and-forget)');
+      updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId])
+        .then(() => {
+          console.log('processVotes: analytics completed, cleaning up');
+          delete analytics[pollId];
+          delete votes[pollId];
+          console.log('processVotes: cleanup complete');
+        })
+        .catch((err) => {
+          console.error('processVotes: Background analytics error (non-fatal):', err.message);
+          // Still cleanup even if analytics fails
+          console.log('processVotes: analytics failed, cleaning up anyway');
+          delete analytics[pollId];
+          delete votes[pollId];
+          console.log('processVotes: cleanup complete after error');
+        });
     } catch (err) {
       console.error('processVotes: Vote tick error:', err);
       console.error('processVotes: Error stack:', err.stack);
