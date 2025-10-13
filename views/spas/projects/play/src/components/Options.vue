@@ -72,7 +72,7 @@
           :animation="200"
           ghostClass="ghost"
         >
-          <transition-group name="flip-list" tag="div">
+          <transition-group name="flip-list" tag="div" style="display: flex; flex-direction: column; gap: 10px;">
             <div
               v-for="option in safeAvailableOptions"
               :key="option.id"
