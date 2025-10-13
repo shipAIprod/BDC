@@ -159,7 +159,8 @@ export const receiveWebVote = async (event, res) => {
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
-    await publishToSNS(voteRequest, poll);
+    console.log('gonna publishToSNS with isRankingPoll:', isRankingPoll);
+    await publishToSNS(voteRequest, poll, {isRankingPoll});
     res.send(response.success({ message }));
 
   } catch (e) {
