@@ -36,6 +36,20 @@ export const registerVote = async (req, res) => {
     weight = +weight || 1;
     optionId = +optionId;
 
+    console.log('registerVote: START');
+    console.log('registerVote: voterId:', voterId);
+    console.log('registerVote: pollId:', pollId);
+    console.log('registerVote: optionId:', optionId);
+    console.log('registerVote: answer:', answer);
+    console.log('registerVote: userCookie:', userCookie);
+    console.log('registerVote: weight:', weight);
+
+    console.log('registerVote: isNaN(pollId):', isNaN(pollId));
+    console.log('registerVote: isNaN(optionId):', isNaN(optionId));
+    console.log('registerVote: !answer:', !answer);
+    console.log('registerVote: !userCookie:', !userCookie);
+    console.log('registerVote: !weight:', !weight);
+
     if (isNaN(pollId) || (isNaN(optionId) && !answer)) {
       throw new BallotError({
         message: 'Missing inputs',
