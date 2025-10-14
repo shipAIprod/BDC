@@ -37,6 +37,7 @@ export const registerVote = async (req, res) => {
     weight = +weight || 1;
     optionId = +optionId;
 
+
     console.log('registerVote: START');
     console.log('registerVote: voterId:', voterId);
     console.log('registerVote: pollId:', pollId);
