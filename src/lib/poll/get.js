@@ -528,11 +528,18 @@ export const latestPollQuestions = async (userId) => {
   }
 };
 
-export const pollAnalytics = async (pollId) => {
+export const pollAnalytics = async (pollId, type = 'poll') => {
   try {
     const result = await AnalyticsOptionSource.findOne({
       where: { pollId: +pollId },
     });
+    if (type === 'ranking') {
+      const totalVotes = await PollVoter.count({ where: { pollId: +pollId } });
+      return {
+        ...(result ? result.get({ plain: true }) : null),
+        totalVotes,
+      };
+    }
     return result ? result.get({ plain: true }) : null;
   } catch (err) {
     throw new BallotError({ id: 'POLL_ANALYTICS', message: err });
