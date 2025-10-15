@@ -175,8 +175,6 @@ export const getPollSettingsByAccountName = async (event, res) => {
     if (voterId) {
       data.voteExists = ((await pollVotersLib.getVoteEntry({ voterId, pollId })) || []).length > 0;
     }
-    console.log('getPollSettingsByAccountName: START. voterId:', voterId);
-    console.log('typeof voterId:', typeof voterId);
     const voteId = !voterId
       ? null
       : await voteLogsLib.insertVoteStartTimeStamp({

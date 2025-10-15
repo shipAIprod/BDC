@@ -49,7 +49,6 @@ export const getPollSettingsByAccountName = async (event, res) => {
     const {
       query: { voterId },
     } = event;
-    console.log('getPollSettingsByAccountName: START. voterId:', voterId);
     const accountName = getAccountName(event.params);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
