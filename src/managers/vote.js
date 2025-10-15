@@ -168,9 +168,6 @@ const processVote = async (voteInfo, isRankingPoll) => {
   console.log('_count:', _count);
   console.log('count:', count);
 
-  // TODO: keep track into a file of the count of votes for each pollId and for each optionId each time this function is called.
-  fs.writeFileSync('voteInfo.json', JSON.stringify(voteInfo, null, 2));
-
   if (isRankingPoll) {
     console.log('Processing ranking poll vote with data:', voteInfo.rankingData);
     await processRankingPollVote(voteInfo);
@@ -288,12 +285,13 @@ const insertToPollVoters = async ({
     };
     console.log('insertToPollVoters: voteData prepared:', JSON.stringify(voteData, null, 2));
 
-    console.log('insertToPollVoters: calling PollVoter.create');
     let result;
     try {
+      console.log('insertToPollVoters: calling PollVoter.create');
       result = await PollVoter.create(voteData);
       console.log('insertToPollVoters: PollVoter.create completed');
     } catch (createError) {
+      console.log('insertToPollVoters: ERROR in PollVoter.create:', createError);
       console.error('insertToPollVoters: ERROR in PollVoter.create:', createError);
       console.error('insertToPollVoters: Create error name:', createError.name);
       console.error('insertToPollVoters: Create error message:', createError.message);
