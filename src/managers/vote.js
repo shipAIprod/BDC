@@ -5,9 +5,7 @@ import utils from '../helpers/utils';
 import common from '../helpers/common';
 import AnalyticsOptionSource from '../models/analytics_option_source';
 import PollVoter from '../models/poll_voter';
-import PollOption from '../models/poll_option';
 import database from '../lib/database';
-import fs from 'fs';
 
 const votes = {};
 const analytics = {};
@@ -167,9 +165,6 @@ const processVote = async (voteInfo, isRankingPoll) => {
   console.log('~~~~~~~~~~~~~~~~~~~~~~ processVote for pollId:', pollId, 'and optionId:', optionId, 'before isRankingPoll:', isRankingPoll, '~~~~~~~~~~~~~~~~~~~~~~');
   console.log('_count:', _count);
   console.log('count:', count);
-
-  // TODO: keep track into a file of the count of votes for each pollId and for each optionId each time this function is called.
-  fs.writeFileSync('voteInfo.json', JSON.stringify(voteInfo, null, 2));
 
   if (isRankingPoll) {
     console.log('Processing ranking poll vote with data:', voteInfo.rankingData);
