@@ -19,10 +19,11 @@ const email = ({ to, subject, body, attachment, headers }) => {
       type
     } = attachment;
     const extension = type.includes('csv') ? 'csv' : 'txt';
+    const timestamp = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
     message.attachments = [
       {
         content: Buffer.from(data).toString('base64'),
-        filename: `data.${extension}`,
+        filename: `poll_export_${timestamp}.${extension}`,
         type,
         disposition: 'attachment'
       }
