@@ -907,11 +907,15 @@ export default {
 
         // Handle ranking polls differently
         if (state.pollType === 'ranking') {
-          const { options, totalVotes } = data;
-          if (options) {
-            // Update options with ranking scores
-            commit('updateRankingOptionsResult', options);
-            commit('updateTotalVotes', totalVotes);
+          const { percentages, total } = data;
+          if (percentages) {
+            // Convert percentages to ranking scores format
+            const optionsWithScores = state.options.map(option => ({
+              id: option.id,
+              score: percentages[option.id] || 0
+            }));
+            commit('updateRankingOptionsResult', optionsWithScores);
+            commit('updateTotalVotes', total);
           }
         } else {
           const {
