@@ -249,6 +249,9 @@ export default {
   },
   watch: {
     votingComplete(complete) {
+      if (complete) {
+        this.scrollToTop();
+      }
       if (complete && !this.displayNext) {
         if (this.pollGroupModeActive) {
           this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
@@ -303,6 +306,13 @@ export default {
           }, limit - (Date.now() - lastRan));
         }
       };
+    },
+    scrollToTop() {
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
     },
     async _submitVote(option, event) {
       event.preventDefault();
