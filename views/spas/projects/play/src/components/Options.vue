@@ -21,7 +21,6 @@
           :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
           @start="onDragStart"
           @end="onDragEnd"
-          handle=".drag-handle"
           :disabled="votingComplete"
           class="ranking-options"
           :class="{ 'is-empty': safeRankedOptions.length === 0 }"
@@ -66,7 +65,6 @@
           :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
           @start="onDragStart"
           @end="onDragEnd"
-          handle=".drag-handle"
           :disabled="votingComplete"
           class="available-options"
           :animation="200"
@@ -78,6 +76,7 @@
               :key="option.id"
               class="ranking-option available"
               :style="{ borderColor: answerBackgroundColor }"
+              @click="onAvailableOptionClick(option)"
             >
               <div class="drag-handle">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
@@ -250,6 +249,9 @@ export default {
   },
   watch: {
     votingComplete(complete) {
+      if (complete) {
+        this.scrollToTop();
+      }
       if (complete && !this.displayNext) {
         if (this.pollGroupModeActive) {
           this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
@@ -305,6 +307,13 @@ export default {
         }
       };
     },
+    scrollToTop() {
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, 0);
+      }
+    },
     async _submitVote(option, event) {
       event.preventDefault();
       if (this.view === 'correctAnswer') return;
@@ -349,6 +358,23 @@ export default {
       // Clean up any undefined values that vuedraggable might have introduced
       this.rankedOptions = this.rankedOptions.filter(o => o && o.id);
       this.availableOptions = this.availableOptions.filter(o => o && o.id);
+    },
+    onAvailableOptionClick(option) {
+      if (this.votingComplete) return;
+      if (!option || !option.id) return;
+
+      // If already ranked, do nothing
+      const alreadyRanked = this.rankedOptions.some(o => o && o.id === option.id);
+      if (alreadyRanked) return;
+
+      // Remove from available list by id (defensive against duplicates)
+      this.availableOptions = this.availableOptions.filter(o => o && o.id !== option.id);
+
+      // Append to ranked list as last position
+      this.rankedOptions = [...this.rankedOptions, option];
+
+      // Ensure arrays are clean of any undefined
+      this.onDragEnd();
     },
     shuffleArray(array) {
       // Fisher-Yates shuffle algorithm
