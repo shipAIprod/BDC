@@ -545,6 +545,17 @@ export default {
         return option;
       });
     },
+    updateRankingOptionsResult(state, options) {
+      // Update options with ranking scores
+      state.options = state.options.map((option) => {
+        const rankingOption = options.find(opt => opt.id === option.id);
+        if (rankingOption) {
+          option.score = rankingOption.score || 0;
+          option.percent = rankingOption.score || 0; // Use score for bar width calculation
+        }
+        return option;
+      });
+    },
     updateOptionsResultFromVotes(state, votes) {
       for (const optionId in votes) {
         if (!state.options.some(opt => opt.id === +optionId)) {
@@ -893,13 +904,24 @@ export default {
           data
         } = await axios.get(getters.getPollResultsByIdLink);
         if (!data) return;
-        const {
-          percentages,
-          total
-        } = data;
-        commit('updateOptionsResult', percentages);
-        commit('updateTotalVotes', total);
-        commit('computeDisplayPercentages');
+
+        // Handle ranking polls differently
+        if (state.pollType === 'ranking') {
+          const { options, totalVotes } = data;
+          if (options) {
+            // Update options with ranking scores
+            commit('updateRankingOptionsResult', options);
+            commit('updateTotalVotes', totalVotes);
+          }
+        } else {
+          const {
+            percentages,
+            total
+          } = data;
+          commit('updateOptionsResult', percentages);
+          commit('updateTotalVotes', total);
+          commit('computeDisplayPercentages');
+        }
       } catch (e) {
         Sentry.captureException(e);
       }
