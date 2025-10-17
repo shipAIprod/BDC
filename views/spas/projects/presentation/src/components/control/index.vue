@@ -171,6 +171,9 @@ export default {
         case 'qa':
           await this.loadQaResults(this.accountName);
           break;
+        case 'ranking':
+          await this.loadPollResults();
+          break;
         default:
           await this.loadPollResults();
       }
