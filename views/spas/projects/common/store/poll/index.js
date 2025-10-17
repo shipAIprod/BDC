@@ -175,6 +175,12 @@ export default {
       const pathSuffix = environment !== 'local' ? '/s' : '';
       return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/results`;
     },
+    getPollAnalyticsByIdLink(state) {
+      const baseUrl = process.env.VUE_APP_API_URL || '';
+      const environment = process.env.VUE_APP_ENVIRONMENT || '';
+      const pathSuffix = environment !== 'local' ? '/s' : '';
+      return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/analytics`;
+    },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
