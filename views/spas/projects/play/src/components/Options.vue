@@ -76,6 +76,7 @@
               :key="option.id"
               class="ranking-option available"
               :style="{ borderColor: answerBackgroundColor }"
+              @click="onAvailableOptionClick(option)"
             >
               <div class="drag-handle">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
@@ -347,6 +348,23 @@ export default {
       // Clean up any undefined values that vuedraggable might have introduced
       this.rankedOptions = this.rankedOptions.filter(o => o && o.id);
       this.availableOptions = this.availableOptions.filter(o => o && o.id);
+    },
+    onAvailableOptionClick(option) {
+      if (this.votingComplete) return;
+      if (!option || !option.id) return;
+
+      // If already ranked, do nothing
+      const alreadyRanked = this.rankedOptions.some(o => o && o.id === option.id);
+      if (alreadyRanked) return;
+
+      // Remove from available list by id (defensive against duplicates)
+      this.availableOptions = this.availableOptions.filter(o => o && o.id !== option.id);
+
+      // Append to ranked list as last position
+      this.rankedOptions = [...this.rankedOptions, option];
+
+      // Ensure arrays are clean of any undefined
+      this.onDragEnd();
     },
     shuffleArray(array) {
       // Fisher-Yates shuffle algorithm
