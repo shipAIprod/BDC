@@ -175,11 +175,13 @@ export default {
       const pathSuffix = environment !== 'local' ? '/s' : '';
       return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/results`;
     },
+    // Analytics endpoint used by analytics page (provides ranking points)
     getPollAnalyticsByIdLink(state) {
       const baseUrl = process.env.VUE_APP_API_URL || '';
       const environment = process.env.VUE_APP_ENVIRONMENT || '';
       const pathSuffix = environment !== 'local' ? '/s' : '';
-      return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/analytics`;
+      // Matches: /s/api/v1/poll/analytics/{pollId}?type=ranking
+      return `${baseUrl}${pathSuffix}/api/v1/poll/analytics/${state.pollId}?type=ranking`;
     },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
