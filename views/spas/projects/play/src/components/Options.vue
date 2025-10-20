@@ -1087,7 +1087,7 @@ ul {
 // Ranking Poll Styles
 .is-ranking-poll {
   // Add extra margin for vote button when ranking poll
-  min-width: 80%;
+  width: 100%;
   #btn-multivote {
     margin-top: 24px;
   }
