@@ -567,7 +567,7 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
   csvBuilder.addLine(['']); // Empty line for separation
 
   // Create headers for Tab 2
-  const maxRanks = Math.max(question.options.length, 20); // Support up to 20 ranks
+  const maxRanks = question.options.length; // Use actual number of options
   const optionHeaders = ['Options'];
   for (let i = 1; i <= maxRanks; i++) {
     optionHeaders.push(`Rank_${i} Votes`);
