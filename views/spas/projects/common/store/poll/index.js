@@ -551,14 +551,12 @@ export default {
         return option;
       });
     },
-    updateRankingOptionsResult(state, options) {
-      // Update options with ranking scores
+    updateRankingOptionsResult(state, analytics) {
+      // Update options with ranking scores from analytics data
       state.options = state.options.map((option) => {
-        const rankingOption = options.find(opt => opt.id === option.id);
-        if (rankingOption) {
-          option.score = rankingOption.score || 0;
-          option.percent = rankingOption.score || 0; // Use score for bar width calculation
-        }
+        const score = analytics.Overall[`id${option.id}`] || 0;
+        option.score = score;
+        option.percent = score; // Use score for bar width calculation
         return option;
       });
     },
@@ -906,24 +904,22 @@ export default {
     async loadPollResults({commit, getters, state}) {
       try {
         if (!state.pollId) return;
-        const {
-          data
-        } = await axios.get(getters.getPollResultsByIdLink);
-        if (!data) return;
 
-        // Handle ranking polls differently
+        // For ranking polls, use analytics endpoint to get actual ranking scores
         if (state.pollType === 'ranking') {
-          const { percentages, total } = data;
-          if (percentages) {
-            // Convert percentages to ranking scores format
-            const optionsWithScores = state.options.map(option => ({
-              id: option.id,
-              score: percentages[option.id] || 0
-            }));
-            commit('updateRankingOptionsResult', optionsWithScores);
-            commit('updateTotalVotes', total);
+          const {
+            data: analytics
+          } = await axios.get(getters.getPollAnalyticsByIdLink);
+          if (analytics) {
+            commit('updateRankingOptionsResult', analytics);
+            commit('updateTotalVotes', analytics.totalVotes);
           }
         } else {
+          // For regular polls, use results endpoint
+          const {
+            data
+          } = await axios.get(getters.getPollResultsByIdLink);
+          if (!data) return;
           const {
             percentages,
             total
