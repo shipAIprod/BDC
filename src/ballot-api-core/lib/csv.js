@@ -561,55 +561,13 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
 
   const csvBuilder = getCSVBuilder();
 
-  // Tab 1: Poll Results by Participant
-  csvBuilder.addLine(['Poll Results']);
-  csvBuilder.addLine(['Question:', question.text || '']);
-  csvBuilder.addLine(['']); // Empty line for separation
-
-  // Create headers for Tab 1 - put question info in a way that doesn't affect column widths
-  const maxRanks = Math.max(question.options.length, 20); // Support up to 20 ranks
-  const participantHeaders = ['Participant'];
-  for (let i = 1; i <= maxRanks; i++) {
-    participantHeaders.push(`Rank_${i}`);
-  }
-  csvBuilder.addLine(participantHeaders);
-
-  // Process participant data for Tab 1
-  pollVoters.forEach((voter, index) => {
-    const participantId = voter.isAnonymous ? `Anonymous_${index + 1}` : voter.voterId;
-    const row = [participantId];
-
-    // Initialize all ranks as empty
-    for (let i = 1; i <= maxRanks; i++) {
-      row.push('');
-    }
-
-    // Fill in the actual rankings
-    if (voter.rankingData && Array.isArray(voter.rankingData)) {
-      voter.rankingData.forEach((rankedOption, rankIndex) => {
-        const rankPosition = rankIndex + 1;
-        if (rankPosition <= maxRanks) {
-          row[rankPosition] = optionsMap[rankedOption.optionId] ||
-            rankedOption.optionText ||
-            `Option_${rankedOption.optionId}`;
-        }
-      });
-    }
-
-    csvBuilder.addLine(row);
-  });
-
-  // Add separator between tabs
-  csvBuilder.addLine(['']);
-  csvBuilder.addLine(['']);
-  csvBuilder.addLine(['']);
-
-  // Tab 2: Poll Results by Option/Vote Order
+  // Tab 1: Poll Results by Option/Vote Order
   csvBuilder.addLine(['Poll Results']);
   csvBuilder.addLine(['Question:', question.text || '']);
   csvBuilder.addLine(['']); // Empty line for separation
 
   // Create headers for Tab 2
+  const maxRanks = Math.max(question.options.length, 20); // Support up to 20 ranks
   const optionHeaders = ['Options'];
   for (let i = 1; i <= maxRanks; i++) {
     optionHeaders.push(`Rank_${i} Votes`);
@@ -643,6 +601,48 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
     // Add vote counts to row
     for (let i = 1; i <= maxRanks; i++) {
       row.push(voteCounts[i]);
+    }
+
+    csvBuilder.addLine(row);
+  });
+
+  // Add separator between tabs
+  csvBuilder.addLine(['']);
+  csvBuilder.addLine(['']);
+  csvBuilder.addLine(['']);
+
+  // Tab 2 (swapped): Poll Results by Participant
+  csvBuilder.addLine(['Poll Results']);
+  csvBuilder.addLine(['Question:', question.text || '']);
+  csvBuilder.addLine(['']); // Empty line for separation
+
+  // Create headers for participants
+  const participantHeaders = ['Participant'];
+  for (let i = 1; i <= maxRanks; i++) {
+    participantHeaders.push(`Rank_${i}`);
+  }
+  csvBuilder.addLine(participantHeaders);
+
+  // Process participant data
+  pollVoters.forEach((voter, index) => {
+    const participantId = voter.isAnonymous ? `Anonymous_${index + 1}` : voter.voterId;
+    const row = [participantId];
+
+    // Initialize all ranks as empty
+    for (let i = 1; i <= maxRanks; i++) {
+      row.push('');
+    }
+
+    // Fill in the actual rankings
+    if (voter.rankingData && Array.isArray(voter.rankingData)) {
+      voter.rankingData.forEach((rankedOption, rankIndex) => {
+        const rankPosition = rankIndex + 1;
+        if (rankPosition <= maxRanks) {
+          row[rankPosition] = optionsMap[rankedOption.optionId] ||
+            rankedOption.optionText ||
+            `Option_${rankedOption.optionId}`;
+        }
+      });
     }
 
     csvBuilder.addLine(row);
