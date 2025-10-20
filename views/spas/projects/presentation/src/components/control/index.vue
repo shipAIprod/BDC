@@ -25,7 +25,7 @@
           </a>
         </div>
         <div class="ex-ctrl-sec">
-          <a href="#" v-if="pollType === 'poll'" class="btn btn-simple" @click="togglePageSetting('hideResults');">
+          <a href="#" v-if="['poll', 'ranking'].includes(pollType)" class="btn btn-simple" @click="togglePageSetting('hideResults');">
             {{ hideResults ? 'Show' : 'Hide' }} <br/>results
           </a>
           <a href="#" class="btn btn-simple" @click="togglePageSetting('showInstructions');">
