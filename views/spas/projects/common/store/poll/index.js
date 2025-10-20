@@ -175,14 +175,6 @@ export default {
       const pathSuffix = environment !== 'local' ? '/s' : '';
       return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/results`;
     },
-    // Analytics endpoint used by analytics page (provides ranking points)
-    getPollAnalyticsByIdLink(state) {
-      const baseUrl = process.env.VUE_APP_API_URL || '';
-      const environment = process.env.VUE_APP_ENVIRONMENT || '';
-      const pathSuffix = environment !== 'local' ? '/s' : '';
-      // Matches: /s/api/v1/poll/analytics/{pollId}?type=ranking
-      return `${baseUrl}${pathSuffix}/api/v1/poll/analytics/${state.pollId}?type=ranking`;
-    },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
         ? state.stayTunedTemplate + '?background=' + state.stayTunedBackground
@@ -553,12 +545,14 @@ export default {
         return option;
       });
     },
-    updateRankingOptionsResult(state, analytics) {
-      // Update options with ranking scores from analytics data
+    updateRankingOptionsResult(state, options) {
+      // Update options with ranking scores
       state.options = state.options.map((option) => {
-        const score = analytics.Overall[`id${option.id}`] || 0;
-        option.score = score;
-        option.percent = score; // Use score for bar width calculation
+        const rankingOption = options.find(opt => opt.id === option.id);
+        if (rankingOption) {
+          option.score = rankingOption.score || 0;
+          option.percent = rankingOption.score || 0; // Use score for bar width calculation
+        }
         return option;
       });
     },
@@ -906,22 +900,25 @@ export default {
     async loadPollResults({commit, getters, state}) {
       try {
         if (!state.pollId) return;
+        const {
+          data
+        } = await axios.get(getters.getPollResultsByIdLink);
+        if (!data) return;
 
-        // For ranking polls, use analytics endpoint to get actual ranking scores
+        // For ranking polls, treat percentages as ranking scores
         if (state.pollType === 'ranking') {
-          const {
-            data: analytics
-          } = await axios.get(getters.getPollAnalyticsByIdLink);
-          if (analytics) {
-            commit('updateRankingOptionsResult', analytics);
-            commit('updateTotalVotes', analytics.totalVotes);
+          const { percentages, total } = data;
+          if (percentages) {
+            // Convert percentages to ranking scores format
+            const optionsWithScores = state.options.map(option => ({
+              id: option.id,
+              score: percentages[option.id] || 0
+            }));
+            commit('updateRankingOptionsResult', optionsWithScores);
+            commit('updateTotalVotes', total);
           }
         } else {
-          // For regular polls, use results endpoint
-          const {
-            data
-          } = await axios.get(getters.getPollResultsByIdLink);
-          if (!data) return;
+          // For regular polls, use percentages as normal
           const {
             percentages,
             total
