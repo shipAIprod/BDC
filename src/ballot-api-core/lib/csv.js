@@ -527,8 +527,7 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
  * @returns {Promise<String>}
  */
 const getRankingCSV = async ({ userId, pollId, question: questionText, options, whitelistId }) => {
-  const [isEnterprise, pollVoters] = await Promise.all([
-    userLib.isEnterprise(userId),
+  const [pollVoters] = await Promise.all([
     PollVoter.findAll({
       where: {
         pollId,
@@ -558,7 +557,6 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
     }),
     {},
   );
-
   const csvBuilder = getCSVBuilder();
 
   // Tab 1: Poll Results by Option/Vote Order
@@ -573,7 +571,6 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
     optionHeaders.push(`Rank_${i} Votes`);
   }
   csvBuilder.addLine(optionHeaders);
-
   // Process option data for Tab 2
   question.options.forEach((option) => {
     const row = [option.text || option.optionText];
