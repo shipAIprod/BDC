@@ -24,7 +24,7 @@
       <div v-if="voteLimitReached" class="vote-limit-reached">
         You have already voted!
       </div>
-      <div v-if="votingComplete && !voteLimitReached" class="thank-you-message">
+      <div v-if="votingComplete && !voteLimitReached && pollType === 'ranking'" class="thank-you-message">
         Thank you for your answer
       </div>
       <transition name="block-1">
