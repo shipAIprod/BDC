@@ -115,7 +115,7 @@ export const receiveWebVote = async (event, res) => {
     };
 
     if (isRankingPoll) {
-      const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length === 0;
+      const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length < 2;
       console.log('rankingOptionsInvalid:', rankingOptionsInvalid);
       // Validate ranking poll vote
       if (pollIdInvalid || rankingOptionsInvalid || userCookieInvalid) {
