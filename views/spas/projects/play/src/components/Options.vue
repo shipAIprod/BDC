@@ -224,7 +224,7 @@ export default {
       return this.availableOptions.filter(option => option && option.id);
     },
     hasRankedOptions() {
-      return this.safeRankedOptions.length > 0;
+      return this.safeRankedOptions.length >= 2;
     },
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
@@ -393,7 +393,7 @@ export default {
       }
     },
     async submitRankingVote() {
-      if (!this.isRankingPoll || this.safeRankedOptions.length === 0) return;
+      if (!this.isRankingPoll || this.safeRankedOptions.length < 2) return;
 
       let recaptchaToken = null;
       if (this.captchaEnabled) {
