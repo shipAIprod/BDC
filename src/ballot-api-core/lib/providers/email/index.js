@@ -8,9 +8,10 @@ const BallotError = require('../../BallotError');
  * @param {String} params.subject
  * @param {String} params.message
  * @param {({data: string, type: 'csv'|'txt'})=} params.attachment
+ * @param {Array=} params.attachments
  * @param {String=} params.provider
  */
-const send = async ({ to, subject, message, attachment, provider = 'sendgrid' }) => {
+const send = async ({ to, subject, message, attachment, attachments, provider = 'sendgrid' }) => {
   try {
     switch (provider) {
       case 'sendgrid':
@@ -18,7 +19,8 @@ const send = async ({ to, subject, message, attachment, provider = 'sendgrid' })
           to,
           subject,
           body: message,
-          attachment
+          attachment,
+          attachments
         });
       break;
       default:

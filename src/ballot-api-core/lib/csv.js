@@ -557,21 +557,22 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
     }),
     {},
   );
-  const csvBuilder = getCSVBuilder();
 
-  // Tab 1: Poll Results by Option/Vote Order
-  csvBuilder.addLine(['Poll Results']);
-  csvBuilder.addLine(['Question:', question.text || '']);
-  csvBuilder.addLine(['']); // Empty line for separation
+  // Create first CSV: ranking_poll_data.csv (by options)
+  const dataCsvBuilder = getCSVBuilder();
+  dataCsvBuilder.addLine(['Poll Results']);
+  dataCsvBuilder.addLine(['Question:', question.text || '']);
+  dataCsvBuilder.addLine(['']); // Empty line for separation
 
-  // Create headers for Tab 2
-  const maxRanks = question.options.length; // Use actual number of options
+  // Create headers for data CSV
+  const maxRanks = question.options.length;
   const optionHeaders = ['Options'];
   for (let i = 1; i <= maxRanks; i++) {
     optionHeaders.push(`Rank_${i} Votes`);
   }
-  csvBuilder.addLine(optionHeaders);
-  // Process option data for Tab 2
+  dataCsvBuilder.addLine(optionHeaders);
+
+  // Process option data
   question.options.forEach((option) => {
     const row = [option.text || option.optionText];
 
@@ -600,25 +601,21 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
       row.push(voteCounts[i]);
     }
 
-    csvBuilder.addLine(row);
+    dataCsvBuilder.addLine(row);
   });
 
-  // Add separator between tabs
-  csvBuilder.addLine(['']);
-  csvBuilder.addLine(['']);
-  csvBuilder.addLine(['']);
+  // Create second CSV: ranking_poll_by_participants.csv (by participants)
+  const participantsCsvBuilder = getCSVBuilder();
+  participantsCsvBuilder.addLine(['Poll Results']);
+  participantsCsvBuilder.addLine(['Question:', question.text || '']);
+  participantsCsvBuilder.addLine(['']); // Empty line for separation
 
-  // Tab 2 (swapped): Poll Results by Participant
-  csvBuilder.addLine(['Poll Results']);
-  csvBuilder.addLine(['Question:', question.text || '']);
-  csvBuilder.addLine(['']); // Empty line for separation
-
-  // Create headers for participants
+  // Create headers for participants CSV
   const participantHeaders = ['Participant'];
   for (let i = 1; i <= maxRanks; i++) {
     participantHeaders.push(`Rank_${i}`);
   }
-  csvBuilder.addLine(participantHeaders);
+  participantsCsvBuilder.addLine(participantHeaders);
 
   // Process participant data
   pollVoters.forEach((voter, index) => {
@@ -642,10 +639,14 @@ const getRankingCSV = async ({ userId, pollId, question: questionText, options, 
       });
     }
 
-    csvBuilder.addLine(row);
+    participantsCsvBuilder.addLine(row);
   });
 
-  return csvBuilder.getCSV();
+  // Return both CSV files
+  return {
+    ranking_poll_data: dataCsvBuilder.getCSV(),
+    ranking_poll_by_participants: participantsCsvBuilder.getCSV()
+  };
 };
 
 /**
@@ -713,15 +714,40 @@ const markTaskAsComplete = async (taskId) => {
 const processTask = async (task) => {
   try {
     const csv = await getCSV(task);
-    await emailLib.send({
-      to: task.email,
-      subject: `Requested data export for ${task.type}`,
-      message: 'Please check attached file',
-      attachment: {
-        data: csv,
-        type: 'text/csv',
-      },
-    });
+
+    // Handle ranking polls with multiple CSV files
+    if (task.type === 'RANKING' && typeof csv === 'object' && csv.ranking_poll_data && csv.ranking_poll_by_participants) {
+      const timestamp = new Date().toISOString().split('T')[0];
+
+      await emailLib.send({
+        to: task.email,
+        subject: `Requested data export for ${task.type}`,
+        message: 'Please check attached files',
+        attachments: [
+          {
+            data: csv.ranking_poll_data,
+            type: 'text/csv',
+            filename: `ranking_poll_data_${timestamp}.csv`
+          },
+          {
+            data: csv.ranking_poll_by_participants,
+            type: 'text/csv',
+            filename: `ranking_poll_by_participants_${timestamp}.csv`
+          }
+        ],
+      });
+    } else {
+      // Handle other CSV types with single attachment
+      await emailLib.send({
+        to: task.email,
+        subject: `Requested data export for ${task.type}`,
+        message: 'Please check attached file',
+        attachment: {
+          data: csv,
+          type: 'text/csv',
+        },
+      });
+    }
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(
