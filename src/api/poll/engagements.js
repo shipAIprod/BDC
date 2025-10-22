@@ -96,8 +96,11 @@ export const getParticipantsStats = async (req, res, next) => {
     );
 
     const polls = _polls.reduce((list, poll) => {
+      console.log('Checking poll:', poll.id, 'type:', poll.type, 'isActive:', poll.isActive,
+        'inGroup:', pollIdsFromGroups.includes(poll.id));
       if (poll.isActive || pollIdsFromGroups.includes(poll.id)) {
         list.push(poll.toJSON());
+        console.log('Added poll to list:', poll.id, 'type:', poll.type);
       };
       return list;
     }, []);
@@ -127,6 +130,7 @@ export const getParticipantsStats = async (req, res, next) => {
 
     for (let i = 0; i < polls.length; i++) {
       const poll = polls[i];
+      console.log('Processing poll:', poll.id, 'type:', poll.type);
       const votersStat = votersStats[i];
       const [pollQuestion] = poll.poll_questions;
       const pollOptions = pollQuestion.poll_options || [];
@@ -151,7 +155,8 @@ export const getParticipantsStats = async (req, res, next) => {
       const participants = [...new Set(votersStat.map((vs) => vs.voterId))]
         .length;
 
-      const isQA = poll.type !== 'poll';
+      const isQA = poll.type === 'qa';
+      const isRanking = poll.type === 'ranking';
 
       const feedbacks = [];
       let feedbackUniqueVoters = 0;
@@ -163,8 +168,8 @@ export const getParticipantsStats = async (req, res, next) => {
         feedbackUniqueVoters = Object.keys(_.groupBy(feedbacks, 'author')).length;
       }
 
-      statsResult.push({
-        type: isQA ? 'qa' : 'poll',
+      const result = {
+        type: isQA ? 'qa' : (isRanking ? 'ranking' : 'poll'),
         question: pollQuestion.question,
         participants: isQA ? feedbackUniqueVoters : participants,
         started: poll.updatedAt,
@@ -172,7 +177,9 @@ export const getParticipantsStats = async (req, res, next) => {
         optionsData,
         overall: isQA ? feedbacks.length : overall,
         ...(isQA ? { feedbacks } : {}),
-      });
+      };
+      console.log('Final result for poll:', poll.id, 'type:', result.type, 'overall:', result.overall);
+      statsResult.push(result);
     }
 
     const statsByPollId = statsResult.reduce(
