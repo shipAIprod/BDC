@@ -153,7 +153,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
         statusCode: 404,
       });
     }
-    let { pollId } = (await pollLib.getActivePollIdByUserId(+user.userId)) || { pollId: null };
+    let { pollId } = (await pollLib.getActivePollByUserIdFromPoll(+user.userId)) || (await pollLib.getActivePollIdByUserId(+user.userId)) || { pollId: null };
     const webPoll = pollId
       ? await webPollLib.getByPollId(pollId)
       : await webPollLib.getLastActivePoll(+user.userId);

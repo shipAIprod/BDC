@@ -113,6 +113,21 @@ export const getActivePollIdByUserId = async (userId) => {
   }
 };
 
+export const getActivePollByUserIdFromPoll = async (userId) => {
+  try {
+    const poll = await Poll.findOne({
+      where: { userId, isActive: true, isDeleted: false },
+    });
+    return { pollId: poll ? poll.get({ plain: true }).id : null };
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_ACTIVE_POLL_ID_BY_USER_ID',
+      statusCode: 400,
+    });
+  }
+};
+
 export const getResults = async (pollId) => {
   try {
     const data = await AnalyticsOptionSource.findOne({
