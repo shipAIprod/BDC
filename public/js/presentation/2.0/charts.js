@@ -76,12 +76,12 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollResults(data) {
-    if(PollS.type() !== 'poll') return;
+    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') return;
     activeChart.handle.updateData(PollS.results());
   }
 
   function onPollUpdate(data) {
-    if(PollS.type() !== 'poll') return;
+    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') return;
     initUI();
   }
 
