@@ -983,7 +983,7 @@ export default {
     },
     async loadPollFeatures({state, commit}) {
       try {
-        const data = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
+        const { data } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
         console.log('loadPollFeatures - raw response:', data);
         commit('setFeatures', data);
       } catch (e) {
