@@ -988,6 +988,7 @@ export default {
             body
           }
         } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
+        console.log('loadPollFeatures - raw response:', body);
         commit('setFeatures', body);
       } catch (e) {
         console.error('loadPollFeatures error:', e);
