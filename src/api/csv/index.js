@@ -11,7 +11,7 @@ import * as csvLib from '../../ballot-api-core/lib/csv';
 export const requestCSV = async (req, res, next) => {
   try {
     const { type } = req.body;
-    if (['OE', 'POLL'].includes(type)) {
+    if (['OE', 'POLL', 'RANKING'].includes(type)) {
       const {
         poll_questions: [{ question: text, poll_options: pollOptions }],
         poll_setting: { WEBVotingEnabled },
