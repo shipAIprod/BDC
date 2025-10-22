@@ -37,14 +37,18 @@ const getByUserId = async (userId) => {
 };
 
 const getByPollId = async (pollId) => {
+  const pollData = await pollLib.getById(pollId);
+  const pollSetting = pollData && pollData.poll_setting ? pollData.poll_setting : {};
+  
   const {
     feedbackModerationEnabled = false,
-    anonymityEnabled = false,
+    anonymousVoting = false,
     profanityFilterEnabled = false,
-  } = (await pollLib.getById(pollId)) || {};
+  } = pollSetting;
+  
   return {
     feedbackModerationEnabled,
-    anonymityEnabled,
+    anonymityEnabled: anonymousVoting, // Map anonymousVoting to anonymityEnabled
     profanityFilterEnabled,
   };
 };
