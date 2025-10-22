@@ -651,7 +651,7 @@ export default {
 
       // @todo: if we don't have a token, don't hit this endpoint
       try {
-        console.log('common store voter/index.js registerVote: START');
+        console.log('common store voter/index.js registerVote: TRY START');
         await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
           startTime: state.startTime,
           endTime: Date.now(),
