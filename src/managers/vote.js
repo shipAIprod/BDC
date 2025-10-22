@@ -36,11 +36,11 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
     for (let category in analytics) {
       for (let optionId in analytics[category]) {
         if (analytics[category][optionId]) {
-          const currentValue = (record[category] && record[category][optionId]) || 0;
-          console.log('updateAnalyticsByPollId: updating category:', category, 'optionId:', optionId, 'currentValue:', currentValue, 'analytics[category][optionId]:', analytics[category][optionId]);
+          const dbCurrentValue = (record[category] && record[category][optionId]) || 0;
+          console.log('updateAnalyticsByPollId: updating category:', category, ' ||||| optionId:', optionId, '||||| dbCurrentValue:', dbCurrentValue, '||||| analytics[category][optionId]:', analytics[category][optionId]);
           record[category] = {
             ...record[category],
-            [optionId]: currentValue + analytics[category][optionId],
+            [optionId]: dbCurrentValue + analytics[category][optionId],
           };
         }
       }

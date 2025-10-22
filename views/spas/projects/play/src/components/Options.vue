@@ -177,7 +177,8 @@ export default {
       submitVote: () => {},
       isVotingPoll: false,
       rankedOptions: [],
-      availableOptions: []
+      availableOptions: [],
+      hasVoted: false
     };
   },
   computed: {
@@ -262,7 +263,7 @@ export default {
     },
     options: {
       handler(newOptions) {
-        if (this.isRankingPoll && newOptions.length > 0 && this.availableOptions.length === 0) {
+        if (this.isRankingPoll && newOptions.length > 0 && this.availableOptions.length === 0 && !this.votingComplete && !this.hasVoted) {
           this.initializeRankingOptions();
         }
       },
@@ -395,6 +396,9 @@ export default {
     async submitRankingVote() {
       if (!this.isRankingPoll || this.safeRankedOptions.length === 0) return;
 
+      // Mark as voted to prevent re-initialization from websocket messages
+      this.hasVoted = true;
+
       let recaptchaToken = null;
       if (this.captchaEnabled) {
         await this.$recaptchaLoaded();
@@ -424,10 +428,10 @@ export default {
           }
         });
 
-        await this.registerVote(data);
-
-        // Mark voting as complete to show thank you message
+        // Mark voting as complete BEFORE registerVote to prevent options watcher from re-initializing
         await this.completeVoting();
+
+        await this.registerVote(data);
 
         this.isVotingPoll = false;
       } catch (e) {
