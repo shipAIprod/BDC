@@ -186,7 +186,8 @@ export const registerVote = async (req, res) => {
     /** @type {import('../lib/voterPoints').VoteHistory} */
     const optionFound = options.find((o) => o.id === optionId);
     const rankingOptionFound = rankingOptions && rankingOptions.length > 0 ? rankingOptions.find((o) => o.optionId === optionId) : null;
-    const finalAnswer = answer || optionFound ? optionFound.text : rankingOptionFound ? rankingOptionFound.order : null;
+    const someOptionFound = optionFound ? optionFound.text : rankingOptionFound ? rankingOptionFound.order : null;
+    const finalAnswer = answer || someOptionFound;
     const voteInfo = {
       answer: finalAnswer,
       correctAnswer:
