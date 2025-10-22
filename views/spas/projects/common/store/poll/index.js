@@ -983,13 +983,9 @@ export default {
     },
     async loadPollFeatures({state, commit}) {
       try {
-        const {
-          data: {
-            body
-          }
-        } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
-        console.log('loadPollFeatures - raw response:', body);
-        commit('setFeatures', body);
+        const data = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
+        console.log('loadPollFeatures - raw response:', data);
+        commit('setFeatures', data);
       } catch (e) {
         console.error('loadPollFeatures error:', e);
         Sentry.captureException(e);
