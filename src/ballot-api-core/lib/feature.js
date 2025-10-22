@@ -48,7 +48,7 @@ const getByPollId = async (pollId) => {
   
   return {
     feedbackModerationEnabled,
-    anonymityEnabled: anonymousVoting, // Mapear anonymousVoting a anonymityEnabled
+    anonymityEnabled: anonymousVoting, // Map anonymousVoting to anonymityEnabled
     profanityFilterEnabled,
   };
 };
