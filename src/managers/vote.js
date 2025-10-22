@@ -73,13 +73,8 @@ const broadcast = async (pollId) => {
   console.log('broadcast: votes data:', JSON.stringify(votes[pollId], null, 2));
   try {
     // Broadcast results event for chart updates
+    console.log('broadcast: Sending results event for pollId:', pollId);
     await Clients.broadcast('poll', pollId, 'results', {
-      delta: true,
-      set: votes[pollId],
-    });
-
-    // Broadcast change event for presentation mode updates
-    await Clients.broadcast('poll', pollId, 'change', {
       delta: true,
       set: votes[pollId],
     });
