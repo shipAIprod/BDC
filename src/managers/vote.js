@@ -72,10 +72,18 @@ const broadcast = async (pollId) => {
   console.log('broadcast: START for pollId:', pollId);
   console.log('broadcast: votes data:', JSON.stringify(votes[pollId], null, 2));
   try {
+    // Broadcast results event for chart updates
     await Clients.broadcast('poll', pollId, 'results', {
       delta: true,
       set: votes[pollId],
     });
+
+    // Broadcast change event for presentation mode updates
+    await Clients.broadcast('poll', pollId, 'change', {
+      delta: true,
+      set: votes[pollId],
+    });
+
     console.log('broadcast: SUCCESS for pollId:', pollId);
   } catch (err) {
     // Don't throw - websocket errors shouldn't crash the vote processing
