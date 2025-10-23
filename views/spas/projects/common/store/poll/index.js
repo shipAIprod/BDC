@@ -550,8 +550,8 @@ export default {
       state.options = state.options.map((option) => {
         const rankingOption = options.find(opt => opt.id === option.id);
         if (rankingOption) {
-          option.score = rankingOption.score || 0;
-          option.percent = rankingOption.score || 0; // Use score for bar width calculation
+          // option.score = rankingOption.score || 0;
+          option.percent = rankingOption.percentage || 0; // Use score for bar width calculation
         }
         return option;
       });
@@ -912,7 +912,7 @@ export default {
             // Convert percentages to ranking scores format
             const optionsWithScores = state.options.map(option => ({
               id: option.id,
-              score: percentages[option.id] || 0
+              percentage: percentages[option.id] || 0
             }));
             commit('updateRankingOptionsResult', optionsWithScores);
             commit('updateTotalVotes', total);
@@ -1106,6 +1106,7 @@ export default {
     },
     setResults({commit}, data) {
       try {
+        console.log('setResults', data);
         const {
           payload: {
             delta,
@@ -1113,9 +1114,11 @@ export default {
           }
         } = data;
         if (delta) {
+          console.log('delta', delta);
           commit('updateOptionsResultFromVotes', set);
           commit('computeDisplayPercentages');
         } else {
+          console.log('set', set);
           const results = {};
           const {
             percentages,
