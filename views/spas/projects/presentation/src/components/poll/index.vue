@@ -49,7 +49,7 @@
         'ex-poll-answers-denser': multiAnswer === 'denser'
         }">
         <poll-answer
-          v-for="(option, index) in options"
+          v-for="(option, index) in sortedOptions"
           :key="option.id"
           :overlayMode="!!presentationBackground"
           :multiAnswer="multiAnswer"
@@ -130,6 +130,10 @@ export default {
       } else {
         return 'none';
       }
+    },
+    sortedOptions() {
+      // Order by percentages
+      return this.options.sort((a, b) => (b.percent || 0) - (a.percent || 0));
     }
   }
 }
