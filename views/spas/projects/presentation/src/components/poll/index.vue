@@ -131,12 +131,11 @@ export default {
         return 'none';
       }
     },
-    sortedOptions() {
-      // Order by percentages - create a copy to avoid mutating the original array
-      const sorted = [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
-      console.log('Original options:', this.options.map(o => ({ text: o.text, percent: o.percent })));
-      console.log('Sorted options:', sorted.map(o => ({ text: o.text, percent: o.percent })));
-      return sorted;
+    methods: {
+      sortedOptions() {
+        console.log('sortedOptions', this.options);
+        return [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
+      }
     }
   }
 }
