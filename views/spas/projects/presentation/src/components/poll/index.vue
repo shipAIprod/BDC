@@ -131,11 +131,9 @@ export default {
         return 'none';
       }
     },
-    methods: {
-      sortedOptions() {
-        console.log('sortedOptions', this.options);
-        return [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
-      }
+    sortedOptions() {
+      console.log('sortedOptions', this.options);
+      return [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
     }
   }
 }
