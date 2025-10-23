@@ -132,9 +132,25 @@ export default {
       }
     },
     sortedOptions() {
-      console.log('sortedOptions', this.options);
-      return [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
+      console.log('sortedOptions computed - options:', this.options);
+      console.log('sortedOptions computed - options length:', this.options.length);
+      const sorted = [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
+      console.log('sortedOptions computed - sorted:', sorted);
+      return sorted;
     }
+  },
+  watch: {
+    options: {
+      handler(newOptions) {
+        console.log('options changed:', newOptions);
+      },
+      deep: true,
+      immediate: true
+    }
+  },
+  mounted() {
+    console.log('component mounted - options:', this.options);
+    this.sortedOptions();
   }
 }
 </script>
