@@ -49,8 +49,8 @@
         'ex-poll-answers-denser': multiAnswer === 'denser'
         }">
         <poll-answer
-          v-for="(option, index) in sortedOptions"
-          :key="option.id"
+          v-for="(option, index) in sortedOptionsData"
+          :key="`${option.id}-${option.percent}-${index}`"
           :overlayMode="!!presentationBackground"
           :multiAnswer="multiAnswer"
           :index="index + 1" :data="option"
@@ -98,6 +98,11 @@ export default {
     PieChart,
     RankingPoll
   },
+  data() {
+    return {
+      sortedOptionsData: []
+    }
+  },
   computed: {
     ...mapGetters([
       'backgroundColor',
@@ -132,10 +137,21 @@ export default {
       }
     },
     sortedOptions() {
-      console.log('sortedOptions computed - options:', this.options);
-      console.log('sortedOptions computed - options length:', this.options.length);
-      const sorted = [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
+      
+      if (!this.options || this.options.length === 0) {
+        console.log('No options available');
+        return [];
+      }
+      
+      const sorted = [...this.options].sort((a, b) => {
+        const percentA = a.percent || 0;
+        const percentB = b.percent || 0;
+        console.log(`Comparing: ${a.text} (${percentA}%) vs ${b.text} (${percentB}%)`);
+        return percentB - percentA;
+      });
+      
       console.log('sortedOptions computed - sorted:', sorted);
+      console.log('sortedOptions computed - sorted order:', sorted.map(o => `${o.text}: ${o.percent}%`));
       return sorted;
     }
   },
@@ -143,11 +159,40 @@ export default {
     options: {
       handler(newOptions) {
         console.log('options changed:', newOptions);
-        this.sortedOptions();
+        this.updateSortedOptions();
       },
       deep: true,
       immediate: true
     }
+  },
+  methods: {
+    updateSortedOptions() {
+      if (!this.options || this.options.length === 0) {
+        console.log('No options available for sorting');
+        this.sortedOptionsData = [];
+        return;
+      }
+      
+      console.log('Updating sorted options with:', this.options);
+      const sorted = [...this.options].sort((a, b) => {
+        const percentA = a.percent || 0;
+        const percentB = b.percent || 0;
+        console.log(`Comparing: ${a.text} (${percentA}%) vs ${b.text} (${percentB}%)`);
+        return percentB - percentA;
+      });
+      
+      console.log('New sorted order:', sorted.map(o => `${o.text}: ${o.percent}%`));
+      this.sortedOptionsData = sorted;
+      
+      // Forzar la actualización del DOM
+      this.$nextTick(() => {
+        console.log('DOM should be updated now');
+      });
+    }
+  },
+  mounted() {
+    console.log('Component mounted - options:', this.options);
+    console.log('Component mounted - sortedOptions:', this.sortedOptions);
   }
 }
 </script>
