@@ -556,6 +556,7 @@ export default {
       });
     },
     updateOptionsResultFromVotes(state, votes) {
+      console.log('updateOptionsResultFromVotes', votes);
       for (const optionId in votes) {
         if (!state.options.some(opt => opt.id === +optionId)) {
           delete votes[optionId];
@@ -914,6 +915,7 @@ export default {
               percentage: percentages[option.id] || 0
             }));
             commit('updateRankingOptionsResult', optionsWithScores);
+            commit('updateOptionsResultFromVotes', percentages);
             commit('updateTotalVotes', total);
           }
         } else {
