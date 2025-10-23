@@ -143,14 +143,11 @@ export default {
     options: {
       handler(newOptions) {
         console.log('options changed:', newOptions);
+        this.sortedOptions();
       },
       deep: true,
       immediate: true
     }
-  },
-  mounted() {
-    console.log('component mounted - options:', this.options);
-    this.sortedOptions();
   }
 }
 </script>
