@@ -202,7 +202,13 @@ var PieChart = (function(hCharts) {
               fontSize: '1.8em'
             },
             formatter: function() {
-              return parseInt(this.percentage) + '%'
+              var isRankingPoll = typeof window !== 'undefined' && window.PollStore &&
+                window.PollStore.type && window.PollStore.type() === 'ranking';
+              if (isRankingPoll) {
+                return this.y; // Show actual score for ranking polls
+              } else {
+                return parseInt(this.percentage) + '%';
+              }
             }
           },
           showInLegend: true

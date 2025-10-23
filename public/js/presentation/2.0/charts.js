@@ -90,8 +90,22 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollUpdate(data) {
-    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') return;
-    initUI();
+    console.log('🔥 CHARTS: onPollUpdate called - Poll type:', PollS.type());
+    console.log('🔥 CHARTS: onPollUpdate data:', data);
+
+    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') {
+      console.log('🔥 CHARTS: Poll type not supported, returning');
+      return;
+    }
+
+    // Check if this is a ranking poll change event with vote data
+    if(PollS.type() === 'ranking' && data && data.set) {
+      console.log('🔥 CHARTS: RANKING POLL - Updating chart with vote data:', data.set);
+      activeChart.handle.updateData(data.set);
+    } else {
+      console.log('🔥 CHARTS: REGULAR POLL - Initializing UI');
+      initUI();
+    }
   }
 
   function reflow() {

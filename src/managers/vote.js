@@ -79,14 +79,6 @@ const broadcast = async (pollId) => {
       set: votes[pollId],
     });
 
-    // Broadcast change event for presentation mode updates
-    console.log('🔥 BACKEND: Sending change event for pollId:', pollId);
-    console.log('🔥 BACKEND: Change event data:', JSON.stringify(votes[pollId], null, 2));
-    await Clients.broadcast('poll', pollId, 'change', {
-      delta: true,
-      set: votes[pollId],
-    });
-
     console.log('broadcast: SUCCESS for pollId:', pollId);
   } catch (err) {
     // Don't throw - websocket errors shouldn't crash the vote processing
