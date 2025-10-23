@@ -50,7 +50,7 @@
         }">
         <poll-answer
           v-for="(option, index) in sortedOptionsData"
-          :key="`${option.id}-${option.percent}-${index}`"
+          :key="`${updateKey}-${option.id}-${option.percent}-${index}`"
           :overlayMode="!!presentationBackground"
           :multiAnswer="multiAnswer"
           :index="index + 1" :data="option"
@@ -100,7 +100,8 @@ export default {
   },
   data() {
     return {
-      sortedOptionsData: []
+      sortedOptionsData: [],
+      updateKey: 0
     }
   },
   computed: {
@@ -168,25 +169,25 @@ export default {
   methods: {
     updateSortedOptions() {
       if (!this.options || this.options.length === 0) {
-        console.log('No options available for sorting');
         this.sortedOptionsData = [];
         return;
       }
       
-      console.log('Updating sorted options with:', this.options);
       const sorted = [...this.options].sort((a, b) => {
         const percentA = a.percent || 0;
         const percentB = b.percent || 0;
-        console.log(`Comparing: ${a.text} (${percentA}%) vs ${b.text} (${percentB}%)`);
         return percentB - percentA;
       });
       
       console.log('New sorted order:', sorted.map(o => `${o.text}: ${o.percent}%`));
-      this.sortedOptionsData = sorted;
       
-      // Forzar la actualización del DOM
+      // Forzar la reactividad de Vue
+      this.$set(this, 'sortedOptionsData', []);
+      this.updateKey++;
       this.$nextTick(() => {
-        console.log('DOM should be updated now');
+        this.$set(this, 'sortedOptionsData', sorted);
+        console.log('DOM should be updated now with:', this.sortedOptionsData.length, 'options');
+        console.log('Update key:', this.updateKey);
       });
     }
   },
