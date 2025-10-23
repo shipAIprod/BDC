@@ -43,6 +43,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   var selectedColor;
 
   function initialize() {
+    console.log('=== CHARTS: initialize called ===');
     setupCharts();
 
     PollS.register([
@@ -59,6 +60,7 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
         callback: onPollResults
       }
     ]);
+    console.log('=== CHARTS: registered for results events ===');
     setupListeners();
   }
 
@@ -76,9 +78,13 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollResults(data) {
+    console.log('=== CHARTS: onPollResults called ===');
     console.log('Charts: onPollResults called with data:', data);
     console.log('Charts: PollS.type():', PollS.type());
-    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') return;
+    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') {
+      console.log('Charts: Poll type not supported, returning');
+      return;
+    }
     console.log('Charts: Updating chart data with results:', PollS.results());
     activeChart.handle.updateData(PollS.results());
   }
