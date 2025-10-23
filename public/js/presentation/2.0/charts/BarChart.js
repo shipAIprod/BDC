@@ -129,10 +129,17 @@ var BarChart = (function(hCharts) {
     if (this.chart) {
       this.clear();
     }
+
+    // Check if this is a ranking poll to determine display format
+    var isRankingPoll = typeof window !== 'undefined' && window.PollStore &&
+      window.PollStore.type && window.PollStore.type() === 'ranking';
+    var dataLabelFormat = isRankingPoll ? '{y}' : '{y}%';
+    var yAxisMax = isRankingPoll ? null : 100; // Let ranking polls auto-scale
+
     this.chart = hCharts.chart(this.containerClass, {
       chart: {
         type: 'bar',
-        backgroundColor: "transparent",
+        backgroundColor: 'transparent',
         style: {
           fontFamily: 'Arial'
         }
@@ -161,8 +168,9 @@ var BarChart = (function(hCharts) {
           step: 1,
           useHTML: true,
           formatter: function() {
-            var textingInstruction = '<span class="badgelabel">Text</span> <span class="badge">' + self.categories[this.value] + '</span>';
-            if(mediumsEnabled.sms) {
+            var textingInstruction = '<span class="badgelabel">Text</span> <span class="badge">' +
+              self.categories[this.value] + '</span>';
+            if (mediumsEnabled.sms) {
               return textingInstruction + this.value;
             } else {
               return this.value;
@@ -173,7 +181,7 @@ var BarChart = (function(hCharts) {
       },
       yAxis: {
         min: 0,
-        max: 100,
+        max: yAxisMax,
         gridLineWidth: 1,
         gridLineColor: 'rgba(0,0,0,.3)',
         gridLineDashStyle: 'Dot',
@@ -193,7 +201,7 @@ var BarChart = (function(hCharts) {
         bar: {
           dataLabels: {
             enabled: true,
-            format: "{y}%",
+            format: dataLabelFormat,
             useHTML: true,
             style: {
               fontWeight: 700,
