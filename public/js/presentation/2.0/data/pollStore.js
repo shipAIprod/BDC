@@ -261,19 +261,16 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   function parsePartialPollResultsInfo(votesDelta) {
     // Handle ranking polls differently - they use scores instead of percentages
     if (pollType === 'ranking') {
-      console.log('🔥 RANKING POLL: Processing ranking poll results:', votesDelta);
       for (const optionId in votesDelta) {
         Object.entries(votesByOptionId).map(([id, option]) => {
           if (id === 'id' + optionId) {
             // For ranking polls, update the score directly
             option.score = votesDelta[optionId];
             option.percentage = votesDelta[optionId]; // Use score as percentage for display
-            console.log('🔥 RANKING POLL: Updated option', optionId, 'with score:', votesDelta[optionId]);
           }
         });
       }
-      // Update the model for charts to reflect the new scores
-      updateVotesModel();
+      // For ranking polls, we don't need to compute percentages
       return;
     }
 
@@ -446,12 +443,8 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     totalVotes = data.total;
     votesByOptionId = {};
 
-    console.log('🔥 SET INITIAL VOTES: Poll type:', pollType);
-    console.log('🔥 SET INITIAL VOTES: Data:', data);
-
     // Handle ranking polls differently - they use scores instead of percentages
     if (pollType === 'ranking') {
-      console.log('🔥 RANKING POLL: Setting initial votes for ranking poll:', data);
       for(var option in data.percentages) {
         votesByOptionId[option] = {
           count: data.percentages[option], // For ranking polls, this is the score
@@ -602,17 +595,11 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
     model.votes = [];
     for (var i = 0; i < optionData.length; ++i) {
       if (typeof votesByOptionId['id' + optionData[i].id] !== 'undefined') {
-        // For ranking polls, use the score; for regular polls, use displayPercent or percentage
-        if (pollType === 'ranking' && votesByOptionId['id' + optionData[i].id].score !== undefined) {
-          model.votes.push(votesByOptionId['id' + optionData[i].id].score);
-        } else {
-          model.votes.push(votesByOptionId['id' + optionData[i].id].displayPercent || votesByOptionId['id' + optionData[i].id].percentage);
-        }
+        model.votes.push(votesByOptionId['id' + optionData[i].id].displayPercent || votesByOptionId['id' + optionData[i].id].percentage);
       } else {
         model.votes.push(0);
       }
     }
-    console.log('🔥 UPDATE VOTES MODEL: Poll type:', pollType, 'Model votes:', model.votes);
   }
 
   function processFeedback(data, type, init) {

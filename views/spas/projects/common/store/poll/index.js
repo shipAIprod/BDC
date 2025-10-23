@@ -550,7 +550,6 @@ export default {
       state.options = state.options.map((option) => {
         const rankingOption = options.find(opt => opt.id === option.id);
         if (rankingOption) {
-          // option.score = rankingOption.score || 0;
           option.percent = rankingOption.percentage || 0; // Use score for bar width calculation
         }
         return option;
@@ -1114,11 +1113,9 @@ export default {
           }
         } = data;
         if (delta) {
-          console.log('delta', delta);
           commit('updateOptionsResultFromVotes', set);
           commit('computeDisplayPercentages');
         } else {
-          console.log('set', set);
           const results = {};
           const {
             percentages,

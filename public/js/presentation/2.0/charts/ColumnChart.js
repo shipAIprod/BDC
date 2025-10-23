@@ -180,8 +180,7 @@ var ColumnChart = (function(hCharts) {
       },
       yAxis: {
         min: 0,
-        max: (typeof window !== 'undefined' && window.PollStore &&
-          window.PollStore.type && window.PollStore.type() === 'ranking') ? null : 100,
+        max: 100,
         gridLineColor: 'rgba(0,0,0,.3)',
         title: {
           text: ""
@@ -210,8 +209,7 @@ var ColumnChart = (function(hCharts) {
         data: this.series,
         dataLabels: {
           enabled: true,
-          format: (typeof window !== 'undefined' && window.PollStore &&
-            window.PollStore.type && window.PollStore.type() === 'ranking') ? '{y}' : '{y}%',
+          format: "{y}%",
           useHTML: true,
           padding: 0,
           allowOverlap: true,
