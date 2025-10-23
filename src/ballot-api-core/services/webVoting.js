@@ -98,12 +98,6 @@ export const receiveWebVote = async (event, res) => {
     const userCookieInvalid = !userCookie || !userCookie.trim().length;
     const pollIdInvalid = isNaN(pollId);
     let message = '';
-
-    console.log('userCookieInvalid:', userCookieInvalid);
-    console.log('pollIdInvalid:', pollIdInvalid);
-    console.log('isRankingPoll:', isRankingPoll);
-    console.log('DEBUG: Ranking poll vote received for pollId:', pollId);
-
     const voteRequest = {
       pollId,
       userCookie,
@@ -116,7 +110,6 @@ export const receiveWebVote = async (event, res) => {
     };
 
     if (isRankingPoll) {
-      console.log('DEBUG: Processing ranking poll vote with options:', rankingOptions);
       const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length < 2;
       console.log('rankingOptionsInvalid:', rankingOptionsInvalid);
       // Validate ranking poll vote
