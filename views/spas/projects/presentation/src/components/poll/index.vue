@@ -48,10 +48,9 @@
         'ex-poll-answers-dense': multiAnswer === 'dense',
         'ex-poll-answers-denser': multiAnswer === 'denser'
         }">
-        <!-- Render poll answers with dynamic sorting -->
         <poll-answer
-          v-for="(option, index) in sortedOptionsData"
-          :key="`${updateKey}-${option.id}-${option.percent}-${index}-${Date.now()}`"
+          v-for="(option, index) in options"
+          :key="option.id"
           :overlayMode="!!presentationBackground"
           :multiAnswer="multiAnswer"
           :index="index + 1" :data="option"
@@ -138,51 +137,6 @@ export default {
       } else {
         return 'none';
       }
-    }
-  },
-  watch: {
-    // Watch for changes in options array to trigger re-sorting
-    options: {
-      handler(newOptions, oldOptions) {
-        console.log('options changed:', newOptions);
-        console.log('old options:', oldOptions);
-        this.updateSortedOptions();
-      },
-      deep: true, // Watch for deep changes in nested objects
-      immediate: true // Execute immediately on component mount
-    }
-  },
-  methods: {
-    /**
-     * Updates the sorted options array based on percentage values
-     * Sorts options in descending order by percentage
-     */
-    updateSortedOptions() {
-      if (!this.options || this.options.length === 0) {
-        this.sortedOptionsData = [];
-        return;
-      }
-      
-      // Create a copy of options and sort by percentage (descending)
-      const sorted = [...this.options].sort((a, b) => {
-        const percentA = a.percent || 0;
-        const percentB = b.percent || 0;
-        return percentB - percentA;
-      });
-      
-      console.log('New sorted order:', sorted.map(o => `${o.text}: ${o.percent}%`));
-      
-      this.sortedOptionsData = sorted;
-      this.updateKey++; 
-      
-      console.log('DOM should be updated now with:', this.sortedOptionsData.length, 'options');
-      console.log('Update key:', this.updateKey);
-      
-      // Fallback method: force DOM update if reactivity fails
-      this.$nextTick(() => {
-        this.$forceUpdate();
-        console.log('Force update applied');
-      });
     }
   }
 }
