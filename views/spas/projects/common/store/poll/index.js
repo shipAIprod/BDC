@@ -570,13 +570,17 @@ export default {
       for (const opt of state.options) {
         const optionId = Object.keys(votes).find(id => opt.id === +id);
 
-        const votesBefore = Math.round((opt.percent / 100) * oldTotal);
+        // Fix NaN issue when oldTotal is 0 or opt.percent is NaN/undefined
+        const currentPercent = opt.percent || 0;
+        const votesBefore = Math.round((currentPercent / 100) * oldTotal);
 
         if (optionId) {
           const votesAfter = votesBefore + votes[optionId];
           opt.percent = (votesAfter / newTotal) * 100;
+          console.log(`Option ${opt.id}: ${votesAfter} votes, ${opt.percent.toFixed(2)}%`);
         } else {
           opt.percent = (votesBefore / newTotal) * 100;
+          console.log(`Option ${opt.id}: ${votesBefore} votes, ${opt.percent.toFixed(2)}%`);
         }
       }
       state.totalVotes = newTotal;
