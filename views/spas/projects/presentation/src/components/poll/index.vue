@@ -48,9 +48,10 @@
         'ex-poll-answers-dense': multiAnswer === 'dense',
         'ex-poll-answers-denser': multiAnswer === 'denser'
         }">
+        <!-- Render poll answers with dynamic sorting -->
         <poll-answer
           v-for="(option, index) in sortedOptionsData"
-          :key="`${updateKey}-${option.id}-${option.percent}-${index}`"
+          :key="`${updateKey}-${option.id}-${option.percent}-${index}-${Date.now()}`"
           :overlayMode="!!presentationBackground"
           :multiAnswer="multiAnswer"
           :index="index + 1" :data="option"
@@ -100,8 +101,8 @@ export default {
   },
   data() {
     return {
-      sortedOptionsData: [],
-      updateKey: 0
+      sortedOptionsData: [], // Array of options sorted by percentage
+      updateKey: 0 // Key to force re-rendering when options change
     }
   },
   computed: {
@@ -125,6 +126,7 @@ export default {
       wordCloudData: (state) => state.poll.wordCloudData,
       totalVotes: (state) => state.poll.totalVotes
     }),
+    // Determine layout density based on number of options
     multiAnswer: function(){
       const optionCount = this.options.length;
       const medium = 6;
@@ -136,43 +138,32 @@ export default {
       } else {
         return 'none';
       }
-    },
-    sortedOptions() {
-      
-      if (!this.options || this.options.length === 0) {
-        console.log('No options available');
-        return [];
-      }
-      
-      const sorted = [...this.options].sort((a, b) => {
-        const percentA = a.percent || 0;
-        const percentB = b.percent || 0;
-        console.log(`Comparing: ${a.text} (${percentA}%) vs ${b.text} (${percentB}%)`);
-        return percentB - percentA;
-      });
-      
-      console.log('sortedOptions computed - sorted:', sorted);
-      console.log('sortedOptions computed - sorted order:', sorted.map(o => `${o.text}: ${o.percent}%`));
-      return sorted;
     }
   },
   watch: {
+    // Watch for changes in options array to trigger re-sorting
     options: {
-      handler(newOptions) {
+      handler(newOptions, oldOptions) {
         console.log('options changed:', newOptions);
+        console.log('old options:', oldOptions);
         this.updateSortedOptions();
       },
-      deep: true,
-      immediate: true
+      deep: true, // Watch for deep changes in nested objects
+      immediate: true // Execute immediately on component mount
     }
   },
   methods: {
+    /**
+     * Updates the sorted options array based on percentage values
+     * Sorts options in descending order by percentage
+     */
     updateSortedOptions() {
       if (!this.options || this.options.length === 0) {
         this.sortedOptionsData = [];
         return;
       }
       
+      // Create a copy of options and sort by percentage (descending)
       const sorted = [...this.options].sort((a, b) => {
         const percentA = a.percent || 0;
         const percentB = b.percent || 0;
@@ -181,19 +172,18 @@ export default {
       
       console.log('New sorted order:', sorted.map(o => `${o.text}: ${o.percent}%`));
       
-      // Forzar la reactividad de Vue
-      this.$set(this, 'sortedOptionsData', []);
-      this.updateKey++;
+      this.sortedOptionsData = sorted;
+      this.updateKey++; 
+      
+      console.log('DOM should be updated now with:', this.sortedOptionsData.length, 'options');
+      console.log('Update key:', this.updateKey);
+      
+      // Fallback method: force DOM update if reactivity fails
       this.$nextTick(() => {
-        this.$set(this, 'sortedOptionsData', sorted);
-        console.log('DOM should be updated now with:', this.sortedOptionsData.length, 'options');
-        console.log('Update key:', this.updateKey);
+        this.$forceUpdate();
+        console.log('Force update applied');
       });
     }
-  },
-  mounted() {
-    console.log('Component mounted - options:', this.options);
-    console.log('Component mounted - sortedOptions:', this.sortedOptions);
   }
 }
 </script>
