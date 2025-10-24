@@ -7,7 +7,7 @@
          }">
       <poll-answer
         v-for="(option, index) in sortedOptions"
-        :key="`${forceUpdateKey}-${option.id}-${option.score}-${index}`"
+        :key="option.id"
         :overlayMode="!!presentationBackground"
         :multiAnswer="multiAnswer"
         :index="index + 1"
@@ -25,11 +25,6 @@ export default {
   name: 'ranking-poll',
   components: {
     PollAnswer
-  },
-  data() {
-    return {
-      forceUpdateKey: 0
-    }
   },
   computed: {
     ...mapGetters([
@@ -58,45 +53,7 @@ export default {
     },
     sortedOptions() {
       // Sort options by their score/points (descending order for ranking)
-      const sorted = [...this.options].sort((a, b) => (b.score || 0) - (a.score || 0));
-      
-      console.log('Ranking sorted options:', sorted.map(o => `${o.text}: ${o.score} points`));
-      console.log('Original options:', this.options.map(o => `${o.text}: ${o.score} points`));
-      
-      return sorted;
-    }
-  },
-  watch: {
-    // Watch for changes in options to force re-render
-    options: {
-      handler(newOptions, oldOptions) {
-        console.log('Ranking options changed:', newOptions);
-        console.log('Old ranking options:', oldOptions);
-        this.forceReRender();
-      },
-      deep: true,
-      immediate: true
-    },
-    // Also watch for changes in the computed sortedOptions
-    sortedOptions: {
-      handler(newSorted, oldSorted) {
-        console.log('Sorted options changed:', newSorted);
-        console.log('Old sorted options:', oldSorted);
-        this.forceReRender();
-      },
-      deep: true
-    }
-  },
-  methods: {
-    forceReRender() {
-      this.forceUpdateKey++;
-      console.log('Force update key incremented:', this.forceUpdateKey);
-      
-      // Force DOM update
-      this.$nextTick(() => {
-        this.$forceUpdate();
-        console.log('Force update applied for ranking');
-      });
+      return [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
     }
   }
 }
