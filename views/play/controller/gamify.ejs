@@ -230,6 +230,7 @@
     }
 
     function userVote(data, cb) {
+      console.log('gamify.ejs userVote: START');
       var haveCallback = typeof cb === 'function';
       var token = GameToken.get();
       if (!links.userVote || !data || !token) {

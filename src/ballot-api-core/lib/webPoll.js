@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import WebPoll from '../../models/web_poll';
+import Poll from '../../models/poll';
 import BallotError from './BallotError';
 
 /**
@@ -81,6 +82,12 @@ export const getByPollId = async (pollId) => {
       where: {
         pollId: +pollId,
       },
+      include: [
+        {
+          model: Poll,
+          attributes: ['type'],
+        },
+      ],
     });
     return data ? data.get({ plain: true }) : null;
   } catch (e) {

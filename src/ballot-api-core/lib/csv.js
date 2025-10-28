@@ -22,6 +22,7 @@ const TASK_TYPE = {
   VOTE_LOGS: 'VOTE_LOGS',
   OE: 'OE',
   CHAT: 'CHAT',
+  RANKING: 'RANKING',
 };
 
 const TABLES = {
@@ -143,7 +144,7 @@ const getAudienceQACSV = async ({ userId, timezone, from, to }) => {
 
     const headers = [
       'Ask question',
-      "Respondent's name",
+      'Respondent\'s name',
       'Email',
       'Delivery Time',
       'Social upvotes (number of upvotes)',
@@ -375,10 +376,10 @@ const getPollCSV = async ({ userId, pollId, question: questionText, options, whi
     if (WEBVoters.length && whitelistId) {
       csvBuilder.addLine(['Note: These are the emails of those who participated through WEB']);
       csvBuilder.addLine(['Option Voted For', 'Participant Email', 'Submission Date']);
-      
+
       // Get unique voter IDs (excluding anonymous voters)
       const voterIds = [...new Set(WEBVoters.filter((v) => !v.isAnonymous).map((v) => v.voterId))];
-      
+
       // Fetch voter information from AuthenticationUser
       let voterInfoMap = {};
       if (voterIds.length > 0) {
@@ -388,7 +389,7 @@ const getPollCSV = async ({ userId, pollId, question: questionText, options, whi
           return map;
         }, {});
       }
-      
+
       WEBVoters
         .map((v) => {
           const voterInfo = voterInfoMap[v.voterId];
@@ -517,6 +518,138 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
 };
 
 /**
+ * Get ranking poll CSV with two tabs
+ * @param {Object} params
+ * @param {Number} params.pollId
+ * @param {Number} params.userId
+ * @param {String} params.question
+ * @param {Array} params.options
+ * @returns {Promise<String>}
+ */
+const getRankingCSV = async ({ userId, pollId, question: questionText, options, whitelistId }) => {
+  const [pollVoters] = await Promise.all([
+    PollVoter.findAll({
+      where: {
+        pollId,
+        rankingData: { [database.Sequelize.Op.ne]: null }
+      },
+      order: [['dateTime', 'ASC']],
+      raw: true
+    })
+  ]);
+
+  const poll = options
+    ? {
+        questions: [
+          {
+            text: questionText,
+            options,
+          },
+        ],
+      }
+    : await webPollLib.getByPollId(pollId);
+
+  const [question] = poll.questions;
+  const optionsMap = question.options.reduce(
+    (map, option) => ({
+      ...map,
+      [option.id]: option.text || option.optionText,
+    }),
+    {},
+  );
+
+  // Create first CSV: ranking_poll_data.csv (by options)
+  const dataCsvBuilder = getCSVBuilder();
+  dataCsvBuilder.addLine(['Poll Results']);
+  dataCsvBuilder.addLine(['Question:', question.text || '']);
+  dataCsvBuilder.addLine(['']); // Empty line for separation
+
+  // Create headers for data CSV
+  const maxRanks = question.options.length;
+  const optionHeaders = ['Options'];
+  for (let i = 1; i <= maxRanks; i++) {
+    optionHeaders.push(`Rank_${i} Votes`);
+  }
+  dataCsvBuilder.addLine(optionHeaders);
+
+  // Process option data
+  question.options.forEach((option) => {
+    const row = [option.text || option.optionText];
+
+    // Initialize vote counts for each rank
+    const voteCounts = {};
+    for (let i = 1; i <= maxRanks; i++) {
+      voteCounts[i] = 0;
+    }
+
+    // Count votes for this option at each rank
+    pollVoters.forEach((voter) => {
+      if (voter.rankingData && Array.isArray(voter.rankingData)) {
+        voter.rankingData.forEach((rankedOption, rankIndex) => {
+          if (rankedOption.optionId === option.id) {
+            const rankPosition = rankIndex + 1;
+            if (rankPosition <= maxRanks) {
+              voteCounts[rankPosition]++;
+            }
+          }
+        });
+      }
+    });
+
+    // Add vote counts to row
+    for (let i = 1; i <= maxRanks; i++) {
+      row.push(voteCounts[i]);
+    }
+
+    dataCsvBuilder.addLine(row);
+  });
+
+  // Create second CSV: ranking_poll_by_participants.csv (by participants)
+  const participantsCsvBuilder = getCSVBuilder();
+  participantsCsvBuilder.addLine(['Poll Results']);
+  participantsCsvBuilder.addLine(['Question:', question.text || '']);
+  participantsCsvBuilder.addLine(['']); // Empty line for separation
+
+  // Create headers for participants CSV
+  const participantHeaders = ['Participant'];
+  for (let i = 1; i <= maxRanks; i++) {
+    participantHeaders.push(`Rank_${i}`);
+  }
+  participantsCsvBuilder.addLine(participantHeaders);
+
+  // Process participant data
+  pollVoters.forEach((voter, index) => {
+    const participantId = voter.isAnonymous ? `Anonymous_${index + 1}` : voter.voterId;
+    const row = [participantId];
+
+    // Initialize all ranks as empty
+    for (let i = 1; i <= maxRanks; i++) {
+      row.push('');
+    }
+
+    // Fill in the actual rankings
+    if (voter.rankingData && Array.isArray(voter.rankingData)) {
+      voter.rankingData.forEach((rankedOption, rankIndex) => {
+        const rankPosition = rankIndex + 1;
+        if (rankPosition <= maxRanks) {
+          row[rankPosition] = optionsMap[rankedOption.optionId] ||
+            rankedOption.optionText ||
+            `Option_${rankedOption.optionId}`;
+        }
+      });
+    }
+
+    participantsCsvBuilder.addLine(row);
+  });
+
+  // Return both CSV files
+  return {
+    ranking_poll_data: dataCsvBuilder.getCSV(),
+    ranking_poll_by_participants: participantsCsvBuilder.getCSV()
+  };
+};
+
+/**
  * Get csv for task
  * @param {Task} task
  * @returns {Promise<String>}
@@ -535,6 +668,8 @@ const getCSV = (task) => {
       return getVoteLogs(task.payload);
     case TASK_TYPE.CHAT:
       return getChatCSV(task.payload);
+    case TASK_TYPE.RANKING:
+      return getRankingCSV(task.payload);
     default:
       throw new BallotError({
         message: `Invalid type: [${task.type}]`,
@@ -579,16 +714,42 @@ const markTaskAsComplete = async (taskId) => {
 const processTask = async (task) => {
   try {
     const csv = await getCSV(task);
-    await emailLib.send({
-      to: task.email,
-      subject: `Requested data export for ${task.type}`,
-      message: 'Please check attached file',
-      attachment: {
-        data: csv,
-        type: 'csv',
-      },
-    });
+
+    // Handle ranking polls with multiple CSV files
+    if (task.type === 'RANKING' && typeof csv === 'object' && csv.ranking_poll_data && csv.ranking_poll_by_participants) {
+      const timestamp = new Date().toISOString().split('T')[0];
+
+      await emailLib.send({
+        to: task.email,
+        subject: `Requested data export for ${task.type}`,
+        message: 'Please check attached files',
+        attachments: [
+          {
+            data: csv.ranking_poll_data,
+            type: 'text/csv',
+            filename: `ranking_poll_data_${timestamp}.csv`
+          },
+          {
+            data: csv.ranking_poll_by_participants,
+            type: 'text/csv',
+            filename: `ranking_poll_by_participants_${timestamp}.csv`
+          }
+        ],
+      });
+    } else {
+      // Handle other CSV types with single attachment
+      await emailLib.send({
+        to: task.email,
+        subject: `Requested data export for ${task.type}`,
+        message: 'Please check attached file',
+        attachment: {
+          data: csv,
+          type: 'text/csv',
+        },
+      });
+    }
   } catch (err) {
+    // eslint-disable-next-line no-console
     console.error(
       `Failed to process task: [${task.taskId}]. Type: [${task.type}]. Payload: [${JSON.stringify(
         task.payload,

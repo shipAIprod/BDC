@@ -19,10 +19,11 @@ export const sendEmail = async ({ subject, body, email, attachment }) => {
   if (attachment && attachment.data && attachment.type) {
     const {data, type} = attachment;
     const extension = type.indexOf('csv') !== -1 ? 'csv' : 'txt';
+    const timestamp = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
     message.attachments = [
       {
-        content: new Buffer(data).toString('base64'),
-        filename: `data.${extension}`,
+        content: Buffer.from(data).toString('base64'),
+        filename: `poll_export_${timestamp}.${extension}`,
         type,
         disposition: 'attachment'
       },

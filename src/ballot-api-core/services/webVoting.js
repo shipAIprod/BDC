@@ -60,17 +60,17 @@ export const voteAllowed = async (event, res) => {
 export const receiveWebVote = async (event, res) => {
   console.log('-----receiveWebVote-----: ' + JSON.stringify(event.body));
   const {
-    body: { pollId: _pollId, id: optionId, userCookie, count, recaptchaToken },
+    body: { pollId: _pollId, id: optionId, options: rankingOptions, userCookie, count, recaptchaToken },
     headers: { service },
   } = event;
 
   const pollId = _pollId && Number(_pollId);
+
   if (service === 'ping') {
     res.send(response.success());
   }
   try {
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
-
     if (!voteAllowed) {
       throw new BallotError({
         message: 'Already voted',
@@ -79,30 +79,9 @@ export const receiveWebVote = async (event, res) => {
       });
     }
 
-    if (
-      isNaN(pollId) ||
-      !optionId ||
-      isNaN(Number(optionId)) ||
-      !userCookie ||
-      !userCookie.trim().length
-    ) {
-      throw new BallotError({
-        message: 'Unable to find poll.',
-        id: 'RECEIVE_WEB_VOTE',
-        statusCode: 400,
-      });
-    }
-
-    const voteRequest = {
-      pollId,
-      userCookie,
-      count: count || 1,
-      optionId: +optionId,
-      source: 'WEB',
-      type: ['Vote'],
-      dateTime: new Date().toUTCString(),
-    };
+    // TODO: again getting poll from database???
     const poll = await webPollLib.getByPollId(pollId);
+    console.log('poll:', poll);
     if (!poll) {
       throw new BallotError({
         message: 'There is no poll with this ID',
@@ -111,14 +90,71 @@ export const receiveWebVote = async (event, res) => {
       });
     }
 
-    voteRequest.userId = poll.userId;
-    voteRequest.voterId = voteRequest.userCookie;
+    // Check if this is a ranking poll
+    const isRankingPoll = poll.poll ? poll.poll.type === 'ranking' : poll.type === 'ranking';
+    const userCookieInvalid = !userCookie || !userCookie.trim().length;
+    const pollIdInvalid = isNaN(pollId);
+    let message = '';
+    const voteRequest = {
+      pollId,
+      userCookie,
+      count: count || 1,
+      source: 'WEB',
+      type: ['Vote'],
+      dateTime: new Date().toUTCString(),
+      userId: poll.userId,
+      voterId: userCookie,
+    };
+
+    if (isRankingPoll) {
+      const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length < 2;
+      // Validate ranking poll vote
+      if (pollIdInvalid || rankingOptionsInvalid || userCookieInvalid) {
+        throw new BallotError({
+          message: 'Invalid ranking poll vote data.',
+          id: 'RECEIVE_WEB_VOTE',
+          statusCode: 400,
+        });
+      }
+
+      // Validate ranking options structure
+      for (const option of rankingOptions) {
+        if (!option.optionId || !option.order ||
+            isNaN(Number(option.optionId)) ||
+            isNaN(Number(option.order))) {
+          throw new BallotError({
+            message: 'Invalid ranking option structure.',
+            id: 'RECEIVE_WEB_VOTE',
+            statusCode: 400,
+          });
+        }
+      }
+
+      voteRequest.rankingData = rankingOptions;
+
+      message = 'Ranking vote received successfully';
+    } else {
+      const optionIdInvalid = !optionId ||isNaN(Number(optionId));
+      // Handle regular poll vote
+      if (pollIdInvalid || optionIdInvalid || userCookieInvalid) {
+        throw new BallotError({
+          message: 'Unable to find poll.',
+          id: 'RECEIVE_WEB_VOTE',
+          statusCode: 400,
+        });
+      }
+
+      voteRequest.optionId = +optionId;
+
+      message = 'Vote received successfully';
+    }
 
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
-    await publishToSNS(voteRequest, poll);
-    res.send(response.success({ message: 'Vote received successfully' }));
+    await publishToSNS(voteRequest, poll, {isRankingPoll});
+    res.send(response.success({ message }));
+
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));

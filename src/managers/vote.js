@@ -27,14 +27,16 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
       transaction: t,
     });
 
+    console.log('updateAnalyticsByPollId: record found or created');
+
     // Update each category's counters
     for (let category in analytics) {
       for (let optionId in analytics[category]) {
         if (analytics[category][optionId]) {
-          const currentValue = (record[category] && record[category][optionId]) || 0;
+          const dbCurrentValue = (record[category] && record[category][optionId]) || 0;
           record[category] = {
             ...record[category],
-            [optionId]: currentValue + analytics[category][optionId],
+            [optionId]: dbCurrentValue + analytics[category][optionId],
           };
         }
       }
@@ -47,14 +49,95 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
     console.log('Analytics updated', pollId, '-', new Date());
   } catch (err) {
     await t.rollback();
+    console.error('updateAnalyticsByPollId: ERROR in transaction rollback:', err);
+    if (err.sql) {
+      console.error('updateAnalyticsByPollId: SQL:', err.sql);
+    }
+    if (err.stack) {
+      console.error('updateAnalyticsByPollId: Error stack:', err.stack);
+    }
     throw err;
   }
 };
 
 const broadcast = async (pollId) => {
-  await Clients.broadcast('poll', pollId, 'results', {
-    delta: true,
-    set: votes[pollId],
+  try {
+    // Broadcast results event for chart updates
+    await Clients.broadcast('poll', pollId, 'results', {
+      delta: true,
+      set: votes[pollId],
+    });
+  } catch (err) {
+    // Don't throw - websocket errors shouldn't crash the vote processing
+    console.error('broadcast: ERROR (non-fatal):', err.message);
+    console.log('broadcast: Continuing despite websocket error');
+  }
+};
+
+const processRankingPollVote = async (voteInfo) => {
+  let { pollId, rankingData } = voteInfo;
+  console.log('Processing ranking poll vote with data:', rankingData);
+
+  // For now, we only support one question per ranking poll
+  const question = voteInfo.pollInfo && voteInfo.pollInfo.questions && voteInfo.pollInfo.questions.length > 0 ? voteInfo.pollInfo.questions[0] : null;
+  const questionId = question ? question.id : null;
+
+  if (questionId === null) {
+    console.log('No questionId found for pollId:', pollId);
+    return;
+  }
+
+  // How many options are in the ranking poll?
+  const amountOfOptions = question.options && question.options.length > 0 ? question.options.length : 0;
+  if (amountOfOptions === 0) {
+    console.log('No options found for questionId:', questionId);
+    return;
+  }
+
+  const pointsMapping = {};
+
+  for (let i = 0; i <= amountOfOptions; i++) {
+    pointsMapping[i] = amountOfOptions - i;
+    // Example: amountOfOptions = 3, pointsMapping = { 0: 3, 1: 2, 2: 1 }
+  }
+
+  // Setup aggregate votes container
+  if (isUndefined(votes[pollId])) votes[pollId] = {};
+
+  // Map the points assigned per option to the rankingData
+  rankingData.forEach((option, index) => {
+    option.points = pointsMapping[index];
+    if (isUndefined(votes[pollId][option.optionId])) votes[pollId][option.optionId] = 0;
+  });
+
+  // Setup votes per option container
+  if (isUndefined(analytics[pollId])) {
+    analytics[pollId] = {
+      Overall: {},
+      FB: {},
+      TW: {},
+      SMS: {},
+      CMS: {},
+      WEB: {},
+    };
+  }
+
+  rankingData.forEach((option) => {
+    const optionKey = `id${option.optionId}`;
+    if (isUndefined(analytics[pollId].Overall[optionKey])) {
+      analytics[pollId].Overall[optionKey] = 0;
+      analytics[pollId].FB[optionKey] = 0;
+      analytics[pollId].TW[optionKey] = 0;
+      analytics[pollId].SMS[optionKey] = 0;
+      analytics[pollId].CMS[optionKey] = 0;
+      analytics[pollId].WEB[optionKey] = 0;
+    }
+
+    console.log('Incrementing', pollId, option.optionId, option.points);
+    votes[pollId][option.optionId] += option.points;
+    analytics[pollId].Overall[optionKey] += option.points;
+    // TODO: hardcoded to WEB or receiving source?
+    analytics[pollId]['WEB'][optionKey] += option.points;
   });
 };
 
@@ -65,18 +148,20 @@ const broadcast = async (pollId) => {
  * @param {String} voteInfo.source
  * @param {Number} voteInfo.count
  */
-const processVote = (voteInfo) => {
+const processVote = async (voteInfo, isRankingPoll) => {
   const { optionId, pollId, source, count: _count } = voteInfo;
-
   const count = +_count || 1;
+
+  if (isRankingPoll) {
+    await processRankingPollVote(voteInfo);
+    return;
+  }
 
   // TODO: SLS should be checking all of this, remove from here
   if (isUndefined(optionId) || isUndefined(pollId) || isUndefined(source)) {
     console.log('Missing optionId/pollId or improper count');
     return;
   }
-
-  // voteInfo.count = +voteInfo.count || 1;
 
   // Setup aggregate votes container
   if (isUndefined(votes[pollId])) votes[pollId] = {};
@@ -114,22 +199,38 @@ const processVote = (voteInfo) => {
 const processVotes = async () => {
   // let polls = 0;
   for (let pollId in votes) {
+    console.log('processVotes: processing pollId:', pollId);
     // polls++;
 
-    // Notify clients
     try {
-      await broadcast(pollId);
+      // Broadcast in the background - don't await it, don't let it block
+      broadcast(pollId).catch((err) => {
+        console.error('processVotes: Background broadcast error (non-fatal):', err.message);
+      });
 
-      // Save analytics to DDB
-      await updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId]);
-
-      delete analytics[pollId];
-      delete votes[pollId];
+      // Save analytics in the background - don't await it, don't let it block
+      updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId])
+        .then(() => {
+          console.log('processVotes: analytics completed, cleaning up');
+          delete analytics[pollId];
+          delete votes[pollId];
+          console.log('processVotes: cleanup complete');
+        })
+        .catch((err) => {
+          console.error('processVotes: Background analytics error (non-fatal):', err.message);
+          // Still cleanup even if analytics fails
+          console.log('processVotes: analytics failed, cleaning up anyway');
+          delete analytics[pollId];
+          delete votes[pollId];
+          console.log('processVotes: cleanup complete after error');
+        });
     } catch (err) {
-      console.log('Vote tick error:', err);
+      console.error('processVotes: Vote tick error:', err);
+      console.error('processVotes: Error stack:', err.stack);
       // Sentry.captureException(err);
     }
   }
+  console.log('processVotes: COMPLETE');
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 };
 
@@ -140,31 +241,57 @@ const insertToPollVoters = async ({
   optionId,
   feedback: optionText,
   dateTime,
+  rankingData,
 }) => {
-  const isAnonymous = await common.isAnonymous({ pollId });
+  try {
+    const isAnonymous = await common.isAnonymous({ pollId });
+    const voteData = {
+      voteId: utils.uuidv4(),
+      optionId: optionId || null,
+      pollId,
+      voterId,
+      dateTime,
+      source,
+      optionText,
+      rankingData: rankingData || null,
+      isAnonymous: isAnonymous ? 1 : 0,
+    };
 
-  return PollVoter.create({
-    voteId: utils.uuidv4(),
-    optionId,
-    pollId,
-    voterId,
-    dateTime,
-    source,
-    optionText,
-    isAnonymous: isAnonymous ? 1 : 0,
-  });
+    let result;
+    try {
+      result = await PollVoter.create(voteData);
+    } catch (createError) {
+      console.error('insertToPollVoters: ERROR in PollVoter.create:', createError);
+      if (createError.sql) {
+        console.error('insertToPollVoters: SQL:', createError.sql);
+      }
+      if (createError.stack) {
+        console.error('insertToPollVoters: Create error stack:', createError.stack);
+      }
+      throw createError;
+    }
+    return result;
+  } catch (err) {
+    console.error('insertToPollVoters ERROR CAUGHT:', err);
+    throw err;
+  }
 };
 
-const injest = async (inputData) => {
-  console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
-  const canVote = await Cache.canVoteOnPoll(inputData);
-  console.log('🚀 ~ injest ~ canVote:', canVote);
-  if (!canVote) return canVote;
+const injest = async (inputData, isRankingPoll = false) => {
+  try {
+    console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
+    // TODO: validate this logic because it is being validated in the publishToSNS
+    const canVote = await Cache.canVoteOnPoll(inputData);
+    if (!canVote) return canVote;
 
-  processVote(inputData);
-  await insertToPollVoters(inputData);
-  await processVotes();
-  return canVote;
+    await processVote(inputData, isRankingPoll);
+    await insertToPollVoters(inputData);
+    await processVotes();
+    return true;
+  } catch (err) {
+    console.error('Error in injest:', err);
+    throw err;
+  }
 };
 
 export default {
