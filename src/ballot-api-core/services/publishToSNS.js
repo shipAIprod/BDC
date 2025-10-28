@@ -37,7 +37,7 @@ async function publishToSNS(data, poll, extraData = {}) {
       await pushToSNS(message, responseType);
       continue;
     }
-    console.log('gonna getUserInfo', message.voterId);
+    console.log('gonna getUserInfo', message);
     const userInfo = await getUserInfo(message, isUsaNumber);
     if (!userInfo) return null;
     message.userInfo = userInfo;
@@ -62,8 +62,6 @@ async function publishToSNS(data, poll, extraData = {}) {
         await ResponseManager.injest(message);
       } catch (err) {
         console.error('Error in VoteManager.injest:', err);
-        console.error('Error stack:', err.stack);
-        console.error('Message data:', JSON.stringify(message, null, 2));
         throw err;
       }
     } else if (responseType === 'Feedback') {
@@ -74,7 +72,6 @@ async function publishToSNS(data, poll, extraData = {}) {
         await ResponseManager.injest(message);
       } catch (err) {
         console.error('Error in FeedbackManager.injest:', err);
-        console.error('Error stack:', err.stack);
         throw err;
       }
     }

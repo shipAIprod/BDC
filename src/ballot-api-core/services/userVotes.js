@@ -79,9 +79,6 @@ export const registerVote = async (req, res) => {
       });
     }
 
-    console.log('registerVote voterId:', voterId);
-    console.log('registerVote pollId:', pollId);
-
     const votes = (
       await voteLogsLib.getUserVotesByPollId({
         voterId,

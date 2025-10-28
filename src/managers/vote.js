@@ -11,11 +11,8 @@ const votes = {};
 const analytics = {};
 
 const updateAnalyticsByPollId = async (pollId, analytics, count) => {
-  console.log('updateAnalyticsByPollId: START for pollId:', pollId);
   const t = await database.transaction();
-  console.log('updateAnalyticsByPollId: transaction started');
   try {
-    console.log('updateAnalyticsByPollId: finding or creating record');
     // Find existing record or create new one
     let [record] = await AnalyticsOptionSource.findOrCreate({
       where: { pollId: +pollId },
@@ -37,7 +34,6 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
       for (let optionId in analytics[category]) {
         if (analytics[category][optionId]) {
           const dbCurrentValue = (record[category] && record[category][optionId]) || 0;
-          console.log('updateAnalyticsByPollId: updating category:', category, ' ||||| optionId:', optionId, '||||| dbCurrentValue:', dbCurrentValue, '||||| analytics[category][optionId]:', analytics[category][optionId]);
           record[category] = {
             ...record[category],
             [optionId]: dbCurrentValue + analytics[category][optionId],
@@ -47,17 +43,13 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
     }
 
     // Save the updated record
-    console.log('updateAnalyticsByPollId: saving record');
     await record.save({ transaction: t });
     await t.commit();
 
-    console.log('updateAnalyticsByPollId: record saved');
     console.log('Analytics updated', pollId, '-', new Date());
   } catch (err) {
     await t.rollback();
     console.error('updateAnalyticsByPollId: ERROR in transaction rollback:', err);
-    console.error('updateAnalyticsByPollId: Error name:', err.name);
-    console.error('updateAnalyticsByPollId: Error message:', err.message);
     if (err.sql) {
       console.error('updateAnalyticsByPollId: SQL:', err.sql);
     }
@@ -160,12 +152,7 @@ const processVote = async (voteInfo, isRankingPoll) => {
   const { optionId, pollId, source, count: _count } = voteInfo;
   const count = +_count || 1;
 
-  console.log('~~~~~~~~~~~~~~~~~~~~~~ processVote for pollId:', pollId, 'and optionId:', optionId, 'before isRankingPoll:', isRankingPoll, '~~~~~~~~~~~~~~~~~~~~~~');
-  console.log('_count:', _count);
-  console.log('count:', count);
-
   if (isRankingPoll) {
-    console.log('Processing ranking poll vote with data:', voteInfo.rankingData);
     await processRankingPollVote(voteInfo);
     return;
   }
@@ -210,8 +197,6 @@ const processVote = async (voteInfo, isRankingPoll) => {
 };
 
 const processVotes = async () => {
-  console.log('processVotes: START');
-  console.log('processVotes: votes object:', JSON.stringify(votes, null, 2));
   // let polls = 0;
   for (let pollId in votes) {
     console.log('processVotes: processing pollId:', pollId);
@@ -219,13 +204,11 @@ const processVotes = async () => {
 
     try {
       // Broadcast in the background - don't await it, don't let it block
-      console.log('processVotes: triggering broadcast (fire-and-forget)');
       broadcast(pollId).catch((err) => {
         console.error('processVotes: Background broadcast error (non-fatal):', err.message);
       });
 
       // Save analytics in the background - don't await it, don't let it block
-      console.log('processVotes: triggering updateAnalyticsByPollId (fire-and-forget)');
       updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId])
         .then(() => {
           console.log('processVotes: analytics completed, cleaning up');
@@ -260,14 +243,8 @@ const insertToPollVoters = async ({
   dateTime,
   rankingData,
 }) => {
-  console.log('insertToPollVoters: START - rankingData:', rankingData);
-
   try {
-    console.log('insertToPollVoters: calling isAnonymous');
     const isAnonymous = await common.isAnonymous({ pollId });
-    console.log('insertToPollVoters: isAnonymous result:', isAnonymous);
-
-    console.log('insertToPollVoters: preparing data for PollVoter.create');
     const voteData = {
       voteId: utils.uuidv4(),
       optionId: optionId || null,
@@ -279,17 +256,12 @@ const insertToPollVoters = async ({
       rankingData: rankingData || null,
       isAnonymous: isAnonymous ? 1 : 0,
     };
-    console.log('insertToPollVoters: voteData prepared:', JSON.stringify(voteData, null, 2));
 
-    console.log('insertToPollVoters: calling PollVoter.create');
     let result;
     try {
       result = await PollVoter.create(voteData);
-      console.log('insertToPollVoters: PollVoter.create completed');
     } catch (createError) {
       console.error('insertToPollVoters: ERROR in PollVoter.create:', createError);
-      console.error('insertToPollVoters: Create error name:', createError.name);
-      console.error('insertToPollVoters: Create error message:', createError.message);
       if (createError.sql) {
         console.error('insertToPollVoters: SQL:', createError.sql);
       }
@@ -298,12 +270,9 @@ const insertToPollVoters = async ({
       }
       throw createError;
     }
-    console.log('insertToPollVoters: SUCCESS - created vote:', result.voteId);
     return result;
   } catch (err) {
     console.error('insertToPollVoters ERROR CAUGHT:', err);
-    console.error('Error message:', err.message);
-    console.error('Error stack:', err.stack);
     throw err;
   }
 };
@@ -311,30 +280,16 @@ const insertToPollVoters = async ({
 const injest = async (inputData, isRankingPoll = false) => {
   try {
     console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
-    console.log('~~~~~~~~~~~~~~~~~~~~~~ injest ~~~~~~~~~~~~~~~~~~~~~~');
-    console.log('isRankingPoll:', isRankingPoll);
+    // TODO: validate this logic because it is being validated in the publishToSNS
     const canVote = await Cache.canVoteOnPoll(inputData);
-    console.log('🚀 ~ injest ~ canVote:', canVote);
-    // if (!canVote) return canVote;
+    if (!canVote) return canVote;
 
-    console.log('injest: calling processVote');
     await processVote(inputData, isRankingPoll);
-    console.log('injest: processVote complete');
-
-    console.log('injest: calling insertToPollVoters');
     await insertToPollVoters(inputData);
-    console.log('injest: insertToPollVoters complete');
-
-    console.log('injest: calling processVotes');
     await processVotes();
-    console.log('injest: processVotes complete');
-
-    console.log('injest: returning canVote:', canVote);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);
-    console.error('Error stack:', err.stack);
-    console.error('Input data:', JSON.stringify(inputData, null, 2));
     throw err;
   }
 };

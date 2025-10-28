@@ -638,20 +638,17 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      console.log('common store voter/index.js registerVote: START');
       if (!state.authorizationToken) {
         console.log('common store voter/index.js registerVote: NO AUTHORIZATION TOKEN');
         return;
       };
       if (!state.voteId) {
         console.log('common store voter/index.js registerVote: voteId is null');
-        console.warn('common store voter/index.js registerVote: voteId is null');
         return;
       }
 
       // @todo: if we don't have a token, don't hit this endpoint
       try {
-        console.log('common store voter/index.js registerVote: TRY START');
         await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
           startTime: state.startTime,
           endTime: Date.now(),
