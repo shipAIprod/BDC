@@ -546,10 +546,10 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
   }
 };
 
-export const getByPhoneNumber = async (toPhone, usaNumber = false) => {
+export const getByPhoneNumber = async (toPhone, isUsaNumber = false) => {
   try {
     console.log('🚀 ~ getByPhoneNumber ~ toPhone:', toPhone);
-    console.log('🚀 ~ getByPhoneNumber ~ usaNumber:', usaNumber);
+    console.log('🚀 ~ getByPhoneNumber ~ isUsaNumber:', isUsaNumber);
     const findPollByPhoneNumber = async (phone) => await Poll.findOne({
       where: {
         phoneNumber: +phone,
@@ -564,7 +564,7 @@ export const getByPhoneNumber = async (toPhone, usaNumber = false) => {
     let poll = await findPollByPhoneNumber(toPhone);
     console.log('🚀 ~ getByPhoneNumber ~ poll:', poll);
 
-    if (!poll && toPhone.length === 11 && usaNumber) {
+    if (!poll && toPhone.length === 11 && isUsaNumber) {
       console.log('🚀 ~ getByPhoneNumber ~ poll 2:', poll);
       poll = await findPollByPhoneNumber(toPhone.substring(1));
     }
