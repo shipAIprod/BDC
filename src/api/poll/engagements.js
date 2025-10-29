@@ -116,7 +116,7 @@ export const getParticipantsStats = async (req, res, next) => {
     const { voterStatsPromises, pollAnalyticsPromises } = polls.reduce(
       (res, poll) => {
         res.voterStatsPromises.push(pollLib.get.getVoters(poll.id));
-        res.pollAnalyticsPromises.push(pollLib.get.pollAnalytics(poll.id));
+        res.pollAnalyticsPromises.push(pollLib.get.pollAnalytics(poll.id, poll.type));
 
         return res;
       },
@@ -147,7 +147,7 @@ export const getParticipantsStats = async (req, res, next) => {
         value: _.get(pollAnalytics, `Overall.id${po.id}`, 0),
       }));
 
-      const overall = optionsData.reduce(
+      let overall = optionsData.reduce(
         (sum, od) => (sum += od.FB + od.TW + od.SMS + od.CMS + od.WEB),
         0
       );
@@ -166,6 +166,8 @@ export const getParticipantsStats = async (req, res, next) => {
 
         feedbacks.push(..._feedbacks);
         feedbackUniqueVoters = Object.keys(_.groupBy(feedbacks, 'author')).length;
+      } else if (isRanking) {
+        overall = pollAnalytics.totalVotes;
       }
 
       const result = {
