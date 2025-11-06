@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import sequelize from '../database';
 import { get } from 'lodash';
 import moment from 'moment';
 
@@ -530,18 +531,73 @@ export const latestPollQuestions = async (userId) => {
 
 export const pollAnalytics = async (pollId, type = 'poll') => {
   try {
-    const result = await AnalyticsOptionSource.findOne({
-      where: { pollId: +pollId },
-    });
-    if (type === 'ranking') {
-      const totalVotes = await PollVoter.count({ where: { pollId: +pollId } });
-      return {
-        ...(result ? result.get({ plain: true }) : null),
-        totalVotes,
-      };
+    const pollIdNum = +pollId;
+
+    // Execute queries in parallel for better performance
+    const [queryResult, poll, totalVotes] = await Promise.all([
+      // Use parameterized query to prevent SQL injection
+      sequelize.query(
+        `SELECT source, optionId, count(*) as vote_count
+         FROM poll_voters
+         WHERE pollId = :pollId
+         GROUP BY source, optionId`,
+        {
+          replacements: { pollId: pollIdNum },
+          type: sequelize.QueryTypes.SELECT
+        }
+      ),
+      Poll.findOne({
+        where: { id: pollIdNum },
+        include: [{
+          model: PollQuestion,
+          include: [{
+            model: PollOption
+          }]
+        }]
+      }),
+      // Pre-fetch totalVotes for ranking type to avoid sequential query
+      type === 'ranking' ? PollVoter.count({ where: { pollId: pollIdNum } }) : Promise.resolve(null)
+    ]);
+
+    if (!poll) {
+      throw new BallotError({ id: 'POLL_ANALYTICS', message: 'Poll not found' });
     }
-    return result ? result.get({ plain: true }) : null;
+
+    // Build options map more efficiently
+    const options = (poll.poll_questions && poll.poll_questions[0] && poll.poll_questions[0].poll_options) || [];
+    const optionsIdsMap = Object.fromEntries(
+      options.map((option) => [`id${option.id}`, 0])
+    );
+
+    // Initialize result structure with shared map reference (more memory efficient)
+    const sourceKeys = ['Overall', 'CMS', 'FB', 'TW', 'SMS', 'WEB'];
+    const result = {
+      pollId: pollIdNum,
+      ...Object.fromEntries(
+        sourceKeys.map((key) => [key, { ...optionsIdsMap }])
+      )
+    };
+
+    // Process query results in a single pass
+    queryResult.forEach((item) => {
+      const optionKey = `id${item.optionId}`;
+      const voteCount = +item.vote_count;
+
+      // Set source-specific count
+      if (result[item.source]) {
+        result[item.source][optionKey] = voteCount;
+      }
+
+      // Accumulate overall count
+      result.Overall[optionKey] = (result.Overall[optionKey] || 0) + voteCount;
+    });
+
+    // Return result with totalVotes for ranking type
+    return type === 'ranking'
+      ? { ...result, totalVotes }
+      : result;
   } catch (err) {
+    if (err instanceof BallotError) throw err;
     throw new BallotError({ id: 'POLL_ANALYTICS', message: err });
   }
 };
