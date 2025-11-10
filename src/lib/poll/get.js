@@ -533,38 +533,25 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
   try {
     const pollIdNum = +pollId;
 
-    // Execute queries in parallel for better performance
-    const [queryResult, poll, totalVotes] = await Promise.all([
-      // Use parameterized query to prevent SQL injection
-      sequelize.query(
-        `SELECT source, optionId, count(*) as vote_count, rankingData
-         FROM poll_voters
-         WHERE pollId = :pollId
-         GROUP BY source, optionId, rankingData`,
-        {
-          replacements: { pollId: pollIdNum },
-          type: sequelize.QueryTypes.SELECT
-        }
-      ),
-      Poll.findOne({
-        where: { id: pollIdNum },
+    // Get poll type first to determine query strategy
+    const poll = await Poll.findOne({
+      where: { id: pollIdNum },
+      attributes: ['id', 'type'],
+      include: [{
+        model: PollQuestion,
         include: [{
-          model: PollQuestion,
-          include: [{
-            model: PollOption
-          }]
+          model: PollOption
         }]
-      }),
-      // Pre-fetch totalVotes for ranking type to avoid sequential query
-      type === 'ranking' ? PollVoter.count({ where: { pollId: pollIdNum } }) : Promise.resolve(null)
-    ]);
+      }]
+    });
 
     if (!poll) {
       throw new BallotError({ id: 'POLL_ANALYTICS', message: 'Poll not found' });
     }
 
     // Build options map more efficiently
-    const options = (poll.poll_questions && poll.poll_questions[0] && poll.poll_questions[0].poll_options) || [];
+    const firstQuestion = poll.poll_questions && poll.poll_questions[0];
+    const options = (firstQuestion && firstQuestion.poll_options) || [];
     const optionsIdsMap = Object.fromEntries(
       options.map((option) => [`id${option.id}`, 0])
     );
@@ -575,27 +562,52 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
       pollId: pollIdNum,
       ...Object.fromEntries(
         sourceKeys.map((key) => [key, { ...optionsIdsMap }])
-      ),
-      totalVotes
+      )
     };
 
-    // Process query results in a single pass
-    queryResult.forEach((item) => {
-      // if ranking, get optionIds and points from poll_voters.rankingData
-      if (type === 'ranking') {
-        const pointsOptionIds = item.rankingData.map((option) => ({
+    if (type === 'ranking') {
+      const voters = await PollVoter.findAll({
+        where: {
+          pollId: pollIdNum,
+          rankingData: { [Op.ne]: null }
+        },
+        attributes: ['rankingData', 'source']
+      });
+      const totalVotes = type === 'ranking' ? await PollVoter.count({ where: { pollId: pollIdNum } }) : null;
+
+      voters.forEach((voter) => {
+        const pointsOptionIds = voter.rankingData.map((option) => ({
           optionId: option.optionId,
           points: option.points,
         }));
         pointsOptionIds.forEach((pointsOptionId) => {
           const { optionId, points } = pointsOptionId;
           const optionKey = `id${optionId}`;
-          result[item.source][optionKey] = (result[item.source][optionKey] || 0) + points;
+          console.log('🚀 ~ pollAnalytics ~ voter.source:', voter.source);
+          console.log('🚀 ~ pollAnalytics ~ optionKey:', optionKey);
+          console.log('🚀 ~ pollAnalytics ~ points:', points);
+          console.log('🚀 ~ pollAnalytics ~ result[voter.source][optionKey]:', result[voter.source][optionKey]);
+          result[voter.source][optionKey] = (result[voter.source][optionKey] || 0) + points;
+          console.log('🚀 ~ pollAnalytics ~ result[voter.source][optionKey] after:', result[voter.source][optionKey]);
           // Accumulate overall points
           result.Overall[optionKey] = (result.Overall[optionKey] || 0) + points;
         });
         result.totalVotes = totalVotes;
-      } else {
+      });
+    } else {
+      // For regular polls, use optimized grouped query
+      const queryResult = await sequelize.query(
+        `SELECT source, optionId, count(*) as vote_count
+         FROM poll_voters
+         WHERE pollId = :pollId AND optionId IS NOT NULL
+         GROUP BY source, optionId`,
+        {
+          replacements: { pollId: pollIdNum },
+          type: sequelize.QueryTypes.SELECT
+        }
+      );
+      // Process query results in a single pass
+      queryResult.forEach((item) => {
         const optionKey = `id${item.optionId}`;
         const voteCount = +item.vote_count;
 
@@ -606,8 +618,8 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
 
         // Accumulate overall count
         result.Overall[optionKey] = (result.Overall[optionKey] || 0) + voteCount;
-      }
-    });
+      });
+    }
 
     return result;
   } catch (err) {
