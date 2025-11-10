@@ -540,7 +540,7 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
         `SELECT source, optionId, count(*) as vote_count, rankingData
          FROM poll_voters
          WHERE pollId = :pollId
-         GROUP BY source, optionId`,
+         GROUP BY source, optionId, rankingData`,
         {
           replacements: { pollId: pollIdNum },
           type: sequelize.QueryTypes.SELECT
@@ -578,11 +578,15 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
       ),
       totalVotes
     };
+
     // Process query results in a single pass
     queryResult.forEach((item) => {
       // if ranking, get optionIds and points from poll_voters.rankingData
       if (type === 'ranking') {
-        const pointsOptionIds = item.rankingData.map((option) => {return {optionId: option.optionId, points: option.points}});
+        const pointsOptionIds = item.rankingData.map((option) => ({
+          optionId: option.optionId,
+          points: option.points,
+        }));
         pointsOptionIds.forEach((pointsOptionId) => {
           const { optionId, points } = pointsOptionId;
           const optionKey = `id${optionId}`;
