@@ -583,12 +583,7 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
         pointsOptionIds.forEach((pointsOptionId) => {
           const { optionId, points } = pointsOptionId;
           const optionKey = `id${optionId}`;
-          console.log('🚀 ~ pollAnalytics ~ voter.source:', voter.source);
-          console.log('🚀 ~ pollAnalytics ~ optionKey:', optionKey);
-          console.log('🚀 ~ pollAnalytics ~ points:', points);
-          console.log('🚀 ~ pollAnalytics ~ result[voter.source][optionKey]:', result[voter.source][optionKey]);
           result[voter.source][optionKey] = (result[voter.source][optionKey] || 0) + points;
-          console.log('🚀 ~ pollAnalytics ~ result[voter.source][optionKey] after:', result[voter.source][optionKey]);
           // Accumulate overall points
           result.Overall[optionKey] = (result.Overall[optionKey] || 0) + points;
         });
