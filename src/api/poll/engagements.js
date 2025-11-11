@@ -116,7 +116,7 @@ export const getParticipantsStats = async (req, res, next) => {
     const { voterStatsPromises, pollAnalyticsPromises } = polls.reduce(
       (res, poll) => {
         res.voterStatsPromises.push(pollLib.get.getVoters(poll.id));
-        res.pollAnalyticsPromises.push(pollLib.get.pollAnalytics(poll.id));
+        res.pollAnalyticsPromises.push(pollLib.get.pollAnalytics(poll.id, poll.type));
 
         return res;
       },
