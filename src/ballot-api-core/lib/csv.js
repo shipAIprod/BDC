@@ -303,7 +303,7 @@ const getPollCSV = async ({ userId, pollId, question: questionText, options, whi
     userLib.isEnterprise(userId),
     getVotersByPollId(pollId, 'SMS'),
     getVotersByPollId(pollId, 'WEB'),
-    analyticsLib.getByPollId(pollId),
+    analyticsLib.getByPollIdFromPollVoters(pollId),
   ]);
 
   const poll = options
