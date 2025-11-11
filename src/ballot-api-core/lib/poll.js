@@ -7,6 +7,8 @@ import Poll from '../../models/poll';
 import WebPoll from '../../models/web_poll';
 import PollSetting from '../../models/poll_settings';
 import PollVoter from '../../models/poll_voter';
+import PollQuestion from '../../models/poll_question';
+import PollOption from '../../models/poll_option';
 import * as PollGroup from './pollGroup';
 
 /**
@@ -118,9 +120,7 @@ export const getActivePollIdByUserId = async (userId) => {
 
 export const getResults = async (pollId) => {
   try {
-    const data = await AnalyticsOptionSource.findOne({
-      where: { pollId: +pollId },
-    });
+    const pollIdNum = +pollId;
 
     // Get poll type first to determine query strategy
     const pollData = await Poll.findOne({
