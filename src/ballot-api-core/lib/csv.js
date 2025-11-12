@@ -362,7 +362,7 @@ const getPollCSV = async ({ userId, pollId, question: questionText, options, whi
   if (SMSVoters.length || WEBVoters.length) {
     csvBuilder.addLine(['']);
     csvBuilder.addLine(['Participant Data']);
-    if ( SMSVoters.length) {
+    if (SMSVoters.length) {
       csvBuilder.addLine(['Note: These are the phone numbers of those who participated through SMS']);
       csvBuilder.addLine(['Option Voted For', 'Participant Phone Number', 'Submission Date']);
       SMSVoters
@@ -435,9 +435,9 @@ const getLeaderboardCSV = async ({ userId, limit = 5 }) => {
  * @returns {Promise<String>}
  */
 const getVoteLogs = async ({ userId }) => {
-  const [user, polls] = await Promise.all([
+  const [user, webPolls] = await Promise.all([
     userLib.getById(userId),
-    pollLib.getPollsByUserId(userId),
+    pollLib.getWebPollsByUserId(userId),
   ]);
 
   const pollVoters = await voterLib.getVotersByAccountName(user.accountName);
@@ -452,22 +452,34 @@ const getVoteLogs = async ({ userId }) => {
 
   const csvBuilder = getCSVBuilder(['email', 'question', 'optionText', 'dateTime']);
 
-  for (const poll of polls) {
+  for (const webPoll of webPolls) {
     const [webPollVoters, smsPollVoters] = await Promise.all([
-      getVotersByPollId(poll.pollId, 'WEB'),
-      getVotersByPollId(poll.pollId, 'SMS'),
+      getVotersByPollId(webPoll.pollId, 'WEB'),
+      getVotersByPollId(webPoll.pollId, 'SMS'),
     ]);
 
     const voters = [...webPollVoters, ...smsPollVoters];
 
-    const [question] = poll.questions;
+    const [question] = webPoll.questions;
     const questionText = question ? question.text : '';
     const questionOptions = question ? question.options : [];
 
     for (const voter of voters) {
-      if (!voter.optionId) continue;
+      let option = {text: ''};
 
-      const option = questionOptions.find((qo) => qo.id === voter.optionId);
+      // For ranking polls, require rankingData; for others, require optionId
+      if (webPoll['poll.type'] === 'ranking') {
+        if (!voter.rankingData) continue;
+
+        option.text = voter.rankingData.map((rankedOption) => {
+          const questionOption = questionOptions.find((qo) => qo.id === rankedOption.optionId);
+          return questionOption ? {text: questionOption.text, order: rankedOption.order} : '';
+        }).sort((a, b) => a.order - b.order).map((rankedOption) => rankedOption.text).join(', ');
+      } else {
+        if (!voter.optionId) continue;
+
+        option = questionOptions.find((qo) => qo.id === voter.optionId);
+      }
 
       if (!option) continue;
 
