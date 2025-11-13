@@ -139,7 +139,7 @@ const createPollInMedias = async (req, res, next) => {
 };
 
 const insertIntoRDS = async (req, res, next) => {
-  if (req.body.product === 'engage') {
+  if (req.body.type !== 'PollGroup') {
     await pollLib.update.pollPositions(req.userId);
   }
 
