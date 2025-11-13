@@ -241,6 +241,10 @@ const uploadCsv = ({ key, csv }) =>
     )
   );
 
+const getUnsignedUrl = (id) =>
+  `https://${process.env.CHAT_S3_BUCKET}.s3.amazonaws.com/${id}`;
+
+
 const getSignedUrl = (key) =>
   new Promise((y, n) =>
     s3.getSignedUrl(
@@ -252,7 +256,7 @@ const getSignedUrl = (key) =>
       },
       (err, url) => (err ? n(err) : y(url))
     )
-  );
+);
 
 export const createChannelMessagesCsv = async ({
   channel,
@@ -308,7 +312,7 @@ export const createChannelMessagesCsv = async ({
       .split(' ')
       .join('-')}-${moment().format('YYYY-MM-DD')}.csv`;
     await uploadCsv({ key, csv });
-    return await getSignedUrl(key);
+    return await getUnsignedUrl(key);
   } catch (e) {
     throw new BallotError({
       message: e,
