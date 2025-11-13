@@ -638,14 +638,20 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      if (!state.authorizationToken) return;
+      console.log('common store voter/index.js registerVote: START');
+      if (!state.authorizationToken) {
+        console.log('common store voter/index.js registerVote: NO AUTHORIZATION TOKEN');
+        return;
+      };
       if (!state.voteId) {
-        console.warn('Cannot register vote: voteId is null');
+        console.log('common store voter/index.js registerVote: voteId is null');
+        console.warn('common store voter/index.js registerVote: voteId is null');
         return;
       }
 
       // @todo: if we don't have a token, don't hit this endpoint
       try {
+        console.log('common store voter/index.js registerVote: TRY START');
         await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
           startTime: state.startTime,
           endTime: Date.now(),
@@ -656,6 +662,7 @@ export default {
           }
         });
       } catch (err) {
+        console.error('common store voter/index.js registerVote: ERROR', err);
         console.error(err);
       }
     },
@@ -708,7 +715,7 @@ export default {
         console.warn('Cannot set start timestamp: voteId is null');
         return;
       }
-      
+
       await axios.put(`${process.env.VUE_APP_SLS_URL}/api/poll/start`, {
         voteId: state.voteId
       }, {

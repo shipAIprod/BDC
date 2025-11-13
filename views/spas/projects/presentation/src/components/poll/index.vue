@@ -48,13 +48,13 @@
         'ex-poll-answers-dense': multiAnswer === 'dense',
         'ex-poll-answers-denser': multiAnswer === 'denser'
         }">
-        <template v-for="(option, index) in options" >
-          <poll-answer
-            :overlayMode="!!presentationBackground"
-            :multiAnswer="multiAnswer"
-            :key="option.id" :index="index + 1" :data="option"
-          />
-        </template>
+        <poll-answer
+          v-for="(option, index) in options"
+          :key="option.id"
+          :overlayMode="!!presentationBackground"
+          :multiAnswer="multiAnswer"
+          :index="index + 1" :data="option"
+        />
       </div>
       <pie-chart
         v-if="pollId && type === 'poll' && vizualizationType === 'donut'"
@@ -71,6 +71,11 @@
       >
       </questions-answer>
 
+      <ranking-poll
+        v-if="pollId && type === 'ranking'"
+      >
+      </ranking-poll>
+
     </div>
 </template>
 
@@ -81,6 +86,7 @@ import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
 import QuestionsAnswer from '../qa';
 import PieChart from '../pie-chart';
+import RankingPoll from '../ranking-poll';
 
 export default {
   name: 'poll',
@@ -89,7 +95,14 @@ export default {
     PollAnswer,
     WordCloud,
     QuestionsAnswer,
-    PieChart
+    PieChart,
+    RankingPoll
+  },
+  data() {
+    return {
+      sortedOptionsData: [], // Array of options sorted by percentage
+      updateKey: 0 // Key to force re-rendering when options change
+    }
   },
   computed: {
     ...mapGetters([
@@ -112,6 +125,7 @@ export default {
       wordCloudData: (state) => state.poll.wordCloudData,
       totalVotes: (state) => state.poll.totalVotes
     }),
+    // Determine layout density based on number of options
     multiAnswer: function(){
       const optionCount = this.options.length;
       const medium = 6;

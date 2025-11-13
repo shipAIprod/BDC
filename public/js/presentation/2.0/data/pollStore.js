@@ -259,10 +259,27 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   }
 
   function parsePartialPollResultsInfo(votesDelta) {
+    // Handle ranking polls differently - they use scores instead of percentages
+    if (pollType === 'ranking') {
+      for (const optionId in votesDelta) {
+        Object.entries(votesByOptionId).map(([id, option]) => {
+          if (id === 'id' + optionId) {
+            // For ranking polls, update the score directly
+            option.score = votesDelta[optionId];
+            option.percentage = votesDelta[optionId]; // Use score as percentage for display
+          }
+        });
+      }
+      // For ranking polls, we don't need to compute percentages
+      return;
+    }
+
+    // Regular poll processing (percentage-based)
     for (const optionId in votesDelta) {
       Object.entries(votesByOptionId).map(([id, option]) => {
         if (id === 'id' + optionId) {
-          option.percentage = ((option.percentage * totalVotes / 100) + votesDelta[optionId]) / (totalVotes + votesDelta[optionId]) * 100;
+          option.percentage = ((option.percentage * totalVotes / 100) + votesDelta[optionId]) /
+            (totalVotes + votesDelta[optionId]) * 100;
           totalVotes += votesDelta[optionId];
         }
       });
@@ -425,11 +442,24 @@ var PollStore = (function($, linkOptions, viewType, demoMode, links, EventM, Use
   function setInitialVotes(data) {
     totalVotes = data.total;
     votesByOptionId = {};
-    for(var option in data.percentages) {
-      votesByOptionId[option] = {
-        count: Math.round(data.percentages[option] / 100 * totalVotes),
-        percentage: data.percentages[option]
-      };
+
+    // Handle ranking polls differently - they use scores instead of percentages
+    if (pollType === 'ranking') {
+      for(var option in data.percentages) {
+        votesByOptionId[option] = {
+          count: data.percentages[option], // For ranking polls, this is the score
+          percentage: data.percentages[option], // Use score as percentage for display
+          score: data.percentages[option] // Store the actual score
+        };
+      }
+    } else {
+      // Regular poll processing
+      for(var option in data.percentages) {
+        votesByOptionId[option] = {
+          count: Math.round(data.percentages[option] / 100 * totalVotes),
+          percentage: data.percentages[option]
+        };
+      }
     }
   }
 

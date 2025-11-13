@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import WebPoll from '../../models/web_poll';
+import Poll from '../../models/poll';
 import BallotError from './BallotError';
 
 /**
@@ -76,14 +77,24 @@ import BallotError from './BallotError';
  * @returns {Promise<WebPoll>}
  */
 export const getByPollId = async (pollId) => {
+  console.log('getByPollId: START');
+  console.log('getByPollId: pollId:', pollId);
   try {
     const data = await WebPoll.findOne({
       where: {
         pollId: +pollId,
       },
+      include: [
+        {
+          model: Poll,
+          attributes: ['type'],
+        },
+      ],
     });
+    console.log('getByPollId: data:', data);
     return data ? data.get({ plain: true }) : null;
   } catch (e) {
+    console.log('getByPollId: ERROR:', e);
     throw new BallotError({
       message: e,
       id: 'GET_WEB_POLL_BY_ID',

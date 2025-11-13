@@ -64,7 +64,10 @@ const canVoteOnPoll = async (voteInfo) => {
 
   const cacheKey = `${voterId}|${pollId}|votes`;
 
+  console.log('cacheKey:', cacheKey);
+
   const votes = await cache.get(cacheKey);
+  console.log('votes:', votes);
   if (votes >= generalLimit) return false;
 
   await cache.incr(cacheKey);

@@ -82,7 +82,7 @@ var UserUI = (function($, UserS, PollS, uiNotification) {
     var mediumsEnabled = PollS.mediumState();
     $('.presentationmode').removeClass('presentationmode--dual presentationmode--web presentationmode--text presentationmode--dual-feedback presentationmode--text-feedback');
     $('.presentation__intro').removeClass('inactive-intro');
-    if(PollS.type() === 'poll') {
+    if(PollS.type() === 'poll' || PollS.type() === 'ranking') {
       if(mediumsEnabled.sms && mediumsEnabled.web) {
         $('.presentationmode').addClass('presentationmode--dual');
         $('.presentation__intro:not(.presentation__intro--dual)').addClass('inactive-intro');

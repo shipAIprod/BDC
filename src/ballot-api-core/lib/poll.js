@@ -147,6 +147,21 @@ export const getResults = async (pollId) => {
       totalVotes += rawData[optionId];
     }
 
+    // Get poll type to determine if we should return percentages or raw scores
+    const poll = await Poll.findOne({
+      where: { id: +pollId },
+      attributes: ['type']
+    });
+
+    // For ranking polls, return raw scores instead of percentages
+    if (poll && poll.type === 'ranking') {
+      return {
+        percentages: results, // Keep the same structure but with raw scores
+        total: totalVotes,
+      };
+    }
+
+    // For regular polls, convert to percentages
     for (let optionId in results) {
       results[optionId] = totalVotes
         ? Math.round((results[optionId] / totalVotes) * 100 * 100) / 100
@@ -191,7 +206,7 @@ export const getById = async (pollId) => {
 };
 
 const formatPollInfo = async ({ poll, webPoll, keywords }) => {
- 
+
   const data = {
     id: poll.id,
     isActive: poll.isActive,
