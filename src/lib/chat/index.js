@@ -241,7 +241,7 @@ const uploadCsv = ({ key, csv }) =>
     )
   );
 
-const getUnsignedUrl = ({ id }) =>
+const getUnsignedUrl = (id) =>
   `https://${process.env.CHAT_S3_BUCKET}.s3.amazonaws.com/${id}`;
 
 
