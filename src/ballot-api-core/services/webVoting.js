@@ -66,14 +66,11 @@ export const receiveWebVote = async (event, res) => {
 
   const pollId = _pollId && Number(_pollId);
 
-  console.log('pollId:', pollId);
-
   if (service === 'ping') {
     res.send(response.success());
   }
   try {
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
-    console.log('voteAllowed:', voteAllowed);
     if (!voteAllowed) {
       throw new BallotError({
         message: 'Already voted',
@@ -111,7 +108,6 @@ export const receiveWebVote = async (event, res) => {
 
     if (isRankingPoll) {
       const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length < 2;
-      console.log('rankingOptionsInvalid:', rankingOptionsInvalid);
       // Validate ranking poll vote
       if (pollIdInvalid || rankingOptionsInvalid || userCookieInvalid) {
         throw new BallotError({
@@ -139,7 +135,6 @@ export const receiveWebVote = async (event, res) => {
       message = 'Ranking vote received successfully';
     } else {
       const optionIdInvalid = !optionId ||isNaN(Number(optionId));
-      console.log('optionIdInvalid:', optionIdInvalid);
       // Handle regular poll vote
       if (pollIdInvalid || optionIdInvalid || userCookieInvalid) {
         throw new BallotError({
@@ -157,7 +152,6 @@ export const receiveWebVote = async (event, res) => {
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
-    console.log('gonna publishToSNS with isRankingPoll:', isRankingPoll);
     await publishToSNS(voteRequest, poll, {isRankingPoll});
     res.send(response.success({ message }));
 

@@ -77,8 +77,6 @@ import BallotError from './BallotError';
  * @returns {Promise<WebPoll>}
  */
 export const getByPollId = async (pollId) => {
-  console.log('getByPollId: START');
-  console.log('getByPollId: pollId:', pollId);
   try {
     const data = await WebPoll.findOne({
       where: {
@@ -91,10 +89,8 @@ export const getByPollId = async (pollId) => {
         },
       ],
     });
-    console.log('getByPollId: data:', data);
     return data ? data.get({ plain: true }) : null;
   } catch (e) {
-    console.log('getByPollId: ERROR:', e);
     throw new BallotError({
       message: e,
       id: 'GET_WEB_POLL_BY_ID',
