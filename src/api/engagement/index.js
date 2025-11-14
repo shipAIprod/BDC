@@ -45,6 +45,47 @@ export const getAll = [
         })
       ]);
 
+      // Calculate vote counts for poll groups
+      // Collect all poll IDs from all poll groups
+      // Ensure pollIds is always an array (fallback to polls array if pollIds is missing)
+      const allPollGroupPollIds = pollGroups
+        .flatMap((group) => {
+          // Use pollIds if available, otherwise extract from polls array
+          if (group.pollIds && group.pollIds.length > 0) {
+            return group.pollIds;
+          }
+          // Fallback: extract poll IDs from polls array if pollIds is not set
+          if (group.polls && Array.isArray(group.polls)) {
+            return group.polls.map((poll) => poll.id).filter((id) => id != null);
+          }
+          return [];
+        })
+        .filter((id) => id != null);
+
+      // Get vote counts for all polls in poll groups
+      const pollGroupVoteCounts = {};
+      if (allPollGroupPollIds.length > 0) {
+        const percentages = await pollLib.get.batchGetVotePercentages(allPollGroupPollIds);
+        const voteCounts = pollLib.get.calculateVoteCounts(percentages);
+
+        // Map vote counts back to poll groups
+        pollGroups.forEach((group) => {
+          // Use pollIds if available, otherwise extract from polls array
+          let groupPollIds = group.pollIds || [];
+          if (!groupPollIds || groupPollIds.length === 0) {
+            // Fallback: extract poll IDs from polls array if pollIds is not set
+            if (group.polls && Array.isArray(group.polls)) {
+              groupPollIds = group.polls.map((poll) => poll.id).filter((id) => id != null);
+            }
+          }
+          const groupVoteCount = groupPollIds.reduce((sum, pollId) => {
+            const voteCount = voteCounts[pollId] || 0;
+            return sum + voteCount;
+          }, 0);
+          pollGroupVoteCounts[group.pollGroupId] = groupVoteCount;
+        });
+      }
+
       // Transform data
       let result = [
         ...pollGroups.map((item) => ({
@@ -52,7 +93,10 @@ export const getAll = [
           id: item.pollGroupId,
           dateModified: item.dateModified,
           type: 'pollgroup',
-          data: item,
+          data: {
+            ...item,
+            voteCount: pollGroupVoteCounts[item.pollGroupId] || 0
+          },
           position: item.polls && item.polls.length ? item.polls[0].position : null
         })),
         ...polls.map((item) => ({
