@@ -6,11 +6,12 @@ import PollGroup from '../../models/poll_group';
 import Poll from '../../models/poll';
 
 // Helper function to transform poll group data
-const transformPollGroup = (pollGroup) => {
+const transformPollGroup = (pollGroup, includeVoteCounts = false) => {
   if (!pollGroup) return null;
 
   const plainPollGroup = pollGroup.get({ plain: true });
-  const sortedPolls = plainPollGroup.polls.sort((a, b) => a.position - b.position);
+  const polls = plainPollGroup.polls || [];
+  const sortedPolls = polls.sort((a, b) => a.position - b.position);
 
   return {
     ...plainPollGroup,
@@ -95,7 +96,7 @@ export const create = async ({
 };
 
 // @todo: how to make this more scalable?
-export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
+export const getAll = async ({ userId, pageNumber = 1, limit = 15, includeVoteCounts = false }) => {
   try {
     const offset = (pageNumber - 1) * limit;
     const pollGroups = await PollGroup.findAll({
@@ -107,6 +108,9 @@ export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
         {
           model: Poll,
           attributes: ['id', 'position'],
+          where: {
+            isDeleted: false,
+          },
           order: [['isActive', 'DESC'], ['position', 'ASC']],
           required: false,
           separate: true,
@@ -117,7 +121,7 @@ export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
       limit,
     });
 
-    return pollGroups.map(transformPollGroup);
+    return pollGroups.map((pollGroup) => transformPollGroup(pollGroup, includeVoteCounts));
   } catch (err) {
     throw new BallotError({
       id: 'GET_ALL_POLL_GROUPS',
