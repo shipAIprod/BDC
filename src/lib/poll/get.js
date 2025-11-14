@@ -1232,7 +1232,6 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
 
 export const canBeActivated = async (pollId, user) => {
   try {
-    console.log('canBeActivated: pollId: ', pollId, 'user.id: ', user.id);
     const poll = await byIdAndUserId(pollId, user.id);
     if (!poll)
       return {
