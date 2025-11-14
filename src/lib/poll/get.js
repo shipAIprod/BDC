@@ -326,7 +326,7 @@ const getVotePercentages = async (pollId) => {
   }
 };
 
-const batchGetVotePercentages = async (pollIds) => {
+export const batchGetVotePercentages = async (pollIds) => {
   try {
     if (!pollIds || pollIds.length === 0) {
       return {};
@@ -351,8 +351,11 @@ const batchGetVotePercentages = async (pollIds) => {
     const rankingPollIds = polls
       .filter((poll) => poll.type === 'ranking')
       .map((poll) => poll.id);
+    const oePollIds = polls
+      .filter((poll) => poll.type === 'qa')
+      .map((poll) => poll.id);
     const regularPollIds = polls
-      .filter((poll) => poll.type !== 'ranking')
+      .filter((poll) => poll.type !== 'ranking' && poll.type !== 'qa')
       .map((poll) => poll.id);
 
     // Handle ranking polls: count total voters
@@ -370,6 +373,24 @@ const batchGetVotePercentages = async (pollIds) => {
 
       rankingVoteCounts.forEach((item) => {
         // For ranking polls, store total count using _total key
+        results[item.pollId] = { _total: parseInt(item.voteCount, 10) || 0 };
+      });
+    }
+
+    // Handle OE polls: count total voters
+    if (oePollIds.length > 0) {
+      const oeVoteCounts = await sequelize.query(
+        `SELECT pollId, COUNT(*) as voteCount
+         FROM feedback
+         WHERE pollId IN (:pollIds)
+         GROUP BY pollId`,
+        {
+          replacements: { pollIds: oePollIds },
+          type: sequelize.QueryTypes.SELECT,
+        }
+      );
+
+      oeVoteCounts.forEach((item) => {
         results[item.pollId] = { _total: parseInt(item.voteCount, 10) || 0 };
       });
     }
@@ -503,6 +524,29 @@ export const paginatedList = async ({
   } catch (err) {
     throw new BallotError({ id: 'GET_PAGINATED_LIST', message: err });
   }
+};
+
+/**
+ * Calculate vote counts from percentages returned by batchGetVotePercentages
+ * @param {Object} percentages - Object mapping pollId to percentage data
+ * @returns {Object} - Object mapping pollId to voteCount
+ */
+export const calculateVoteCounts = (percentages) => {
+  const voteCounts = {};
+  Object.keys(percentages).forEach((pollId) => {
+    const percentage = percentages[pollId] || {};
+    // For ranking polls, check for _total key; for regular polls, sum all option counts
+    if (percentage._total !== undefined) {
+      voteCounts[pollId] = percentage._total;
+    } else {
+      voteCounts[pollId] = Object.keys(percentage).reduce(
+        (sum, key) =>
+          percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
+        0
+      );
+    }
+  });
+  return voteCounts;
 };
 
 export const publicList = async ({ lowerLimit, upperLimit }) => {
@@ -1184,6 +1228,7 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
 
 export const canBeActivated = async (pollId, user) => {
   try {
+    console.log('canBeActivated: pollId: ', pollId, 'user.id: ', user.id);
     const poll = await byIdAndUserId(pollId, user.id);
     if (!poll)
       return {
