@@ -24,7 +24,7 @@
             <div class="ex-barbg">
               <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': getBarWidth() < 6 }" :style="{width: `${getBarWidth()}%`, backgroundColor: barColor || chartThemeColorCode}">
                   <p :style="{color: fontColor, 'font-family': fontFamily}"
-                     class="ex-val">{{ getVotes() }}</p>
+                     class="ex-val">{{ pollType !== 'ranking' ? getVotes() : '' }}</p>
               </div>
             </div>
             <p class="ex-val-dense">{{ getVotes() }}</p>
@@ -53,6 +53,9 @@ export default {
       type: Boolean
     },
     multiAnswer: {
+      type: String
+    },
+    pollType: {
       type: String
     }
   },
