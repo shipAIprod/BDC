@@ -53,6 +53,7 @@ export default {
       }
     },
     sortedOptions() {
+      console.log('sortedOptions running for pollType: ', this.type);
       // Sort options by their score/points (descending order for ranking)
       return [...this.options].sort((a, b) => (b.percent || 0) - (a.percent || 0));
     }
