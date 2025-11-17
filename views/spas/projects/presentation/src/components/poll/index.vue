@@ -54,7 +54,6 @@
           :overlayMode="!!presentationBackground"
           :multiAnswer="multiAnswer"
           :index="index + 1" :data="option"
-          :pollType="type"
         />
       </div>
       <pie-chart
