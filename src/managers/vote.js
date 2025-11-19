@@ -6,14 +6,18 @@ import common from '../helpers/common';
 import AnalyticsOptionSource from '../models/analytics_option_source';
 import PollVoter from '../models/poll_voter';
 import database from '../lib/database';
+import { Sequelize } from 'sequelize';
 
 const votes = {};
 const analytics = {};
 
 const updateAnalyticsByPollId = async (pollId, analytics, count) => {
-  const t = await database.transaction();
+  const t = await database.transaction({
+    isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.REPEATABLE_READ // or SERIALIZABLE
+  });
   try {
-    // Find existing record or create new one
+    // CRITICAL: Use SELECT FOR UPDATE to lock the row
+    // This prevents other transactions from reading until this one commits
     let [record] = await AnalyticsOptionSource.findOrCreate({
       where: { pollId: +pollId },
       defaults: {
@@ -25,6 +29,7 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
         WEB: {},
       },
       transaction: t,
+      lock: t.LOCK.UPDATE, // This is the key - locks the row
     });
 
     console.log('updateAnalyticsByPollId: record found or created');
