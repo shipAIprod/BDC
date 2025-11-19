@@ -67,14 +67,13 @@ const broadcast = async (pollId, optionVoted, isRankingPoll = false) => {
         set: votes[pollId],
       });
     } else {
-      const formattedVotes = Object.entries(votes[pollId]).map(([optionId]) => {
-        return {
-          [optionId]: optionId == optionVoted ? 1 : 0,
-        };
-      });
+      // Send only the incremental vote (delta: true means frontend will sum it)
+      const formattedVotes = {
+        [optionVoted]: 1,
+      };
       await Clients.broadcast('poll', pollId, 'results', {
         delta: true,
-        set: Object.fromEntries(formattedVotes),
+        set: formattedVotes,
       });
     }
   } catch (err) {
