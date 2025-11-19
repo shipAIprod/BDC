@@ -35,10 +35,8 @@ const updateAnalyticsByPollId = async (pollId, source, optionId) => {
     console.log('updateAnalyticsByPollId: record found or created');
 
     // Update counters 
-  
-    record[source][`id${optionId}`] = record[source][`id${optionId}`] += 1;
-    record['Overall'][`id${optionId}`] = record['Overall'][`id${optionId}`] += 1;
-
+    record[source] = {...record[source], [`id${optionId}`]: record[source][`id${optionId}`] += 1};
+    record.Overall = {...record.Overall, [`id${optionId}`]: record.Overall[`id${optionId}`] += 1};
 
     // Save the updated record
     await record.save({ transaction: t });
@@ -208,32 +206,34 @@ const processVote = async (voteInfo, isRankingPoll) => {
   analytics[pollId][source][optionKey] += count;
 };
 
-const processVotes = async (optionVoted, source, isRankingPoll = false) => {
+const processVotes = async (voteInfo, isRankingPoll = false) => {
+  const { optionId, pollId, source} = voteInfo;
+  console.log('processVotes: voteInfo:', voteInfo);
   // let polls = 0;
-  for (let pollId in votes) {
-    console.log('processVotes: processing pollId:', pollId);
+  //for (let pollId in votes) {
+   //console.log('processVotes: processing pollId:', pollId);
     // polls++;
 
     try {
       // Broadcast in the background - don't await it, don't let it block
-      broadcast(pollId, optionVoted, isRankingPoll).catch((err) => {
+      broadcast(pollId, optionId, isRankingPoll).catch((err) => {
         console.error('processVotes: Background broadcast error (non-fatal):', err.message);
       });
 
       // Save analytics in the background - don't await it, don't let it block
-      await updateAnalyticsByPollId(pollId, source, optionVoted).catch((err) => {
+      await updateAnalyticsByPollId(pollId, source, optionId).catch((err) => {
         console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
       });
         
       console.log('processVotes: analytics completed, cleaning up');
-      delete analytics[pollId];
-      delete votes[pollId];
+      //delete analytics[pollId];
+      //delete votes[pollId];
       console.log('processVotes: cleanup complete');
     } catch (err) {
       console.error('processVotes: Vote tick error:', err);
       console.error('processVotes: Error stack:', err.stack);
       // Sentry.captureException(err);
-    }
+  //  }
   }
   console.log('processVotes: COMPLETE');
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
@@ -291,7 +291,7 @@ const injest = async (inputData, isRankingPoll = false) => {
 
     await processVote(inputData, isRankingPoll);
     await insertToPollVoters(inputData);
-    await processVotes(inputData.optionId, inputData.source, isRankingPoll);
+    await processVotes(inputData, isRankingPoll);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);
