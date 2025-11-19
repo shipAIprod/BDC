@@ -11,7 +11,7 @@ import { Sequelize } from 'sequelize';
 const votes = {};
 const analytics = {};
 
-const updateAnalyticsByPollId = async (pollId, analytics, count) => {
+const updateAnalyticsByPollId = async (pollId, source, optionId) => {
   const t = await database.transaction({
     isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.REPEATABLE_READ // or SERIALIZABLE
   });
@@ -34,18 +34,11 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
 
     console.log('updateAnalyticsByPollId: record found or created');
 
-    // Update each category's counters
-    for (let category in analytics) {
-      for (let optionId in analytics[category]) {
-        if (analytics[category][optionId]) {
-          const dbCurrentValue = (record[category] && record[category][optionId]) || 0;
-          record[category] = {
-            ...record[category],
-            [optionId]: dbCurrentValue + 1,
-          };
-        }
-      }
-    }
+    // Update counters 
+  
+    record[source][`id${optionId}`] = record[source][`id${optionId}`] += 1;
+    record['Overall'][`id${optionId}`] = record['Overall'][`id${optionId}`] += 1;
+
 
     // Save the updated record
     await record.save({ transaction: t });
@@ -215,7 +208,7 @@ const processVote = async (voteInfo, isRankingPoll) => {
   analytics[pollId][source][optionKey] += count;
 };
 
-const processVotes = async (optionVoted, isRankingPoll = false) => {
+const processVotes = async (optionVoted, source, isRankingPoll = false) => {
   // let polls = 0;
   for (let pollId in votes) {
     console.log('processVotes: processing pollId:', pollId);
@@ -228,21 +221,14 @@ const processVotes = async (optionVoted, isRankingPoll = false) => {
       });
 
       // Save analytics in the background - don't await it, don't let it block
-      updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId])
-        .then(() => {
-          console.log('processVotes: analytics completed, cleaning up');
-          delete analytics[pollId];
-          delete votes[pollId];
-          console.log('processVotes: cleanup complete');
-        })
-        .catch((err) => {
-          console.error('processVotes: Background analytics error (non-fatal):', err.message);
-          // Still cleanup even if analytics fails
-          console.log('processVotes: analytics failed, cleaning up anyway');
-          delete analytics[pollId];
-          delete votes[pollId];
-          console.log('processVotes: cleanup complete after error');
-        });
+      await updateAnalyticsByPollId(pollId, source, optionVoted).catch((err) => {
+        console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
+      });
+        
+      console.log('processVotes: analytics completed, cleaning up');
+      delete analytics[pollId];
+      delete votes[pollId];
+      console.log('processVotes: cleanup complete');
     } catch (err) {
       console.error('processVotes: Vote tick error:', err);
       console.error('processVotes: Error stack:', err.stack);
@@ -305,7 +291,7 @@ const injest = async (inputData, isRankingPoll = false) => {
 
     await processVote(inputData, isRankingPoll);
     await insertToPollVoters(inputData);
-    await processVotes(inputData.optionId, isRankingPoll);
+    await processVotes(inputData.optionId, inputData.source, isRankingPoll);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);
