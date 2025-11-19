@@ -36,7 +36,7 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
           const dbCurrentValue = (record[category] && record[category][optionId]) || 0;
           record[category] = {
             ...record[category],
-            [optionId]: dbCurrentValue + analytics[category][optionId],
+            [optionId]: dbCurrentValue + 1,
           };
         }
       }
@@ -60,13 +60,27 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
   }
 };
 
-const broadcast = async (pollId) => {
+const broadcast = async (pollId, optionVoted, isRankingPoll = false) => {
   try {
+    console.log('isRankingPoll:', isRankingPoll);
     // Broadcast results event for chart updates
-    await Clients.broadcast('poll', pollId, 'results', {
-      delta: true,
-      set: votes[pollId],
-    });
+    if (isRankingPoll) {
+      console.log('votes[pollId]:', votes[pollId]);
+      await Clients.broadcast('poll', pollId, 'results', {
+        delta: true,
+        set: votes[pollId],
+      });
+    } else {
+      const formattedVotes = Object.entries(votes[pollId]).map(([optionId]) => {
+        return {
+          [optionId]: optionId == optionVoted ? 1 : 0,
+        };
+      });
+      await Clients.broadcast('poll', pollId, 'results', {
+        delta: true,
+        set: Object.fromEntries(formattedVotes),
+      });
+    }
   } catch (err) {
     // Don't throw - websocket errors shouldn't crash the vote processing
     console.error('broadcast: ERROR (non-fatal):', err.message);
@@ -196,7 +210,7 @@ const processVote = async (voteInfo, isRankingPoll) => {
   analytics[pollId][source][optionKey] += count;
 };
 
-const processVotes = async () => {
+const processVotes = async (optionVoted, isRankingPoll = false) => {
   // let polls = 0;
   for (let pollId in votes) {
     console.log('processVotes: processing pollId:', pollId);
@@ -204,7 +218,7 @@ const processVotes = async () => {
 
     try {
       // Broadcast in the background - don't await it, don't let it block
-      broadcast(pollId).catch((err) => {
+      broadcast(pollId, optionVoted, isRankingPoll).catch((err) => {
         console.error('processVotes: Background broadcast error (non-fatal):', err.message);
       });
 
@@ -286,7 +300,7 @@ const injest = async (inputData, isRankingPoll = false) => {
 
     await processVote(inputData, isRankingPoll);
     await insertToPollVoters(inputData);
-    await processVotes();
+    await processVotes(inputData.optionId, isRankingPoll);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);
