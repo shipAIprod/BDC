@@ -1211,6 +1211,7 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
         position: queryCondition,
         isDeleted: 0,
         userId: poll.userId,
+        pollGroupId: null, // Only for engage polls for presentation
       },
       include: [
         {
