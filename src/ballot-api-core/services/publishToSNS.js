@@ -17,7 +17,7 @@ const sns = new aws.SNS();
 async function publishToSNS(data, poll, extraData = {}) {
   const { isUsaNumber = false, isRankingPoll = false } = extraData;
 
-  console.log('executing publishToSNS', data, poll, extraData);
+  console.log('executing publishToSNS');
   if (!data.type) {
     console.log('no type found in data', data);
     return null;
@@ -37,7 +37,7 @@ async function publishToSNS(data, poll, extraData = {}) {
       await pushToSNS(message, responseType);
       continue;
     }
-    console.log('gonna getUserInfo', message);
+    console.log('gonna getUserInfo');
     const userInfo = await getUserInfo(message, isUsaNumber);
     if (!userInfo) return null;
     message.userInfo = userInfo;
