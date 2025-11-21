@@ -60,15 +60,54 @@ export const getByPollIdFromPollVoters = async (pollId) => {
           pollId: pollIdNum,
           rankingData: { [Op.ne]: null }
         },
-        attributes: ['rankingData', 'source']
+        attributes: ['rankingData', 'source', 'voteId']
       });
       const totalVotes = type === 'ranking' ? await PollVoter.count({ where: { pollId: pollIdNum } }) : null;
 
       voters.forEach((voter) => {
-        const pointsOptionIds = voter.rankingData.map((option) => ({
-          optionId: option.optionId,
-          points: option.points,
-        }));
+        let rankingData = voter.rankingData;
+        if (typeof rankingData === 'string') {
+          try {
+            rankingData = JSON.parse(rankingData);
+          } catch (e) {
+            console.error('getByPollIdFromPollVoters: Failed to parse rankingData JSON string:', e, voter.rankingData);
+            return;
+          }
+        }
+
+        // Validate rankingData structure
+        if (!rankingData || !Array.isArray(rankingData)) {
+          console.error('getByPollIdFromPollVoters: Invalid rankingData for voter:', voter.voteId || 'unknown', 'Type:', typeof rankingData, 'Value:', rankingData);
+          return;
+        }
+
+        const pointsOptionIds = rankingData
+          .map((option, idx) => {
+            if (!option || typeof option !== 'object') {
+              console.error(`getByPollIdFromPollVoters: Invalid option at index ${idx} in rankingData:`, option, 'Full rankingData:', JSON.stringify(rankingData));
+              return null;
+            }
+
+            // Try different possible field names (case-insensitive)
+            const optionId = option.optionId != null ? Number(option.optionId) :
+                           (option.optionid != null ? Number(option.optionid) :
+                           (option.option_id != null ? Number(option.option_id) : null));
+            const points = option.points != null ? Number(option.points) : 0;
+
+            if (optionId === null || isNaN(optionId)) {
+              console.error(`getByPollIdFromPollVoters: Invalid optionId at index ${idx}:`, option, 'Full rankingData:', JSON.stringify(rankingData));
+              return null;
+            }
+
+            return { optionId, points };
+          })
+          .filter(item => item !== null);
+
+        if (pointsOptionIds.length === 0) {
+          console.error('getByPollIdFromPollVoters: No valid options found in rankingData:', JSON.stringify(rankingData));
+          return;
+        }
+
         pointsOptionIds.forEach((pointsOptionId) => {
           const { optionId, points } = pointsOptionId;
           const optionKey = `id${optionId}`;
