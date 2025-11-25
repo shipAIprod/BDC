@@ -11,7 +11,8 @@ import { Sequelize } from 'sequelize';
 const votes = {};
 const analytics = {};
 
-const updateAnalyticsByPollId = async (pollId, source, optionId) => {
+const updateAnalyticsByPollId = async (voteInfo) => {
+  const { pollId, source, optionId, rankingData = null } = voteInfo;
   const t = await database.transaction({
     isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.REPEATABLE_READ // or SERIALIZABLE
   });
@@ -34,9 +35,19 @@ const updateAnalyticsByPollId = async (pollId, source, optionId) => {
 
     console.log('updateAnalyticsByPollId: record found or created');
 
-    // Update counters 
-    record[source] = {...record[source], [`id${optionId}`]: record[source][`id${optionId}`] += 1};
-    record.Overall = {...record.Overall, [`id${optionId}`]: record.Overall[`id${optionId}`] += 1};
+    // Update counters
+    if (rankingData !== null && rankingData.length > 0) {
+      rankingData.forEach((option) => {
+        record[source] = {...record[source], [`id${option.optionId}`]: record[source][`id${option.optionId}`] += option.points};
+        record.Overall = {...record.Overall, [`id${option.optionId}`]: record.Overall[`id${option.optionId}`] += option.points};
+      });
+    } else {
+      record[source] = {...record[source], [`id${optionId}`]: record[source][`id${optionId}`] += 1};
+      record.Overall = {...record.Overall, [`id${optionId}`]: record.Overall[`id${optionId}`] += 1};
+    }
+
+    console.log('updated record[source]:', record[source]);
+    console.log('updated record.Overall:', record.Overall);
 
     // Save the updated record
     await record.save({ transaction: t });
@@ -56,26 +67,25 @@ const updateAnalyticsByPollId = async (pollId, source, optionId) => {
   }
 };
 
-const broadcast = async (pollId, optionVoted, isRankingPoll = false) => {
+const broadcast = async (voteInfo, isRankingPoll = false) => {
+  const { pollId, optionId, rankingData = null } = voteInfo;
   try {
     console.log('isRankingPoll:', isRankingPoll);
     // Broadcast results event for chart updates
+    // Send only the incremental vote (delta: true means frontend will sum it)
+    const formattedVotes = {};
     if (isRankingPoll) {
-      console.log('votes[pollId]:', votes[pollId]);
-      await Clients.broadcast('poll', pollId, 'results', {
-        delta: true,
-        set: votes[pollId],
+      rankingData.forEach((option) => {
+        formattedVotes['id' + option.optionId] = option.points;
       });
     } else {
-      // Send only the incremental vote (delta: true means frontend will sum it)
-      const formattedVotes = {
-        [optionVoted]: 1,
-      };
-      await Clients.broadcast('poll', pollId, 'results', {
-        delta: true,
-        set: formattedVotes,
-      });
+      formattedVotes[optionId] = 1;
     }
+    console.log('formattedVotes:', formattedVotes);
+    await Clients.broadcast('poll', pollId, 'results', {
+      delta: true,
+      set: formattedVotes,
+    });
   } catch (err) {
     // Don't throw - websocket errors shouldn't crash the vote processing
     console.error('broadcast: ERROR (non-fatal):', err.message);
@@ -207,23 +217,18 @@ const processVote = async (voteInfo, isRankingPoll) => {
 
 const processVotes = async (voteInfo, isRankingPoll = false) => {
   const { optionId, pollId, source} = voteInfo;
-  console.log('processVotes: voteInfo:', voteInfo);
-  // let polls = 0;
-  //for (let pollId in votes) {
-   //console.log('processVotes: processing pollId:', pollId);
-    // polls++;
-
+  console.log('processVotes optionId:', optionId, 'pollId:', pollId, 'source:', source);
     try {
       // Broadcast in the background - don't await it, don't let it block
-      broadcast(pollId, optionId, isRankingPoll).catch((err) => {
+      broadcast(voteInfo, isRankingPoll).catch((err) => {
         console.error('processVotes: Background broadcast error (non-fatal):', err.message);
       });
 
       // Save analytics in the background - don't await it, don't let it block
-      await updateAnalyticsByPollId(pollId, source, optionId).catch((err) => {
+      await updateAnalyticsByPollId(voteInfo).catch((err) => {
         console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
       });
-        
+
       console.log('processVotes: analytics completed, cleaning up');
       //delete analytics[pollId];
       //delete votes[pollId];
@@ -232,10 +237,8 @@ const processVotes = async (voteInfo, isRankingPoll = false) => {
       console.error('processVotes: Vote tick error:', err);
       console.error('processVotes: Error stack:', err.stack);
       // Sentry.captureException(err);
-  //  }
   }
   console.log('processVotes: COMPLETE');
-  //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 };
 
 const insertToPollVoters = async ({
