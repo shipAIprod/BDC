@@ -507,7 +507,7 @@ export const activatePoll = async (user, pollToActivate) => {
     await pollSettingByPollId(poll.id, { scheduled: false });
     await removePollId(poll.id);
     await notifyClients(user.id, poll.id, false);
-    await webPollLib.stopPoll(poll.id);
+    poll.poll_setting.WEBVotingEnabled && await webPollLib.stopPoll(poll.id);
   }
 
   await updateByKeyValues(pollToActivate.id, user.id, ['isActive'], [true]);
