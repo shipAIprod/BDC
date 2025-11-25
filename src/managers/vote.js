@@ -6,14 +6,19 @@ import common from '../helpers/common';
 import AnalyticsOptionSource from '../models/analytics_option_source';
 import PollVoter from '../models/poll_voter';
 import database from '../lib/database';
+import { Sequelize } from 'sequelize';
 
 const votes = {};
 const analytics = {};
 
-const updateAnalyticsByPollId = async (pollId, analytics, count) => {
-  const t = await database.transaction();
+const updateAnalyticsByPollId = async (voteInfo) => {
+  const { pollId, source, optionId, rankingData = null } = voteInfo;
+  const t = await database.transaction({
+    isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.REPEATABLE_READ // or SERIALIZABLE
+  });
   try {
-    // Find existing record or create new one
+    // CRITICAL: Use SELECT FOR UPDATE to lock the row
+    // This prevents other transactions from reading until this one commits
     let [record] = await AnalyticsOptionSource.findOrCreate({
       where: { pollId: +pollId },
       defaults: {
@@ -25,22 +30,24 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
         WEB: {},
       },
       transaction: t,
+      lock: t.LOCK.UPDATE, // This is the key - locks the row
     });
 
     console.log('updateAnalyticsByPollId: record found or created');
 
-    // Update each category's counters
-    for (let category in analytics) {
-      for (let optionId in analytics[category]) {
-        if (analytics[category][optionId]) {
-          const dbCurrentValue = (record[category] && record[category][optionId]) || 0;
-          record[category] = {
-            ...record[category],
-            [optionId]: dbCurrentValue + analytics[category][optionId],
-          };
-        }
-      }
+    // Update counters
+    if (rankingData !== null && rankingData.length > 0) {
+      rankingData.forEach((option) => {
+        record[source] = {...record[source], [`id${option.optionId}`]: record[source][`id${option.optionId}`] += option.points};
+        record.Overall = {...record.Overall, [`id${option.optionId}`]: record.Overall[`id${option.optionId}`] += option.points};
+      });
+    } else {
+      record[source] = {...record[source], [`id${optionId}`]: record[source][`id${optionId}`] += 1};
+      record.Overall = {...record.Overall, [`id${optionId}`]: record.Overall[`id${optionId}`] += 1};
     }
+
+    console.log('updated record[source]:', record[source]);
+    console.log('updated record.Overall:', record.Overall);
 
     // Save the updated record
     await record.save({ transaction: t });
@@ -60,12 +67,24 @@ const updateAnalyticsByPollId = async (pollId, analytics, count) => {
   }
 };
 
-const broadcast = async (pollId) => {
+const broadcast = async (voteInfo, isRankingPoll = false) => {
+  const { pollId, optionId, rankingData = null } = voteInfo;
   try {
+    console.log('isRankingPoll:', isRankingPoll);
     // Broadcast results event for chart updates
+    // Send only the incremental vote (delta: true means frontend will sum it)
+    const formattedVotes = {};
+    if (isRankingPoll) {
+      rankingData.forEach((option) => {
+        formattedVotes['id' + option.optionId] = option.points;
+      });
+    } else {
+      formattedVotes[optionId] = 1;
+    }
+    console.log('formattedVotes:', formattedVotes);
     await Clients.broadcast('poll', pollId, 'results', {
       delta: true,
-      set: votes[pollId],
+      set: formattedVotes,
     });
   } catch (err) {
     // Don't throw - websocket errors shouldn't crash the vote processing
@@ -196,42 +215,30 @@ const processVote = async (voteInfo, isRankingPoll) => {
   analytics[pollId][source][optionKey] += count;
 };
 
-const processVotes = async () => {
-  // let polls = 0;
-  for (let pollId in votes) {
-    console.log('processVotes: processing pollId:', pollId);
-    // polls++;
-
+const processVotes = async (voteInfo, isRankingPoll = false) => {
+  const { optionId, pollId, source} = voteInfo;
+  console.log('processVotes optionId:', optionId, 'pollId:', pollId, 'source:', source);
     try {
       // Broadcast in the background - don't await it, don't let it block
-      broadcast(pollId).catch((err) => {
+      broadcast(voteInfo, isRankingPoll).catch((err) => {
         console.error('processVotes: Background broadcast error (non-fatal):', err.message);
       });
 
       // Save analytics in the background - don't await it, don't let it block
-      updateAnalyticsByPollId(pollId, analytics[pollId], votes[pollId])
-        .then(() => {
-          console.log('processVotes: analytics completed, cleaning up');
-          delete analytics[pollId];
-          delete votes[pollId];
-          console.log('processVotes: cleanup complete');
-        })
-        .catch((err) => {
-          console.error('processVotes: Background analytics error (non-fatal):', err.message);
-          // Still cleanup even if analytics fails
-          console.log('processVotes: analytics failed, cleaning up anyway');
-          delete analytics[pollId];
-          delete votes[pollId];
-          console.log('processVotes: cleanup complete after error');
-        });
+      await updateAnalyticsByPollId(voteInfo).catch((err) => {
+        console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
+      });
+
+      console.log('processVotes: analytics completed, cleaning up');
+      //delete analytics[pollId];
+      //delete votes[pollId];
+      console.log('processVotes: cleanup complete');
     } catch (err) {
       console.error('processVotes: Vote tick error:', err);
       console.error('processVotes: Error stack:', err.stack);
       // Sentry.captureException(err);
-    }
   }
   console.log('processVotes: COMPLETE');
-  //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 };
 
 const insertToPollVoters = async ({
@@ -286,7 +293,7 @@ const injest = async (inputData, isRankingPoll = false) => {
 
     await processVote(inputData, isRankingPoll);
     await insertToPollVoters(inputData);
-    await processVotes();
+    await processVotes(inputData, isRankingPoll);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);

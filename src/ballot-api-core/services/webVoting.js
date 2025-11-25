@@ -81,7 +81,6 @@ export const receiveWebVote = async (event, res) => {
 
     // TODO: again getting poll from database???
     const poll = await webPollLib.getByPollId(pollId);
-    console.log('poll:', poll);
     if (!poll) {
       throw new BallotError({
         message: 'There is no poll with this ID',
