@@ -12,7 +12,7 @@ const publish = async ({ topic, message }) => {
   try {
     return await sns.publish({
       Message: JSON.stringify(message),
-      TopicArn: `arn:aws:sns:${process.env.SERVERLESS_REGION}:${process.env.AWS_ACCOUNT_ID}:${topic}`,
+      TopicArn: topicArn,
     }).promise();
   } catch (e) {
     throw new BallotError({

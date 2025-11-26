@@ -1,11 +1,24 @@
-import ddb from '../../modules/DDBConnection';
 import { v4 as uuidv4 } from 'uuid';
 import BallotError from '../errors/BallotError';
-import {
-  get as getUserInfo,
-  update as updateUserInfo
-} from '../userInfo';
-const TableName = 'poll-groups';
+import { get as getUserInfo, update as updateUserInfo } from '../userInfo';
+import { Op } from 'sequelize';
+import PollGroup from '../../models/poll_group';
+import Poll from '../../models/poll';
+
+// Helper function to transform poll group data
+const transformPollGroup = (pollGroup) => {
+  if (!pollGroup) return null;
+
+  const plainPollGroup = pollGroup.get({ plain: true });
+  const sortedPolls = plainPollGroup.polls.sort((a, b) => a.position - b.position);
+
+  return {
+    ...plainPollGroup,
+    pollGroupId: plainPollGroup.id,
+    polls: sortedPolls,
+    pollIds: sortedPolls.map((poll) => poll.id) || [],
+  };
+};
 
 export const create = async ({
   userId,
@@ -25,45 +38,58 @@ export const create = async ({
   gameLogo,
   leaderboardEnabled = false,
   scoring = 'none',
-  authenticationMethods
+  authenticationMethods,
 }) => {
   try {
     const id = uuidv4();
-    await ddb.put({
-      TableName,
-      Item: {
-        pollGroupId: id,
-        userId,
-        dateCreated: new Date().toUTCString(),
-        dateModified: new Date().toUTCString(),
-        deleted: false,
-        badgeImage,
-        label,
-        brandingName,
-        brandingImage,
-        brandingLink,
-        labelLowerCase: label.toLowerCase(),
-        pollIds,
-        pollsWithCustomStyling: [],
-        groupResults,
-        groupArticles,
-        timingContext,
-        showCongrats,
-        isOptInEnabled,
-        optInText,
-        whitelistId,
-        gameLogo,
-        leaderboardEnabled,
-        scoring,
-        authenticationMethods
+    await PollGroup.sequelize.transaction(async (t) => {
+      const pollGroup = await PollGroup.create(
+        {
+          id,
+          userId,
+          badgeImage,
+          label,
+          brandingName,
+          brandingImage,
+          brandingLink,
+          labelLowerCase: label.toLowerCase(),
+          pollsWithCustomStyling: [],
+          groupResults,
+          groupArticles,
+          timingContext,
+          showCongrats,
+          isOptInEnabled,
+          optInText,
+          whitelistId,
+          gameLogo,
+          leaderboardEnabled,
+          scoring,
+          authenticationMethods,
+          deleted: false,
+          dateCreated: new Date().toISOString(),
+          dateModified: new Date().toISOString(),
+        },
+        { transaction: t },
+      );
+
+      if (pollIds && pollIds.length > 0) {
+        await Poll.update(
+          { pollGroupId: pollGroup.id },
+          {
+            where: { id: { [Op.in]: pollIds } },
+            transaction: t,
+          },
+        );
       }
-    }).promise();
+
+      return pollGroup;
+    });
     return id;
   } catch (err) {
     throw new BallotError({
       id: 'CREATE_POLL_GROUP',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
@@ -71,160 +97,214 @@ export const create = async ({
 // @todo: how to make this more scalable?
 export const getAll = async ({ userId, pageNumber = 1, limit = 15 }) => {
   try {
-    const params = {
-      TableName,
-      IndexName: 'user-poll-groups-index',
-      KeyConditionExpression: 'userId = :userId',
-      ExpressionAttributeValues: {
-        ':userId': +userId
-      }
-    };
-    const result = [];
-    do {
-      const {
-        Items,
-        LastEvaluatedKey
-      } = await ddb.query(params).promise();
-      result.push(...Items);
-      params.ExclusiveStartKey = LastEvaluatedKey;
-    } while (params.ExclusiveStartKey && result.length < pageNumber * limit);
+    const offset = (pageNumber - 1) * limit;
+    const pollGroups = await PollGroup.findAll({
+      where: {
+        userId: +userId,
+        deleted: false,
+      },
+      include: [
+        {
+          model: Poll,
+          attributes: ['id', 'position'],
+          order: [['isActive', 'DESC'], ['position', 'ASC']],
+          required: false,
+          separate: true,
+        },
+      ],
+      order: [['dateCreated', 'DESC']],
+      offset,
+      limit,
+    });
 
-    return result
-    .sort(({ dateCreated: firstDateCreated }, { dateCreated: secondDateCreated }) =>
-      new Date(secondDateCreated) - new Date(firstDateCreated)
-    )
-    .slice((pageNumber - 1) * limit, pageNumber * limit);
+    return pollGroups.map(transformPollGroup);
   } catch (err) {
     throw new BallotError({
       id: 'GET_ALL_POLL_GROUPS',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 export const getOne = async (pollGroupId) => {
   try {
-    const {
-      Item: pollGroup
-    } = await ddb.get({
-      TableName,
-      Key: {
-        pollGroupId
-      }
-    }).promise();
-    return pollGroup;
+    const pollGroup = await PollGroup.findByPk(pollGroupId, {
+      include: [
+        {
+          model: Poll,
+          attributes: ['id', 'position'],
+          required: false,
+          order: [['position', 'ASC']],
+        },
+      ],
+    });
+    return transformPollGroup(pollGroup);
   } catch (err) {
     throw new BallotError({
       id: 'GET_ONE_POLL_GROUP',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 export const findByLabel = async ({ userId, label }) => {
   try {
-    const {
-      Items: pollGroups
-    } = await ddb.query({
-      TableName,
-      IndexName: 'user-poll-groups-index',
-      KeyConditionExpression: 'userId = :userId',
-      FilterExpression: 'contains(labelLowerCase, :labelString)',
-      ExpressionAttributeValues: {
-        ':userId': userId,
-        ':labelString': label
-      }
-    }).promise();
-    return pollGroups;
+    const pollGroups = await PollGroup.findAll({
+      where: {
+        userId,
+        labelLowerCase: {
+          [Op.like]: `%${label.toLowerCase()}%`,
+        },
+        deleted: false,
+      },
+      include: [
+        {
+          model: Poll,
+          attributes: ['id', 'position'],
+          required: false,
+          order: [['position', 'ASC']],
+        },
+      ],
+    });
+
+    return pollGroups.map(transformPollGroup);
   } catch (err) {
     throw new BallotError({
       id: 'FIND_BY_LABEL',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 export const getOneByUserId = async ({ userId, pollGroupId }) => {
   try {
-    const {
-      Items: [pollGroup]
-    } = await ddb.query({
-      TableName,
-      IndexName: 'user-poll-groups-index',
-      KeyConditionExpression: 'userId = :userId and pollGroupId = :pollGroupId',
-      ExpressionAttributeValues: {
-        ':userId': +userId,
-        ':pollGroupId': pollGroupId
+    const pollGroup = await PollGroup.findOne({
+      where: {
+        userId: +userId,
+        id: pollGroupId,
+        deleted: false,
       },
-    }).promise();
-    return pollGroup;
+      include: [
+        {
+          model: Poll,
+          attributes: ['id', 'position'],
+          required: false,
+          where: { isDeleted: false },
+          order: [['position', 'ASC']],
+        },
+      ],
+    });
+
+    return transformPollGroup(pollGroup);
   } catch (err) {
     throw new BallotError({
       id: 'GET_ONE_POLL_GROUP',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
-export const update = async ({ pollGroupId, ...settings }) => {
+export const update = async ({ pollGroupId, pollIds, ...settings }) => {
   try {
-    let expression = 'SET ';
-    let attributeValues = {};
-    const dateField = 'dateModified';
-    for (const field in settings) {
-      expression += `${field} = :${field},`;
-      attributeValues[`:${field}`] = settings[field];
-      if (field === 'label') {
-        expression += `${field}LowerCase = :${field}LowerCase,`;
-        attributeValues[`:${field}LowerCase`] = settings[field].toLowerCase();
+    await PollGroup.sequelize.transaction(async (t) => {
+      // Update the poll group basic info
+      const [affectedCount] = await PollGroup.update(
+        {
+          ...settings,
+          ...(settings.label && {
+            labelLowerCase: settings.label.toLowerCase(),
+          }),
+          dateModified: new Date(),
+        },
+        {
+          where: { id: pollGroupId },
+          transaction: t,
+        },
+      );
+
+      // Handle pollIds relationship if provided
+      if (pollIds !== undefined) {
+        // Get current polls associated with this poll group
+        const currentPolls = await Poll.findAll({
+          where: { pollGroupId },
+          attributes: ['id'],
+          transaction: t,
+        });
+        const currentPollIds = currentPolls.map((poll) => poll.id);
+
+        // Remove pollGroupId from polls that are no longer in pollIds
+        const pollsToRemove = currentPollIds.filter((id) => !pollIds.includes(id));
+        if (pollsToRemove.length > 0) {
+          await Poll.update(
+            { pollGroupId: null },
+            {
+              where: { id: { [Op.in]: pollsToRemove } },
+              transaction: t,
+            },
+          );
+        }
+
+        // Add pollGroupId to new polls
+        const pollsToAdd = pollIds.filter((id) => !currentPollIds.includes(id));
+        if (pollsToAdd.length > 0) {
+          await Poll.update(
+            { pollGroupId },
+            {
+              where: { id: { [Op.in]: pollsToAdd } },
+              transaction: t,
+            },
+          );
+        }
       }
-    }
-    expression += `${dateField} = :${dateField}`;
-    attributeValues[`:${dateField}`] = new Date().toUTCString();
-    await ddb.update({
-      TableName,
-      Key: {
-        pollGroupId
-      },
-      UpdateExpression: expression,
-      ExpressionAttributeValues: attributeValues,
-      ReturnValues: 'ALL_NEW'
-    }).promise();
+
+      // Fetch the updated poll group with its polls
+      const updatedPollGroup = await PollGroup.findByPk(pollGroupId, {
+        include: [
+          {
+            model: Poll,
+            attributes: ['id'],
+            required: false,
+          },
+        ],
+        transaction: t,
+      });
+
+      return transformPollGroup(updatedPollGroup);
+    });
   } catch (err) {
     throw new BallotError({
       id: 'UPDATE_POLL_GROUP',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };
 
 export const remove = async ({ userId, pollGroupId }) => {
   try {
-    const {
-      gamingPollGroups = []
-    } = await getUserInfo(userId);
+    const userInfo = await getUserInfo(userId);
+    const gamingPollGroups = (userInfo && userInfo.gamingPollGroups) || [];
+
     if (gamingPollGroups.includes(pollGroupId)) {
       await updateUserInfo({
         userId,
-        gamingPollGroups: gamingPollGroups.filter((aPollGroupId) => aPollGroupId !== pollGroupId)
+        gamingPollGroups: gamingPollGroups.filter((aPollGroupId) => aPollGroupId !== pollGroupId),
       });
     }
-    await ddb.delete({
-      TableName,
-      Key: {
-        pollGroupId
-      }
-    }).promise();
+
+    const [affectedCount] = await PollGroup.update(
+      { deleted: true },
+      { where: { id: pollGroupId } },
+    );
   } catch (err) {
     throw new BallotError({
       id: 'REMOVE_POLL_GROUP',
       message: err,
-      statusCode: 500
+      statusCode: 500,
     });
   }
 };

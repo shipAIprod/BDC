@@ -638,7 +638,14 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      if (!state.authorizationToken) return;
+      if (!state.authorizationToken) {
+        console.log('common store voter/index.js registerVote: NO AUTHORIZATION TOKEN');
+        return;
+      };
+      if (!state.voteId) {
+        console.log('common store voter/index.js registerVote: voteId is null');
+        return;
+      }
 
       // @todo: if we don't have a token, don't hit this endpoint
       try {
@@ -652,6 +659,7 @@ export default {
           }
         });
       } catch (err) {
+        console.error('common store voter/index.js registerVote: ERROR', err);
         console.error(err);
       }
     },
@@ -700,6 +708,11 @@ export default {
       return false;
     },
     async setStartTimeStamp({ state }) {
+      if (!state.voteId) {
+        console.warn('Cannot set start timestamp: voteId is null');
+        return;
+      }
+
       await axios.put(`${process.env.VUE_APP_SLS_URL}/api/poll/start`, {
         voteId: state.voteId
       }, {

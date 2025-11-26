@@ -32,6 +32,22 @@ import Template from './template';
 import Feature from './feature';
 import Limit from './limit';
 import View from './view';
+import PollGroup from './poll_group';
+import Whitelist from './whitelist';
+import VoteLog from './vote_log';
+import PollVoter from './poll_voter';
+import VoterPoint from './voter_point';
+import Feedback from './feedback';
+import ActivePollId from './active_poll_id';
+import ActiveTwitterPoll from './active_twitter_poll';
+import AnalyticsOptionSource from './analytics_option_source';
+import ChatGuest from './chat_guest';
+import FeedbackVoter from './feedback_voter';
+import ClearedPhoneNumber from './cleared_phone_number';
+import ChatSetting from './chat_setting';
+import OptionPoint from './option_point';
+import WebPoll from './web_poll';
+import Keywords from './keywords';
 
 export function initializeAssociations() {
   // User associations
@@ -39,13 +55,13 @@ export function initializeAssociations() {
   Plan.hasMany(User, { foreignKey: 'planId' });
 
   // User & UserSettings associations
-  User.hasOne(UserSettings, {foreignKey: 'userId'});
+  User.hasOne(UserSettings, { foreignKey: 'userId' });
 
   // User & UserGroup associations
   User.belongsToMany(Group, {
     through: UserGroup,
     foreignKey: 'userId',
-    otherKey: 'groupId'
+    otherKey: 'groupId',
   });
 
   // User & UserAsset associations
@@ -56,78 +72,137 @@ export function initializeAssociations() {
   });
 
   // Poll associations
-  User.hasMany(Poll, {foreignKey: 'userId'});
+  User.hasMany(Poll, { foreignKey: 'userId' });
+  Poll.belongsTo(User, { foreignKey: 'userId' });
+  Poll.belongsTo(Whitelist, { foreignKey: 'whitelistId' });
+  Poll.belongsTo(PollGroup, { foreignKey: 'pollGroupId' });
+  Poll.hasMany(PollVoter, { foreignKey: 'pollId' });
+  Poll.hasMany(Feedback, { foreignKey: 'pollId' });
+
+  // PollGroup associations
+  PollGroup.belongsTo(User, { foreignKey: 'userId' });
+  PollGroup.belongsTo(Whitelist, { foreignKey: 'whitelistId' });
+  PollGroup.hasMany(Poll, { foreignKey: 'pollGroupId' });
 
   // Stream associations
   User.belongsToMany(Stream, { through: 'event_streams' });
   Stream.belongsToMany(User, { through: 'event_streams' });
 
   // AppSumoCode associations
-  User.hasMany(AppSumoCode, {foreignKey: 'redeemingUserId'});
+  User.hasMany(AppSumoCode, { foreignKey: 'redeemingUserId' });
 
-// EndpointSetting associations
-  User.hasMany(EndpointSetting, {foreignKey: 'userId'});
+  // EndpointSetting associations
+  User.hasMany(EndpointSetting, { foreignKey: 'userId' });
 
   // MediumToken associations
-  User.hasMany(MediumToken, {foreignKey: 'userId'});
-  Medium.hasMany(MediumToken, {foreignKey: 'mediumId'});
+  User.hasMany(MediumToken, { foreignKey: 'userId' });
+  Medium.hasMany(MediumToken, { foreignKey: 'mediumId' });
 
   // PasswordReset associations
-  User.hasMany(PasswordReset, {foreignKey: 'userId'});
+  User.hasMany(PasswordReset, { foreignKey: 'userId' });
 
   // TODO: verify Plan associations
-  Plan.belongsTo(PlanLength, {foreignKey: 'lengthId'});
-  Plan.belongsTo(PlanLocation, {foreignKey: 'locationId'});
-  Plan.belongsTo(PlanUserStatus, {foreignKey: 'userStatusId'});
+  Plan.belongsTo(PlanLength, { foreignKey: 'lengthId' });
+  Plan.belongsTo(PlanLocation, { foreignKey: 'locationId' });
+  Plan.belongsTo(PlanUserStatus, { foreignKey: 'userStatusId' });
   Plan.belongsTo(PlanMediumConfig, { foreignKey: 'mediumId' });
-  Plan.belongsTo(PlanTier, {foreignKey: 'tierId'});
+  Plan.belongsTo(PlanTier, { foreignKey: 'tierId' });
 
   // PlanFeature associations
-  PlanTier.hasMany(PlanFeature, {foreignKey: 'tierId'});
-  PlanFeature.belongsTo(Feature, {foreignKey: 'featureId'});
+  PlanTier.hasMany(PlanFeature, { foreignKey: 'tierId' });
+  PlanFeature.belongsTo(Feature, { foreignKey: 'featureId' });
 
   // PlanLimit associations
-  Plan.hasMany(PlanLimit, {foreignKey: 'planId'});
-  PlanLimit.belongsTo(Limit, {foreignKey: 'limitId'});
+  Plan.hasMany(PlanLimit, { foreignKey: 'planId' });
+  PlanLimit.belongsTo(Limit, { foreignKey: 'limitId' });
 
   // Asset & Group associations
   Asset.belongsToMany(Group, {
     through: GroupAsset,
     foreignKey: 'assetId',
-    otherKey: 'groupId'
+    otherKey: 'groupId',
   });
 
   // Invite associations
   Invite.hasOne(User, {
     sourceKey: 'invitedUserId',
-    foreignKey: 'userId'
+    foreignKey: 'userId',
   });
 
   // OnAirSchedule associations
   OnAirSchedule.belongsTo(Template, {
     foreignKey: 'templateId',
-    targetKey: 'templateId'
+    targetKey: 'templateId',
   });
 
   // PollQuestion & PollOption associations
-  PollQuestion.hasMany(PollOption, {foreignKey: 'questionId'});
+  PollQuestion.hasMany(PollOption, { foreignKey: 'questionId' });
 
   // View associations
-  User.hasMany(View, {foreignKey: 'userId'});
+  User.hasMany(View, { foreignKey: 'userId' });
 
   // User & UserFeature associations
   User.belongsToMany(Feature, {
     through: UserFeature,
     foreignKey: 'userId',
-    otherKey: 'featureId'
+    otherKey: 'featureId',
   });
 
   Feature.hasMany(UserFeature, { foreignKey: 'featureId' });
   UserFeature.hasMany(UserFeatureProperties, { foreignKey: 'userFeatureId' });
 
   // User & UserNotification associations
-  User.hasMany(UserNotification, {foreignKey: 'userId'});
-  UserNotification.belongsTo(Notification, {foreignKey: 'notificationId'});
+  User.hasMany(UserNotification, { foreignKey: 'userId' });
+  UserNotification.belongsTo(Notification, { foreignKey: 'notificationId' });
 
+  // VoteLog associations
+  VoteLog.belongsTo(PollVoter, { foreignKey: 'voterId' });
+  VoteLog.belongsTo(Poll, { foreignKey: 'pollId' });
+  VoteLog.belongsTo(PollOption, { foreignKey: 'optionId' });
 
+  // VoterPoint associations
+  VoterPoint.belongsTo(PollVoter, { foreignKey: 'voterId' });
+
+  // PollVoter associations
+  PollVoter.belongsTo(Poll, { foreignKey: 'pollId' });
+  PollVoter.belongsTo(PollOption, { foreignKey: 'optionId' });
+  PollVoter.hasMany(VoteLog, { foreignKey: 'voterId' });
+  PollVoter.hasMany(VoterPoint, { foreignKey: 'voterId' });
+
+  // Feedback associations
+  Feedback.belongsTo(User, { foreignKey: 'userId' });
+  Feedback.belongsTo(Poll, { foreignKey: 'pollId' });
+
+  // FeedbackVoter associations
+  FeedbackVoter.belongsTo(Feedback, { foreignKey: 'feedbackId' });
+  FeedbackVoter.belongsTo(PollVoter, { foreignKey: 'voterId' });
+
+  // OptionPoint associations
+  OptionPoint.belongsTo(Poll, { foreignKey: 'pollId' });
+  OptionPoint.belongsTo(PollOption, { foreignKey: 'optionId' });
+
+  // ActivePollId associations
+  ActivePollId.belongsTo(Poll, { foreignKey: 'pollId' });
+  ActivePollId.belongsTo(User, { foreignKey: 'userId' });
+
+  // ActiveTwitterPoll associations
+  ActiveTwitterPoll.belongsTo(Poll, { foreignKey: 'pollId' });
+  ActiveTwitterPoll.belongsTo(PollOption, { foreignKey: 'optionId' });
+
+  // AnalyticsOptionSource associations
+  AnalyticsOptionSource.belongsTo(Poll, { foreignKey: 'pollId' });
+
+  // ChatGuest associations
+  ChatGuest.belongsTo(ChatSetting, { foreignKey: 'chatId' });
+
+  // ClearedPhoneNumber associations
+  ClearedPhoneNumber.belongsTo(User, { foreignKey: 'userId' });
+
+  // WebPoll associations
+  WebPoll.belongsTo(Poll, { foreignKey: 'pollId' });
+  WebPoll.belongsTo(User, { foreignKey: 'userId' });
+
+  Keywords.belongsTo(Poll, { foreignKey: 'pollId' });
+  Keywords.belongsTo(PollOption, { foreignKey: 'optionId' });
+  Keywords.belongsTo(User, { foreignKey: 'userId' });
 }

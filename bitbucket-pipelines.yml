@@ -4,7 +4,7 @@ pipelines:
   branches:
     staging:
       - step:
-          name: "[DEV] Deploy"
+          name: '[DEV] Deploy'
           script:
             - pipe: atlassian/aws-code-deploy:0.2.10
               variables:
@@ -17,9 +17,108 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_DEV
                 VERSION_LABEL: $VERSION_LABEL_DEV
                 WAIT: 'true'
+    DJA-staging:
+      - step:
+          name: '[DJA-DEV] Checkout and Zip'
+          script:
+            - apk add --no-cache git zip python3 py3-pip
+            - pip3 install awscli
+
+            # Create config file
+            - echo "S3_BUCKET=$S3_BUCKET_DEV_DJA" > deploy_config.env
+            - echo "ENVIRONMENT=staging" >> deploy_config.env
+
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+
+            - git fetch --all
+            - git checkout DJA-staging
+            - zip -r ballot-app.zip . -x ".git/*"
+            - aws s3 cp ballot-app.zip s3://$S3_BUCKET_DEV_DJA/ballot-app.zip
+      - step:
+          name: '[DJA-DEV] Deploy'
+          script:
+            - pipe: atlassian/aws-code-deploy:0.2.10
+              variables:
+                AWS_DEFAULT_REGION: 'us-east-2'
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                COMMAND: 'deploy'
+                APPLICATION_NAME: $APPLICATION_NAME_DEV_DJA
+                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_DEV_DJA
+                S3_BUCKET: $S3_BUCKET_DEV_DJA
+                VERSION_LABEL: $VERSION_LABEL_DEV_DJA
+                WAIT: 'true'
+    DJA-preprod:
+      - step:
+          name: '[DJA-PREPROD] Checkout and Zip'
+          script:
+            - apk add --no-cache git zip python3 py3-pip
+            - pip3 install awscli
+
+            # Create config file
+            - echo "S3_BUCKET=$S3_BUCKET_PREPROD_DJA" > deploy_config.env
+            - echo "ENVIRONMENT=preprod" >> deploy_config.env
+
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+
+            - git fetch --all
+            - git checkout DJA-preprod
+            - zip -r ballot-app.zip . -x ".git/*"
+            - aws s3 cp ballot-app.zip s3://$S3_BUCKET_PREPROD_DJA/ballot-app.zip
+      - step:
+          name: '[DJA-PREPROD] Deploy'
+          script:
+            - pipe: atlassian/aws-code-deploy:0.2.10
+              variables:
+                AWS_DEFAULT_REGION: 'us-east-2'
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                COMMAND: 'deploy'
+                APPLICATION_NAME: $APPLICATION_NAME_DEV_DJA
+                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PREPROD_DJA
+                S3_BUCKET: $S3_BUCKET_PREPROD_DJA
+                VERSION_LABEL: $VERSION_LABEL_PREPROD_DJA
+                WAIT: 'true'
+    DJA-prod:
+      - step:
+          name: '[DJA-PROD] Checkout and Zip'
+          script:
+            - apk add --no-cache git zip python3 py3-pip
+            - pip3 install awscli
+
+            # Create config file
+            - echo "S3_BUCKET=$S3_BUCKET_PROD_DJA" > deploy_config.env
+            - echo "ENVIRONMENT=prod" >> deploy_config.env
+
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+
+            - git fetch --all
+            - git checkout DJA-prod
+            - zip -r ballot-app.zip . -x ".git/*"
+            - aws s3 cp ballot-app.zip s3://$S3_BUCKET_PROD_DJA/ballot-app.zip
+      - step:
+          name: '[DJA-PROD] Deploy'
+          script:
+            - pipe: atlassian/aws-code-deploy:0.2.10
+              variables:
+                AWS_DEFAULT_REGION: 'us-east-2'
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                COMMAND: 'deploy'
+                APPLICATION_NAME: $APPLICATION_NAME_DEV_DJA
+                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PROD_DJA
+                S3_BUCKET: $S3_BUCKET_PROD_DJA
+                VERSION_LABEL: $VERSION_LABEL_PROD_DJA
+                WAIT: 'true'
     preprod:
       - step:
-          name: "[PrePROD] Deploy"
+          name: '[PrePROD] Deploy'
           script:
             - pipe: atlassian/aws-code-deploy:0.2.10
               variables:
@@ -48,29 +147,29 @@ pipelines:
     #             VERSION_LABEL: $VERSION_LABEL_PROD
     #             WAIT: 'true'
   custom:
-      manual-production-deploy:
-        - variables:
-            - name: GIT_TAG
-        - step:
-            name: "[PROD] Checkout and Zip"
-            script:
-              - apk add --no-cache git zip python3 py3-pip
-              - pip3 install awscli
-              - git fetch --all --tags
-              - git checkout $GIT_TAG
-              - zip -r $GIT_TAG.zip .
-              - aws s3 cp $GIT_TAG.zip s3://$S3_BUCKET_PROD/$GIT_TAG.zip
-        - step:
-            name: "[PROD] Deploy"
-            script:
-              - pipe: atlassian/aws-code-deploy:0.2.10
-                variables:
-                  AWS_DEFAULT_REGION: 'us-east-1'
-                  AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
-                  AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
-                  COMMAND: 'deploy'
-                  APPLICATION_NAME: $APPLICATION_NAME_PROD
-                  DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PROD
-                  S3_BUCKET: $S3_BUCKET_PROD
-                  VERSION_LABEL: $VERSION_LABEL_PROD
-                  WAIT: 'true'
+    manual-production-deploy:
+      - variables:
+          - name: GIT_TAG
+      - step:
+          name: '[PROD] Checkout and Zip'
+          script:
+            - apk add --no-cache git zip python3 py3-pip
+            - pip3 install awscli
+            - git fetch --all --tags
+            - git checkout $GIT_TAG
+            - zip -r $GIT_TAG.zip .
+            - aws s3 cp $GIT_TAG.zip s3://$S3_BUCKET_PROD/$GIT_TAG.zip
+      - step:
+          name: '[PROD] Deploy'
+          script:
+            - pipe: atlassian/aws-code-deploy:0.2.10
+              variables:
+                AWS_DEFAULT_REGION: 'us-east-1'
+                AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+                COMMAND: 'deploy'
+                APPLICATION_NAME: $APPLICATION_NAME_PROD
+                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PROD
+                S3_BUCKET: $S3_BUCKET_PROD
+                VERSION_LABEL: $VERSION_LABEL_PROD
+                WAIT: 'true'

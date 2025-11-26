@@ -98,6 +98,9 @@ const state = {
   colorCache: {},
   qaListURL: '',
   wordCloudListURL: '',
+  brandingName: '',
+  brandingImage: '',
+  brandingLink: '',
   features: {},
   showOptionModal: false,
   optionActionText: '',
@@ -167,13 +170,10 @@ export default {
       return (state.activeLinkParams || '').includes('h=1');
     },
     getPollResultsByIdLink(state) {
-      const domainNameSuffix = {
-        prod: '',
-        staging: 'qa',
-        preprod: 'pre',
-        local: 'l'
-      };
-      return `https://vote${domainNameSuffix[state.environment]}.digitaljoy.media/api/poll/${state.pollId}/results`;
+      const baseUrl = process.env.VUE_APP_API_URL || '';
+      const environment = process.env.VUE_APP_ENVIRONMENT || '';
+      const pathSuffix = environment !== 'local' ? '/s' : '';
+      return `${baseUrl}${pathSuffix}/api/poll/${state.pollId}/results`;
     },
     unauthorizedLink(state) {
       const template = (state.stayTunedTemplate === 'custom')
@@ -363,6 +363,15 @@ export default {
     setVoteExists(state, value) {
       state.voteExists = value;
     },
+    setBrandingName(state, brandingName) {
+      state.brandingName = brandingName;
+    },
+    setBrandingImage(state, brandingImage) {
+      state.brandingImage = brandingImage;
+    },
+    setBrandingLink(state, brandingLink) {
+      state.brandingLink = brandingLink;
+    },
     setOptions(state, {options, WEBCorrectOptionId, WEBShowCorrectOption, playLink}) {
       state.options = options.map(
         ({
@@ -536,7 +545,18 @@ export default {
         return option;
       });
     },
+    updateRankingOptionsResult(state, options) {
+      // Update options with ranking scores
+      state.options = state.options.map((option) => {
+        const rankingOption = options.find(opt => opt.id === option.id);
+        if (rankingOption) {
+          option.percent = rankingOption.percentage || 0; // Use score for bar width calculation
+        }
+        return option;
+      });
+    },
     updateOptionsResultFromVotes(state, votes) {
+      console.log('updateOptionsResultFromVotes', votes);
       for (const optionId in votes) {
         if (!state.options.some(opt => opt.id === +optionId)) {
           delete votes[optionId];
@@ -550,13 +570,17 @@ export default {
       for (const opt of state.options) {
         const optionId = Object.keys(votes).find(id => opt.id === +id);
 
-        const votesBefore = Math.round((opt.percent / 100) * oldTotal);
+        // Fix NaN issue when oldTotal is 0 or opt.percent is NaN/undefined
+        const currentPercent = opt.percent || 0;
+        const votesBefore = Math.round((currentPercent / 100) * oldTotal);
 
         if (optionId) {
           const votesAfter = votesBefore + votes[optionId];
           opt.percent = (votesAfter / newTotal) * 100;
+          console.log(`Option ${opt.id}: ${votesAfter} votes, ${opt.percent.toFixed(2)}%`);
         } else {
           opt.percent = (votesBefore / newTotal) * 100;
+          console.log(`Option ${opt.id}: ${votesBefore} votes, ${opt.percent.toFixed(2)}%`);
         }
       }
       state.totalVotes = newTotal;
@@ -638,7 +662,10 @@ export default {
             poll_options: options
           }],
           poll_setting: settings,
-          position
+          position,
+          brandingName,
+          brandingImage,
+          brandingLink
         } = data;
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
@@ -656,6 +683,18 @@ export default {
           playLink: getters.playLink
         });
         commit('updatePollSettings', settings);
+
+        // Set branding fields
+        if (brandingName !== undefined) {
+          commit('setBrandingName', brandingName);
+        }
+        if (brandingImage !== undefined) {
+          commit('setBrandingImage', brandingImage);
+        }
+        if (brandingLink !== undefined) {
+          commit('setBrandingLink', brandingLink);
+        }
+
         commit('loadFont', {
           id: settings.fontId,
           provider: 'google'
@@ -766,10 +805,20 @@ export default {
           dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
-          
+
           //Is on preview, don´t show opt-in
           return [false, ''];
         } else {
+          // Check if user is authenticated and has voterId before loading poll settings
+          if (rootState.voter && rootState.voter.isAuthenticated && !rootState.voter.voterId) {
+            console.log('User is authenticated but voterId is not set, checking for valid session...');
+            try {
+              await dispatch('voter/checkForValidSession', state.accountName, { root: true });
+            } catch (e) {
+              console.warn('Failed to check for valid session:', e);
+            }
+          }
+
           let pollSettingsUrl = `${state.pollSettingsLink}`
           pollSettingsUrl = pollSettingsUrl.includes('?') ? `${pollSettingsUrl}&id=${state.pollId}` : `${pollSettingsUrl}?id=${state.pollId}`;
 
@@ -812,6 +861,9 @@ export default {
             isFreeAccount,
             voteId,
             voteExists,
+            brandingName,
+            brandingImage,
+            brandingLink,
           } = response.data || { pollInfo: {} };
 
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
@@ -827,7 +879,12 @@ export default {
           } else if (state.group === 'bbl') {
             pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
           }
-          dispatch('savePollSettings', pollInfo);
+          dispatch('savePollSettings', {
+            ...pollInfo,
+            brandingName,
+            brandingImage,
+            brandingLink
+          });
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
           if (voteExists) {
@@ -851,13 +908,30 @@ export default {
           data
         } = await axios.get(getters.getPollResultsByIdLink);
         if (!data) return;
-        const {
-          percentages,
-          total
-        } = data;
-        commit('updateOptionsResult', percentages);
-        commit('updateTotalVotes', total);
-        commit('computeDisplayPercentages');
+
+        // For ranking polls, treat percentages as ranking scores
+        if (state.pollType === 'ranking') {
+          const { percentages, total } = data;
+          if (percentages) {
+            // Convert percentages to ranking scores format
+            const optionsWithScores = state.options.map(option => ({
+              id: option.id,
+              percentage: percentages[option.id] || 0
+            }));
+            commit('updateRankingOptionsResult', optionsWithScores);
+            commit('updateOptionsResultFromVotes', percentages);
+            commit('updateTotalVotes', total);
+          }
+        } else {
+          // For regular polls, use percentages as normal
+          const {
+            percentages,
+            total
+          } = data;
+          commit('updateOptionsResult', percentages);
+          commit('updateTotalVotes', total);
+          commit('computeDisplayPercentages');
+        }
       } catch (e) {
         Sentry.captureException(e);
       }
@@ -914,13 +988,11 @@ export default {
     },
     async loadPollFeatures({state, commit}) {
       try {
-        const {
-          data: {
-            body
-          }
-        } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
-        commit('setFeatures', JSON.parse(body));
+        const { data } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
+        console.log('loadPollFeatures - raw response:', data);
+        commit('setFeatures', data);
       } catch (e) {
+        console.error('loadPollFeatures error:', e);
         Sentry.captureException(e);
       }
     },
@@ -1039,6 +1111,7 @@ export default {
     },
     setResults({commit}, data) {
       try {
+        console.log('setResults', data);
         const {
           payload: {
             delta,
@@ -1067,6 +1140,7 @@ export default {
     },
     updatePollSettings({dispatch, commit}, data) {
       try {
+        console.log('Poll settings updated:', data);
         const {
           payload: {
             delta,
@@ -1078,8 +1152,12 @@ export default {
           commit('setWebVotingEnabled', set);
         } else {
           if (state.viewType === 'presentation') {
+            console.log('Presentation view - updating poll settings:', set);
             commit('setActive', set.id === state.pollId);
+            dispatch('savePollSettings', set);
+            dispatch('loadPollResults');
           } else {
+            console.log('Dynamic view - updating poll settings:', set);
             dispatch('savePollSettings', set);
             dispatch('loadPollResults');
             dispatch('checkVoteLimit');
@@ -1104,6 +1182,7 @@ export default {
       } else {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
+          // TODO
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');

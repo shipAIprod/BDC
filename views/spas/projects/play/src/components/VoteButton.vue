@@ -9,8 +9,15 @@
       :class="{ multivote: showMultiVote }"
       id="btn-multivote"
       v-on:click="submit($event)"
-      v-if="!(!isVoteable || votingComplete || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || next)"
+      v-if="!(!isVoteable || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || (pollType === 'ranking' && !hasRankingOptions) || next)"
     >
+    <span v-if="isVoting && !this.hasNextPoll" class="icon">
+      <fa-icon
+        :icon="'spinner'"
+        size="1x"
+        :spin="true"
+      />
+    </span>
       {{submitButtonText}}
     </button>
   </section>
@@ -24,7 +31,8 @@ export default {
   name: 'VoteButton',
   data() {
     return {
-      submit: () => {}
+      submit: () => {},
+      isVoting: false
     };
   },
   props: {
@@ -41,6 +49,9 @@ export default {
       'fontLoaded',
       'next'
     ]),
+    ...mapState('pollGroup', [
+      'pollGroupModeActive'
+    ]),
     ...mapGetters('poll', [
       'selectedOptions',
       'fontFamilyCSS',
@@ -52,8 +63,19 @@ export default {
       'pollId',
       'getFeedback',
       'accountName',
-      'nextLink'
-    ])
+      'nextLink',
+      'options'
+    ]),
+    ...mapGetters('pollGroup', [
+      'hasNextPoll'
+    ]),
+    hasRankingOptions() {
+      // Check if parent component has ranked options
+      if (this.pollType === 'ranking' && this.$parent) {
+        return this.$parent.rankedOptions && this.$parent.rankedOptions.length > 0;
+      }
+      return false;
+    }
   },
   methods: {
     ...mapMutations('poll', [
@@ -73,25 +95,33 @@ export default {
         await this.$recaptchaLoaded();
         recaptchaToken = await this.$recaptcha('vote');
       }
-      
+      this.isVoting = true;
       if (this.pollType === 'poll') {
         this.vote({
           recaptchaToken,
           registerVote: this.registerVote
+        }).then(() => {
+          this.showNext(true);
+          this.onVote();
+        });
+      } else if (this.pollType === 'ranking') {
+        // Handle ranking poll submission
+        this.$parent.submitRankingVote().then(() => {
+          this.showNext(true);
+          this.onVote();
         });
       } else {
         await this.submitFeedback(recaptchaToken);
-        this.registerVote({
+        await this.registerVote({
           recaptchaToken,
           accountName: this.accountName,
           answer: this.getFeedback,
           pollId: this.pollId
+        }).then(() => {
+          this.showNext(true);
+          this.onVote();
         });
       }
-      
-      this.showNext(true);
-
-      this.onVote();
     }
   },
   created() {

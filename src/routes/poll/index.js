@@ -42,17 +42,19 @@ router.get('/:pollId', pollApi.active.getWebPollByPollId); // TODO: That needs t
 router.delete('/', pollApi.update.remove);
 router.put('/reset', pollApi.update.reset);
 router.put('/reset/all', pollApi.update.resetAll);
-router.post('/scheduled/start',
+router.post(
+  '/scheduled/start',
   pollApi.update.isScheduledPollAuthTokenValid,
   pollApi.user.attachToObject,
   pollApi.update.activatePoll,
   twitterController.prepareData,
-  twitterController.tweet()
+  twitterController.tweet(),
 );
-router.post('/scheduled/stop',
+router.post(
+  '/scheduled/stop',
   pollApi.update.isScheduledPollAuthTokenValid,
   pollApi.user.attachToObject,
-  pollApi.update.stop
+  pollApi.update.stop,
 );
 router.get('/scheduled/report/:period', pollApi.report.isAuthTokenValid, pollApi.report.getReport);
 router.get('/qr-code/:eventCode', pollApi.qr.getQRCode);
@@ -62,14 +64,16 @@ router.put('/stopS', pollApi.update.checkSocketRoom, pollApi.update.stop);
 router.put('/resetS', pollApi.update.checkSocketRoom, pollApi.update.resetAll);
 router.put('/property', pollApi.update.allowedToUpdate, pollApi.update.setProperty);
 
-router.use(expressJwt({
-  secret: config.jwt.secret,
-  requestProperty: 'token',
-  credentialsRequired: false,
-  getToken: pollApi.userToken.get
-}));
+router.use(
+  expressJwt({
+    secret: config.jwt.secret,
+    requestProperty: 'token',
+    credentialsRequired: false,
+    getToken: pollApi.userToken.get,
+  }),
+);
 
 router.use(pollApi.userToken.attachToRequest);
 router.get('/t/activePoll', pollApi.active.getActivePollByUserId);
 
-module.exports = router;
+export default router;

@@ -4,6 +4,7 @@ import { Strategy as FacebookStrategy } from 'passport-facebook';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import { Strategy as MicrosoftStrategy } from 'passport-microsoft';
 
+import config from './environment';
 import Group from '../models/group';
 import EndpointSetting from '../models/endpoint_setting';
 import Plan from '../models/plan';
@@ -61,11 +62,11 @@ passport.use(new Strategy({
 
 passport.use(new FacebookStrategy(
   {
-    clientID: process.env.FACEBOOK_CLIENT_ID,
-    clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
-    callbackURL: process.env.FACEBOOK_CALLBACK_URL,
+    clientID: config.oauth.providers.facebook.clientId,
+    clientSecret: config.oauth.providers.facebook.clientSecret,
+    callbackURL: config.oauth.providers.facebook.callbackURL,
     profileFields: ['id', 'emails', 'name'],
-    proxy: true
+    proxy: false
   },
   async (accessToken, refreshToken, user, cb) => {
     cb(null, user);
@@ -74,11 +75,11 @@ passport.use(new FacebookStrategy(
 
 passport.use(new GoogleStrategy(
   {
-    clientID: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: process.env.GOOGLE_CALLBACK_URL,
+    clientID: config.oauth.providers.google.clientId,
+    clientSecret: config.oauth.providers.google.clientSecret,
+    callbackURL: config.oauth.providers.google.callbackURL,
     userProfileURL: 'https://www.googleapis.com/oauth2/v3/userinfo',
-    proxy: true
+    proxy: false
   },
   (accessToken, refreshToken, user, cb) => {
     cb(null, user);
@@ -87,9 +88,9 @@ passport.use(new GoogleStrategy(
 
 passport.use(
   new MicrosoftStrategy({
-    clientID: process.env.MICROSOFT_CLIENT_ID,
-    clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
-    callbackURL: `${process.env.SERVER_ORIGIN}${process.env.MICROSOFT_CALLBACK_URL}`,
+    clientID: config.oauth.providers.microsoft.clientId,
+    clientSecret: config.oauth.providers.microsoft.clientSecret,
+    callbackURL: config.oauth.providers.microsoft.callbackURL,
     scope: ['user.read'],
   },
   async (accessToken, refreshToken, user, cb) => {

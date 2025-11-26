@@ -12,21 +12,21 @@ router.post(
   openApi.authoriseWithToken,
   openApi.formReqForPollCreation,
   pollApi.create.createPoll,
-  twitterController.tweet()
+  twitterController.tweet(),
 );
 
 router.put(
   '/poll/stop',
   openApi.authoriseWithToken,
   openApi.stopPoll,
-  openApi.responseHandlerForStopPoll
+  openApi.responseHandlerForStopPoll,
 );
 
 router.get(
   '/poll/list',
   openApi.authoriseWithToken,
   openApi.getPollList,
-  openApi.responseHandlerForPollList
+  openApi.responseHandlerForPollList,
 );
 
 router.get(
@@ -34,21 +34,21 @@ router.get(
   openApi.authoriseWithToken,
   openApi.getPollDetails,
   openApi.getPollAnalytics,
-  openApi.responseHandlerForPoll
+  openApi.responseHandlerForPoll,
 );
 
 router.get(
   '/feedback',
   openApi.authoriseWithToken,
   openApi.getFeedback,
-  openApi.responseHandlerForFeedback
+  openApi.responseHandlerForFeedback,
 );
 
 router.put(
   '/feedback/star',
   openApi.authoriseWithToken,
   openApi.starFeedback,
-  openApi.responseHandlerForStarFeedback
+  openApi.responseHandlerForStarFeedback,
 );
 
 router.param('userId', userApi.attachToRequest);
@@ -59,4 +59,4 @@ if (process.env.NODE_ENV !== 'prod') {
   router.post('/log', openApi.log);
 }
 
-module.exports = router;
+export default router;

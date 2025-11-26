@@ -24,6 +24,9 @@
       <div v-if="voteLimitReached" class="vote-limit-reached">
         You have already voted!
       </div>
+      <div v-if="votingComplete && !voteLimitReached && pollType === 'ranking'" class="thank-you-message">
+        Thank you for your answer
+      </div>
       <transition name="block-1">
         <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
@@ -34,7 +37,7 @@
         <Question v-if="loaded" />
       </transition>
       <Options
-        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && pollType === 'poll' && !isNextPollLoading && !voteLimitReached"
+        v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && (pollType === 'poll' || pollType === 'ranking') && !isNextPollLoading && !voteLimitReached"
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll && !voteLimitReached"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
@@ -139,6 +142,9 @@ export default {
     ]),
     ...mapState('poll', [
       'activeLinkParams',
+      'brandingName',
+      'brandingImage',
+      'brandingLink',
       'showAdmin',
       'showTimer',
       'WEBHeaderImageURI',
@@ -212,7 +218,10 @@ export default {
       'isNextPollLoading'
     ]),
     showBranding() {
-      return !this.stayTunedVisible && (this.brandingName || this.brandingImage);
+      // Check branding from both poll and pollGroup states
+      const pollBranding = this.$store.state.poll.brandingName || this.$store.state.poll.brandingImage;
+      const pollGroupBranding = this.$store.state.pollGroup.brandingName || this.$store.state.pollGroup.brandingImage;
+      return !this.stayTunedVisible && (pollBranding || pollGroupBranding);
     },
     showThankYou() {
       return !this.pollGroupModeActive || (
@@ -1003,6 +1012,16 @@ body {
   display: inline-block;
   color: var(--white);
   z-index: 10;
+}
+
+.thank-you-message {
+  background-color: var(--success-color);
+  border-radius: 25px;
+  padding: 4px 16px;
+  display: inline-block;
+  color: var(--white);
+  z-index: 10;
+  margin-bottom: 16px;
 }
 
 .digitaljoy-icon {

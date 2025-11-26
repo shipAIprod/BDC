@@ -1,14 +1,12 @@
 const { isNaN } = require('lodash');
 const Sentry = require('@sentry/node');
-
-const docClient = require('../helpers/DDBConnection');
-const Clients = require('../helpers/Clients');
-const Cache = require('../helpers/Cache');
+const Feedback = require('../models/feedback');
+const Clients = require('../helpers/clients');
+const Cache = require('../helpers/cache');
 const utils = require('../helpers/utils');
 const common = require('../helpers/common');
 
 const DDBBatchLimit = 25;
-const tableName = 'feedback';
 const feedbacks = [];
 const pollFeedback = {};
 const userFeedback = {};
@@ -29,13 +27,21 @@ const batchPut = async () => {
 const executePut = async (batches) => {
   for (const batch of batches) {
     try {
-      await docClient
-        .batchWrite({
-          RequestItems: {
-            [tableName]: batch
-          }
-        })
-        .promise();
+      // Convert DynamoDB PutRequest format to plain objects for Sequelize
+      const items = batch.map((item) => item.PutRequest.Item);
+      await Feedback.bulkCreate(items, {
+        updateOnDuplicate: [
+          'message',
+          'receivedTimeStamp',
+          'state',
+          'isAnonymous',
+          'source',
+          'authorName',
+          'authorEmail',
+          'type',
+          'voteCount',
+        ],
+      });
     } catch (err) {
       console.log('Execute put error:', err);
       Sentry.captureException(err);
@@ -44,10 +50,6 @@ const executePut = async (batches) => {
 };
 
 const onTick = async () => {
-  /*ddbMetric.put({
-    tableName,
-    GSINames: ['userId-receivedTimeStamp-index','pollId-receivedTimeStamp-index']
-  }, feedback.length);*/
   await batchPut();
   await notifyClients();
 };
@@ -71,24 +73,24 @@ const broadcastPoll = async (pollId) => {
   if (pollId !== -1) {
     await Clients.broadcast('poll', pollId, 'feedback', {
       delta: true,
-      set: pollFeedback[pollId]
+      set: pollFeedback[pollId],
     });
   }
 };
 
 /**
- * @param {String} accountName 
+ * @param {String} accountName
  * @returns {Promise<void>}
  */
 const broadcastUser = async (accountName) => {
   await Clients.broadcast('user', accountName, 'feedback', {
     delta: true,
-    set: userFeedback[accountName]
+    set: userFeedback[accountName],
   });
 };
 
 /**
- * @param {Object} feedbackInfo 
+ * @param {Object} feedbackInfo
  * @param {Number} feedbackInfo.accountId
  * @param {Number} feedbackInfo.userId
  * @param {Number} feedbackInfo.pollId
@@ -102,7 +104,7 @@ const broadcastUser = async (accountName) => {
  * @param {String} feedbackInfo.authorEmail
  * @param {String} feedbackInfo.feedbackType
  * @param {Number} feedbackInfo.voteCount
- * @returns 
+ * @returns
  */
 const processFeedback = async (feedbackInfo) => {
   const {
@@ -118,7 +120,7 @@ const processFeedback = async (feedbackInfo) => {
     authorName,
     authorEmail,
     feedbackType,
-    voteCount
+    voteCount,
   } = feedbackInfo;
 
   const pollId = +_pollId;
@@ -126,8 +128,13 @@ const processFeedback = async (feedbackInfo) => {
   const accountId = +_accountId;
 
   if (
-    isNaN(accountId) || isNaN(+userId) || isNaN(+pollId)
-    || !accountIdType || !voterId || !source || !feedback
+    isNaN(accountId) ||
+    isNaN(+userId) ||
+    isNaN(+pollId) ||
+    !accountIdType ||
+    !voterId ||
+    !source ||
+    !feedback
   ) {
     console.log('Feedback message missing properties');
     return;
@@ -136,64 +143,66 @@ const processFeedback = async (feedbackInfo) => {
   const feedbackId = utils.uuidv4();
   const timeReceived = Date.now();
 
-  const item = parentFeedbackId ?
-    {
-      feedbackId,
-      parentFeedbackId,
-      accountId,
-      message: feedback,
-      receivedTimeStamp: timeReceived
-    } :
-    {
-      feedbackId,
-      userId,
-      accountId,
-      accountIdType: accountIdType,
-      pollId,
-      author: voterId,
-      receivedTimeStamp: timeReceived,
-      state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
-      isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
-      source,
-      message: feedback,
-      authorName: authorName || '',
-      authorEmail: authorEmail || '',
-      type: feedbackType || '',
-      voteCount: voteCount || 0
-    };
+  const item = parentFeedbackId
+    ? {
+        feedbackId,
+        parentFeedbackId,
+        accountId,
+        message: feedback,
+        receivedTimeStamp: timeReceived,
+      }
+    : {
+        feedbackId,
+        userId,
+        accountId,
+        accountIdType: accountIdType,
+        pollId,
+        author: voterId,
+        receivedTimeStamp: timeReceived,
+        state: (await common.isProfane(feedbackInfo)) ? 'profane' : 'unread',
+        isAnonymous: (await common.isAnonymous(feedbackInfo)) ? 1 : 0,
+        source,
+        message: feedback,
+        authorName: authorName || '',
+        authorEmail: authorEmail || '',
+        type: feedbackType || '',
+        voteCount: voteCount || 0,
+      };
 
   feedbacks.push({
     PutRequest: {
-      Item: item
-    }
+      Item: item,
+    },
   });
 
   !pollFeedback[pollId] && (pollFeedback[pollId] = []);
   accountName && !userFeedback[accountName] && (userFeedback[accountName] = []);
 
-  feedbackInfo.pollId !== -1 && pollFeedback[pollId].push({
-    feedbackId,
-    pollId,
-    receivedTimeStamp: timeReceived,
-    author: voterId,
-    authorName: authorName || '',
-    state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
-    isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
-    source,
-    message: feedback
-  });
+  feedbackInfo.pollId !== -1 &&
+    pollFeedback[pollId].push({
+      feedbackId,
+      pollId,
+      receivedTimeStamp: timeReceived,
+      author: voterId,
+      authorName: authorName || '',
+      state: (await common.isProfane(feedbackInfo)) ? 'profane' : 'unread',
+      isAnonymous: (await common.isAnonymous(feedbackInfo)) ? 1 : 0,
+      source,
+      message: feedback,
+    });
 
-  accountName && userFeedback[accountName].push({
-    action: parentFeedbackId ? 'reply' : 'submit',
-    feedbackId,
-    receivedTimeStamp: timeReceived,
-    author: voterId,
-    authorName: authorName || '',
-    parentFeedbackId,
-    state: await common.isProfane(feedbackInfo) ? 'profane' : 'unread',
-    isAnonymous: await common.isAnonymous(feedbackInfo) ? 1 : 0,
-    message: feedback
-  });
+  accountName &&
+    userFeedback[accountName].push({
+      action: parentFeedbackId ? 'reply' : 'submit',
+      feedbackId,
+      receivedTimeStamp: timeReceived,
+      author: voterId,
+      authorName: authorName || '',
+      parentFeedbackId,
+      state: (await common.isProfane(feedbackInfo)) ? 'profane' : 'unread',
+      isAnonymous: (await common.isAnonymous(feedbackInfo)) ? 1 : 0,
+      message: feedback,
+    });
 };
 
 const injest = async (inputData) => {

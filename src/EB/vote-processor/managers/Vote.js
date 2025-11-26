@@ -1,64 +1,63 @@
 const { isUndefined, isNaN } = require('lodash');
 const Sentry = require('@sentry/node');
 
-const docClient = require('../helpers/DDBConnection');
-const Clients = require('../helpers/Clients');
-const Cache = require('../helpers/Cache');
+const Clients = require('../helpers/clients');
+const Cache = require('../helpers/cache');
 const utils = require('../helpers/utils');
 const common = require('../helpers/common');
+const AnalyticsOptionSource = require('../../../models/analytics_option_source');
+const PollVoter = require('../../../models/poll_voter');
+const database = require('../../../lib/database');
 
 const votes = {};
 const analytics = {};
 
-const getUpdateParams = (pollId, analytics) => {
-  let updateExpression = 'set ';
-  const attributeValues = {};
-  let index = 1;
+const updateAnalyticsByPollId = async (pollId, analytics, count) => {
+  const t = await database.transaction();
+  try {
+    // Find existing record or create new one
+    let [record] = await AnalyticsOptionSource.findOrCreate({
+      where: { pollId: +pollId },
+      defaults: {
+        Overall: {},
+        FB: {},
+        TW: {},
+        SMS: {},
+        CMS: {},
+        WEB: {},
+      },
+      transaction: t,
+    });
 
-  for (let category in analytics) {
-    for (let optionId in analytics[category]) {
-      if (analytics[category][optionId]) {
-        updateExpression += `${category}.${optionId}=${category}.${optionId} + :inc${index},`;
-        attributeValues[`:inc${index}`] = +analytics[category][optionId];
-        ++index;
+    // Update each category's counters
+    for (let category in analytics) {
+      for (let optionId in analytics[category]) {
+        if (analytics[category][optionId]) {
+          const currentValue =
+            (record[category] && record[category][optionId]) || 0;
+          record[category] = {
+            ...record[category],
+            [optionId]: currentValue + analytics[category][optionId],
+          };
+        }
       }
     }
+
+    // Save the updated record
+    await record.save({ transaction: t });
+    await t.commit();
+
+    console.log('Analytics updated', pollId, '-', new Date());
+  } catch (err) {
+    await t.rollback();
+    throw err;
   }
-
-  if (index > 1) {
-    updateExpression = updateExpression.slice(0, -1);
-  }
-
-  return {
-    TableName: 'analytics-option-source',
-    Key: {
-      pollId: +pollId
-    },
-    UpdateExpression: updateExpression,
-    ExpressionAttributeValues: attributeValues,
-    ReturnValues: 'ALL_NEW'
-  };
-};
-
-const updateAnalyticsByPollId = async (pollId, analytics, count) => {
-  await docClient
-    .update(getUpdateParams(pollId, analytics))
-    .promise();
-  console.log('Analytics updated', pollId, '-', new Date);
-  /*
-    TODO: Future feature, timeline
-    insertToPollVoteAnalytics(count, pollId, function(error) {
-      if (error) {
-        console.log('Query to DDB failed @ insertToPollVoteAnalytics', err);
-      }
-    });
-    */
 };
 
 const broadcast = async (pollId) => {
   await Clients.broadcast('poll', pollId, 'results', {
     delta: true,
-    set: votes[pollId]
+    set: votes[pollId],
   });
 };
 
@@ -70,19 +69,13 @@ const broadcast = async (pollId) => {
  * @param {Number} voteInfo.count
  */
 const processVote = (voteInfo) => {
-  const {
-    optionId,
-    pollId,
-    source,
-    count: _count,
-  } = voteInfo;
+  console.log('~~~~~~~~~~~~~~~~~~~~~~ EB: processVote for pollId:', voteInfo.pollId, 'and optionId:', voteInfo.optionId, 'before isRankingPoll:', voteInfo.isRankingPoll, '~~~~~~~~~~~~~~~~~~~~~~');
+  const { optionId, pollId, source, count: _count } = voteInfo;
 
   const count = +_count || 1;
 
   // TODO: SLS should be checking all of this, remove from here
-  if (
-    isUndefined(optionId) || isUndefined(pollId)
-    || isUndefined(source)) {
+  if (isUndefined(optionId) || isUndefined(pollId) || isUndefined(source)) {
     console.log('Missing optionId/pollId or improper count');
     return;
   }
@@ -101,7 +94,7 @@ const processVote = (voteInfo) => {
       TW: {},
       SMS: {},
       CMS: {},
-      WEB: {}
+      WEB: {},
     };
   }
 
@@ -138,26 +131,33 @@ const processVotes = async () => {
       delete votes[pollId];
     } catch (err) {
       console.log('Vote tick error:', err);
-     // Sentry.captureException(err);
+      // Sentry.captureException(err);
     }
   }
   //ddbMetric.put({tableName: 'analytics-option-source'}, polls);
 };
 
-const insertToPollVoters = async ({ voterId, source, pollId, optionId, feedback: optionText, dateTime }) =>
-  docClient.put({
-    TableName: 'poll-voters',
-    Item: {
-      voteId: utils.uuidv4(),
-      optionId,
-      pollId,
-      voterId,
-      dateTime,
-      source,
-      optionText,
-      isAnonymous: await common.isAnonymous({ pollId }) ? 1 : 0,
-    }
-  }).promise();
+const insertToPollVoters = async ({
+  voterId,
+  source,
+  pollId,
+  optionId,
+  feedback: optionText,
+  dateTime,
+}) => {
+  const isAnonymous = await common.isAnonymous({ pollId });
+
+  return PollVoter.create({
+    voteId: utils.uuidv4(),
+    optionId,
+    pollId,
+    voterId,
+    dateTime,
+    source,
+    optionText,
+    isAnonymous: isAnonymous ? 1 : 0,
+  });
+};
 
 const injest = async (inputData) => {
   console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
@@ -170,5 +170,5 @@ const injest = async (inputData) => {
 
 module.exports = {
   onTick: processVotes,
-  injest
+  injest,
 };

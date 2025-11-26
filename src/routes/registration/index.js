@@ -32,7 +32,7 @@ router.post('/createUser', [
   pollApi.create.prepareData,
   pollApi.create.createPoll,
   hubspotApi.createHubspotContact,
-  userApi.sendVerificationEmail
+  userApi.sendVerificationEmail,
 ]);
 router.get('/signup', templateRendererApi.renderSignUpTemplate);
 router.get('/verify', userApi.verifyUser);
@@ -51,15 +51,11 @@ router.put('/unsubscribePlan', registrationApi.unsubscribePlan);
 router.put(
   '/updateCardInfo',
   registrationApi.validateCardParameters,
-  registrationApi.updateUserCardInfo
+  registrationApi.updateUserCardInfo,
 );
 router.get('/available-phone-numbers', registrationApi.getPhoneNumbers);
-router.put(
-  '/changePhoneNumber',
-  registrationApi.changePhoneNumber,
-  registrationApi.updateUser
-);
+router.put('/changePhoneNumber', registrationApi.changePhoneNumber, registrationApi.updateUser);
 router.put('/change-account-email', userApi.changeAccountEmail);
 router.get('/signup-email', templateRendererApi.renderEmailForm);
 
-module.exports = router;
+export default router;

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "scripts": {
     "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
+    "prod": "vue-cli-service build --mode production",
     "local": "vue-cli-service build --mode local",
     "staging": "vue-cli-service build --mode staging",
     "preprod": "vue-cli-service build --mode preprod",

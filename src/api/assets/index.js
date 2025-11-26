@@ -15,14 +15,14 @@ import BallotError from '../../lib/errors/BallotError';
 AWS.config.update({
   accessKeyId: process.env.AWS_API_GW_ACCESS_KEY,
   secretAccessKey: process.env.AWS_API_GW_ACCESS_SECRET,
-  region: 'us-east-1'
+  region: 'us-east-2'
 });
 
 const rawReq = Request.defaults({ encoding: null });
 const s3 = new AWS.S3();
 const buckets = {
-  poll: 'ballot-upload',
-  template: 'static.excitem.com'
+  poll: 'engage-uploads',
+  template: 'engage-assets-all'
 };
 const s3Path = 's3.amazonaws.com/';
 

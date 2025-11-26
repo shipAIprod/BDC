@@ -5,35 +5,28 @@ const router = express.Router();
 
 router.param('assetId', assetApi.attachToRequest);
 
-router.get('/image/:type/all',
-  assetApi.getUserImages
-);
+router.get('/image/:type/all', assetApi.getUserImages);
 
-router.post('/image/:type',
+router.post(
+  '/image/:type',
   assetApi.checkType,
   assetApi.uploadFromFormData,
   assetApi.associate,
-  assetApi.getMetaData
+  assetApi.getMetaData,
 );
 
-router.put('/image/:type',
+router.put(
+  '/image/:type',
   assetApi.checkType,
   assetApi.uploadFromFormData,
   assetApi.replace,
-  assetApi.getMetaData
+  assetApi.getMetaData,
 );
 
-router.put('/:type/select/clear',
-  assetApi.clearSelected
-);
+router.put('/:type/select/clear', assetApi.clearSelected);
 
-router.put('/:type/select/:assetId',
-  assetApi.select
-);
+router.put('/:type/select/:assetId', assetApi.select);
 
-router.delete('/:assetId',
-  assetApi.remove,
-  assetApi.removeFromPolls
-);
+router.delete('/:assetId', assetApi.remove, assetApi.removeFromPolls);
 
-module.exports = router;
+export default router;

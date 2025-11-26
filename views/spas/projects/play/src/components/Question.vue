@@ -3,7 +3,11 @@
     <h2 :style="{ color: questionTextColor }">{{ question }}</h2>
     <h3 v-if="description"
       class="description" :style="{ color: questionTextColor }">
-      {{ description }}
+      <template v-for="(part, index) in descriptionParts">
+        <a v-if="part.isLink" :key="`link-${index}`" :href="part.href" target="_blank">{{ part.text }}</a>
+        <span v-else :key="`text-${index}`">{{ part.text }}</span>
+        <span v-if="index < descriptionParts.length - 1" :key="`space-${index}`"> </span>
+      </template>
     </h3>
   </section>
 </template>
@@ -20,8 +24,43 @@ export default {
       'description',
       'fontLoaded',
       'questionTextColor'
-    ])
-  }
+    ]),
+    descriptionParts() {
+      if (!this.description) return [];
+
+      const urlRegex = /\b(https?:\/\/[^\s]+|www\.[^\s]+)\b/g;
+      const parts = [];
+      let lastIndex = 0;
+      let match;
+
+      while ((match = urlRegex.exec(this.description)) !== null) {
+        if (match.index > lastIndex) {
+          parts.push({
+            text: this.description.slice(lastIndex, match.index),
+            isLink: false
+          });
+        }
+
+        // Add the URL
+        parts.push({
+          text: match[0],
+          isLink: true,
+          href: match[0].startsWith('http') ? match[0] : `https://${match[0]}`
+        });
+
+        lastIndex = match.index + match[0].length;
+      }
+
+      if (lastIndex < this.description.length) {
+        parts.push({
+          text: this.description.slice(lastIndex),
+          isLink: false
+        });
+      }
+
+      return parts;
+    }
+  },
 };
 </script>
 

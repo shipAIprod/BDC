@@ -1,0 +1,150 @@
+import * as response from '../../lib/response';
+import * as chatLib from '../../lib/chat';
+import axios from 'axios';
+import errorHandler from '../../lib/errorHandler';
+import { getByAccountName } from '../../lib/user';
+
+const getUserInformationToNotify = async (accountName) => {
+  if (!accountName) {
+    throw new Error('No accountName provided');
+  }
+
+  const userInfo = await getByAccountName(accountName);
+
+  if (!userInfo || !userInfo.chatNotify || !userInfo.chatNotificationUrl) {
+    return null;
+  }
+
+  return {
+    endpoint: userInfo.chatNotificationUrl,
+    metadata: userInfo.chatAuthenticationMetadata,
+  };
+};
+
+const processAuthenticationMetadata = (authenticationMetadata) => {
+  if (!authenticationMetadata) {
+    return null;
+  }
+
+  const { headers, queryParams } = authenticationMetadata;
+
+  return {
+    headers,
+    queryParams,
+  };
+};
+
+const addQueryParamsToUrl = (url, queryParams) => {
+  if (!queryParams) {
+    return url;
+  }
+
+  const queryParamString = new URLSearchParams(queryParams).toString();
+
+  return `${url}?${queryParamString}`;
+};
+
+const notifyUsers = async ({
+  message,
+  users,
+  accountName,
+  senderUser,
+  userInformationToNotify,
+}) => {
+  userInformationToNotify =
+    userInformationToNotify && (await getUserInformationToNotify(accountName));
+  if (!userInformationToNotify) {
+    throw new Error('No endpoint to notify or user does not want to be notified');
+  }
+
+  if (!users || users.length === 0 || !senderUser || !senderUser.email) {
+    throw new Error('Invalid parameters when notifying users');
+  }
+  const emails = users.reduce((filtered, user) => {
+    user.email && filtered.push(user.email);
+    return filtered;
+  }, []);
+
+  if (emails.length === 0) {
+    throw new Error('No users to notify');
+  }
+
+  const authenticationMetadata = processAuthenticationMetadata(userInformationToNotify.metadata);
+
+  const endpointToNotify =
+    authenticationMetadata &&
+    addQueryParamsToUrl(userInformationToNotify.endpoint, authenticationMetadata.queryParams);
+  const response = await axios.post(
+    endpointToNotify,
+    {
+      msg: message,
+      toEmail: emails,
+      msgType: 'NEW_MESSAGE',
+      dateSent: new Date().toISOString(),
+      fromEmail: senderUser.email,
+    },
+    {
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        ...(authenticationMetadata.headers && authenticationMetadata.headers),
+      },
+    },
+  );
+
+  return response.data;
+};
+
+export const notifyUsersByChatIdWithinChannel = async (req, res) => {
+  try {
+    const { chatId, channelId } = req.params;
+    const { message, senderId } = req.body;
+
+    if (!chatId || !channelId || message === undefined || message === null || !senderId) {
+      throw new Error('notifyUsersByChatIdWithinChannel - Invalid parameters');
+    }
+
+    const userInformationToNotify = await getUserInformationToNotify(chatId);
+    if (!userInformationToNotify) {
+      res.send(response.success());
+    }
+
+    const senderUser = await chatLib.getOneUser({ userId: senderId, chatId });
+
+    const isDirectChannel = channelId.includes('_');
+    const usersToNotify = [];
+    if (isDirectChannel) {
+      const recipientId = channelId.split('_').find((id) => id !== senderId);
+
+      const recipient = await chatLib.getOneUser({
+        userId: recipientId,
+        chatId,
+      });
+
+      usersToNotify.push(recipient);
+    } else {
+      const channelUsers = (await chatLib.getAllUsers(chatId)).filter(
+        (user) => user.userId !== senderId,
+      );
+
+      if (channelUsers.length === 0) {
+        res.send(response.success());
+      }
+
+      usersToNotify.push(...channelUsers);
+    }
+
+    const notificationResponse = await notifyUsers({
+      message,
+      users: usersToNotify,
+      accountName: chatId,
+      senderUser,
+      userInformationToNotify,
+    });
+
+    res.send(response.success());
+  } catch (e) {
+    await errorHandler(e);
+    res.send(response.failure({ status: 400 }));
+  }
+};

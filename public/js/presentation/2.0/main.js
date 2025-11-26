@@ -55,7 +55,7 @@ var Controller = (function($, options, initPollId, links, storage, ofi, UserS, P
 
     initUI();
     updateControlsUI(PollS.type());
-    if(PollS.type() === 'poll') {
+    if(PollS.type() === 'poll' || PollS.type() === 'ranking') {
       FeedbackUI.clear();
     } else if (PollS.type() === 'qa') {
       Charts.clear();

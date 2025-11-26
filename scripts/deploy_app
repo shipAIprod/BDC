@@ -1,0 +1,32 @@
+#!/bin/bash
+# Cargar el perfil de root explícitamente
+source /root/.bashrc
+source /root/.profile 2>/dev/null || true
+
+printenv
+DEST_DIR="/var/www/html/ballot-app"
+if [ -f "$DEST_DIR/deploy_config.env" ]; then
+    source "$DEST_DIR/deploy_config.env"
+    echo "Loaded config: S3_BUCKET=$S3_BUCKET"
+else
+    echo "Config file not found!"
+    exit 1
+fi
+
+aws s3 cp s3://$S3_BUCKET/ballot-app.zip /tmp/ballot-app.zip
+unzip -o /tmp/ballot-app.zip -d $DEST_DIR
+rm /tmp/ballot-app.zip
+echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
+
+cd /var/www/html/ballot-app
+nvm use 12
+yarn install
+sequelize db:migrate --env $ENVIRONMENT
+cd views/spas
+yarn install
+npm run $ENVIRONMENT
+cd ../../views/chat
+yarn install
+npm run $ENVIRONMENT
+cd ../../
+pm2 restart ecosystem.config.js --env $ENVIRONMENT

@@ -1,0 +1,13 @@
+{
+    "path": {
+        "accountName": "excitem"
+    },
+    "query": {
+        "refDateTime": 0,
+        "order": "popular",
+        "type": "audienceQa",
+        "checkModeration": true,
+        "sortBy": "popularity",
+        "limit": 20
+    }
+}

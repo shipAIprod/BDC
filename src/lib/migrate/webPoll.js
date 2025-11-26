@@ -1,6 +1,7 @@
-import connection from '../../modules/DDBConnection';
+import { sequelize } from '../../lib/database';
 import BallotError from '../../lib/errors/BallotError';
 import PollSettings from '../../models/poll_settings';
+import WebPoll from '../../models/web_poll';
 
 let submittedJobs = false;
 const webPollUpdates = [];
@@ -8,18 +9,34 @@ const processLimit = {
   local: 10,
   staging: 40,
   preprod: 40,
-  prod: 100
+  prod: 100,
 };
 let processerHandle;
 
-function processUpdates() {
+async function processUpdates() {
   let i = 0;
   while (webPollUpdates.length && i++ < processLimit[process.env.NODE_ENV]) {
-    connection.update(webPollUpdates.pop(), (err, data) => {
-      if (err) {
-        console.error('Unable to add keywordsEnabled', err);
-      }
-    });
+    const updateParams = webPollUpdates.pop();
+    try {
+      await sequelize.transaction(async (t) => {
+        const [affectedCount] = await WebPoll.update(
+          { keywordsEnabled: updateParams.keywordsEnabled },
+          {
+            where: { pollId: updateParams.pollId },
+            transaction: t,
+          }
+        );
+
+        if (affectedCount > 0) {
+          const updatedPoll = await WebPoll.findByPk(updateParams.pollId, {
+            transaction: t,
+          });
+          return updatedPoll;
+        }
+      });
+    } catch (err) {
+      console.error('Unable to add keywordsEnabled', err);
+    }
   }
   console.log('Polls remaining: Remaining', webPollUpdates.length);
   if (submittedJobs && !webPollUpdates.length) {
@@ -32,8 +49,8 @@ const getPolls = async () => {
   try {
     return await PollSettings.findAll({
       where: {
-        keywordsEnabled: true
-      }
+        keywordsEnabled: true,
+      },
     });
   } catch (e) {
     throw new BallotError({ message: e, id: 'GET_POLLS', statusCode: 500 });
@@ -44,15 +61,8 @@ const insertKeywordsEnabled = (polls) => {
   polls.forEach(async (poll) => {
     if (poll.pollId) {
       const params = {
-        TableName: 'web-poll',
-        Key: {
-          pollId: +poll.pollId
-        },
-        UpdateExpression: 'SET keywordsEnabled = :keywordsEnabled',
-        ExpressionAttributeValues: {
-          ':keywordsEnabled': poll.keywordsEnabled
-        },
-        ReturnValues: 'ALL_NEW'
+        pollId: +poll.pollId,
+        keywordsEnabled: poll.keywordsEnabled,
       };
       webPollUpdates.push(params);
     }
@@ -69,6 +79,10 @@ export const setKeywordEnabled = async () => {
     insertKeywordsEnabled(polls);
     submittedJobs = true;
   } catch (e) {
-    throw new BallotError({ message: e, id: 'MIGRATION_SET_KEYWORDS_ENABLED', statusCode: 500 });
+    throw new BallotError({
+      message: e,
+      id: 'MIGRATION_SET_KEYWORDS_ENABLED',
+      statusCode: 500,
+    });
   }
 };

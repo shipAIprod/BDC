@@ -1,0 +1,91 @@
+import Filter from 'bad-words';
+
+import Feature from '../models/feature';
+import UserFeature from '../models/user_feature';
+import UserFeatureProperties from '../models/user_features_properties';
+import PollSetting from '../models/poll_settings';
+import BallotError from '../lib/errors/BallotError';
+
+const filter = new Filter();
+filter.removeWords('god');
+
+const isUserLevelFeatureEnabled = async (userId, featureName) => {
+  try {
+    const feature = await Feature.findOne({
+      where: { name: featureName },
+    });
+
+    if (!feature) {
+      return false;
+    }
+
+    const userFeature = await UserFeature.findOne({
+      where: {
+        userId: +userId,
+        featureId: feature.id,
+      }
+    });
+
+    if (!userFeature) {
+      return false;
+    }
+
+    const userFeatureProperty = await UserFeatureProperties.findOne({
+      where: {
+        userFeatureId: userFeature.id
+      },
+    });
+
+    return userFeatureProperty.value === 'true' || false;
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'IS_USER_LEVEL_FEATURE_ENABLED',
+      statusCode: 500,
+    });
+  }
+};
+
+const isPollLevelFeatureEnabled = async (pollId, featureName) => {
+  try {
+    const pollSetting = await PollSetting.findOne({
+      where: { pollId: +pollId },
+    });
+    return pollSetting ? pollSetting[featureName] : false;
+  } catch (err) {
+    throw new BallotError({
+      message: err,
+      id: 'IS_POLL_LEVEL_FEATURE_ENABLED',
+      statusCode: 500,
+    });
+  }
+};
+
+const isProfane = async ({ pollId = -1, userId, feedback }) => {
+  try {
+    const profanityEnabled =
+      pollId !== -1
+        ? await isPollLevelFeatureEnabled(pollId, 'profanityFilterEnabled')
+        : await isUserLevelFeatureEnabled(userId, 'profanityFilterEnabled');
+    return profanityEnabled && filter.isProfane(feedback);
+  } catch (err) {
+    console.log('isProfane function failed. Error:', err);
+    return false;
+  }
+};
+
+const isAnonymous = async ({ pollId = -1, userId }) => {
+  try {
+    return pollId !== -1
+      ? await isPollLevelFeatureEnabled(pollId, 'anonymousVoting')
+      : await isUserLevelFeatureEnabled(userId, 'anonymityEnabled');
+  } catch (err) {
+    console.log('isAnonymous function failed. Error:', err);
+    return false;
+  }
+};
+
+export default {
+  isProfane,
+  isAnonymous,
+};
