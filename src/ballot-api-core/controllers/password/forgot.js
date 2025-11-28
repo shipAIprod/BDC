@@ -19,7 +19,7 @@ const saveForgetPasswordResetCode = async (userId) => {
 };
 
 export const handler = async (req, res) => {
-  const { email, accountName, codeOnly } = req.body;
+  const { email, accountName, codeOnly, returnUrl, pollGroupId } = req.body;
 
   const isValidEmail = email && email.match(/^[a-z0-9'._%+-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i);
 
@@ -47,7 +47,22 @@ export const handler = async (req, res) => {
     return { code: resetCode };
   }
 
-  const URL = `${process.env.NEXTGEN_CDN_ORIGIN}/${accountName}?resetToken=${resetCode}`;
+  // Build reset URL based on context (poll group vs single poll)
+  let resetUrl;
+  if (pollGroupId) {
+    // Poll group format: /pollGroups/{accountName}/pollgroup/{pollGroupId}
+    resetUrl = `${process.env.NEXTGEN_CDN_ORIGIN}/pollGroups/${accountName}/pollgroup/${pollGroupId}?resetToken=${resetCode}`;
+  } else {
+    // Single poll format: /{accountName}
+    resetUrl = `${process.env.NEXTGEN_CDN_ORIGIN}/${accountName}?resetToken=${resetCode}`;
+  }
+
+  // Add returnUrl if provided to redirect user back after reset
+  if (returnUrl) {
+    resetUrl += `&returnUrl=${encodeURIComponent(returnUrl)}`;
+  }
+
+  const URL = resetUrl;
 
   const body = `Hi ${user.name},<br><br>
     Click the button below to reset your password <br><br>
