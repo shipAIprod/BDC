@@ -121,6 +121,12 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
+      // Don't show stay tuned if resetToken is present (user is trying to reset password)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('resetToken')) {
+        return false;
+      }
+
       return !this.isPreview &&
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
