@@ -352,7 +352,7 @@ export const batchGetVotePercentages = async (pollIds) => {
       .filter((poll) => poll.type === 'ranking')
       .map((poll) => poll.id);
     const oePollIds = polls
-      .filter((poll) => poll.type === 'qa')
+      .filter((poll) => poll.type === 'qa' || poll.type === 'wordCloud')
       .map((poll) => poll.id);
     const regularPollIds = polls
       .filter((poll) => poll.type !== 'ranking' && poll.type !== 'qa')
