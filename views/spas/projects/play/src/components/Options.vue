@@ -59,23 +59,26 @@
         </draggable>
       </div>
 
-      <!-- Available Options Zone -->
-      <div class="available-options-zone" v-if=" safeAvailableOptions.length > 0 || showResetLabel">
-        <div v-if="safeAvailableOptions.length === 0" class="ranking-placeholder">
-          <p :style="{ color: 'rgba(255, 255, 255, 0.3)', fontStyle: 'italic', align: 'center' }">Drop here to remove from your vote</p>
+    <!-- Available Options Zone -->
+    <div
+      class="available-options-zone"
+      v-if="safeAvailableOptions.length > 0 || showResetLabel"
+      :style="safeAvailableOptions.length === 0 ? { border: '2px dashed rgba(255, 255, 255, 0.3)' } : {}"
+    >
+        <div v-if="safeAvailableOptions.length === 0" style="text-align: center; position: relative; top: 20px; font-style: italic; color: rgba(255, 255, 255, 0.3);">
+          Drop here to remove from your vote
         </div>
         <draggable
           v-model="availableOptions"
           :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
-          @start="onDragStart"
-          @end="onDragEnd"
-          :disabled="votingComplete"
           class="available-options"
+          :class="{ 'is-empty': safeAvailableOptions.length === 0 }"
+          :style="safeAvailableOptions.length === 0 ? { position: 'relative', bottom: '10px' } : {}"
           :animation="200"
           ghostClass="ghost"
           chooseClass="choose"
         >
-          <transition-group name="flip-list" tag="div" style="display: flex; flex-direction: column; gap: 10px;">
+          <transition-group name="flip-list" tag="div" style="display: flex; flex-direction: column; gap: 10px; min-height: 60px;">
             <div
               v-for="option in safeAvailableOptions"
               :key="option.id"
@@ -369,7 +372,6 @@ export default {
       this.rankedOptions = this.rankedOptions.filter(o => o && o.id);
       this.availableOptions = this.availableOptions.filter(o => o && o.id);
       this.showResetLabel = false;
-      
     },
     onAvailableOptionClick(option) {
       if (this.votingComplete) return;
@@ -1139,7 +1141,7 @@ ul {
 
   .ranking-drop-zone {
     min-height: 140px;
-    border: 2px dashed rgba(255, 255, 255, 0.7);
+    border: 2px dashed rgba(255, 255, 255, 0.9);
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 16px;
@@ -1187,7 +1189,6 @@ ul {
   }
 
   .available-options-zone {
-    border: 2px dashed rgba(255, 255, 255, 0.3);
     border-radius: 12px;
     padding: 16px;
     
