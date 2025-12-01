@@ -14,7 +14,7 @@
       <!-- Ranking Drop Zone -->
       <div class="ranking-drop-zone">
         <div v-if="safeRankedOptions.length === 0 && !votingComplete" class="ranking-placeholder">
-          <p :style="{ color: answerTextColor }">Drag to reorder your options</p>
+          <p :style="{ color: answerTextColor }">Drop your choices here</p>
         </div>
         <draggable
           v-model="rankedOptions"
@@ -26,6 +26,7 @@
           :class="{ 'is-empty': safeRankedOptions.length === 0 }"
           :animation="200"
           ghostClass="ghost"
+          chooseClass="choose"
         >
           <transition-group name="flip-list" tag="div" class="ranking-list">
             <div
@@ -59,7 +60,10 @@
       </div>
 
       <!-- Available Options Zone -->
-      <div class="available-options-zone" v-if="!votingComplete">
+      <div class="available-options-zone" v-if=" safeAvailableOptions.length > 0 || showResetLabel">
+        <div v-if="safeAvailableOptions.length === 0" class="ranking-placeholder">
+          <p :style="{ color: 'rgba(255, 255, 255, 0.3)', fontStyle: 'italic', align: 'center' }">Drop here to remove from your vote</p>
+        </div>
         <draggable
           v-model="availableOptions"
           :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
@@ -69,6 +73,7 @@
           class="available-options"
           :animation="200"
           ghostClass="ghost"
+          chooseClass="choose"
         >
           <transition-group name="flip-list" tag="div" style="display: flex; flex-direction: column; gap: 10px;">
             <div
@@ -178,7 +183,8 @@ export default {
       isVotingPoll: false,
       rankedOptions: [],
       availableOptions: [],
-      hasVoted: false
+      hasVoted: false,
+      showResetLabel: false
     };
   },
   computed: {
@@ -354,11 +360,16 @@ export default {
     },
     onDragStart() {
       // Drag started
+      if (this.availableOptions.length === 0) {
+        this.showResetLabel = true;
+      }
     },
     onDragEnd() {
       // Clean up any undefined values that vuedraggable might have introduced
       this.rankedOptions = this.rankedOptions.filter(o => o && o.id);
       this.availableOptions = this.availableOptions.filter(o => o && o.id);
+      this.showResetLabel = false;
+      
     },
     onAvailableOptionClick(option) {
       if (this.votingComplete) return;
@@ -1118,13 +1129,17 @@ ul {
   }
 
   .ghost {
-    opacity: 0.4;
-    background: rgba(255, 255, 255, 0.2);
+    display: none !important;
+  }
+  .choose {
+    opacity: 0.9 !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 2px solid rgba(255, 255, 255, 0.9) !important;
   }
 
   .ranking-drop-zone {
     min-height: 140px;
-    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border: 2px dashed rgba(255, 255, 255, 0.7);
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 16px;
@@ -1172,6 +1187,10 @@ ul {
   }
 
   .available-options-zone {
+    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    padding: 16px;
+    
     .available-options {
       display: flex;
       flex-direction: column;
