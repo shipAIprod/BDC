@@ -21,7 +21,17 @@ echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
 cd /var/www/html/ballot-app
 nvm use 12
 yarn install
-sequelize db:migrate --env $ENVIRONMENT
+
+# Run migrations with error checking
+echo "Running database migrations..."
+if sequelize db:migrate --env $ENVIRONMENT; then
+    echo "Migrations completed successfully"
+else
+    echo "ERROR: Database migrations failed!"
+    echo "Deployment aborted due to migration failure."
+    exit 1
+fi
+
 cd views/spas
 yarn install
 npm run $ENVIRONMENT
