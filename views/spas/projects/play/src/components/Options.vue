@@ -14,7 +14,7 @@
       <!-- Ranking Drop Zone -->
       <div class="ranking-drop-zone">
         <div v-if="safeRankedOptions.length === 0 && !votingComplete" class="ranking-placeholder">
-          <p :style="{ color: answerTextColor }">Drag to reorder your options</p>
+          <p :style="{ color: answerTextColor }">Drop your choices here</p>
         </div>
         <draggable
           v-model="rankedOptions"
@@ -26,6 +26,7 @@
           :class="{ 'is-empty': safeRankedOptions.length === 0 }"
           :animation="200"
           ghostClass="ghost"
+          chooseClass="choose"
         >
           <transition-group name="flip-list" tag="div" class="ranking-list">
             <div
@@ -58,19 +59,26 @@
         </draggable>
       </div>
 
-      <!-- Available Options Zone -->
-      <div class="available-options-zone" v-if="!votingComplete">
+    <!-- Available Options Zone -->
+    <div
+      class="available-options-zone"
+      v-if="safeAvailableOptions.length > 0 || showResetLabel"
+      :style="safeAvailableOptions.length === 0 ? { border: '2px dashed rgba(255, 255, 255, 0.3)' } : {}"
+    >
+        <div v-if="safeAvailableOptions.length === 0" style="text-align: center; position: relative; top: 20px; font-style: italic; color: rgba(255, 255, 255, 0.3);">
+          Drop here to remove from your vote
+        </div>
         <draggable
           v-model="availableOptions"
           :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
-          @start="onDragStart"
-          @end="onDragEnd"
-          :disabled="votingComplete"
           class="available-options"
+          :class="{ 'is-empty': safeAvailableOptions.length === 0 }"
+          :style="safeAvailableOptions.length === 0 ? { position: 'relative', bottom: '10px' } : {}"
           :animation="200"
           ghostClass="ghost"
+          chooseClass="choose"
         >
-          <transition-group name="flip-list" tag="div" style="display: flex; flex-direction: column; gap: 10px;">
+          <transition-group name="flip-list" tag="div" style="display: flex; flex-direction: column; gap: 10px; min-height: 60px;">
             <div
               v-for="option in safeAvailableOptions"
               :key="option.id"
@@ -178,7 +186,8 @@ export default {
       isVotingPoll: false,
       rankedOptions: [],
       availableOptions: [],
-      hasVoted: false
+      hasVoted: false,
+      showResetLabel: false
     };
   },
   computed: {
@@ -354,11 +363,15 @@ export default {
     },
     onDragStart() {
       // Drag started
+      if (this.availableOptions.length === 0) {
+        this.showResetLabel = true;
+      }
     },
     onDragEnd() {
       // Clean up any undefined values that vuedraggable might have introduced
       this.rankedOptions = this.rankedOptions.filter(o => o && o.id);
       this.availableOptions = this.availableOptions.filter(o => o && o.id);
+      this.showResetLabel = false;
     },
     onAvailableOptionClick(option) {
       if (this.votingComplete) return;
@@ -1118,13 +1131,17 @@ ul {
   }
 
   .ghost {
-    opacity: 0.4;
-    background: rgba(255, 255, 255, 0.2);
+    display: none !important;
+  }
+  .choose {
+    opacity: 0.9 !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: 2px solid rgba(255, 255, 255, 0.9) !important;
   }
 
   .ranking-drop-zone {
     min-height: 140px;
-    border: 2px dashed rgba(255, 255, 255, 0.3);
+    border: 2px dashed rgba(255, 255, 255, 0.9);
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 16px;
@@ -1172,6 +1189,9 @@ ul {
   }
 
   .available-options-zone {
+    border-radius: 12px;
+    padding: 16px;
+    
     .available-options {
       display: flex;
       flex-direction: column;
