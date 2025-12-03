@@ -14,6 +14,15 @@ module.exports = {
   publicPath: process.env.VUE_APP_PUBLIC_PATH,
   indexPath: '../../views/presentation.ejs',
   transpileDependencies: ['@amcharts', 'vue-accessible-color-picker'],
+  // Disable ESLint during development
+  lintOnSave: false,
+  // Configure dev server for Docker
+  devServer: {
+    public: 'localhost:8082',
+    disableHostCheck: true,
+    sockHost: 'localhost',
+    sockPort: 8082
+  },
   configureWebpack: {
     plugins: [
       new WebpackMd5Hash()
