@@ -4,6 +4,15 @@ module.exports = {
   publicPath: process.env.VUE_APP_PUBLIC_PATH,
   outputDir: '../../../../public/nextGen', 
   indexPath: '../../../nextGen.ejs',
+  // Disable ESLint during development
+  lintOnSave: false,
+  // Configure dev server for Docker
+  devServer: {
+    public: 'localhost:8081',
+    disableHostCheck: true,
+    sockHost: 'localhost',
+    sockPort: 8081
+  },
   configureWebpack: {
     module: {
       rules: [

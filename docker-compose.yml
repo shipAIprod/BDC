@@ -54,8 +54,58 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  ballot-play:
+    profiles: ["dev-spas"]
+    build:
+      context: .
+      dockerfile: docker/play/Dockerfile
+    container_name: ballot-play
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./views:/usr/src/app/views
+      - spas-node-modules:/usr/src/app/views/spas/node_modules
+    working_dir: /usr/src/app/views/spas/projects/play
+    entrypoint: ["sh", "/usr/local/bin/entrypoint.sh"]
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: 200
+      VUE_APP_API_URL: "http://localhost:9000"
+      DISABLE_ESLINT_PLUGIN: "true"
+      # Force webpack-dev-server to use localhost for WebSocket
+      WDS_SOCKET_HOST: "localhost"
+      WDS_SOCKET_PORT: "8081"
+    restart: unless-stopped
+
+  ballot-presentation:
+    profiles: ["dev-spas"]
+    build:
+      context: .
+      dockerfile: docker/presentation/Dockerfile
+    container_name: ballot-presentation
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./views:/usr/src/app/views
+      - ./public:/usr/src/app/public:ro
+      - spas-node-modules:/usr/src/app/views/spas/node_modules
+    working_dir: /usr/src/app/views/spas/projects/presentation
+    entrypoint: ["sh", "/usr/local/bin/entrypoint-presentation.sh"]
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: 200
+      VUE_APP_API_URL: "http://localhost:9000"
+      DISABLE_ESLINT_PLUGIN: "true"
+      # Force webpack-dev-server to use localhost for WebSocket
+      WDS_SOCKET_HOST: "localhost"
+      WDS_SOCKET_PORT: "8082"
+    restart: unless-stopped
+
 volumes:
   mysql-data:
   redis-data:
   ballot-app-node-modules:
+  spas-node-modules:
 
