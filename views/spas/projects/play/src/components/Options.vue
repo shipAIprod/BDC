@@ -1131,13 +1131,14 @@ ul {
   }
 
   .ghost {
-    display: none !important;
+    opacity: 0.0 !important;
   }
   .choose {
     opacity: 0.9 !important;
     background: rgba(255, 255, 255, 0.9) !important;
     border: 2px solid rgba(255, 255, 255, 0.9) !important;
   }
+
 
   .ranking-drop-zone {
     min-height: 140px;
@@ -1207,7 +1208,6 @@ ul {
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 8px;
     cursor: move;
-    transition: all 0.2s ease;
     position: relative;
 
     &:hover {
