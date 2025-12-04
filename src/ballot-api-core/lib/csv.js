@@ -453,9 +453,10 @@ const getVoteLogs = async ({ userId }) => {
   const csvBuilder = getCSVBuilder(['email', 'question', 'optionText', 'dateTime']);
 
   for (const webPoll of webPolls) {
-    const [webPollVoters, smsPollVoters] = await Promise.all([
+    const [webPollVoters, smsPollVoters, pollFeedbacks] = await Promise.all([
       getVotersByPollId(webPoll.pollId, 'WEB'),
       getVotersByPollId(webPoll.pollId, 'SMS'),
+      feedbackLib.getFeedbacksByPollId(webPoll.pollId),
     ]);
 
     const voters = [...webPollVoters, ...smsPollVoters];
@@ -464,6 +465,7 @@ const getVoteLogs = async ({ userId }) => {
     const questionText = question ? question.text : '';
     const questionOptions = question ? question.options : [];
 
+    // Process votes
     for (const voter of voters) {
       let option = {text: ''};
 
@@ -489,6 +491,18 @@ const getVoteLogs = async ({ userId }) => {
 
       csvBuilder.addLine([userIdentity, questionText, option.text, voter.dateTime]);
     }
+
+    // Process feedbacks
+    for (const feedback of pollFeedbacks) {
+      const userIdentity = voterByVoterId[feedback.author]
+        ? voterByVoterId[feedback.author].email
+        : feedback.authorEmail || 'Anonymous';
+
+      const feedbackMessage = feedback.message || '';
+      const feedbackDateTime = feedback.receivedTimeStamp;
+
+      csvBuilder.addLine([userIdentity, questionText, feedbackMessage, feedbackDateTime]);
+    }
   }
 
   return csvBuilder.getCSV();
@@ -511,6 +525,7 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
     isAnonymous,
     accountIdType,
     author,
+    authorEmail,
     message,
     receivedTimeStamp,
     state,
@@ -520,7 +535,7 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
       ? 'Anonymous'
       : accountIdType === 'phoneNumber'
       ? author
-      : 'Web User';
+      : (authorEmail || 'Web User');
 
     const feedbackDate = moment(receivedTimeStamp).toLocaleString();
     csvBuilder.addLine([question, message, feedbackAuthor, feedbackDate, state, source]);

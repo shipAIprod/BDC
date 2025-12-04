@@ -377,7 +377,7 @@ export const getRepliesForFeedback = async (req, res) => {
 export const logWebFeedback = async (event, res) => {
   try {
     console.log('logWebFeedback: ', JSON.stringify(event.body));
-    const { pollId: _pollId, message, voterId, recaptchaToken } = event.body;
+    const { pollId: _pollId, message, voterId, recaptchaToken, authorName, authorEmail } = event.body;
     const pollId = _pollId && Number(_pollId);
     if (isNaN(pollId) || !message || !message.trim().length || !voterId || !voterId.trim().length) {
       res.send(
@@ -395,6 +395,8 @@ export const logWebFeedback = async (event, res) => {
       feedback: message.trim(),
       type: ['Feedback'],
       dateTime: new Date().toUTCString(),
+      authorName: authorName || '',
+      authorEmail: authorEmail || '',
     };
 
     const poll = await webPollLib.getByPollId(pollId);
