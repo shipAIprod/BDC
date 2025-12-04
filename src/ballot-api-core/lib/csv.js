@@ -452,10 +452,11 @@ const getVoteLogs = async ({ userId }) => {
 
   const csvBuilder = getCSVBuilder(['email', 'question', 'optionText', 'dateTime']);
 
-  for (const poll of polls) {
-    const [webPollVoters, smsPollVoters] = await Promise.all([
-      getVotersByPollId(poll.pollId, 'WEB'),
-      getVotersByPollId(poll.pollId, 'SMS'),
+  for (const webPoll of webPolls) {
+    const [webPollVoters, smsPollVoters, pollFeedbacks] = await Promise.all([
+      getVotersByPollId(webPoll.pollId, 'WEB'),
+      getVotersByPollId(webPoll.pollId, 'SMS'),
+      feedbackLib.getFeedbacksByPollId(webPoll.pollId),
     ]);
 
     const voters = [...webPollVoters, ...smsPollVoters];
@@ -464,6 +465,7 @@ const getVoteLogs = async ({ userId }) => {
     const questionText = question ? question.text : '';
     const questionOptions = question ? question.options : [];
 
+    // Process votes
     for (const voter of voters) {
       if (!voter.optionId) continue;
 
@@ -476,6 +478,18 @@ const getVoteLogs = async ({ userId }) => {
         : 'Anonymous';
 
       csvBuilder.addLine([userIdentity, questionText, option.text, voter.dateTime]);
+    }
+
+    // Process feedbacks
+    for (const feedback of pollFeedbacks) {
+      const userIdentity = voterByVoterId[feedback.author]
+        ? voterByVoterId[feedback.author].email
+        : feedback.authorEmail || 'Anonymous';
+
+      const feedbackMessage = feedback.message || '';
+      const feedbackDateTime = feedback.receivedTimeStamp;
+
+      csvBuilder.addLine([userIdentity, questionText, feedbackMessage, feedbackDateTime]);
     }
   }
 
@@ -499,6 +513,7 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
     isAnonymous,
     accountIdType,
     author,
+    authorEmail,
     message,
     receivedTimeStamp,
     state,
@@ -508,7 +523,7 @@ const getOeWcCSV = async ({ pollId, question, options }) => {
       ? 'Anonymous'
       : accountIdType === 'phoneNumber'
       ? author
-      : 'Web User';
+      : (authorEmail || 'Web User');
 
     const feedbackDate = moment(receivedTimeStamp).toLocaleString();
     csvBuilder.addLine([question, message, feedbackAuthor, feedbackDate, state, source]);
