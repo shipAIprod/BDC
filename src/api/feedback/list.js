@@ -301,6 +301,7 @@ export const getCSV = async (req, res, next) => {
         isAnonymous,
         accountIdType,
         author,
+        authorEmail,
         message,
         receivedTimeStamp,
         state,
@@ -311,7 +312,7 @@ export const getCSV = async (req, res, next) => {
         ? 'Anonymous'
         : accountIdType === 'phoneNumber'
         ? author
-        : 'Web User';
+        : (authorEmail || 'Web User');
 
       return {
         Question: pollQuestion,
