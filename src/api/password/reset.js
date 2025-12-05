@@ -8,7 +8,9 @@ const ERROR_CODES = {
   PREVIOUS_PASSWORD_NOT_ALLOWED: 'PREVIOUS_PASSWORD_NOT_ALLOWED'
 };
 
-const isValidResetCode = (code) => code.expireDate > new Date(Date.now()) && code.valid;
+const isValidResetCode = (code) => {
+  return code.expireDate > new Date(Date.now()) && code.valid;
+};
 
 const putResetCodeToBody = (req, res, next) => {
   const { code } = req.query;
@@ -26,7 +28,6 @@ const findResetCode = async (req, res, next) => {
   try {
     const { code = null } = req.body;
     const resetCode = await ForgotPasswordModel.findOne({ where: { resetCode: code } });
-
     if (!resetCode) {
       return res.status(404).json({
         error: 'record not found',

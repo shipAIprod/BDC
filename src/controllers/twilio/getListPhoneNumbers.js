@@ -11,10 +11,10 @@ let client = new twilio(accountSid, authToken);
 export default async (req, res) => {
   try {
     const headers = [
-      'PhoneNumber', 
-      'PhoneSID', 
-      'Friendly Name', 
-      'UserId', 
+      'PhoneNumber',
+      'PhoneSID',
+      'Friendly Name',
+      'UserId',
       'Email',
       'Plan',
       'Tier',
@@ -22,7 +22,7 @@ export default async (req, res) => {
     ];
     const builder = getCSVBuilder(headers);
 
-    let listNumbers = await client.incomingPhoneNumbers.list();
+    let twilioNumbersList = await client.incomingPhoneNumbers.list();
     let users = await User.findAll({
       where: {phoneNumber: { [Op.ne]: null }},
       include: [
@@ -32,23 +32,46 @@ export default async (req, res) => {
         }
       ]
     });
-    listNumbers.forEach(
-      (element) => {
-        const csvData = [element.phoneNumber, element.sid, element.friendlyName];
-        const user = users.find(obj => {
-          return ((obj.phoneNumber.toString().length == 10 ? '1' : '' ) + obj.phoneNumber.toString()) === element.phoneNumber.substring(1)
-        });
-
-        if (user) {
-          csvData.push(user.userId, user.email, user.planId, user.plan.plan_tier.name, user.plan.price);
-        } 
-        builder.addLine(csvData);        
+    const getIsUsaNumber = (phoneNumber) => {
+      if (phoneNumber.length === 12 && phoneNumber.startsWith('+')) {
+        return true;
       }
-    );  
+
+      phoneNumber = phoneNumber.replace(/^\+/, '');
+
+      // Special case: For some US numbers, Twilio doesn't send the country code
+      // Need to be careful in future as we add more countries (don't want them falling into this case)
+      if (phoneNumber.length === 10) {
+        return true;
+      }
+
+      return false;
+    };
+    users.forEach((user) => {
+      const csvData = [];
+      // TODO: verify this logic against isUsaNumber one
+      const isUsaNumber = getIsUsaNumber(user.phoneNumber.toString());
+      const userPhoneNumber = user.phoneNumber.toString();
+      const twilioPhoneNumber = twilioNumbersList.find((twilioNumber) => {
+        if (isUsaNumber) {
+          return twilioNumber.phoneNumber.substring(2) === userPhoneNumber || twilioNumber.phoneNumber.substring(1) === userPhoneNumber;
+        }
+        return twilioNumber.phoneNumber === userPhoneNumber;
+      });
+      if (twilioPhoneNumber) {
+        // Twilio data
+        csvData.push(twilioPhoneNumber.phoneNumber, twilioPhoneNumber.sid, twilioPhoneNumber.friendlyName);
+        // User data
+        csvData.push(user.userId, user.email, user.planId, user.plan.plan_tier.name, user.plan.price);
+        // Add data to CSV
+        builder.addLine(csvData);
+      }
+    });
+
     res.set({
       "Content-Type": "text/csv",
       "Content-Disposition": `attachment; filename="PhoneNumbers.csv"`,
-    }).send(builder.getCSV())    
+    }).send(builder.getCSV());
   } catch (error) {
     res.status(400).json({ error: 'Failed to get List of Twilio'});
   }

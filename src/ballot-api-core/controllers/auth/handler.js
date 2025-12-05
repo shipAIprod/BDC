@@ -158,28 +158,14 @@ export const userInfoByExternalId = async (req, res) => {
 
 export const loginAsync = async (email, password, accountName) => {
   try {
-    console.log('🚀 ~ loginAsync ~ email:', email, 'accountName:', accountName);
-
     // First try to find user by email and accountName
     let user = await findUserByEmailAndAccount(email, accountName);
-    console.log('🚀 ~ loginAsync ~ user found by email+accountName:', !!user);
 
     if (!user) {
       throw new Error('Incorrect email or password');
     }
 
-    console.log('🚀 ~ loginAsync ~ comparing passwords...');
-    console.log('🚀 ~ loginAsync ~ provided password length:', password.length);
-    console.log(
-      '🚀 ~ loginAsync ~ stored password hash length:',
-      user.password.length
-    );
-    console.log(
-      '🚀 ~ loginAsync ~ stored password hash starts with:',
-      user.password.substring(0, 10) + '...'
-    );
     await compareAsync(password, user.password);
-    console.log('🚀 ~ loginAsync ~ password comparison successful');
 
     const token = jwt.sign(
       {
@@ -190,7 +176,6 @@ export const loginAsync = async (email, password, accountName) => {
         expiresIn: process.env.JWT_EXPIRATION_TIME,
       }
     );
-    console.log('🚀 ~ loginAsync ~ token generated:', token);
 
     await voterLib.saveLastLoginDate(user.userId);
     return {
@@ -198,7 +183,6 @@ export const loginAsync = async (email, password, accountName) => {
       id: user.userId,
     };
   } catch (e) {
-    console.error('🚀 ~ loginAsync ~ error:', e.message, e.stack);
     throw new BallotError({
       message: 'Incorrect email or password',
       id: 'LOGIN_GAMIFICATION_USER_ERROR',
@@ -209,23 +193,11 @@ export const loginAsync = async (email, password, accountName) => {
 
 export const signin = async (req, res) => {
   try {
-    console.log('🚀 ~ signin ~ req.body:', req.body);
-    console.log('🚀 ~ signin ~ req.body.email:', req.body && req.body.email);
-    console.log(
-      '🚀 ~ signin ~ req.body.password:',
-      req.body && req.body.password ? '[HIDDEN]' : 'undefined'
-    );
-    console.log(
-      '🚀 ~ signin ~ req.body.accountName:',
-      req.body && req.body.accountName
-    );
-
     if (
       !req.body ||
       typeof req.body.email !== 'string' ||
       typeof req.body.password !== 'string'
     ) {
-      console.log('🚀 ~ signin ~ validation failed');
       throw new BallotError({
         message: 'Missing credentials',
         id: 'LOGIN_GAMIFICATION_USER_MISSING_CREDENTIALS',
@@ -233,27 +205,20 @@ export const signin = async (req, res) => {
       });
     }
 
-    try {
-      const { email, password, accountName } = req.body;
-      console.log('🚀 ~ signin ~ calling loginAsync with:', {
-        email,
-        accountName,
-        password: '[HIDDEN]',
-      });
-      const loginResult = await loginAsync(email, password, accountName);
-      console.log('🚀 ~ signin ~ login successful');
-      res.send(response.success(loginResult));
-    } catch (e) {
-      console.error('🚀 ~ signin ~ loginAsync failed:', e.message);
-      throw new BallotError({
-        message: 'Incorrect email or password',
-        id: 'LOGIN_GAMIFICATION_USER_INCORRECT_CREDENTIALS',
-        statusCode: 401,
-      });
-    }
+    const { email, password, accountName } = req.body;
+    const loginResult = await loginAsync(email, password, accountName);
+    res.send(response.success(loginResult));
   } catch (e) {
-    console.error('🚀 ~ signin ~ final error:', e.message);
-    res.send(response.failure(e));
+    const error =
+      e instanceof BallotError
+        ? e
+        : new BallotError({
+            message: 'Incorrect email or password',
+            id: 'LOGIN_GAMIFICATION_USER_INCORRECT_CREDENTIALS',
+            statusCode: 401,
+          });
+
+    res.status(error.statusCode || 401).send(response.failure(error));
   }
 };
 
