@@ -31,7 +31,10 @@ export const handler = async (req, res) => {
     });
   }
 
-  const user = await authenticationUser.findUserByEmail(email);
+  // Use accountName if provided to find the correct user (users can have same email across different accounts)
+  const user = accountName
+    ? await authenticationUser.findUserByEmailAndAccount(email, accountName)
+    : await authenticationUser.findUserByEmail(email);
 
   if (!user || user.provider !== 'email') {
     throw new BallotError({
@@ -51,7 +54,8 @@ export const handler = async (req, res) => {
   let resetUrl;
   if (pollGroupId) {
     // Poll group format: /pollGroups/{accountName}/pollgroup/{pollGroupId}
-    resetUrl = `${process.env.NEXTGEN_CDN_ORIGIN}/pollGroups/${accountName}/pollgroup/${pollGroupId}?resetToken=${resetCode}`;
+    const baseUrl = `${process.env.NEXTGEN_CDN_ORIGIN}/pollGroups/${accountName}/pollgroup/${pollGroupId}`;
+    resetUrl = `${baseUrl}?resetToken=${resetCode}`;
   } else {
     // Single poll format: /{accountName}
     resetUrl = `${process.env.NEXTGEN_CDN_ORIGIN}/${accountName}?resetToken=${resetCode}`;

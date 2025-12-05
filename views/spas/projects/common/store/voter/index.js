@@ -376,7 +376,17 @@ export default {
         await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
-        throw new Error(e);
+
+        // Prefer backend error message (BallotError) over generic Axios text
+        const apiError = (e.response || {}).data;
+        if (apiError && apiError.message) {
+          // Strip leading status code like "[401] " if present
+          const friendlyMessage = apiError.message.replace(/^\[\d+\]\s*/, '');
+          throw new Error(friendlyMessage);
+        }
+
+        // Fallback to a generic, user-friendly error
+        throw new Error('Incorrect email or password');
       }
     },
     async forgotPassword({ state, commit, rootState, dispatch }, {
