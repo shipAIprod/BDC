@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="icon" href="../static/img/favicon.ico">
+    <title>Presentation (Dev)</title>
+    <script src="https://unpkg.com/core-js-bundle@3.0.0/minified.js"></script>
+    <!-- In dev we always load Office.js directly -->
+    <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+  </head>
+  <body>
+    <noscript>
+      <strong>We're sorry but this page doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+    </noscript>
+    <div id="app"></div>
+
+    <script type="text/javascript">
+      (function () {
+        // Read poll id / eId from query string
+        var params = new URLSearchParams(window.location.search);
+        var initPollId = params.get('id') || null;
+        var eId = params.get('eId') || null;
+
+        // Backend endpoints for local dev (match ballot-app local env)
+        var basePath = 'http://localhost:9000/'; // API_ROOT
+        var cdnOrigin = 'http://localhost:9000/'; // CDN_ORIGIN
+
+        var templateLinks = {
+          pollResults: cdnOrigin + 'api/v1/poll/vote/percentages',
+          nextPoll: basePath + 'presentation/poll/next',
+          previousPoll: basePath + 'presentation/poll/prev',
+          startPoll: basePath + 'presentation/poll/start',
+          stopPoll: basePath + 'presentation/poll/stop',
+          pollData: basePath + 'presentation/poll/data',
+          feedback: basePath + 'presentation/poll/feedback',
+          userData: basePath + 'presentation/user/data',
+          userLogo: basePath + 'presentation/user/logo',
+          assignAsset: basePath + 'presentation/asset/',
+          login: basePath + 'presentation/login',
+          log: basePath + 'api/v1/open/log',
+          customTemplate: basePath + 'presentation/custom',
+          presentationLink: basePath + 'presentation/poll/link',
+          presentation: basePath + 'presentation/poll',
+          uploadImageLink: basePath + 'api/v1/asset/image/',
+          pageSettings: basePath + 'presentation/poll/page/settings',
+          PPTAddinMainPage: basePath + 'api/v1/ppt/main',
+          QRCodeLink: basePath + 'api/v1/poll/qr-code/',
+          QRCodePresentationLink: basePath + 'presentation/qr-code/',
+          authorizationPage: basePath + 'api/v1/ppt/authorization',
+          editPoll: 'http://localhost:9000/poll/edit/',
+          resetPoll: basePath + 'api/v1/poll/reset',
+          createPoll: 'http://localhost:9000/poll/create',
+          serverOrigin: 'http://localhost:9000',
+          userBase: 'http://localhost:9000/api/user',
+          pollBase: 'http://localhost:9000/api/poll/'
+        };
+
+        // Match globals that production EJS normally defines
+        window.staticContentLink = 'https://static.digitaljoy.media';
+        window.assetsLink = 'https://engage-uploads.s3.amazonaws.com/';
+        window.wsOrigin = basePath;
+        window.wsPath = '';
+        window.apiPath = basePath;
+        window.initPollId = initPollId;
+        window.permissions = { canStartStopPolls: true };
+        window.templateLinks = templateLinks;
+        window.environment = 'local';
+        window.urls = JSON.stringify(templateLinks);
+        window.viewType = 'presentation';
+        window.demoMode = false;
+        window.pollSettingsLink = basePath + 'presentation/poll/data';
+        window.demoData = null;
+        window.embed = !!eId;
+      })();
+    </script>
+
+    <!-- built files will be auto injected by Vue CLI dev server -->
+  </body>
+</html>
+
+

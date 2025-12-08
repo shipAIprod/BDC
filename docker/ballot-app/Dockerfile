@@ -28,8 +28,12 @@ RUN npm install
 RUN npm rebuild sharp mysql2
 
 # Copy entrypoint script first and set permissions
-COPY docker/entrypoint.sh /usr/src/app/entrypoint.sh
+COPY docker/ballot-app/entrypoint.sh /usr/src/app/entrypoint.sh
 RUN chmod +x /usr/src/app/entrypoint.sh
+
+# Helper script for developers: get_presentation_link
+COPY docker/ballot-app/get_presentation_link.sh /usr/local/bin/get_presentation_link
+RUN chmod +x /usr/local/bin/get_presentation_link
 
 # Copy the rest of the application
 COPY . .
@@ -39,4 +43,5 @@ EXPOSE 9000
 
 # Entrypoint will be overridden by docker-compose to use mounted volume
 CMD ["pm2-runtime", "start", "ecosystem.config.js", "--env", "env"]
+
 

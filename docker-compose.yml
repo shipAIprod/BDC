@@ -33,7 +33,7 @@ services:
   ballot-app:
     build:
       context: .
-      dockerfile: docker/Dockerfile
+      dockerfile: docker/ballot-app/Dockerfile
     container_name: ballot-app
     ports:
       - "9000:9000"
@@ -41,7 +41,7 @@ services:
       - .:/usr/src/app
       - ballot-app-node-modules:/usr/src/app/node_modules
     working_dir: /usr/src/app
-    entrypoint: ["sh", "/usr/src/app/docker/entrypoint.sh"]
+    entrypoint: ["sh", "/usr/src/app/docker/ballot-app/entrypoint.sh"]
     environment:
       CACHE_URL: redis
       CACHE_PORT: 6379
@@ -88,6 +88,7 @@ services:
       - "8082:8082"
     volumes:
       - ./views:/usr/src/app/views
+      - ./docker/presentation/index.dev.html:/usr/src/app/views/spas/projects/presentation/public/index.html:ro
       - ./public:/usr/src/app/public:ro
       - spas-node-modules:/usr/src/app/views/spas/node_modules
     working_dir: /usr/src/app/views/spas/projects/presentation

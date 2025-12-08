@@ -237,6 +237,22 @@ docker compose exec ballot-presentation sh
 docker compose ps
 ```
 
+### Generate Presentation dev URL for a poll
+
+During development, the Presentation SPA runs on its own dev server (`8082`), but the backend still expects the same `eId`-based presentation link used in production.
+To avoid manual steps and keep behavior aligned with prod, use the helper script inside the `ballot-app` container:
+
+```bash
+docker compose exec ballot-app get_presentation_link <pollId>
+# Example:
+docker compose exec ballot-app get_presentation_link 9150
+```
+
+This command:
+- Ensures a presentation link exists for the poll via `/presentation/poll/link`.
+- Reads the generated hash (`eId`) and prints a dev URL like:
+  `http://localhost:8082/static/presentation/poll?id=9150&eId=<hash>`
+
 ### Working with SPA profiles
 
 ```bash
@@ -257,8 +273,10 @@ ballot-app/
 ├── config/              # Configuration files
 │   └── config.json      # Sequelize database config
 ├── docker/              # Docker-related files
-│   ├── Dockerfile       # Application container image
-│   ├── entrypoint.sh    # Container entrypoint script
+│   ├── ballot-app/      # Backend (API) container image + helpers
+│   │   ├── Dockerfile
+│   │   ├── entrypoint.sh
+│   │   └── get_presentation_link.sh
 │   ├── mysql/
 │   │   └── initdb/      # SQL initialization scripts
 │   ├── play/
