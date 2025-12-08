@@ -35,6 +35,25 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_DEV_DJA
                 VERSION_LABEL: $VERSION_LABEL_DEV_DJA
                 WAIT: 'true'
+      - step:
+          name: '[DEV] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_STAGING=${PLAY_S3_BUCKET_STAGING:-playqa2.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_STAGING=${PLAY_CLOUDFRONT_DIST_STAGING:-E3NDV4DUOKWH8Q}
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run staging
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
     DJA-staging:
       - step:
           name: '[DJA-DEV] Checkout and Zip'
@@ -68,6 +87,25 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_DEV_DJA
                 VERSION_LABEL: $VERSION_LABEL_DEV_DJA
                 WAIT: 'true'
+      - step:
+          name: '[DJA-DEV] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_STAGING=${PLAY_S3_BUCKET_STAGING:-playqa2.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_STAGING=${PLAY_CLOUDFRONT_DIST_STAGING:-E3NDV4DUOKWH8Q}
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run staging
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
     DJA-preprod:
       - step:
           name: '[DJA-PREPROD] Checkout and Zip'
@@ -101,6 +139,25 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PREPROD_DJA
                 VERSION_LABEL: $VERSION_LABEL_PREPROD_DJA
                 WAIT: 'true'
+      - step:
+          name: '[DJA-PREPROD] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpreprod.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PREPROD=$PLAY_CLOUDFRONT_DIST_PREPROD
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run preprod
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
     DJA-prod:
       - step:
           name: '[DJA-PROD] Checkout and Zip'
@@ -134,6 +191,25 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PROD_DJA
                 VERSION_LABEL: $VERSION_LABEL_PROD_DJA
                 WAIT: 'true'
+      - step:
+          name: '[DJA-PROD] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_PROD=${PLAY_S3_BUCKET_PROD:-play.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PROD=$PLAY_CLOUDFRONT_DIST_PROD
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run prod
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
     preprod:
       - step:
           name: '[PREPROD] Checkout and Zip'
@@ -167,6 +243,25 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PREPROD_DJA
                 VERSION_LABEL: $VERSION_LABEL_PREPROD_DJA
                 WAIT: 'true'
+      - step:
+          name: '[PREPROD] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpreprod.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PREPROD=$PLAY_CLOUDFRONT_DIST_PREPROD
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run preprod
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
     production:
       - step:
           name: '[PROD] Checkout and Zip'
@@ -200,7 +295,26 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PROD_DJA
                 VERSION_LABEL: $VERSION_LABEL_PROD_DJA
                 WAIT: 'true'
-        
+      - step:
+          name: '[PROD] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_PROD=${PLAY_S3_BUCKET_PROD:-play.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PROD=$PLAY_CLOUDFRONT_DIST_PROD
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run prod
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
+
   custom:
     manual-production-deploy:
       - variables:
