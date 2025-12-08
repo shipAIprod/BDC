@@ -46,6 +46,8 @@ pipelines:
             - export PLAY_S3_BUCKET_STAGING=${PLAY_S3_BUCKET_STAGING:-playqa2.digitaljoy.media}
             - export PLAY_CLOUDFRONT_DIST_STAGING=${PLAY_CLOUDFRONT_DIST_STAGING:-E3NDV4DUOKWH8Q}
             - cd views/spas/projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - npm ci
             - npm run staging
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
@@ -95,6 +97,8 @@ pipelines:
             - export PLAY_S3_BUCKET_STAGING=${PLAY_S3_BUCKET_STAGING:-playqa2.digitaljoy.media}
             - export PLAY_CLOUDFRONT_DIST_STAGING=${PLAY_CLOUDFRONT_DIST_STAGING:-E3NDV4DUOKWH8Q}
             - cd views/spas/projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - npm ci
             - npm run staging
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
@@ -144,6 +148,8 @@ pipelines:
             - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpreprod.digitaljoy.media}
             - export PLAY_CLOUDFRONT_DIST_PREPROD=$PLAY_CLOUDFRONT_DIST_PREPROD
             - cd views/spas/projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - npm ci
             - npm run preprod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
@@ -193,6 +199,8 @@ pipelines:
             - export PLAY_S3_BUCKET_PROD=${PLAY_S3_BUCKET_PROD:-play.digitaljoy.media}
             - export PLAY_CLOUDFRONT_DIST_PROD=$PLAY_CLOUDFRONT_DIST_PROD
             - cd views/spas/projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - npm ci
             - npm run prod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
@@ -242,6 +250,8 @@ pipelines:
             - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpreprod.digitaljoy.media}
             - export PLAY_CLOUDFRONT_DIST_PREPROD=$PLAY_CLOUDFRONT_DIST_PREPROD
             - cd views/spas/projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - npm ci
             - npm run preprod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
@@ -291,6 +301,8 @@ pipelines:
             - export PLAY_S3_BUCKET_PROD=${PLAY_S3_BUCKET_PROD:-play.digitaljoy.media}
             - export PLAY_CLOUDFRONT_DIST_PROD=$PLAY_CLOUDFRONT_DIST_PROD
             - cd views/spas/projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - npm ci
             - npm run prod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
