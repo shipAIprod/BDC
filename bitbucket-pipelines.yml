@@ -48,7 +48,7 @@ pipelines:
             - cd views/spas/projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm ci
+            - npm install
             - npm run staging
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
@@ -99,7 +99,7 @@ pipelines:
             - cd views/spas/projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm ci
+            - npm install
             - npm run staging
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
@@ -150,7 +150,7 @@ pipelines:
             - cd views/spas/projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm ci
+            - npm install
             - npm run preprod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
@@ -201,7 +201,7 @@ pipelines:
             - cd views/spas/projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm ci
+            - npm install
             - npm run prod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
@@ -252,7 +252,7 @@ pipelines:
             - cd views/spas/projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm ci
+            - npm install
             - npm run preprod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
@@ -303,7 +303,7 @@ pipelines:
             - cd views/spas/projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm ci
+            - npm install
             - npm run prod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
