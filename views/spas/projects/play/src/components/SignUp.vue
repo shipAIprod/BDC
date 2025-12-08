@@ -176,7 +176,7 @@
           </span>
           {{formSubmitButtonText}}
         </button>
-        <span v-if="!authenticationMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password?</a></span> <span v-if="!authenticationMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" v-if="!externalToken" >Register</a></span> <span v-if="!authenticationMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
+        <span v-if="!authenticationMethods.passwordFree && emailFormType === 'signIn'"><a href="#" @click.prevent="emailFormType = 'passwordForgot'">Forgot Password AGAIN?</a></span> <span v-if="!authenticationMethods.passwordFree && emailFormType !== 'signUp'"><a href="#" @click.prevent="emailFormType = 'signUp'" v-if="!externalToken" >Register</a></span> <span v-if="!authenticationMethods.passwordFree && emailFormType !== 'signIn'"><a href="#" @click.prevent="emailFormType = 'signIn'" >Login</a></span>
         <hr v-if="haveMultipleAuthMethods" />
         <div>
           <button class="facebook" v-if="authenticationMethods.facebook" :disabled="processing.length > 0" @click.prevent="socialLogin('facebook')">
