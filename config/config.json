@@ -3,6 +3,17 @@
     "username": "root",
     "password": "root",
     "database": "ballot_local",
+    "host": "127.0.0.1",
+    "dialect": "mysql",
+    "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
+    "AWS_SECRET": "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",
+    "SERVERLESS_REGION": "us-west-2",
+    "AMPLITUDE_API_KEY": "4e53dda41835343e966a197ddaf31ebb"
+  },
+  "docker": {
+    "username": "root",
+    "password": "root",
+    "database": "ballot_local",
     "host": "database",
     "port": 3306,
     "dialect": "mysql",

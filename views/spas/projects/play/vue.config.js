@@ -2,10 +2,10 @@ const CopyPlugin = require("copy-webpack-plugin");
 
 module.exports = {
   publicPath: process.env.VUE_APP_PUBLIC_PATH,
-  outputDir: '../../../../public/nextGen', 
+  outputDir: '../../../../public/nextGen',
   indexPath: '../../../nextGen.ejs',
   // Disable ESLint during development
-  lintOnSave: false,
+  lintOnSave: true,
   // Configure dev server for Docker
   devServer: {
     public: 'localhost:8081',
