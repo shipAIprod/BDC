@@ -5,6 +5,19 @@ import sinonChai from 'sinon-chai';
 import sequelize from '../src/lib/database';
 import mockTwilio from './mocks/twilio';
 
+// Ensure Redis env vars exist for tests
+process.env.CACHE_URL = process.env.CACHE_URL || 'localhost';
+process.env.CACHE_PORT = process.env.CACHE_PORT || '6379';
+
+// Mock socket.io-emitter to avoid Redis dependency during tests
+const noop = () => {};
+const mockEmitter = () => {
+  const inRoom = () => ({ emit: noop });
+  const ofNamespace = () => ({ in: inRoom });
+  return { of: ofNamespace, redis: { on: noop } };
+};
+require.cache[require.resolve('socket.io-emitter')] = { exports: mockEmitter };
+
 // Mock Twilio module
 require.cache[require.resolve('twilio')] = {
   exports: mockTwilio

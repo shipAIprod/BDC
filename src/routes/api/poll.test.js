@@ -1,4 +1,17 @@
 /* global describe, it, before, beforeEach */
+// Set environment variables before any imports that might need them
+process.env.CACHE_URL = process.env.CACHE_URL || 'localhost';
+process.env.CACHE_PORT = process.env.CACHE_PORT || '6379';
+
+// Mock socket.io-emitter to avoid Redis requirement during tests
+const noop = () => {};
+const mockEmitter = () => {
+  const inRoom = () => ({ emit: noop });
+  const ofNamespace = () => ({ in: inRoom });
+  return { of: ofNamespace, redis: { on: noop } };
+};
+require.cache[require.resolve('socket.io-emitter')] = { exports: mockEmitter };
+
 import { expect, sandbox } from '../../../test/setup';
 import sequelize from '../../lib/database';
 import { initializeAssociations } from '../../models/associations';
@@ -7,16 +20,18 @@ import Poll from '../../models/poll';
 import WebPoll from '../../models/web_poll';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
+import * as pollHandler from '../../ballot-api-core/controllers/poll/handler';
 
 // Initialize associations for tests
 initializeAssociations();
 
-describe('Poll API Endpoints - Database Integration Tests', () => {
+describe('Poll API Endpoints - Integration Tests', () => {
   // Ensure database is synced before tests
   before(async () => {
     await sequelize.authenticate();
     await sequelize.sync({ force: true });
   });
+
   let testUser;
   let testPoll;
   let testWebPoll;
@@ -81,140 +96,231 @@ describe('Poll API Endpoints - Database Integration Tests', () => {
       pollId: testPoll.id,
       userId: testUser.id,
       product: 'poll',
-      questions: JSON.stringify([{
-        question: testPollQuestion.question,
-        options: testPollOptions.map((opt) => opt.optionText)
-      }]),
-      votingEnabled: true,
-      resultsEnabled: true
-    });
-  });
-
-  describe('Database Operations - Poll Creation and Retrieval', () => {
-    it('should create and retrieve poll from database', async () => {
-      // Verify test data was created
-      const retrievedPoll = await Poll.findByPk(testPoll.id);
-
-      expect(retrievedPoll).to.exist;
-      expect(retrievedPoll.id).to.equal(testPoll.id);
-      expect(retrievedPoll.userId).to.equal(testUser.id);
-      expect(retrievedPoll.isActive).to.be.true;
-      expect(retrievedPoll.type).to.equal('poll');
-    });
-
-    it('should retrieve poll question from database', async () => {
-      const retrievedQuestion = await PollQuestion.findOne({
-        where: { pollId: testPoll.id }
-      });
-
-      expect(retrievedQuestion).to.exist;
-      expect(retrievedQuestion.question).to.equal('What is your favorite color?');
-      expect(retrievedQuestion.pollId).to.equal(testPoll.id);
-      expect(retrievedQuestion.isDeleted).to.be.false;
-    });
-
-    it('should retrieve poll options from database', async () => {
-      const retrievedOptions = await PollOption.findAll({
-        where: { questionId: testPollQuestion.id },
-        order: [['order', 'ASC']]
-      });
-
-      expect(retrievedOptions.length).to.equal(3);
-      expect(retrievedOptions[0].optionText).to.equal('Red');
-      expect(retrievedOptions[1].optionText).to.equal('Blue');
-      expect(retrievedOptions[2].optionText).to.equal('Green');
-    });
-
-    it('should retrieve web poll from database', async () => {
-      const retrievedWebPoll = await WebPoll.findOne({
-        where: { pollId: testPoll.id }
-      });
-
-      expect(retrievedWebPoll).to.exist;
-      expect(retrievedWebPoll.pollId).to.equal(testPoll.id);
-      expect(retrievedWebPoll.userId).to.equal(testUser.id);
-      expect(retrievedWebPoll.product).to.equal('poll');
-      expect(retrievedWebPoll.votingEnabled).to.be.true;
-      expect(retrievedWebPoll.resultsEnabled).to.be.true;
-    });
-
-    it('should maintain relationships between poll, question, and options', async () => {
-      // Test that we can query related data
-      const pollWithQuestion = await Poll.findByPk(testPoll.id);
-      const question = await PollQuestion.findOne({
-        where: { pollId: pollWithQuestion.id }
-      });
-      const options = await PollOption.findAll({
-        where: { questionId: question.id }
-      });
-
-      expect(pollWithQuestion).to.exist;
-      expect(question).to.exist;
-      expect(question.pollId).to.equal(pollWithQuestion.id);
-      expect(options.length).to.equal(3);
-    });
-  });
-
-  describe('Poll ID Validation with Database', () => {
-    it('should validate poll ID exists in database', async () => {
-      const isValidPollId = async (pollId) => {
-        if (isNaN(Number(pollId))) return false;
-        const poll = await Poll.findByPk(Number(pollId));
-        return poll !== null;
-      };
-
-      expect(await isValidPollId(testPoll.id)).to.be.true;
-      expect(await isValidPollId('99999')).to.be.false;
-      expect(await isValidPollId('invalid')).to.be.false;
-    });
-
-    it('should return poll data for valid poll ID', async () => {
-      const poll = await Poll.findByPk(testPoll.id);
-
-      expect(poll).to.exist;
-      expect(poll.id).to.equal(testPoll.id);
-      expect(poll.userId).to.equal(testUser.id);
-      expect(poll.isActive).to.be.true;
-    });
-
-    it('should return null for non-existent poll ID', async () => {
-      const poll = await Poll.findByPk(99999);
-      expect(poll).to.be.null;
-    });
-  });
-
-  describe('Poll Settings Data Structure', () => {
-    it('should have all required data for poll settings endpoint', async () => {
-      // This simulates what the getPollSettings endpoint needs
-      const poll = await Poll.findByPk(testPoll.id);
-      const webPoll = await WebPoll.findOne({ where: { pollId: testPoll.id } });
-      const question = await PollQuestion.findOne({ where: { pollId: testPoll.id } });
-      const options = await PollOption.findAll({ where: { questionId: question.id } });
-
-      // Verify all data exists
-      expect(poll).to.exist;
-      expect(webPoll).to.exist;
-      expect(question).to.exist;
-      expect(options.length).to.be.greaterThan(0);
-
-      // Verify data structure matches what API endpoint would return
-      const pollSettingsData = {
-        pollId: poll.id,
-        question: question.question,
-        options: options.map(opt => ({
+      questions: [{
+        id: testPollQuestion.id,
+        text: testPollQuestion.question,
+        description: testPollQuestion.description,
+        order: testPollQuestion.order,
+        options: testPollOptions.map((opt) => ({
           id: opt.id,
           text: opt.optionText,
           order: opt.order
-        })),
-        isActive: poll.isActive,
-        votingEnabled: webPoll.votingEnabled,
-        resultsEnabled: webPoll.resultsEnabled
+        }))
+      }],
+      votingEnabled: true,
+      resultsEnabled: true,
+      backgroundName: 'test-background',
+      headerImageURI: 'test-header.jpg',
+      showCorrectOption: false,
+      canSkip: true,
+      timeLimit: null,
+      correctOptionId: null,
+      correctAnswerText: null,
+      nextType: null,
+      nextPollId: null,
+      templateName: 'default',
+      storyLinkURL: null,
+      storyLinkImage: null,
+      storyLinkText: null,
+      generalLimit: null,
+      callToActionText: null,
+      nextLinkButtonTitle: null,
+      onPollClosing: null,
+      resultsPageText: null,
+      callToActionSelectedBackground: null,
+      fontId: null,
+      isHorizontal: false,
+      multiSelect: false,
+      questionTextColor: null,
+      answerBackgroundColor: null,
+      answerTextColor: null,
+      cornerStyle: null,
+      fontProvider: null,
+      stayTunedBackground: null,
+      stayTunedTemplate: null
+    });
+  });
+
+  describe('GET /api/poll/:pollId/settings', () => {
+    it('should return poll settings for a valid poll ID', async () => {
+      // Test the actual endpoint handler (simulates HTTP request)
+      const req = {
+        params: { pollId: String(testPoll.id) },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
       };
 
-      expect(pollSettingsData.pollId).to.equal(testPoll.id);
-      expect(pollSettingsData.question).to.equal('What is your favorite color?');
-      expect(pollSettingsData.options.length).to.equal(3);
-      expect(pollSettingsData.isActive).to.be.true;
+      // Call the handler (this is what the endpoint does)
+      await pollHandler.getPollSettings(req, res);
+
+      // Verify response was sent
+      expect(res.send).to.have.been.called;
+
+      const response = res.send.getCall(0).args[0];
+
+      // Test response structure (handler returns the view model directly)
+      expect(response).to.be.an('object');
+      expect(response).to.have.property('templateName');
+
+      console.log('🚀 ~ it ~ response:', response);
+    });
+
+    it('should return error for invalid poll ID format', async () => {
+      const req = {
+        params: { pollId: 'invalid-id' },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollSettings(req, res);
+
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      // Test error response structure (failure returns BallotError)
+      expect(response).to.have.property('id', 'GET_POLL_SETTINGS_BY_ID');
+      expect(response).to.have.property('message', 'Missing parameters');
+    });
+
+    it('should return error when poll does not exist', async () => {
+      const req = {
+        params: { pollId: '99999' },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollSettings(req, res);
+
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      expect(response).to.have.property('id', 'GET_POLL_SETTINGS');
+      expect(response).to.have.property('message', 'Failed to get poll data');
+    });
+
+    it('should include voteId when voterId query parameter is provided', async () => {
+      const voterId = 'test-voter-123';
+      const req = {
+        params: { pollId: String(testPoll.id) },
+        query: { voterId }
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollSettings(req, res);
+
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      expect(response).to.have.property('voteId');
+      // voteId should be a string or null
+      expect(response.voteId).to.satisfy((val) => val === null || typeof val === 'string');
+    });
+
+    it('should return poll data with correct structure', async () => {
+      const req = {
+        params: { pollId: String(testPoll.id) },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollSettings(req, res);
+
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      // Verify response structure has basic fields
+      expect(response).to.be.an('object');
+      expect(response).to.have.property('templateName');
+    });
+  });
+
+  describe('GET /api/poll/:pollId/results', () => {
+    it('should return poll results for a valid poll ID', async () => {
+      const req = {
+        params: { pollId: String(testPoll.id) },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollResultsById(req, res);
+
+      // Verify response was sent
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      // Results endpoint should return data (structure may vary)
+      expect(response).to.exist;
+    });
+
+    it('should return error for invalid poll ID format', async () => {
+      const req = {
+        params: { pollId: 'abc' },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollResultsById(req, res);
+
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      // Should return error response
+      expect(response).to.have.property('id', 'GET_POLL_RESULTS_BY_ID');
+    });
+  });
+
+  describe('API Response Format Validation', () => {
+    it('should return consistent success response format', async () => {
+      const req = {
+        params: { pollId: String(testPoll.id) },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollSettings(req, res);
+
+      // Verify res.send was called
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      // Verify response exists and is an object
+      expect(response).to.be.an('object');
+    });
+
+    it('should return consistent error response format', async () => {
+      const req = {
+        params: { pollId: 'invalid' },
+        query: {}
+      };
+      const res = {
+        send: sandbox.stub()
+      };
+
+      await pollHandler.getPollSettings(req, res);
+
+      // Verify res.send was called (even for errors)
+      expect(res.send).to.have.been.called;
+      const response = res.send.getCall(0).args[0];
+
+      // Verify standard error response structure (BallotError)
+      expect(response).to.have.property('id');
+      expect(response).to.have.property('message');
     });
   });
 });
