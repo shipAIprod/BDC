@@ -33,6 +33,11 @@ module.exports = {
       SMS: Sequelize.JSON,
       TW: Sequelize.JSON,
       WEB: Sequelize.JSON,
+      totalCount: {
+        type: Sequelize.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+      },
       date: {
         type: Sequelize.DATEONLY,
         allowNull: false,

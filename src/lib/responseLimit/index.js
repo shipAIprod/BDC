@@ -301,29 +301,17 @@ export const getMonthlyResponseCount = async (userId) => {
     const startDateStr = currentPeriodStart.toISOString().slice(0, 10);
     const endDateStr = currentPeriodEnd.toISOString().slice(0, 10);
 
-    const rows = await UserPollResponses.findAll({
+    // Sum totalCount directly in the database
+    const totalCount = await UserPollResponses.sum('totalCount', {
       where: {
         userId: +userId,
         date: {
           [Op.between]: [startDateStr, endDateStr],
         },
       },
-      raw: true,
     });
 
-    if (!rows || rows.length === 0) return 0;
-
-    // Sum all values in Overall JSON for each row
-    const totalCount = rows.reduce((sum, row) => {
-      const overall = row.Overall || {};
-      const values = Object.values(overall).filter(
-        (v) => typeof v === 'number'
-      );
-      const rowTotal = values.reduce((s, v) => s + v, 0);
-      return sum + rowTotal;
-    }, 0);
-
-    return totalCount;
+    return totalCount || 0;
   } catch (e) {
     console.error('Error getting monthly count:', e);
     throw e;
