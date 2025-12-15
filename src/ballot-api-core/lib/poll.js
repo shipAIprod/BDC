@@ -6,9 +6,6 @@ import AnalyticsOptionSource from '../../models/analytics_option_source';
 import Poll from '../../models/poll';
 import WebPoll from '../../models/web_poll';
 import PollSetting from '../../models/poll_settings';
-import PollVoter from '../../models/poll_voter';
-import PollQuestion from '../../models/poll_question';
-import PollOption from '../../models/poll_option';
 import * as PollGroup from './pollGroup';
 
 /**
@@ -135,90 +132,49 @@ export const getActivePollByUserIdFromPoll = async (userId) => {
 
 export const getResults = async (pollId) => {
   try {
-    const pollIdNum = +pollId;
-
-    // Get poll type first to determine query strategy
-    const pollData = await Poll.findOne({
-      where: { id: pollIdNum },
-      attributes: ['id', 'type'],
-      include: [{
-        model: PollQuestion,
-        include: [{
-          model: PollOption
-        }]
-      }]
+    const data = await AnalyticsOptionSource.findOne({
+      where: { pollId: +pollId },
     });
 
-    if (!pollData) {
-      throw new BallotError({ id: 'GET_POLL_RESULTS', message: 'Poll not found' });
+    if (!data) {
+      return { percentages: {}, total: 0 };
     }
 
-    const firstQuestion = pollData.poll_questions && pollData.poll_questions[0];
-    const options = (firstQuestion && firstQuestion.poll_options) || [];
-    const optionsIdsMap = Object.fromEntries(
-      options.map((option) => [option.id, 0])
-    );
+    const rawData = data.get({ plain: true }).Overall;
+    const results = {};
+    let totalVotes = 0;
 
-    const result = {
-      percentages: { ...optionsIdsMap },
-      total: 0,
+    for (let optionId in rawData) {
+      results[+optionId.replace('id', '')] = rawData[optionId];
+      totalVotes += rawData[optionId];
+    }
+
+    // Get poll type to determine if we should return percentages or raw scores
+    const poll = await Poll.findOne({
+      where: { id: +pollId },
+      attributes: ['type']
+    });
+
+    // For ranking polls, return raw scores instead of percentages
+    if (poll && poll.type === 'ranking') {
+      return {
+        percentages: results, // Keep the same structure but with raw scores
+        total: totalVotes,
+      };
+    }
+
+    // For regular polls, convert to percentages
+    for (let optionId in results) {
+      results[optionId] = totalVotes
+        ? Math.round((results[optionId] / totalVotes) * 100 * 100) / 100
+        : 0;
+    }
+
+    return {
+      percentages: results,
+      total: totalVotes,
     };
-
-    // For ranking polls, query all voters and extract points from rankingData
-    if (pollData.type === 'ranking') {
-      const voters = await PollVoter.findAll({
-        where: {
-          pollId: pollIdNum,
-          rankingData: { [Op.ne]: null }
-        },
-        attributes: ['rankingData']
-      });
-
-      voters.forEach((voter) => {
-        const rankingData = voter.rankingData;
-        if (Array.isArray(rankingData)) {
-          rankingData.forEach((rankedOption) => {
-            if (rankedOption && rankedOption.optionId && typeof rankedOption.points === 'number') {
-              const optionId = rankedOption.optionId;
-              const points = rankedOption.points;
-              result.percentages[optionId] = (result.percentages[optionId] || 0) + points;
-              result.total += points;
-            }
-          });
-        }
-      });
-    } else {
-      // For regular polls, use optimized grouped query
-      const queryResult = await sequelize.query(
-        `SELECT optionId, count(*) as vote_count
-         FROM poll_voters
-         WHERE pollId = :pollId AND optionId IS NOT NULL
-         GROUP BY optionId`,
-        {
-          replacements: { pollId: pollIdNum },
-          type: sequelize.QueryTypes.SELECT
-        }
-      );
-
-      // Process results and calculate percentages in a single pass
-      queryResult.forEach((item) => {
-        const optionId = item.optionId;
-        const voteCount = +item.vote_count;
-        result.percentages[optionId] = voteCount;
-        result.total += voteCount;
-      });
-
-      // Calculate percentages for regular polls
-      if (result.total > 0) {
-        Object.keys(result.percentages).forEach((optionId) => {
-          result.percentages[optionId] = Math.round(
-            (result.percentages[optionId] / result.total) * 100 * 100
-          ) / 100;
-        });
-      }
-    }
-
-    return result;
+   
   } catch (e) {
     if (e instanceof BallotError) throw e;
     throw new BallotError({
