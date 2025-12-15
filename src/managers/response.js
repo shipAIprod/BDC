@@ -62,6 +62,7 @@ const updateDailyResponses = async (inputData) => {
         WEB: {},
         userId: userId ? +userId : null,
         type: normalizedType,
+        totalCount: 0,
       },
       transaction: t,
       lock: t.LOCK.UPDATE,
@@ -78,6 +79,11 @@ const updateDailyResponses = async (inputData) => {
     record.CMS = ensureBucket(record.CMS);
     record.WEB = ensureBucket(record.WEB);
 
+    // Initialize totalCount if it doesn't exist
+    if (record.totalCount == null) {
+      record.totalCount = 0;
+    }
+
     // Helper to increment counts for a specific optionId
     const incrementOption = (optionId) => {
       if (optionId == null) return;
@@ -86,6 +92,8 @@ const updateDailyResponses = async (inputData) => {
       // Per-option counts in Overall and sourceKey
       record.Overall[key] = (record.Overall[key] || 0) + 1;
       record[sourceKey][key] = (record[sourceKey][key] || 0) + 1;
+      // Increment totalCount for each vote
+      record.totalCount = (record.totalCount || 0) + 1;
     };
 
     // Increment counters:
@@ -102,6 +110,8 @@ const updateDailyResponses = async (inputData) => {
       record.Overall.feedbackCount = (record.Overall.feedbackCount || 0) + 1;
       record[sourceKey].feedbackCount =
         (record[sourceKey].feedbackCount || 0) + 1;
+      // Increment totalCount for each feedback
+      record.totalCount = (record.totalCount || 0) + 1;
     } else if (rankingData && Array.isArray(rankingData) && rankingData.length > 0) {
       // For ranking polls, we count 1 per option appearing in the rankingData
       rankingData.forEach((opt) => {

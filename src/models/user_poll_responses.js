@@ -12,7 +12,7 @@ const UserPollResponses = database.define(
     pollId: {
       type: Sequelize.INTEGER,
       references: {
-        model: 'poll',
+        model: 'polls',
         key: 'id',
       },
     },
@@ -34,6 +34,11 @@ const UserPollResponses = database.define(
     SMS: Sequelize.JSON,
     TW: Sequelize.JSON,
     WEB: Sequelize.JSON,
+    totalCount: {
+      type: Sequelize.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+    },
     // Day bucket for this aggregated row
     date: {
       type: Sequelize.DATEONLY,
