@@ -9,6 +9,7 @@ import UserSettings from '../../models/user_settings';
 import WebPoll from '../../models/web_poll';
 import PollVoter from '../../models/poll_voter';
 import Feedback from '../../models/feedback';
+import UserPollResponses from '../../models/user_poll_responses';
 
 export const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
@@ -18,10 +19,6 @@ export const updateLimit = async ({ plan, userId }, replace = false) => {
         : Sequelize.literal(`planLimit + ${plan.responses}`),
       notification: {},
     };
-
-    if (plan.clearUsedResponses) {
-      updateData.responseCount = 0;
-    }
 
     await User.update(updateData, {
       where: { id: userId },
@@ -38,6 +35,17 @@ export const updateLimit = async ({ plan, userId }, replace = false) => {
   }
 };
 
+export const getMonthlyLimit = (planLimit) => {
+  const freeTrialResponses = 150;
+  const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;
+  if (!hasBonus) {
+    return Math.ceil(planLimit / 12);
+  }
+
+  const baseYearlyResponses = planLimit - freeTrialResponses;
+  return Math.ceil(baseYearlyResponses / 12) + freeTrialResponses;
+};
+
 export const getPlanInfo = async (userId) => {
   try {
     const user = await User.findByPk(userId);
@@ -50,7 +58,6 @@ export const getPlanInfo = async (userId) => {
     }
 
     return {
-      responseCount: user.responseCount,
       planLimit: user.planLimit,
     };
   } catch (e) {
@@ -83,7 +90,7 @@ export const insertResponseLimitsForExistingUsers = async () => {
 
     if (!userCount) {
       const users = await database.query(
-        `SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
+        `SELECT u.userId, u.email, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
           INNER JOIN plan_limits as pl ON u.planId=pl.id`,
         { type: Sequelize.QueryTypes.SELECT }
       );
@@ -98,7 +105,6 @@ export const insertResponseLimitsForExistingUsers = async () => {
 
         await User.update(
           {
-            responseCount: 0,
             planLimit: user.value,
             phoneNumber: phoneNumber,
             email: user.email,
@@ -282,15 +288,6 @@ const getBillingPeriod = (activatingDate) => {
  */
 export const getMonthlyResponseCount = async (userId) => {
   try {
-    const userPolls = await WebPoll.findAll({
-      where: { userId: +userId },
-    });
-
-    if (!userPolls || userPolls.length === 0) {
-      console.log('No polls found for user');
-      return 0;
-    }
-
     const userSettings = await UserSettings.findOne({ where: { userId } });
     if (!userSettings) {
       console.log('No user settings found for user');
@@ -300,30 +297,36 @@ export const getMonthlyResponseCount = async (userId) => {
     const [, , currentPeriodStart, currentPeriodEnd] =
       getBillingPeriod(userSettings.activatingDate);
 
-    const pollIds = userPolls.map((userPoll) => userPoll.pollId);
-    const totalCount = await PollVoter.count({
+    // Convert billing period to DATEONLY strings (UTC)
+    const startDateStr = currentPeriodStart.toISOString().slice(0, 10);
+    const endDateStr = currentPeriodEnd.toISOString().slice(0, 10);
+
+    const rows = await UserPollResponses.findAll({
       where: {
-        pollId: {
-          [Op.in]: pollIds,
+        userId: +userId,
+        type: {
+          [Op.in]: ['Vote', 'Feedback'],
         },
-        dateTime: {
-          [Op.between]: [currentPeriodStart, currentPeriodEnd],
+        date: {
+          [Op.between]: [startDateStr, endDateStr],
         },
       },
+      raw: true,
     });
 
-    const feedbackCount = await Feedback.count({
-      where: {
-        pollId: {
-          [Op.in]: pollIds,
-        },
-        receivedTimeStamp: {
-          [Op.between]: [currentPeriodStart, currentPeriodEnd],
-        },
-      },
-    });
+    if (!rows || rows.length === 0) return 0;
 
-    return totalCount + feedbackCount;
+    // Sum all values in Overall JSON for each row
+    const totalCount = rows.reduce((sum, row) => {
+      const overall = row.Overall || {};
+      const values = Object.values(overall).filter(
+        (v) => typeof v === 'number'
+      );
+      const rowTotal = values.reduce((s, v) => s + v, 0);
+      return sum + rowTotal;
+    }, 0);
+
+    return totalCount;
   } catch (e) {
     console.error('Error getting monthly count:', e);
     throw e;
