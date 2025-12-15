@@ -304,9 +304,6 @@ export const getMonthlyResponseCount = async (userId) => {
     const rows = await UserPollResponses.findAll({
       where: {
         userId: +userId,
-        type: {
-          [Op.in]: ['Vote', 'Feedback'],
-        },
         date: {
           [Op.between]: [startDateStr, endDateStr],
         },
