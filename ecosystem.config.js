@@ -128,7 +128,7 @@ module.exports = {
           'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
         DATABASE_URL:
           'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
-        DATABASE_NAME: 'ballot_staging_recovered',
+        DATABASE_NAME: 'ballot_staging',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',
@@ -202,6 +202,8 @@ module.exports = {
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',
         NEXTGEN_CDN_ORIGIN: 'https://playpre2.digitaljoy.media',
+        stripePublishableKey: 'pk_test_51Sef6vQYxaFW6OaLUk5obTZ2KB7zHazrFNE7ynS6piAgM40QE02NGgFwMnwTqMR55tqaJ2ZylHfcMd4Ty7nSv8Ym00OyYgg20T',
+        stripeSecretKey: 'sk_test_51Sef6vQYxaFW6OaLJvdNCIZciwoo2TtqahsWzvetwxbR71sTP9Fm8hxPg3kcgUZshQuJwYbunhebdUVguuN77rgy00zSLLPqTN',
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
