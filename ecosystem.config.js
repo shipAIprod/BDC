@@ -204,6 +204,7 @@ module.exports = {
         NEXTGEN_CDN_ORIGIN: 'https://playpre2.digitaljoy.media',
         stripePublishableKey: 'pk_test_51Sef6vQYxaFW6OaLUk5obTZ2KB7zHazrFNE7ynS6piAgM40QE02NGgFwMnwTqMR55tqaJ2ZylHfcMd4Ty7nSv8Ym00OyYgg20T',
         stripeSecretKey: 'sk_test_51Sef6vQYxaFW6OaLJvdNCIZciwoo2TtqahsWzvetwxbR71sTP9Fm8hxPg3kcgUZshQuJwYbunhebdUVguuN77rgy00zSLLPqTN',
+        stripeWebhookSecret: 'whsec_A1N9G5LE5eFiMoSYfoxM4P6quXJhvCme',
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
