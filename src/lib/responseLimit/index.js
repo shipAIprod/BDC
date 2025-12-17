@@ -278,6 +278,55 @@ const getBillingPeriod = (activatingDate) => {
 };
 
 /**
+ * Generic helper to sum responses (totalCount) from user_poll_responses
+ * with optional filters for polls and date range.
+ *
+ * @param {Object} params
+ * @param {number} params.userId - Owner of the polls
+ * @param {string|string[]} [params.pollIds] - Single pollId or array of pollIds
+ * @param {string} [params.startDate] - Inclusive start date (YYYY-MM-DD, DATEONLY)
+ * @param {string} [params.endDate] - Inclusive end date (YYYY-MM-DD, DATEONLY)
+ * @param {string[]} [params.types] - Types to include (default ['Vote', 'Feedback'])
+ * @returns {Promise<number>} Sum of totalCount matching the filters
+ */
+export const getResponsesTotal = async ({
+  userId,
+  pollIds,
+  startDate,
+  endDate,
+  types = ['Vote', 'Feedback'],
+}) => {
+  if (!userId) return 0;
+
+  const where = {
+    userId: +userId,
+  };
+
+  if (types && types.length > 0) {
+    where.type = { [Op.in]: types };
+  }
+
+  if (pollIds && Array.isArray(pollIds) && pollIds.length > 0) {
+    where.pollId = { [Op.in]: pollIds };
+  } else if (pollIds != null && !Array.isArray(pollIds)) {
+    where.pollId = +pollIds;
+  }
+
+  if (startDate || endDate) {
+    where.date = {};
+    if (startDate) {
+      where.date[Op.gte] = startDate;
+    }
+    if (endDate) {
+      where.date[Op.lte] = endDate;
+    }
+  }
+
+  const totalCount = await UserPollResponses.sum('totalCount', { where });
+  return totalCount || 0;
+};
+
+/**
  * Gets the number of responses received in the current billing period.
  * If plan started on Jan 10th:
  * - On March 5th: counts Feb 10th to March 10th
@@ -301,14 +350,11 @@ export const getMonthlyResponseCount = async (userId) => {
     const startDateStr = currentPeriodStart.toISOString().slice(0, 10);
     const endDateStr = currentPeriodEnd.toISOString().slice(0, 10);
 
-    // Sum totalCount directly in the database
-    const totalCount = await UserPollResponses.sum('totalCount', {
-      where: {
-        userId: +userId,
-        date: {
-          [Op.between]: [startDateStr, endDateStr],
-        },
-      },
+    // Sum totalCount directly in the database using the generic helper
+    const totalCount = await getResponsesTotal({
+      userId,
+      startDate: startDateStr,
+      endDate: endDateStr,
     });
 
     return totalCount || 0;
