@@ -150,20 +150,13 @@ engagementQueue.process(async (job) => {
       console.log('[engagementCalculation] dailyResponses sample:', dailyResponses.slice(0, 5));
     }
 
-    // Cross-check totals via DB SUM vs JS reduce
-    const dbSumTotalCount = allPollIds.length > 0
-      ? await UserPollResponses.sum('totalCount', { where })
-      : 0;
-    console.log('[engagementCalculation] dbSumTotalCount:', dbSumTotalCount);
-
     // Build graphData from daily responses
     const engagementData = buildGraphDataFromDailyResponses(dailyResponses, startTime);
 
-    // Calculate responsesTotal by summing all totalCount
-    const responsesTotal = dailyResponses.reduce((sum, row) => sum + (row.totalCount || 0), 0);
+    // responsesTotal is the sum of daily totalCount values (already computed while building graphData)
+    const responsesTotal = engagementData.total || 0;
 
-    console.log('[engagementCalculation] responsesTotal (js reduce):', responsesTotal);
-    console.log('[engagementCalculation] responsesTotal (db sum):', dbSumTotalCount || 0);
+    console.log('[engagementCalculation] responsesTotal:', responsesTotal);
     console.log('[engagementCalculation] source totals:', engagementData.sourceData);
     console.log('[engagementCalculation] graphData:', engagementData.graphData);
 
