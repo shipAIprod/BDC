@@ -133,6 +133,12 @@ const User = database.define(
       allowNull: false,
       defaultValue: false,
     },
+    onboardingCompleted: {
+      type: Sequelize.BOOLEAN,
+      field: 'onboarding_completed',
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     freezeTableName: true,

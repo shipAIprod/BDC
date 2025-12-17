@@ -33,6 +33,7 @@ import whitelistRouter from '../routes/whitelist';
 import engagementRouter from '../routes/engagement';
 import playRouter from '../routes/play';
 import apiRouter from '../routes/api';
+import onboardingRouter from '../routes/onboarding';
 import onAirApi from '../api/on-air';
 import presentationApi from '../api/presentation';
 import qaPageApi from '../api/qa/page';
@@ -71,6 +72,7 @@ export default function (app) {
   router.use('/pollGroup', pollGroupRouter);
   router.use('/whitelist', whitelistRouter);
   router.use('/engagement', engagementRouter);
+  router.use('/onboarding', onboardingRouter);
 
   // set the view engine to ejs
   app.set('view engine', 'ejs');
