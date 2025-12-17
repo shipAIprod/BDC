@@ -45,56 +45,33 @@ const buildGraphDataFromDailyResponses = (dailyResponses, startTime = '2017-01-0
   const countBySource = { CMS: 0, FB: 0, SMS: 0, TW: 0, WEB: 0 };
   const subPeriod = (now.unix() - start.unix()) / itemsCount;
 
-  // Group by date and sum totalCount for each day
-  const dailyTotals = {};
-  dailyResponses.forEach((row) => {
-    const date = row.date;
-    if (!dailyTotals[date]) {
-      dailyTotals[date] = {
-        totalCount: 0,
-        WEB: 0,
-        SMS: 0,
-        CMS: 0,
-        FB: 0,
-        TW: 0,
-      };
-    }
-    dailyTotals[date].totalCount += row.totalCount || 0;
-    
-    // Sum source counts from JSON columns
-    const webData = row.WEB || {};
-    const smsData = row.SMS || {};
-    const cmsData = row.CMS || {};
-    const fbData = row.FB || {};
-    const twData = row.TW || {};
-    
-    // Sum all numeric values in each source JSON
-    dailyTotals[date].WEB += Object.values(webData).reduce((sum, val) => sum + (typeof val === 'number' ? val : 0), 0);
-    dailyTotals[date].SMS += Object.values(smsData).reduce((sum, val) => sum + (typeof val === 'number' ? val : 0), 0);
-    dailyTotals[date].CMS += Object.values(cmsData).reduce((sum, val) => sum + (typeof val === 'number' ? val : 0), 0);
-    dailyTotals[date].FB += Object.values(fbData).reduce((sum, val) => sum + (typeof val === 'number' ? val : 0), 0);
-    dailyTotals[date].TW += Object.values(twData).reduce((sum, val) => sum + (typeof val === 'number' ? val : 0), 0);
-  });
+  // Single pass: accumulate total + source totals + graph buckets
+  const sumNumericValues = (obj) =>
+    Object.values(obj || {}).reduce(
+      (sum, val) => sum + (typeof val === 'number' ? val : 0),
+      0
+    );
 
-  // Distribute daily totals into subperiods
-  Object.keys(dailyTotals).forEach((dateStr) => {
-    const dateMoment = moment(dateStr, 'YYYY-MM-DD');
+  let total = 0;
+  dailyResponses.forEach((row) => {
+    const rowTotal = row.totalCount || 0;
+    total += rowTotal;
+
+    // bucket by day
+    const dateMoment = moment(row.date, 'YYYY-MM-DD');
     const timeDiff = dateMoment.unix() - start.unix();
     const index = Math.floor(timeDiff / subPeriod);
-    
     if (index >= 0 && index < itemsCount) {
-      countBySubperiod[index] += dailyTotals[dateStr].totalCount;
+      countBySubperiod[index] += rowTotal;
     }
-    
-    // Accumulate source totals
-    countBySource.WEB += dailyTotals[dateStr].WEB;
-    countBySource.SMS += dailyTotals[dateStr].SMS;
-    countBySource.CMS += dailyTotals[dateStr].CMS;
-    countBySource.FB += dailyTotals[dateStr].FB;
-    countBySource.TW += dailyTotals[dateStr].TW;
-  });
 
-  const total = Object.values(dailyTotals).reduce((sum, day) => sum + day.totalCount, 0);
+    // sources (sum numeric values inside JSON buckets)
+    countBySource.WEB += sumNumericValues(row.WEB);
+    countBySource.SMS += sumNumericValues(row.SMS);
+    countBySource.CMS += sumNumericValues(row.CMS);
+    countBySource.FB += sumNumericValues(row.FB);
+    countBySource.TW += sumNumericValues(row.TW);
+  });
 
   return {
     total,
