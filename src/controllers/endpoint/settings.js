@@ -20,6 +20,7 @@ function getGamificationSetting(settings) {
 /** @type {import('express').RequestHandler} */
 export const getByAccountName = async (req, res, next) => {
   try {
+    console.log('Starts /:firstParam/data getByAccountName');
     let user = null;
     req.gamify = false;
     if (req.accountName) {
@@ -41,6 +42,7 @@ export const getByAccountName = async (req, res, next) => {
       gamingAuthMethods = await userInfoLib.get(user.dataValues.userId);
     }
     req.authenticationMethods = gamingAuthMethods;
+    console.log('Ends /:firstParam/data getByAccountName');
     next();
   } catch (err) {
     next(err);
