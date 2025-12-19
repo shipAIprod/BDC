@@ -286,7 +286,6 @@ const insertToPollVoters = async ({
 
 const injest = async (inputData, isRankingPoll = false) => {
   try {
-    console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
     // TODO: validate this logic because it is being validated in the publishToSNS
     const canVote = await Cache.canVoteOnPoll(inputData);
     if (!canVote) return canVote;

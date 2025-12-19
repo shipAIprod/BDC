@@ -58,7 +58,6 @@ function isFeedback(text) {
 }
 
 function getForTextInput(poll, { To, From, Body }) {
-  console.log('🚀 ~ getForTextInput ~ poll:', poll);
   let pollOptionIds = [];
   const dateTime = new Date();
   let response = {
@@ -115,7 +114,6 @@ function getForTextInput(poll, { To, From, Body }) {
     response.optionId = pollOptionIds[0].id; // TODO: Generalize
   }
 
-  console.log('Final response: ' + JSON.stringify(response));
   return response;
 }
 
@@ -153,7 +151,6 @@ function getForCallInput(poll, { To, From, Digits }) {
     response.optionId = pollOptionIds[0].id; // TODO: Generalize
   }
 
-  console.log('Final response: ' + JSON.stringify(response));
   return response;
 }
 

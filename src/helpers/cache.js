@@ -45,19 +45,13 @@ function withTimeout(promise, ms) {
  * @returns {Promise<boolean>}
  */
 const canVoteOnPoll = async (voteInfo) => {
-  console.log('🚀 ~ canVoteOnPoll');
   const { source, voterId } = voteInfo;
-  console.log('🚀 ~ canVoteOnPoll ~ source:', source);
-  console.log('🚀 ~ canVoteOnPoll ~ voterId:', voterId);
   if (['FB', 'TW'].includes(source) || !voteInfo.pollInfo || voteInfo.pollInfo.generalLimit === -1)
     return true;
 
   const {
     pollInfo: { pollId, generalLimit },
   } = voteInfo;
-
-  console.log('🚀 ~ canVoteOnPoll ~ pollId:', pollId);
-  console.log('🚀 ~ canVoteOnPoll ~ generalLimit:', generalLimit);
 
   const allowedPeriods = ['year', 'month', 'week', 'day', 'hour', 'minute', 'second'];
   const generalLimitPeriod = get(voteInfo, 'pollInfo.generalLimitPeriod', 'year');
@@ -73,14 +67,10 @@ const canVoteOnPoll = async (voteInfo) => {
     .diff(moment().tz(timeZone), 'seconds');
 
   const cacheKey = `${voterId}|${pollId}|votes`;
-  console.log('cacheKey:', cacheKey);
   try {
     const votesRaw = await withTimeout(getAsync(cacheKey), 2000);
-    console.log('🚀 ~ canVoteOnPoll ~ votesRaw:', votesRaw);
     const votes = parseInt(votesRaw, 10) || 0;
-    console.log('🚀 ~ canVoteOnPoll ~ votes:', votes);
     if (votes >= generalLimit) {
-      console.log('🚀 ~ canVoteOnPoll ~ votes >= generalLimit');
       return false;
     }
   } catch (error) {
@@ -92,7 +82,6 @@ const canVoteOnPoll = async (voteInfo) => {
   await cache.sadd(`${pollId}|voters`, cacheKey);
   await cache.expire(`${pollId}|voters`, remainingVotingPeriod);
 
-  console.log('🚀 ~ canVoteOnPoll ~ returning true');
   return true;
 };
 

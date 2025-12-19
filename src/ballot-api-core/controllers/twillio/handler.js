@@ -390,7 +390,6 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
-    console.log('🚀 ~ processTwilioSMS ~ poll 1:', poll);
     if (!poll) {
       console.log('Query to DDB failed OR no active polls @ findPoll');
     }
@@ -412,7 +411,6 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     let action = responseAction.getForTextInput(poll, event.body);
-    console.log('🚀 ~ processTwilioSMS ~ action 1:', action);
     const { MessagingServiceSid: serviceSid } = event.body;
     if (
       typeof serviceSid === 'string' &&
@@ -425,7 +423,6 @@ const processTwilioSMS = async (event, context, callback) => {
 
     // ignore message if option not found for MC
     if (poll && poll.type === 'poll' && !action.optionId) return callback();
-    console.log('🚀 ~ processTwilioSMS ~ action:', action);
 
     const { canVote } = await publishToSNS(action, poll, {isUsaNumber});
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
@@ -474,8 +471,6 @@ export const receiveTwilioSMS = async (req, res) => {
       body: req.body,
       headers: req.headers,
     };
-    console.log('🚀 ~ receiveTwilioSMS ~ event:', event);
-
     await validateTwilioInbound(event, twilioTextApiUrl);
 
     let responseSent = false;
@@ -519,7 +514,6 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
       body: req.body,
       headers: req.headers,
     };
-    console.log('🚀 ~ receiveTwilioSMSGatedAccess ~ event:', event);
 
     await validateTwilioInbound(event, twilioTextGatedApiUrl);
     const { To: recipientNumber, From: senderNumber, MessagingServiceSid: serviceSid } = event.body;

@@ -24,20 +24,15 @@ async function publishToSNS(data, poll, extraData = {}) {
   }
   let canVote = false;
   for (const responseType of data.type) {
-    console.log('gonna publishToSNS for responseType', responseType);
     let message = JSON.parse(JSON.stringify(data));
     message.type = responseType;
-    console.log('gonna publishToSNS for message', message);
     if (poll) {
-      console.log('gonna publishToSNS for poll', poll.pollId);
       message.pollInfo = poll;
     }
     if (['Vote', 'Feedback'].indexOf(responseType) === -1) {
-      console.log('gonna publishToSNS for pushToSNS', message);
       await pushToSNS(message, responseType);
       continue;
     }
-    console.log('gonna getUserInfo');
     const userInfo = await getUserInfo(message, isUsaNumber);
     if (!userInfo) return null;
     message.userInfo = userInfo;
@@ -45,9 +40,7 @@ async function publishToSNS(data, poll, extraData = {}) {
     message.planActivatingDate = message.userInfo.planActivatingDate;
     message.planLengthName = message.userInfo.planLengthName;
 
-    console.log('gonna checkResponseCount');
     const atLimit = await checkResponseCount(message);
-    console.log('atLimit', atLimit);
     if (atLimit) {
       throw {
         message: 'Response Limit reached. Not publishing to SNS',
@@ -278,9 +271,7 @@ async function getUserInfoByUserId(userId) {
 }
 
 async function getUserInfoByPhoneNumber(phoneNumber, isUsaNumber = false) {
-  console.log('executing getUserInfoByPhoneNumber', phoneNumber, isUsaNumber);
   try {
-    console.log('call User.findOne with phoneNumber', phoneNumber);
     let user = await User.findOne({
       where: {
         phoneNumber: +phoneNumber,
@@ -288,7 +279,6 @@ async function getUserInfoByPhoneNumber(phoneNumber, isUsaNumber = false) {
     });
 
     if (!user && isUsaNumber) {
-      console.log('call User.findOne with phoneNumber', phoneNumber.substring(1));
       user = await User.findOne({
         where: {
           phoneNumber: +(phoneNumber.substring(1)),
@@ -297,10 +287,8 @@ async function getUserInfoByPhoneNumber(phoneNumber, isUsaNumber = false) {
     }
 
     if (!user) {
-      console.log('returning null');
       return null;
     } else {
-      console.log('returning user', user);
       return user.get({ plain: true });
     }
   } catch (err) {
