@@ -353,7 +353,6 @@ export const sendSMS = async function (req, res) {
 
 const validateTwilioInbound = (event, url) =>
   new Promise((y, n) => {
-    console.log('validateTwilioInbound', JSON.stringify(event));
     if (
       typeof event.body.To !== 'string' ||
       !event.body.To ||

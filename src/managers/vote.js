@@ -46,9 +46,6 @@ const updateAnalyticsByPollId = async (voteInfo) => {
       record.Overall = {...record.Overall, [`id${optionId}`]: record.Overall[`id${optionId}`] += 1};
     }
 
-    console.log('updated record[source]:', record[source]);
-    console.log('updated record.Overall:', record.Overall);
-
     // Save the updated record
     await record.save({ transaction: t });
     await t.commit();
@@ -70,7 +67,6 @@ const updateAnalyticsByPollId = async (voteInfo) => {
 const broadcast = async (voteInfo, isRankingPoll = false) => {
   const { pollId, optionId, rankingData = null } = voteInfo;
   try {
-    console.log('isRankingPoll:', isRankingPoll);
     // Broadcast results event for chart updates
     // Send only the incremental vote (delta: true means frontend will sum it)
     const formattedVotes = {};
@@ -229,16 +225,11 @@ const processVotes = async (voteInfo, isRankingPoll = false) => {
         console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
       });
 
-      console.log('processVotes: analytics completed, cleaning up');
-      //delete analytics[pollId];
-      //delete votes[pollId];
-      console.log('processVotes: cleanup complete');
     } catch (err) {
       console.error('processVotes: Vote tick error:', err);
       console.error('processVotes: Error stack:', err.stack);
       // Sentry.captureException(err);
   }
-  console.log('processVotes: COMPLETE');
 };
 
 const insertToPollVoters = async ({

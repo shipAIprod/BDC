@@ -17,7 +17,6 @@ const sns = new aws.SNS();
 async function publishToSNS(data, poll, extraData = {}) {
   const { isUsaNumber = false, isRankingPoll = false } = extraData;
 
-  console.log('executing publishToSNS');
   if (!data.type) {
     console.log('no type found in data', data);
     return null;
@@ -51,7 +50,6 @@ async function publishToSNS(data, poll, extraData = {}) {
       console.log('call VoteManager.injest');
       try {
         canVote = await VoteManager.injest(message, isRankingPoll);
-        console.log('retrieved canVote', canVote);
         await ResponseManager.injest(message);
       } catch (err) {
         console.error('Error in VoteManager.injest:', err);
@@ -61,7 +59,6 @@ async function publishToSNS(data, poll, extraData = {}) {
       console.log('call FeedbackManager.injest');
       try {
         canVote = await FeedbackManager.injest(message);
-        console.log('retrieved canVote', canVote);
         await ResponseManager.injest(message);
       } catch (err) {
         console.error('Error in FeedbackManager.injest:', err);
@@ -243,15 +240,11 @@ async function checkResponsePercent({ responseCount, planLimit, email, userId, n
 }
 
 async function getUserInfo(data, isUsaNumber = false) {
-  console.log("executing getUserInfo")
   if (data.userId) {
-    console.log("call getUserInfoByUserId")
     return await getUserInfoByUserId(data.userId);
   } else if (data.accountId) {
-    console.log("call getUserInfoByPhoneNumber")
     return await getUserInfoByPhoneNumber(data.accountId, isUsaNumber);
   } else {
-    console.log("returning null")
     return null;
   }
 }
