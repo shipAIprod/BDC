@@ -6,6 +6,7 @@ import cors from 'cors';
 import config from './environment';
 import * as userLib from '../../src/lib/users';
 import BallotError from '../../src/lib/errors/BallotError';
+import requestRateMonitor from '../../monitoring/requestRateMonitor';
 
 export default function (app) {
   const env = app.get('env');
@@ -17,6 +18,7 @@ export default function (app) {
   });
 
   app.use(cors());
+  app.use(requestRateMonitor());
   app.use(compression());
   app.use(bodyParser.urlencoded({ extended: false }));
   app.use(
