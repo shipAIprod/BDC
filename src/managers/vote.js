@@ -50,7 +50,6 @@ const updateAnalyticsByPollId = async (voteInfo) => {
     await record.save({ transaction: t });
     await t.commit();
 
-    console.log('Analytics updated', pollId, '-', new Date());
   } catch (err) {
     await t.rollback();
     console.error('updateAnalyticsByPollId: ERROR in transaction rollback:', err);
@@ -77,7 +76,6 @@ const broadcast = async (voteInfo, isRankingPoll = false) => {
     } else {
       formattedVotes[optionId] = 1;
     }
-    console.log('formattedVotes:', formattedVotes);
     await Clients.broadcast('poll', pollId, 'results', {
       delta: true,
       set: formattedVotes,
@@ -148,7 +146,6 @@ const processRankingPollVote = async (voteInfo) => {
       analytics[pollId].WEB[optionKey] = 0;
     }
 
-    console.log('Incrementing', pollId, option.optionId, option.points);
     votes[pollId][option.optionId] += option.points;
     analytics[pollId].Overall[optionKey] += option.points;
     // TODO: hardcoded to WEB or receiving source?
@@ -205,7 +202,6 @@ const processVote = async (voteInfo, isRankingPoll) => {
     analytics[pollId].WEB[optionKey] = 0;
   }
 
-  console.log('Incrementing', pollId, optionId, count);
   votes[pollId][optionId] += count;
   analytics[pollId].Overall[optionKey] += count;
   analytics[pollId][source][optionKey] += count;
@@ -213,7 +209,6 @@ const processVote = async (voteInfo, isRankingPoll) => {
 
 const processVotes = async (voteInfo, isRankingPoll = false) => {
   const { optionId, pollId, source} = voteInfo;
-  console.log('processVotes optionId:', optionId, 'pollId:', pollId, 'source:', source);
     try {
       // Broadcast in the background - don't await it, don't let it block
       broadcast(voteInfo, isRankingPoll).catch((err) => {

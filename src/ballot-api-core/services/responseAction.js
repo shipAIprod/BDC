@@ -104,7 +104,6 @@ function getForTextInput(poll, { To, From, Body }) {
   }
 
   if (pollOptionIds.length) {
-    console.log('Found option match(es): ' + JSON.stringify(pollOptionIds));
     if (directMatchType === 'partial' && isFeedback(Body)) {
       response.type = ['Vote', 'Feedback'];
     } else {
@@ -144,7 +143,6 @@ function getForCallInput(poll, { To, From, Digits }) {
   pollOptionIds = getOptionIndexMatch(poll, Digits);
 
   if (pollOptionIds.length) {
-    console.log('Found option match(es): ' + JSON.stringify(pollOptionIds));
     response.type = ['Vote'];
     response.optionId = pollOptionIds[0].id; // TODO: Generalize
   }

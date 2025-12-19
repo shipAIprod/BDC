@@ -109,7 +109,6 @@ const processVote = (voteInfo) => {
     analytics[pollId].WEB[optionKey] = 0;
   }
 
-  console.log('Incrementing', pollId, optionId, count);
   votes[pollId][optionId] += count;
   analytics[pollId].Overall[optionKey] += count;
   analytics[pollId][source][optionKey] += count;
