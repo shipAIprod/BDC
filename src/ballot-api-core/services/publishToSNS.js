@@ -78,7 +78,6 @@ async function publishToSNS(data, poll, extraData = {}) {
     // Return value for Feedback/Vote
     // If you want to return something, you can return { voterId: data.voterId };
   }
-  console.log('return canVote', canVote);
   return { voterId: data.voterId, canVote };
 }
 

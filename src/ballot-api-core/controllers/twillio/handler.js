@@ -137,7 +137,6 @@ function sendCall(state, prompt, language, poll, callback = null) {
 }
 
 const getReplyMessage = async (action, poll, canVote = false) => {
-  console.log('getReplyMessage', action, poll);
   const textMessage = {
     body: '',
     to: action.voterId,
@@ -185,7 +184,6 @@ const getReplyMessage = async (action, poll, canVote = false) => {
 };
 
 async function sendMessage(textMessage, callback = null) {
-  console.log('sendMessage', textMessage);
   if (!textMessage.body.trim().length) return;
   const client = new twilio.twiml.MessagingResponse();
   try {

@@ -50,10 +50,8 @@ const requestRateMonitor = () => {
       // Publish request rate
       await cloudWatchMetrics.recordRequestRate(stats.requestsPerSecond);
 
-      // Publish average response time
-      if (avgResponseTime > 0) {
-        await cloudWatchMetrics.recordResponseTime(avgResponseTime);
-      }
+      // Publish average response time (always publish, even if 0)
+      await cloudWatchMetrics.recordResponseTime(avgResponseTime);
 
       // Publish error count (errors per minute)
       const errorsPerMinute = stats.errors / ((now - stats.startTime) / 60000);
