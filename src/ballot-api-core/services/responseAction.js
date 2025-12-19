@@ -85,7 +85,6 @@ function getForTextInput(poll, { To, From, Body }) {
 
   // Integer match
   pollOptionIds = getOptionIndexMatch(poll, Body);
-  console.log('Integer match results: ' + JSON.stringify(pollOptionIds));
   if (!pollOptionIds.length) {
     // Direct text match
     [pollOptionIds, directMatchType] = getDirectOptionTextMatches(poll, Body);
@@ -143,7 +142,6 @@ function getForCallInput(poll, { To, From, Digits }) {
 
   // Integer match
   pollOptionIds = getOptionIndexMatch(poll, Digits);
-  console.log('Integer match results: ' + JSON.stringify(pollOptionIds));
 
   if (pollOptionIds.length) {
     console.log('Found option match(es): ' + JSON.stringify(pollOptionIds));

@@ -59,27 +59,31 @@ export const recordRequestRate = async (requestsPerSecond) => {
 /**
  * Record response time metric
  * @param {number} responseTimeMs - Response time in milliseconds
- * @param {string} endpoint - Endpoint path
+ * @param {string} endpoint - Endpoint path (optional, if not provided or 'all', no dimension is added)
  */
-export const recordResponseTime = async (responseTimeMs, endpoint = 'all') => {
+export const recordResponseTime = async (responseTimeMs, endpoint = null) => {
   try {
+    const metricData = {
+      MetricName: 'ResponseTime',
+      Value: responseTimeMs,
+      Unit: 'Milliseconds',
+      Timestamp: new Date(),
+    };
+
+    // Only add dimension if endpoint is specified and not 'all'
+    if (endpoint && endpoint !== 'all') {
+      metricData.Dimensions = [
+        {
+          Name: 'Endpoint',
+          Value: endpoint,
+        },
+      ];
+    }
+
     await cloudwatch
       .putMetricData({
         Namespace: NAMESPACE,
-        MetricData: [
-          {
-            MetricName: 'ResponseTime',
-            Value: responseTimeMs,
-            Unit: 'Milliseconds',
-            Timestamp: new Date(),
-            Dimensions: [
-              {
-                Name: 'Endpoint',
-                Value: endpoint,
-              },
-            ],
-          },
-        ],
+        MetricData: [metricData],
       })
       .promise();
   } catch (error) {
