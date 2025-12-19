@@ -330,7 +330,6 @@ export const deleteUserToken = async (req, res) => {
 export const getUserGamingSettings = [
   attachUser,
   (req, res) => {
-    console.log('Starts getUserGamingSettings');
     const {
       data: {
         user: { gamingPollGroups = [], gamify = false, gameLogo = '' },
@@ -339,7 +338,6 @@ export const getUserGamingSettings = [
       },
     } = req;
 
-    console.log('Ends getUserGamingSettings');
     res.json(
       response.success({
         gamingPollGroups,

@@ -139,7 +139,6 @@ export const getActivePollGroupSettings = async (req, res) => {
 
 export const getPollSettingsByAccountName = async (event, res) => {
   try {
-    console.log('Starts /user/:accountName/poll/active/settings getPollSettingsByAccountName');
     const {
       query: { voterId },
     } = event;
@@ -184,7 +183,6 @@ export const getPollSettingsByAccountName = async (event, res) => {
           accountName: accountName,
         });
     data.voteId = voteId;
-    console.log('Ends /user/:accountName/poll/active/settings getPollSettingsByAccountName data:', data);
     res.send(response.success(data));
   } catch (e) {
     await errorHandler(e);
