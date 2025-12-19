@@ -97,7 +97,6 @@ export const getPollSettingsByAccountName = async (event, res) => {
 
 export const getPollResultsById = async (req, res) => {
   try {
-    console.log('Starts /:pollId/results getPollResultsById');
     const { pollId } = req.params;
     if (isNaN(Number(pollId))) {
       throw new BallotError({
@@ -106,9 +105,7 @@ export const getPollResultsById = async (req, res) => {
         statusCode: 400,
       });
     }
-    console.log('Ends /:pollId/results getPollResultsById');
     const results = await pollLib.getResults(pollId);
-    console.log('Ends /:pollId/results getPollResultsById results:', results);
     res.send(response.success(results));
   } catch (e) {
     await errorHandler(e);

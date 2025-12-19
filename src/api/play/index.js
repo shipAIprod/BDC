@@ -26,8 +26,6 @@ export const checkInputParams = (req, res, next) => {
   try {
     const { firstParam, secondParam, thirdParam } = req.params;
 
-    console.log('Starts /:firstParam/data checkInputParams', req.params);
-
     if (!Number.isNaN(Number(firstParam))) {
       // Static link -> /play/:pollId
       req.pollId = Number(firstParam);
@@ -74,7 +72,6 @@ export const checkInputParams = (req, res, next) => {
         }
       }
     }
-    console.log('Ends /:firstParam/data checkInputParams', req.params);
     next();
   } catch (err) {
     next(new BallotError({ message: err }));
@@ -92,7 +89,6 @@ const getSearchString = ({ e, intro, h, group }) => {
 
 export const prepViewModel = (req, res, next) => {
   try {
-    console.log('Starts /:firstParam/data prepViewModel');
     req.viewModel = templateLib.getGeneralTemplateModel();
     const { e, intro, h } = req.query;
     const activeLinkParams = getSearchString(req.query);
@@ -110,7 +106,6 @@ export const prepViewModel = (req, res, next) => {
       recaptchaClientKey: process.env.GRECAPTCHA_CLIENT_KEY,
       captchaEnabled: get(req, 'user.user_setting.captchaEnabled', false),
     });
-    console.log('Ends /:firstParam/data prepViewModel');
     next();
   } catch (err) {
     next(new BallotError({ id: 'PLAY_PREP_VIEW_MODEL', message: err }));
@@ -154,7 +149,6 @@ export const loadPlayView = (req, res, next) => {
 
 export const loadData = async (req, res, next) => {
   try {
-    console.log('Starts /:firstParam/data loadData');
     const pollLinkBase = `${process.env.CDN_ORIGIN}${process.env.API_ROOT}api/v1/poll/`;
     Object.assign(req.viewModel, {
       activePollLink: pollLinkBase,
@@ -189,7 +183,6 @@ export const loadData = async (req, res, next) => {
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
     req.viewModel.lastWebPollId = lastWebPollId;
-    console.log('Ends /:firstParam/data loadData');
     res.json({
       ...req.viewModel,
       templateLinks: JSON.parse(req.viewModel.templateLinks),

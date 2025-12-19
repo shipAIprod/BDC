@@ -47,7 +47,6 @@ async function publishToSNS(data, poll, extraData = {}) {
       };
     }
     if (responseType === 'Vote') {
-      console.log('call VoteManager.injest');
       try {
         canVote = await VoteManager.injest(message, isRankingPoll);
         await ResponseManager.injest(message);
