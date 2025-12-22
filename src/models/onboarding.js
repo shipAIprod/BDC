@@ -34,6 +34,11 @@ const Onboarding = database.define('onboarding', {
     type: Sequelize.DATE,
     allowNull: true,
   },
+  onboardingSyncedAt: {
+    type: Sequelize.DATE,
+    allowNull: true,
+    field: 'onboarding_synced_at',
+  },
 }, {
   freezeTableName: true,
   createdAt: 'date_created',

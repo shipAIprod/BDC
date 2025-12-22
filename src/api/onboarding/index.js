@@ -2,6 +2,27 @@ import { body as checkBody } from 'express-validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as onboardingController from '../../controllers/onboarding';
+import {
+  getIndustryOptions,
+  getUsageOptions,
+  getGoalsOptions,
+} from '../../lib/onboarding/constants';
+
+/**
+ * Get onboarding options
+ * GET /api/v1/onboarding/options
+ */
+export const getOptions = async (req, res, next) => {
+  try {
+    res.json({
+      industry: getIndustryOptions(),
+      usage: getUsageOptions(),
+      goals: getGoalsOptions(),
+    });
+  } catch (err) {
+    next(err);
+  }
+};
 
 /**
  * Create or update onboarding data for the authenticated user

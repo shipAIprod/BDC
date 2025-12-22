@@ -281,3 +281,27 @@ const findProductByExternalId = async (externalId) => {
 
   return product;
 };
+
+export const sendOnboardingToHubspot = async ({
+  email,
+  industry,
+  usage,
+  goals,
+}) => {
+  const contact = await findContactByEmail(email);
+  if (!contact) return;
+
+  // Guard clause: already synced
+  if (contact.properties && contact.properties.onboarding_synced_at) return;
+
+  const properties = clearUndefinedProperties({
+    onboarding_industry: industry,
+    onboarding_usage: usage && usage.length ? usage.join(';') : undefined,
+    onboarding_goals: goals && goals.length ? goals.join(';') : undefined,
+    onboarding_synced_at: toHubspotDate(Date.now()),
+  });
+
+  await hubSpotClient.crm.contacts.basicApi.update(contact.id, {
+    properties,
+  });
+};

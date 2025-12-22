@@ -1,8 +1,21 @@
 import Onboarding from '../../models/onboarding';
 import User from '../../models/user';
+import UserSettings from '../../models/user_settings';
 import * as emailLib from '../../lib/email';
+import * as onboardingLib from '../../lib/onboarding';
+import * as planLib from '../../lib/plans';
+import * as hubspotLib from '../../lib/hubspot';
 import BallotError from '../../lib/errors/BallotError';
 import * as Sentry from '@sentry/node';
+import {
+  isValidIndustry,
+  isValidUsage,
+  isValidGoals,
+  getIndustryLabel,
+  ONBOARDING_USAGE,
+  ONBOARDING_GOALS,
+} from '../../lib/onboarding/constants';
+
 
 /**
  * Save onboarding data for a user
@@ -28,12 +41,17 @@ export const save = async (userId, data) => {
     });
 
     if (existingOnboarding) {
+      // Parse stored JSON data
+      const industryResponse = JSON.parse(existingOnboarding.industry);
+      const useCasesResponse = existingOnboarding.useCases ? JSON.parse(existingOnboarding.useCases) : null;
+      const goalsResponse = existingOnboarding.goals ? JSON.parse(existingOnboarding.goals) : null;
+
       return {
         id: existingOnboarding.id,
         userId: existingOnboarding.userId,
-        industry: existingOnboarding.industry,
-        useCases: existingOnboarding.useCases,
-        goals: existingOnboarding.goals,
+        industry: industryResponse,
+        useCases: useCasesResponse,
+        goals: goalsResponse,
         completedAt: existingOnboarding.completedAt,
         completed: !!existingOnboarding.completedAt,
       };
@@ -52,12 +70,17 @@ export const save = async (userId, data) => {
 
   if (existingOnboarding) {
     // If onboarding record exists, return it
+    // Parse stored JSON data
+    const industryResponse = JSON.parse(existingOnboarding.industry);
+    const useCasesResponse = existingOnboarding.useCases ? JSON.parse(existingOnboarding.useCases) : null;
+    const goalsResponse = existingOnboarding.goals ? JSON.parse(existingOnboarding.goals) : null;
+
     return {
       id: existingOnboarding.id,
       userId: existingOnboarding.userId,
-      industry: existingOnboarding.industry,
-      useCases: existingOnboarding.useCases,
-      goals: existingOnboarding.goals,
+      industry: industryResponse,
+      useCases: useCasesResponse,
+      goals: goalsResponse,
       completedAt: existingOnboarding.completedAt,
       completed: !!existingOnboarding.completedAt,
     };
@@ -65,12 +88,59 @@ export const save = async (userId, data) => {
 
   const { industry, useCases, goals } = data;
 
+  // Validate industry
+  if (!isValidIndustry(industry)) {
+    throw new BallotError({
+      message: 'Invalid industry value',
+      id: 'ONBOARDING_INVALID_INDUSTRY',
+      statusCode: 400,
+    });
+  }
+
+  // Validate usage if provided
+  if (useCases !== null && useCases !== undefined && !isValidUsage(useCases)) {
+    throw new BallotError({
+      message: 'Invalid usage values',
+      id: 'ONBOARDING_INVALID_USAGE',
+      statusCode: 400,
+    });
+  }
+
+  // Validate goals if provided
+  if (goals !== null && goals !== undefined && !isValidGoals(goals)) {
+    throw new BallotError({
+      message: 'Invalid goals values',
+      id: 'ONBOARDING_INVALID_GOALS',
+      statusCode: 400,
+    });
+  }
+
+  // Prepare data for storage: store both internal ID and label
+  const industryData = {
+    id: industry,
+    label: getIndustryLabel(industry),
+  };
+
+  const useCasesData = useCases && useCases.length > 0
+    ? useCases.map((id) => ({
+        id: id,
+        label: ONBOARDING_USAGE[id] || null,
+      }))
+    : null;
+
+  const goalsData = goals && goals.length > 0
+    ? goals.map((id) => ({
+        id: id,
+        label: ONBOARDING_GOALS[id] || null,
+      }))
+    : null;
+
   // Create new onboarding record
   const onboarding = await Onboarding.create({
     userId,
-    industry,
-    useCases: useCases || null,
-    goals: goals || null,
+    industry: JSON.stringify(industryData),
+    useCases: useCasesData ? JSON.stringify(useCasesData) : null,
+    goals: goalsData ? JSON.stringify(goalsData) : null,
     completedAt: new Date(),
   });
 
@@ -80,24 +150,92 @@ export const save = async (userId, data) => {
     { where: { id: userId } }
   );
 
-  // Send notification email
+  // Get user settings and plan data once
+  const userSettings = await UserSettings.findOne({
+    where: { userId },
+  });
+  const plan = await planLib.getByPlanId(user.planId);
+
+  if (!plan) {
+    throw new BallotError({
+      message: 'Plan not found',
+      id: 'ONBOARDING_PLAN_NOT_FOUND',
+      statusCode: 404,
+    });
+  }
+
+  // Get email data (reuses user, plan, userSettings)
+  const emailData = await onboardingLib.getPlanDataForEmail(plan, userSettings);
+
+  // Send internal notification email
   emailLib
-    .sendOnboardingNotificationEmail(userId, {
-      industry: onboarding.industry,
-      useCases: onboarding.useCases,
-      goals: onboarding.goals,
+    .sendOnboardingNotificationEmail({
+      user,
+      plan,
+      planStartDate: emailData.planStartDate,
+      planExpiryDate: emailData.planExpiryDate,
+      onboardingData: {
+        industry: industryData,
+        useCases: useCasesData,
+        goals: goalsData,
+      },
     })
     .catch((emailError) => {
       console.error('Failed to send onboarding notification email:', emailError);
       Sentry.captureException(emailError);
     });
 
+    try {
+      await onboardingLib.createHubSpotCustomer({
+        user,
+        plan,
+        userSettings,
+      });
+    } catch (err) {
+      // Log only – contact might already exist
+      console.warn('HubSpot contact creation failed:', err);
+      Sentry.captureException(err);
+    }
+    
+    // Sync onboarding data to HubSpot if not already synced
+    // Extract internal IDs from stored data (which includes both ID and label)
+    if (!onboarding.onboardingSyncedAt) {
+      try {
+        // Parse stored JSON to extract internal IDs
+        const industryStored = JSON.parse(onboarding.industry);
+        const useCasesStored = onboarding.useCases ? JSON.parse(onboarding.useCases) : null;
+        const goalsStored = onboarding.goals ? JSON.parse(onboarding.goals) : null;
+
+        // Extract internal IDs for HubSpot (only IDs, not labels)
+        const industryId = industryStored.id;
+        const usageIds = useCasesStored ? useCasesStored.map((item) => item.id) : null;
+        const goalsIds = goalsStored ? goalsStored.map((item) => item.id) : null;
+
+        await hubspotLib.sendOnboardingToHubspot({
+          email: user.email,
+          industry: industryId,
+          usage: usageIds,
+          goals: goalsIds,
+        });
+        onboarding.onboardingSyncedAt = new Date();
+        await onboarding.save();
+      } catch (err) {
+        console.error('Failed to sync onboarding data to HubSpot:', err);
+        Sentry.captureException(err);
+      }
+    }
+
+  // Parse stored data for response
+  const industryResponse = JSON.parse(onboarding.industry);
+  const useCasesResponse = onboarding.useCases ? JSON.parse(onboarding.useCases) : null;
+  const goalsResponse = onboarding.goals ? JSON.parse(onboarding.goals) : null;
+
   return {
     id: onboarding.id,
     userId: onboarding.userId,
-    industry: onboarding.industry,
-    useCases: onboarding.useCases,
-    goals: onboarding.goals,
+    industry: industryResponse,
+    useCases: useCasesResponse,
+    goals: goalsResponse,
     completedAt: onboarding.completedAt,
     completed: !!onboarding.completedAt,
   };

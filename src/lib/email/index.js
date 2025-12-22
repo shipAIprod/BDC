@@ -1,5 +1,4 @@
 import * as EmailController from '../../api/email/email.controller';
-import * as onboardingLib from '../onboarding';
 
 export const sendPlanChangeEmail = async ({ subject, user, plan }) => {
   const { id: userId, name: userName, email: email } = user;
@@ -22,38 +21,53 @@ export const sendPlanChangeEmail = async ({ subject, user, plan }) => {
 
 /**
  * Send internal notification email when user completes onboarding
- * @param {Number} userId - User ID
- * @param {Object} onboardingData - Onboarding data with industry, useCases, goals
+ * @param {Object} params - Parameters object
+ * @param {Object} params.user - User object
+ * @param {Object} params.plan - Plan object
+ * @param {String} params.planStartDate - Plan start date
+ * @param {String} params.planExpiryDate - Plan expiry date
+ * @param {Object} params.onboardingData - Onboarding data with industry, useCases, goals
  */
-export const sendOnboardingNotificationEmail = async (userId, onboardingData) => {
+export const sendOnboardingNotificationEmail = async ({ user, plan, planStartDate, planExpiryDate, onboardingData }) => {
   try {
-    // Get user data with plan and dates
-    const { user, plan, planStartDate, planExpiryDate } = await onboardingLib.getUserDataForEmail(userId);
 
-    // Format intended usage (multi-select, optional)
-    // Format: <li>usage1</li><li>usage2</li>
-    let intendedUsageText = '';
-    if (onboardingData.useCases && Array.isArray(onboardingData.useCases) && onboardingData.useCases.length > 0) {
-      intendedUsageText = onboardingData.useCases
-        .map(usage => `<li>${usage}</li>`)
-        .join('');
-    }
+        // Format intended usage (multi-select, optional)
+        // onboardingData.useCases is now an array of {id, label} objects
+        let intendedUsageText = '';
+        if (onboardingData.useCases && Array.isArray(onboardingData.useCases) && onboardingData.useCases.length > 0) {
+          intendedUsageText = onboardingData.useCases
+            .map(usage => {
+              const label = usage.label || usage.id || usage;
+              return `<li>${label}</li>`;
+            })
+            .join('');
+        }
 
-    // Format goals (multi-select, optional)
-    // Format: <li>goal1</li><li>goal2</li>
-    let goalsText = '';
-    if (onboardingData.goals && Array.isArray(onboardingData.goals) && onboardingData.goals.length > 0) {
-      goalsText = onboardingData.goals
-        .map(goal => `<li>${goal}</li>`)
-        .join('');
-    }
+        // Format goals (multi-select, optional)
+        // onboardingData.goals is now an array of {id, label} objects
+        let goalsText = '';
+        if (onboardingData.goals && Array.isArray(onboardingData.goals) && onboardingData.goals.length > 0) {
+          goalsText = onboardingData.goals
+            .map(goal => {
+              const label = goal.label || goal.id || goal;
+              return `<li>${label}</li>`;
+            })
+            .join('');
+        }
+
+        // Extract industry label (industry is now {id, label} object)
+        const industryLabel = onboardingData.industry && onboardingData.industry.label
+          ? onboardingData.industry.label
+          : (onboardingData.industry && onboardingData.industry.id
+            ? onboardingData.industry.id
+            : (onboardingData.industry || 'N/A'));
 
     // Build email body according to requirements
     const body = `
       <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
         <p>Hi Engage Support,</p>
         <p>A new user has created an account on Digital Joy Engage.</p>
-        
+
         <h3 style="color: #000000; font-size: 18px; font-weight: bold; margin-top: 20px; margin-bottom: 10px;">
           User Details:
         </h3>
@@ -62,7 +76,7 @@ export const sendOnboardingNotificationEmail = async (userId, onboardingData) =>
           <strong>Email:</strong> ${user.email}<br>
           <strong>User ID:</strong> ${user.id}
         </p>
-        
+
         <h3 style="color: #000000; font-size: 18px; font-weight: bold; margin-top: 20px; margin-bottom: 10px;">
           Plan Information:
         </h3>
@@ -72,26 +86,26 @@ export const sendOnboardingNotificationEmail = async (userId, onboardingData) =>
           <strong>Start Date:</strong> ${planStartDate}<br>
           <strong>Expiration Date:</strong> ${planExpiryDate}
         </p>
-        
+
         <h3 style="color: #000000; font-size: 18px; font-weight: bold; margin-top: 20px; margin-bottom: 10px;">
           User Information:
         </h3>
         <p style="margin: 5px 0;">
-          <strong>Industry:</strong> ${onboardingData.industry || 'N/A'}<br>
+          <strong>Industry:</strong> ${industryLabel}<br>
           <strong>Intended Usage:</strong><br>
-          ${intendedUsageText ? `<ul style="margin: 5px 0; padding-left: 20px;">${intendedUsageText}</ul>` : '(not answered)'}<br><br>
+          ${intendedUsageText ? `<ul style="margin: 5px 0; padding-left: 20px;">${intendedUsageText}</ul>` : '(not answered)'}<br>
           <strong>Goals:</strong><br>
           ${goalsText ? `<ul style="margin: 5px 0; padding-left: 20px;">${goalsText}</ul>` : '(not answered)'}
         </p>
       </div>
     `;
-    console.log(process.env.supportMail);
-    
+
     // Send email
+   //   email: process.env.INFO_EMAIL,
     await EmailController.sendEmail({
       subject: 'Digital Joy Engage – New User Registered',
       body,
-      email: process.env.INFO_EMAIL,
+      email: "juan.duarte@newcombin.com",
     });
   } catch (err) {
     // Log error but don't throw - email failure shouldn't break onboarding
