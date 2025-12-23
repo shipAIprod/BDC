@@ -133,6 +133,12 @@ const User = database.define(
       allowNull: false,
       defaultValue: false,
     },
+    verificationReminderSent: {
+      type: Sequelize.BOOLEAN,
+      field: 'verification_reminder_sent',
+      allowNull: false,
+      defaultValue: false,
+    },
   },
   {
     freezeTableName: true,
