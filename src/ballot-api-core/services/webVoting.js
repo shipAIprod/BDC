@@ -139,7 +139,6 @@ async function processVoteAsync({ requestId, pollId, optionId, rankingOptions, u
     // Check if this is a ranking poll
     const isRankingPoll = poll.poll ? poll.poll.type === 'ranking' : poll.type === 'ranking';
 
-    let message = '';
     const voteRequest = {
       pollId,
       userCookie,
@@ -183,8 +182,6 @@ async function processVoteAsync({ requestId, pollId, optionId, rankingOptions, u
       }
 
       voteRequest.optionId = +optionId;
-
-      // message = 'Vote received successfully';
     }
 
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
@@ -196,8 +193,17 @@ async function processVoteAsync({ requestId, pollId, optionId, rankingOptions, u
     console.log(`[${requestId}] Vote processed successfully in ${processTime}ms`);
   } catch (err) {
     const processTime = Date.now() - processStartTime;
-    console.error(`[${requestId}] Error in async vote processing (${processTime}ms):`, err);
+    console.error(`[${requestId}] ERROR in async vote processing (${processTime}ms):`, err);
+    console.error(`[${requestId}] Error stack:`, err.stack);
 
+    // Check if it's a connection pool error
+    if (err.message && (
+        err.message.includes('timeout') ||
+        err.message.includes('pool') ||
+        err.message.includes('connection')
+    )) {
+      console.error(`[${requestId}] DATABASE CONNECTION POOL ERROR - This is likely the bottleneck!`);
+    }
     // Re-throw to be caught by caller's catch block
     throw err;
   }

@@ -33,6 +33,42 @@ export default function (app) {
       },
     }),
   );
+  app.use((req, res, next) => {
+    const timestamp = new Date().toISOString();
+    const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+    // Store requestId for use in response
+    req.requestId = requestId;
+
+    // Get pathname without query string (works for both /s/ and non-/s/ paths)
+    const pathname = req.originalUrl.split('?')[0]; // Remove query string
+
+    // Define JMeter test endpoints to log (works with or without /s/ prefix)
+    const jmeterEndpoints = [
+      /\/play\/[^\/]+\/data$/i,                                    // GET /play/{accountName}/data (or /s/play/...)
+      /\/api\/user\/[^\/]+\/game\/settings/i,                      // GET /api/user/{accountName}/game/settings
+      /\/api\/user\/[^\/]+\/poll\/active\/settings/i,              // GET /api/user/{accountName}/poll/active/settings
+      /\/api\/poll\/\d+\/results$/i,                               // GET /api/poll/{pollId}/results
+      /\/api\/receiveWebVote$/i,                                    // POST /api/receiveWebVote
+    ];
+
+    // Check if this is a JMeter test endpoint
+    const isJmeterEndpoint = jmeterEndpoints.some(pattern => pattern.test(pathname));
+
+    // Only log JMeter test endpoints
+    if (isJmeterEndpoint) {
+      console.log(`[REQUEST] ${timestamp} | ${requestId} | ${req.method} ${req.originalUrl} | IP: ${req.ip}`);
+
+      // Track response
+      const startTime = Date.now();
+      res.on('finish', () => {
+        const duration = Date.now() - startTime;
+        console.log(`[RESPONSE] ${new Date().toISOString()} | ${requestId} | ${req.method} ${req.originalUrl} | Status: ${res.statusCode} | Duration: ${duration}ms`);
+      });
+    }
+
+    next();
+  });
   const publicPaths = [
     { url: /\/favicon\.ico/gi, methods: ['GET'] },
     { url: /\/play\//gi, methods: ['GET'] },
