@@ -95,6 +95,22 @@ export const receiveWebVote = async (event, res) => {
 
   const responseTime = Date.now() - startTime;
   console.log(`[${requestId}] Response sent in ${responseTime}ms - processing asynchronously`);
+
+  // Process vote asynchronously (fire and forget)
+  // Don't await - let it run in background
+  processVoteAsync({
+    requestId,
+    pollId,
+    optionId,
+    rankingOptions,
+    userCookie,
+    count,
+    recaptchaToken
+  }).catch((err) => {
+    // Log errors but don't fail the request (already responded)
+    console.error(`[${requestId}] Error processing vote asynchronously:`, err);
+    // Optionally: send to error tracking service (Sentry, etc.)
+  });
 };
 
 /**
