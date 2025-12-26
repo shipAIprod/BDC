@@ -1,5 +1,10 @@
 import { Client } from '@hubspot/api-client';
 import * as Sentry from '@sentry/node';
+import {
+  getIndustryLabel,
+  getUsageLabels,
+  getGoalsLabels,
+} from '../onboarding/constants';
 
 const { NODE_ENV, HUBSPOT_API_KEY } = process.env;
 
@@ -61,12 +66,12 @@ export const addDeal = async ({ email, amount, plan, paymentDate, length, extern
   try {
     const contact = await findContactByEmail(email);
     const product = await findProductByExternalId(externalId);
-  
+
     if (!contact || !product) return;
-  
+
     const usageTime = length === 'year' ? 31536000000 : 2592000000;
     const expiredAt = toHubspotDate(Date.now() + usageTime);
-  
+
     const deal = await hubSpotClient.crm.deals.basicApi.create({
       properties: {
         amount: product.properties.amount || (length === 'year' ? amount * 12 : amount),
@@ -76,7 +81,7 @@ export const addDeal = async ({ email, amount, plan, paymentDate, length, extern
         environment: NODE_ENV
       },
     });
-  
+
     await attachDealToContact(deal.id, contact.id);
     await attachProudctToDeal(product.id, deal.id);
   } catch (err) {
@@ -289,16 +294,26 @@ export const sendOnboardingToHubspot = async ({
   goals,
 }) => {
   const contact = await findContactByEmail(email);
-  if (!contact) return;
+  if (!contact){
+    console.log('[sendOnboardingToHubspot] Contact not found');
+    return;
+  }
 
   // Guard clause: already synced
-  if (contact.properties && contact.properties.onboarding_synced_at) return;
+  if (contact.properties && contact.properties.onboarding_synced_at){
+    console.log('[sendOnboardingToHubspot] Already synced');
+    return;
+  }
+
+  // Convert IDs to labels
+  const industryLabel = industry ? getIndustryLabel(industry) : undefined;
+  const usageLabels = usage && usage.length ? getUsageLabels(usage) : [];
+  const goalsLabels = goals && goals.length ? getGoalsLabels(goals) : [];
 
   const properties = clearUndefinedProperties({
-    onboarding_industry: industry,
-    onboarding_usage: usage && usage.length ? usage.join(';') : undefined,
-    onboarding_goals: goals && goals.length ? goals.join(';') : undefined,
-    onboarding_synced_at: toHubspotDate(Date.now()),
+    industry_sector: industryLabel,
+    engage_usage: usageLabels.length ? usageLabels.join(';') : undefined,
+    achieve_with_engage: goalsLabels.length ? goalsLabels.join(';') : undefined,
   });
 
   await hubSpotClient.crm.contacts.basicApi.update(contact.id, {
