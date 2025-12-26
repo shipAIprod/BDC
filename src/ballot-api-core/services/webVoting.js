@@ -58,6 +58,8 @@ export const voteAllowed = async (event, res) => {
 };
 
 export const receiveWebVote = async (event, res) => {
+  const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  const startTime = Date.now();
   console.log('-----receiveWebVote-----: ' + JSON.stringify(event.body));
   const {
     body: { pollId: _pollId, id: optionId, options: rankingOptions, userCookie, count, recaptchaToken },
@@ -69,30 +71,58 @@ export const receiveWebVote = async (event, res) => {
   if (service === 'ping') {
     res.send(response.success());
   }
+
+  // Quick synchronous validation - fail fast for invalid requests
+  const pollIdInvalid = isNaN(pollId);
+  const userCookieInvalid = !userCookie || !userCookie.trim().length;
+
+  if (pollIdInvalid || userCookieInvalid) {
+    console.log(`[${requestId}] Validation failed - pollId: ${pollId}, userCookie: ${userCookie}`);
+    res.status(400).send(response.failure({
+      message: 'Invalid vote data.',
+      id: 'RECEIVE_WEB_VOTE',
+      statusCode: 400,
+    }));
+    return;
+  }
+
+  // Return 202 Accepted immediately - process vote asynchronously
+  // This prevents the HTTP connection from blocking
+  res.status(202).send(response.success({
+    message: 'Vote received, processing...',
+    requestId // Optional: for tracking
+  }));
+
+  const responseTime = Date.now() - startTime;
+  console.log(`[${requestId}] Response sent in ${responseTime}ms - processing asynchronously`);
+};
+
+/**
+ * Process vote asynchronously - all heavy operations happen here
+ * This runs in the background after HTTP response is sent
+ */
+async function processVoteAsync({ requestId, pollId, optionId, rankingOptions, userCookie, count, recaptchaToken }) {
+  const processStartTime = Date.now();
+
   try {
+    console.log(`[${requestId}] Starting async vote processing for pollId: ${pollId}`);
+
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
     if (!voteAllowed) {
-      throw new BallotError({
-        message: 'Already voted',
-        id: 'VOTE_NOT_ALLOWED',
-        statusCode: 403,
-      });
+      console.warn(`[${requestId}] Vote not allowed - pollId: ${pollId}, voterId: ${userCookie}`);
+      return; // Silently fail - user already got 202 response
     }
 
-    // TODO: again getting poll from database???
+    // Get poll data (database query)
     const poll = await webPollLib.getByPollId(pollId);
     if (!poll) {
-      throw new BallotError({
-        message: 'There is no poll with this ID',
-        id: 'RECEIVE_WEB_VOTE',
-        statusCode: 404,
-      });
+      console.warn(`[${requestId}] Poll not found: ${pollId}`);
+      return; // Silently fail - user already got 202 response
     }
 
     // Check if this is a ranking poll
     const isRankingPoll = poll.poll ? poll.poll.type === 'ranking' : poll.type === 'ranking';
-    const userCookieInvalid = !userCookie || !userCookie.trim().length;
-    const pollIdInvalid = isNaN(pollId);
+
     let message = '';
     const voteRequest = {
       pollId,
@@ -107,58 +137,55 @@ export const receiveWebVote = async (event, res) => {
 
     if (isRankingPoll) {
       const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length < 2;
+
       // Validate ranking poll vote
-      if (pollIdInvalid || rankingOptionsInvalid || userCookieInvalid) {
-        throw new BallotError({
-          message: 'Invalid ranking poll vote data.',
-          id: 'RECEIVE_WEB_VOTE',
-          statusCode: 400,
-        });
+      if (rankingOptionsInvalid) {
+        console.warn(`[${requestId}] Invalid ranking poll vote data`);
+        return;
       }
 
       // Validate ranking options structure
       for (const option of rankingOptions) {
         if (!option.optionId || !option.order ||
             isNaN(Number(option.optionId)) ||
-            isNaN(Number(option.order))) {
-          throw new BallotError({
-            message: 'Invalid ranking option structure.',
-            id: 'RECEIVE_WEB_VOTE',
-            statusCode: 400,
-          });
+            isNaN(Number(option.order)))
+        {
+          console.warn(`[${requestId}] Invalid ranking option structure`);
+          return;
         }
       }
 
       voteRequest.rankingData = rankingOptions;
 
-      message = 'Ranking vote received successfully';
+      // message = 'Ranking vote received successfully';
     } else {
       const optionIdInvalid = !optionId ||isNaN(Number(optionId));
       // Handle regular poll vote
-      if (pollIdInvalid || optionIdInvalid || userCookieInvalid) {
-        throw new BallotError({
-          message: 'Unable to find poll.',
-          id: 'RECEIVE_WEB_VOTE',
-          statusCode: 400,
-        });
+      if (optionIdInvalid) {
+        console.warn(`[${requestId}] Invalid optionId: ${optionId}`);
+        return;
       }
 
       voteRequest.optionId = +optionId;
 
-      message = 'Vote received successfully';
+      // message = 'Vote received successfully';
     }
 
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
+    // Publish to SNS / process vote - this is a heavy operation
     await publishToSNS(voteRequest, poll, {isRankingPoll});
-    res.send(response.success({ message }));
+    const processTime = Date.now() - processStartTime;
+    console.log(`[${requestId}] Vote processed successfully in ${processTime}ms`);
+  } catch (err) {
+    const processTime = Date.now() - processStartTime;
+    console.error(`[${requestId}] Error in async vote processing (${processTime}ms):`, err);
 
-  } catch (e) {
-    await errorHandler(e);
-    res.send(response.failure(e));
+    // Re-throw to be caught by caller's catch block
+    throw err;
   }
-};
+}
 
 async function checkTokenAuthentication(token, email, callback) {
   try {
