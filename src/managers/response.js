@@ -6,6 +6,10 @@ import User from '../models/user';
 const responses = {};
 
 const track = async (inputData) => {
+  console.log('[ResponseManager] track called with:', {
+    source: inputData.source,
+    userId: inputData.userInfo && inputData.userInfo.userId
+  });
   if (['FB', 'TW'].includes(inputData.source) || !inputData.userInfo) return;
 
   const userId = +inputData.userInfo.userId;
@@ -14,10 +18,12 @@ const track = async (inputData) => {
     responses[userId] = 0;
   }
   responses[userId]++;
-  await saveResponses();
+  console.log(`[ResponseManager] Incremented response count for userId ${userId}, current count: ${responses[userId]}`);
+  // await saveResponses();
 };
 
 const saveResponses = async () => {
+  console.log('saveResponses', responses);
   for (let userId in responses) {
     try {
       await updateResponseCount(userId, responses[userId]);
@@ -30,6 +36,7 @@ const saveResponses = async () => {
 };
 
 const updateResponseCount = async (userId, count) => {
+  console.log(`[ResponseManager] updateResponseCount called for userId ${userId}, count: ${count}`);
   return await database.transaction(async (t) => {
     // Set responseCount to 0 only if it's null
     await User.update(
