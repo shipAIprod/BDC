@@ -81,7 +81,7 @@ export const sendOnboardingNotificationEmail = async ({ user, plan, planStartDat
           Plan Information:
         </h3>
         <p style="margin: 5px 0;">
-          <strong>Plan Name:</strong> ${plan.name}<br>
+          <strong>Plan Name:</strong> ${plan.name}${plan.displayName ? ` (${plan.displayName})` : ''}<br>
           <strong>Plan ID:</strong> ${plan.id}<br>
           <strong>Start Date:</strong> ${planStartDate}<br>
           <strong>Expiration Date:</strong> ${planExpiryDate}
@@ -101,11 +101,10 @@ export const sendOnboardingNotificationEmail = async ({ user, plan, planStartDat
     `;
 
     // Send email
-   //   email: process.env.INFO_EMAIL,
     await EmailController.sendEmail({
       subject: 'Digital Joy Engage – New User Registered',
       body,
-      email: "juan.duarte@newcombin.com",
+      email: process.env.INFO_EMAIL,
     });
   } catch (err) {
     // Log error but don't throw - email failure shouldn't break onboarding
