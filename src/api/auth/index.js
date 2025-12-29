@@ -52,14 +52,17 @@ const login = (req, res, next) => {
         });
       }
       
+      // If user is not verified, return unverified flag instead of throwing error
+      // This allows the frontend to redirect to verification page
       if (!user.verified) {
-        throw new BallotError({
-          message: 'User not verified. Please verify your email.',
-          id: ERROR_ID,
-          statusCode: 401
+        return res.json({
+          unverified: true,
+          email: user.email,
+          message: 'Account not verified. Please verify your email to continue.'
         });
       }
 
+      // Normal login flow for verified users
       const token = securityLib.createJwtToken(user.token());
       await track({
         event_type: 'login',
