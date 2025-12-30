@@ -117,10 +117,11 @@ export const create = [
           }),
         );
       } else {
+        const errorMessage = err && err.message ? err.message : (typeof err === 'string' ? err : 'Failed to create user');
         next(
           new BallotError({
             id: 'CREATE_USER',
-            message: err,
+            message: errorMessage,
             statusCode: 500,
           }),
         );
