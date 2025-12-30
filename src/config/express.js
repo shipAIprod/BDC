@@ -53,17 +53,35 @@ export default function (app) {
     ];
 
     // Check if this is a JMeter test endpoint
-    const isJmeterEndpoint = jmeterEndpoints.some(pattern => pattern.test(pathname));
+    const isJmeterEndpoint = jmeterEndpoints.some((pattern) => pattern.test(pathname));
 
     // Only log JMeter test endpoints
     if (isJmeterEndpoint) {
-      console.log(`[REQUEST] ${timestamp} | ${requestId} | ${req.method} ${req.originalUrl} | IP: ${req.ip}`);
+      const logData = {
+        timestamp,
+        requestId,
+        method: req.method,
+        path: req.originalUrl,
+        ip: req.ip
+      };
+
+      // Log body for POST requests (helps debug validation issues)
+      if (req.method === 'POST' && req.body) {
+        logData.body = req.body;
+      }
+
+      console.log(`[REQUEST] ${JSON.stringify(logData)}`);
 
       // Track response
       const startTime = Date.now();
       res.on('finish', () => {
         const duration = Date.now() - startTime;
         console.log(`[RESPONSE] ${new Date().toISOString()} | ${requestId} | ${req.method} ${req.originalUrl} | Status: ${res.statusCode} | Duration: ${duration}ms`);
+
+        // Alert if vote endpoint doesn't return 202
+        if (pathname.includes('/api/receiveWebVote') && res.statusCode !== 202 && res.statusCode !== 400) {
+          console.error(`[${requestId}] UNEXPECTED STATUS for vote endpoint: ${res.statusCode} (expected 202 or 400)`);
+        }
       });
     }
 

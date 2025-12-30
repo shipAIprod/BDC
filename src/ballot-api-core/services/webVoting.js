@@ -60,7 +60,7 @@ export const voteAllowed = async (event, res) => {
 export const receiveWebVote = async (event, res) => {
   const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   const startTime = Date.now();
-  console.log('-----receiveWebVote-----: ' + JSON.stringify(event.body));
+  console.log(`[${requestId}] -----receiveWebVote----- START: ${JSON.stringify(event.body)}`);
   const {
     body: { pollId: _pollId, id: optionId, options: rankingOptions, userCookie, count, recaptchaToken },
     headers: { service },
@@ -69,7 +69,9 @@ export const receiveWebVote = async (event, res) => {
   const pollId = _pollId && Number(_pollId);
 
   if (service === 'ping') {
+    console.log(`[${requestId}] Ping request - returning immediately`);
     res.send(response.success());
+    return;
   }
 
   // Quick synchronous validation - fail fast for invalid requests
@@ -77,7 +79,7 @@ export const receiveWebVote = async (event, res) => {
   const userCookieInvalid = !userCookie || !userCookie.trim().length;
 
   if (pollIdInvalid || userCookieInvalid) {
-    console.log(`[${requestId}] Validation failed - pollId: ${pollId}, userCookie: ${userCookie}`);
+    console.error(`[${requestId}] VALIDATION FAILED - pollId: ${pollId}, userCookie: ${userCookie}, pollIdInvalid: ${pollIdInvalid}, userCookieInvalid: ${userCookieInvalid}`);
     res.status(400).send(response.failure({
       message: 'Invalid vote data.',
       id: 'RECEIVE_WEB_VOTE',
@@ -86,11 +88,10 @@ export const receiveWebVote = async (event, res) => {
     return;
   }
 
-  // Return 202 Accepted immediately - process vote asynchronously
-  // This prevents the HTTP connection from blocking
+  console.log(`[${requestId}] Sending 202 response`);
   res.status(202).send(response.success({
     message: 'Vote received, processing...',
-    requestId // Optional: for tracking
+    requestId
   }));
 
   const responseTime = Date.now() - startTime;
@@ -107,9 +108,20 @@ export const receiveWebVote = async (event, res) => {
     count,
     recaptchaToken
   }).catch((err) => {
-    // Log errors but don't fail the request (already responded)
     console.error(`[${requestId}] Error processing vote asynchronously:`, err);
-    // Optionally: send to error tracking service (Sentry, etc.)
+    console.error(`[${requestId}] Error details:`, {
+      message: err.message,
+      stack: err.stack,
+      name: err.name,
+      code: err.code
+    });
+    console.error(`[${requestId}] Vote data that failed:`, JSON.stringify({
+      pollId,
+      optionId,
+      rankingOptions,
+      userCookie,
+      count
+    }));
   });
 };
 
@@ -191,6 +203,9 @@ async function processVoteAsync({ requestId, pollId, optionId, rankingOptions, u
     await publishToSNS(voteRequest, poll, {isRankingPoll});
     const processTime = Date.now() - processStartTime;
     console.log(`[${requestId}] Vote processed successfully in ${processTime}ms`);
+
+    // Add summary for tracking
+    console.log(`[${requestId}] VOTE_SUCCESS_SUMMARY: pollId=${pollId}, optionId=${optionId || 'ranking'}, voterId=${userCookie}, time=${processTime}ms`);
   } catch (err) {
     const processTime = Date.now() - processStartTime;
     console.error(`[${requestId}] ERROR in async vote processing (${processTime}ms):`, err);
