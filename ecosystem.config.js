@@ -326,6 +326,15 @@ module.exports = {
       },
       instances: 1,
       exec_mode: 'cluster',
+      log_file: '~/.pm2/logs/ballot-app-combined.log',
+      out_file: '~/.pm2/logs/ballot-app-out.log',
+      error_file: '~/.pm2/logs/ballot-app-error.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      merge_logs: true,
+      log_type: 'json',
+      // Log rotation settings
+      log_rotate_max_size: '50M',
+      log_rotate_retain: 365, // Keep logs for 1 year
     },
   ],
 };
