@@ -149,6 +149,94 @@ export const sendVerificationEmail = async (req, res, next) => {
     });
   }
 };
+
+/**
+ * Send verification reminder email to unverified users
+ * This is a different template from the initial verification email
+ * Used by the scheduled job to remind users after 5 days
+ */
+export const sendVerificationReminderEmail = async (req, res, next) => {
+  try {
+    const { email, name } = req.body;
+    
+    if (!email || !name) {
+      throw new BallotError({
+        message: 'Email and name are required',
+        id: 'SEND_VERIFICATION_REMINDER_EMAIL_MISSING_PARAMS',
+        statusCode: 400,
+      });
+    }
+
+    // Check if user exists and is still unverified
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'SEND_VERIFICATION_REMINDER_USER_NOT_FOUND',
+        statusCode: 404,
+      });
+    }
+
+    // If user is already verified, don't send reminder
+    if (user.verified) {
+      return res.json({ 
+        status: 'success', 
+        message: 'User already verified, reminder not sent' 
+      });
+    }
+
+    // If reminder was already sent, don't send again
+    if (user.verificationReminderSent) {
+      return res.json({ 
+        status: 'success', 
+        message: 'Reminder already sent, skipping' 
+      });
+    }
+
+    const token = generateUserToken(email, name);
+    const verifyLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
+    
+    // New reminder email template
+    const body = `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
+        <p>Hello ${name},</p>
+        
+        <p>We noticed you haven't verified your Digital Joy Engage account yet. Verifying only takes a minute and allows you to start creating and engaging with your audience.</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${verifyLink}" 
+             style="display: inline-block; padding: 12px 30px; background-color: #4CAF50; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">
+            Verify Your Account
+          </a>
+        </div>
+        
+        <p>If you didn't create this account, you can ignore this email.</p>
+        
+        <p>Thank you,<br/>Digital Joy Team</p>
+      </div>
+    `;
+
+    await sendEmail({
+      subject: 'Almost There! Verify Your Digital Joy Engage Account to Get Started',
+      body,
+      email,
+    });
+
+    // Mark reminder as sent
+    await User.update(
+      { verificationReminderSent: true },
+      { where: { email } }
+    );
+
+    return res.json({ status: 'success' });
+  } catch (err) {
+    throw new BallotError({
+      id: 'SEND_VERIFICATION_REMINDER_EMAIL',
+      message: err,
+      statusCode: 500,
+    });
+  }
+};
 const generateUserToken = (email, name) => {
   try {
     const token = jwt.sign(
