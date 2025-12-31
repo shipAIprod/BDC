@@ -51,6 +51,7 @@ router.delete('/:userId/resetVotes', userApi.resetVotesData);
 // Features
 router.get('/:userId/features', userApi.getFeatures, featureApi.toJSON);
 router.put('/:userId/feature/property', userApi.setProperty);
+router.put('/:userId/password', userApi.changePassword);
 
 // Chat
 router.use('/:userId/chat', chatRouter);

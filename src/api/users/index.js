@@ -411,6 +411,77 @@ export const updateUserPasswordById = async (req, res, next) => {
     next(err);
   }
 };
+
+export const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, password } = req.body;
+    const { data: { user } } = req;
+
+    if (!currentPassword || !password) {
+      return res.status(400).json({
+        error: 'Current password and new password are required',
+        code: 'MISSING_PASSWORD',
+      });
+    }
+
+    if (typeof currentPassword !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        error: 'Passwords must be strings',
+        code: 'INVALID_PASSWORD_TYPE',
+      });
+    }
+
+    // Verify current password
+    const isCurrentPasswordValid = await user.verifyPassword(currentPassword);
+    if (!isCurrentPasswordValid) {
+      return res.status(400).json({
+        error: 'Current password is incorrect',
+        code: 'INVALID_CURRENT_PASSWORD',
+      });
+    }
+
+    // Validate new password format
+    if (
+      password.length < 8 ||
+      password.length > 72 ||
+      !hasSpecialCharacter(password)
+    ) {
+      return res.status(400).json({
+        error: INVALID_PASSWORD_ERROR_MESSAGE,
+        code: 'INVALID_PASSWORD',
+      });
+    }
+
+    // Verify new password is different from current password
+    const isSamePassword = await user.verifyPassword(password);
+    if (isSamePassword) {
+      return res.status(400).json({
+        error: 'New password must be different from current password',
+        code: 'SAME_PASSWORD',
+      });
+    }
+
+    // Update password
+    await User.update(
+      { password },
+      {
+        individualHooks: true,
+        where: {
+          id: user.id,
+        },
+      },
+    );
+
+    res.json({
+      success: true,
+      message: 'Password has been successfully updated',
+    });
+  } catch (err) {
+    err.status = err.status || 500;
+    next(err);
+  }
+};
+
 //TODO: DEPRECATE ROUTE - CALL THE PLAN IN STEAD WITH THE isFree DECORATION
 export const isFreeAccount = (req, res, next) => {
   try {
