@@ -26,6 +26,7 @@ router.use(
   permissionApi.checkAccess({ resource: 'user', groups: ['admin', 'owner'] }),
 );
 router.get('/:userId', userApi.toJSON);
+router.put('/:userId', userApi.update);
 router.delete('/:userId', permissionApi.isAdmin, userApi.remove);
 router.get('/:userId/isFreeAccount', userApi.isFreeAccount);
 router.get('/:userId/settings', userApi.getUserSettings);

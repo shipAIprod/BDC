@@ -482,6 +482,100 @@ export const changePassword = async (req, res, next) => {
   }
 };
 
+export const update = async (req, res, next) => {
+  try {
+    const { data: { user } } = req;
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found in request',
+        id: 'USER_NOT_FOUND_IN_REQUEST',
+        statusCode: 400,
+      });
+    }
+
+    const { name, avatar, phoneNumber } = req.body;
+    const updateData = {};
+
+    if (name !== undefined) {
+      if (typeof name !== 'string' || name.trim().length < 2) {
+        return res.status(400).json({
+          error: 'Name must be at least 2 characters long',
+          code: 'INVALID_NAME',
+        });
+      }
+      updateData.name = name.trim();
+    }
+
+    if (avatar !== undefined) {
+      if (typeof avatar !== 'string') {
+        return res.status(400).json({
+          error: 'Avatar must be a string',
+          code: 'INVALID_AVATAR',
+        });
+      }
+      // Map avatar to logo field in the database
+      updateData.logo = avatar;
+    }
+
+    if (phoneNumber !== undefined) {
+      if (phoneNumber !== null && phoneNumber !== '') {
+        if (typeof phoneNumber !== 'string' && typeof phoneNumber !== 'number') {
+          return res.status(400).json({
+            error: 'Phone number must be a string or number',
+            code: 'INVALID_PHONE_NUMBER',
+          });
+        }
+        const phoneNum = typeof phoneNumber === 'string' ? phoneNumber.trim() : phoneNumber.toString();
+        if (phoneNum && isNaN(Number(phoneNum))) {
+          return res.status(400).json({
+            error: 'Phone number must be a valid number',
+            code: 'INVALID_PHONE_NUMBER',
+          });
+        }
+        updateData.phoneNumber = phoneNum ? Number(phoneNum) : null;
+      } else {
+        updateData.phoneNumber = null;
+      }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        error: 'No valid fields to update',
+        code: 'NO_FIELDS_TO_UPDATE',
+      });
+    }
+
+    const userId = user.id || (user.get && user.get().id);
+    if (!userId) {
+      throw new BallotError({
+        message: 'User ID not found',
+        id: 'USER_ID_NOT_FOUND',
+        statusCode: 400,
+      });
+    }
+
+    await User.update(updateData, {
+      where: {
+        id: userId,
+      },
+    });
+
+    const updatedUser = await userLib.getOne(userId);
+    if (!updatedUser) {
+      throw new BallotError({
+        message: 'User not found after update',
+        id: 'USER_NOT_FOUND_AFTER_UPDATE',
+        statusCode: 404,
+      });
+    }
+
+    res.json(userLib.toJSON(updatedUser.get()));
+  } catch (err) {
+    err.status = err.status || 500;
+    next(err);
+  }
+};
+
 //TODO: DEPRECATE ROUTE - CALL THE PLAN IN STEAD WITH THE isFree DECORATION
 export const isFreeAccount = (req, res, next) => {
   try {
