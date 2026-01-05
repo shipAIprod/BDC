@@ -84,14 +84,19 @@ const updateDailyResponses = async (inputData) => {
       record.totalCount = 0;
     }
 
-    // Helper to increment counts for a specific optionId
-    const incrementOption = (optionId) => {
+    // Helper to increment option counts in JSONs (without totalCount)
+    const incrementOptionCounts = (optionId) => {
       if (optionId == null) return;
       const key = `id${optionId}`;
 
       // Per-option counts in Overall and sourceKey
       record.Overall[key] = (record.Overall[key] || 0) + 1;
       record[sourceKey][key] = (record[sourceKey][key] || 0) + 1;
+    };
+
+    // Helper to increment counts for a specific optionId (includes totalCount)
+    const incrementOption = (optionId) => {
+      incrementOptionCounts(optionId);
       // Increment totalCount for each vote
       record.totalCount = (record.totalCount || 0) + 1;
     };
@@ -113,7 +118,8 @@ const updateDailyResponses = async (inputData) => {
       // Increment totalCount for each feedback
       record.totalCount = (record.totalCount || 0) + 1;
     } else if (rankingData && Array.isArray(rankingData) && rankingData.length > 0) {
-      // For ranking polls, we count 1 per option appearing in the rankingData
+      // For ranking polls: increment option counts for each option in ranking
+      // but totalCount only once per vote (not per option)
       rankingData.forEach((opt) => {
         const optId =
           opt.optionId != null
@@ -121,8 +127,10 @@ const updateDailyResponses = async (inputData) => {
             : opt.option_id != null
             ? opt.option_id
             : null;
-        incrementOption(optId);
+        incrementOptionCounts(optId);
       });
+      // Increment totalCount only once for the entire ranking vote
+      record.totalCount = (record.totalCount || 0) + 1;
     } else {
       incrementOption(optionId);
     }
