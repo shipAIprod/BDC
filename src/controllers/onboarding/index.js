@@ -147,7 +147,7 @@ export const save = async (userId, data) => {
   // Update user's onboarding_completed flag
   await User.update(
     { onboardingCompleted: true },
-    { where: { id: userId } }
+    { where: { userId } }
   );
 
   // Get user settings and plan data once
