@@ -59,6 +59,10 @@ const User = database.define(
       type: Sequelize.STRING,
       allowNull: true,
     },
+    profile_picture: {
+      type: Sequelize.STRING,
+      allowNull: true,
+    },
     planId: {
       type: Sequelize.INTEGER,
     },
