@@ -35,6 +35,7 @@ router.post('/createUser', [
 router.get('/signup', templateRendererApi.renderSignUpTemplate);
 router.get('/verify', userApi.verifyUser);
 router.post('/resendValidation', userApi.sendVerificationEmail);
+router.post('/sendVerificationReminder', userApi.sendVerificationReminderEmail);
 router.get('/appsumo/:code', templateRendererApi.renderAppSumoSignUpTemplate);
 router.get('/signup-plans', templateRendererApi.renderPlansPage);
 router.get('/signup-payment', templateRendererApi.renderPaymentPage);
