@@ -241,3 +241,114 @@ export const save = async (userId, data) => {
   };
 };
 
+/**
+ * Get onboarding data for a user
+ * @param {Number} userId - User ID
+ * @returns {Promise<Object|null>} Onboarding data or null if not found
+ */
+export const get = async (userId) => {
+  const onboarding = await Onboarding.findOne({
+    where: { userId },
+  });
+
+  if (!onboarding) {
+    return null;
+  }
+
+  // Parse stored JSON data
+  const industryResponse = JSON.parse(onboarding.industry);
+  const useCasesResponse = onboarding.useCases ? JSON.parse(onboarding.useCases) : null;
+  const goalsResponse = onboarding.goals ? JSON.parse(onboarding.goals) : null;
+
+  return {
+    id: onboarding.id,
+    userId: onboarding.userId,
+    industry: industryResponse,
+    useCases: useCasesResponse,
+    goals: goalsResponse,
+    completedAt: onboarding.completedAt,
+    completed: !!onboarding.completedAt,
+  };
+};
+
+/**
+ * Update industry for a user's onboarding
+ * @param {Number} userId - User ID
+ * @param {String} industry - Industry ID
+ * @returns {Promise<Object>} Updated onboarding data
+ */
+export const updateIndustry = async (userId, industry) => {
+  const user = await User.findByPk(userId);
+  if (!user) {
+    throw new BallotError({
+      message: 'User not found',
+      id: 'ONBOARDING_USER_NOT_FOUND',
+      statusCode: 404,
+    });
+  }
+
+  // Validate industry
+  if (!isValidIndustry(industry)) {
+    throw new BallotError({
+      message: 'Invalid industry value',
+      id: 'ONBOARDING_INVALID_INDUSTRY',
+      statusCode: 400,
+    });
+  }
+
+  // Find existing onboarding record
+  let onboarding = await Onboarding.findOne({
+    where: { userId },
+  });
+
+  if (!onboarding) {
+    // Create new onboarding record if it doesn't exist
+    const industryData = {
+      id: industry,
+      label: getIndustryLabel(industry),
+    };
+
+    onboarding = await Onboarding.create({
+      userId,
+      industry: JSON.stringify(industryData),
+      useCases: null,
+      goals: null,
+    });
+  } else {
+    // Update existing onboarding record
+    const industryData = {
+      id: industry,
+      label: getIndustryLabel(industry),
+    };
+
+    onboarding.industry = JSON.stringify(industryData);
+    await onboarding.save();
+  }
+
+  // Sync industry to HubSpot
+  try {
+    await hubspotLib.updateIndustryInHubspot({
+      email: user.email,
+      industry: industry,
+    });
+  } catch (err) {
+    console.error('Failed to sync industry to HubSpot:', err);
+    Sentry.captureException(err);
+  }
+
+  // Parse stored data for response
+  const industryResponse = JSON.parse(onboarding.industry);
+  const useCasesResponse = onboarding.useCases ? JSON.parse(onboarding.useCases) : null;
+  const goalsResponse = onboarding.goals ? JSON.parse(onboarding.goals) : null;
+
+  return {
+    id: onboarding.id,
+    userId: onboarding.userId,
+    industry: industryResponse,
+    useCases: useCasesResponse,
+    goals: goalsResponse,
+    completedAt: onboarding.completedAt,
+    completed: !!onboarding.completedAt,
+  };
+};
+

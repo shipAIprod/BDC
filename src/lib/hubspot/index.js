@@ -320,3 +320,32 @@ export const sendOnboardingToHubspot = async ({
     properties,
   });
 };
+
+/**
+ * Update industry in HubSpot for an existing contact
+ * @param {Object} params - Parameters object
+ * @param {String} params.email - User email
+ * @param {String} params.industry - Industry internal ID
+ * @returns {Promise<void>}
+ */
+export const updateIndustryInHubspot = async ({
+  email,
+  industry,
+}) => {
+  const contact = await findContactByEmail(email);
+  if (!contact) {
+    console.log('[updateIndustryInHubspot] Contact not found');
+    return;
+  }
+
+  // Convert ID to label
+  const industryLabel = industry ? getIndustryLabel(industry) : undefined;
+
+  const properties = clearUndefinedProperties({
+    industry_sector: industryLabel,
+  });
+
+  await hubSpotClient.crm.contacts.basicApi.update(contact.id, {
+    properties,
+  });
+};

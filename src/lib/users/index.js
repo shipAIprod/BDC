@@ -311,9 +311,8 @@ export const toJSON = (user) => {
     isOnExpiration: isOnExpiration(user),
     isAppSumoUser: isAppSumoUser(user)
   };
-  // Map logo to avatar for frontend compatibility
-  if (copy.logo) {
-    copy.avatar = copy.logo;
+  if (copy.profile_picture) {
+    copy.avatar = copy.profile_picture;
   }
   delete copy.password;
   delete copy.salt;

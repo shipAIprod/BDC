@@ -493,7 +493,7 @@ export const update = async (req, res, next) => {
       });
     }
 
-    const { name, avatar, phoneNumber } = req.body;
+    const { name, avatar } = req.body;
     const updateData = {};
 
     if (name !== undefined) {
@@ -513,29 +513,8 @@ export const update = async (req, res, next) => {
           code: 'INVALID_AVATAR',
         });
       }
-      // Map avatar to logo field in the database
-      updateData.logo = avatar;
-    }
-
-    if (phoneNumber !== undefined) {
-      if (phoneNumber !== null && phoneNumber !== '') {
-        if (typeof phoneNumber !== 'string' && typeof phoneNumber !== 'number') {
-          return res.status(400).json({
-            error: 'Phone number must be a string or number',
-            code: 'INVALID_PHONE_NUMBER',
-          });
-        }
-        const phoneNum = typeof phoneNumber === 'string' ? phoneNumber.trim() : phoneNumber.toString();
-        if (phoneNum && isNaN(Number(phoneNum))) {
-          return res.status(400).json({
-            error: 'Phone number must be a valid number',
-            code: 'INVALID_PHONE_NUMBER',
-          });
-        }
-        updateData.phoneNumber = phoneNum ? Number(phoneNum) : null;
-      } else {
-        updateData.phoneNumber = null;
-      }
+      // Map avatar to profile_picture field in the database
+      updateData.profile_picture = avatar;
     }
 
     if (Object.keys(updateData).length === 0) {

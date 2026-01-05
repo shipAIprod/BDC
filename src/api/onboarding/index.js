@@ -25,6 +25,38 @@ export const getOptions = async (req, res, next) => {
 };
 
 /**
+ * Get onboarding data for the authenticated user
+ * GET /api/v1/onboarding
+ */
+export const get = async (req, res, next) => {
+  try {
+    const { user } = req;
+
+    if (!user || !user.id) {
+      throw new BallotError({
+        message: 'User not authenticated',
+        id: 'ONBOARDING_UNAUTHORIZED',
+        statusCode: 401,
+      });
+    }
+
+    const userId = user.id;
+    const result = await onboardingController.get(userId);
+
+    if (!result) {
+      return res.status(404).json({
+        error: 'Onboarding data not found',
+        code: 'ONBOARDING_NOT_FOUND',
+      });
+    }
+
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
  * Create or update onboarding data for the authenticated user
  * POST /api/v1/onboarding
  */
@@ -75,6 +107,43 @@ export const save = [
         useCases,
         goals,
       });
+
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+];
+
+/**
+ * Update industry for the authenticated user
+ * PUT /api/v1/onboarding/industry
+ */
+export const updateIndustry = [
+  checkBody('industry')
+    .isString()
+    .not()
+    .isEmpty()
+    .withMessage('industry is required'),
+
+  handleValidationErrors,
+
+  async (req, res, next) => {
+    try {
+      const { user } = req;
+
+      if (!user || !user.id) {
+        throw new BallotError({
+          message: 'User not authenticated',
+          id: 'ONBOARDING_UNAUTHORIZED',
+          statusCode: 401,
+        });
+      }
+
+      const { industry } = req.body;
+      const userId = user.id;
+
+      const result = await onboardingController.updateIndustry(userId, industry);
 
       res.json(result);
     } catch (err) {
