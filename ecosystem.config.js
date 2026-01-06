@@ -324,7 +324,7 @@ module.exports = {
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
-      instances: 1,
+      instances: 'max',
       exec_mode: 'cluster',
       log_file: '~/.pm2/logs/ballot-app-combined.log',
       out_file: '~/.pm2/logs/ballot-app-out.log',
