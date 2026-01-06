@@ -23,7 +23,6 @@ export const add = async ({
         planLengthName,
         planId,
         email,
-        responseCount: 0,
         phoneNumber: 0,
         notification: {},
         timeZone: 'UTC',
