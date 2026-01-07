@@ -45,7 +45,9 @@ const updateDailyResponses = async (inputData) => {
   const today = new Date();
   const dateStr = today.toISOString().slice(0, 10);
 
-  // Retry logic for deadlock handling
+  const { optionId, rankingData = null } = inputData;
+
+  // Retry logic for deadlock handling (should rarely be needed with this approach)
   const maxRetries = 3;
   let retries = 0;
 
@@ -55,128 +57,144 @@ const updateDailyResponses = async (inputData) => {
     });
 
     try {
-      // First, try to get or create the record using raw SQL with ON DUPLICATE KEY UPDATE
-      // This avoids the race condition in findOrCreate
-      const [results] = await database.query(
-        `
-        INSERT INTO user_poll_responses
-          (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-        ON DUPLICATE KEY UPDATE
-          updatedAt = NOW()
-        `,
-        {
-          replacements: [
-            numericPollId,
-            userId ? +userId : null,
-            normalizedType,
-            dateStr,
-            '{}', // CMS
-            '{}', // FB
-            '{}', // Overall
-            '{}', // SMS
-            '{}', // TW
-            '{}', // WEB
-            0,    // totalCount
-          ],
-          transaction: t,
-        }
-      );
+      let sql = '';
+      let replacements = [];
 
-      // Now fetch the record with a lock for update
-      let [record] = await UserPollResponses.findAll({
-        where: { pollId: numericPollId, date: dateStr, type: normalizedType },
-        transaction: t,
-        lock: t.LOCK.UPDATE,
-      });
-
-      if (!record || record.length === 0) {
-        // If still not found (shouldn't happen), retry
-        await t.rollback();
-        retries++;
-        if (retries < maxRetries) {
-          await new Promise((resolve) => setTimeout(resolve, 50 * retries)); // Exponential backoff
-          continue;
-        }
-        throw new Error('Failed to create/find record after retries');
-      }
-
-      record = record[0];
-
-      // Ensure all buckets exist (per-option only, no total field)
-      const ensureBucket = (obj) =>
-        obj && typeof obj === 'object' ? obj : {};
-
-      record.Overall = ensureBucket(record.Overall);
-      record.FB = ensureBucket(record.FB);
-      record.TW = ensureBucket(record.TW);
-      record.SMS = ensureBucket(record.SMS);
-      record.CMS = ensureBucket(record.CMS);
-      record.WEB = ensureBucket(record.WEB);
-
-      // Initialize totalCount if it doesn't exist
-      if (record.totalCount == null) {
-        record.totalCount = 0;
-      }
-
-      // Helper to increment option counts in JSONs (without totalCount)
-      const incrementOptionCounts = (optionId) => {
-        if (optionId == null) return;
-        const key = `id${optionId}`;
-
-        // Per-option counts in Overall and sourceKey
-        record.Overall[key] = (record.Overall[key] || 0) + 1;
-        record[sourceKey][key] = (record[sourceKey][key] || 0) + 1;
-      };
-
-      // Helper to increment counts for a specific optionId (includes totalCount)
-      const incrementOption = (optionId) => {
-        incrementOptionCounts(optionId);
-        // Increment totalCount for each vote
-        record.totalCount = (record.totalCount || 0) + 1;
-      };
-
-      // Increment counters:
-      // - For Vote: per-option (Option A format)
-      // - For Feedback without optionId: aggregate only (feedbackCount)
-      const { optionId, rankingData = null } = inputData;
-
+      // Build the atomic update SQL based on the type of input
       if (
         normalizedType === 'Feedback' &&
         !optionId &&
         (!rankingData || !Array.isArray(rankingData) || rankingData.length === 0)
       ) {
-        // Pure feedback (no option) - track only totals by day/source
-        record.Overall.feedbackCount = (record.Overall.feedbackCount || 0) + 1;
-        record[sourceKey].feedbackCount =
-          (record[sourceKey].feedbackCount || 0) + 1;
-        // Increment totalCount for each feedback
-        record.totalCount = (record.totalCount || 0) + 1;
+        // Case 1: Pure feedback (no option) - increment feedbackCount
+        sql = `
+          INSERT INTO user_poll_responses
+            (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
+          VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
+          ON DUPLICATE KEY UPDATE
+            Overall = JSON_SET(
+              COALESCE(Overall, '{}'),
+              '$.feedbackCount',
+              COALESCE(JSON_EXTRACT(Overall, '$.feedbackCount'), 0) + 1
+            ),
+            ${sourceKey} = JSON_SET(
+              COALESCE(${sourceKey}, '{}'),
+              '$.feedbackCount',
+              COALESCE(JSON_EXTRACT(${sourceKey}, '$.feedbackCount'), 0) + 1
+            ),
+            totalCount = COALESCE(totalCount, 0) + 1,
+            updatedAt = NOW()
+        `;
+        replacements = [numericPollId, userId ? +userId : null, normalizedType, dateStr];
       } else if (rankingData && Array.isArray(rankingData) && rankingData.length > 0) {
-        // For ranking polls: increment option counts for each option in ranking
-        // but totalCount only once per vote (not per option)
-        rankingData.forEach((opt) => {
-          const optId =
-            opt.optionId != null
-              ? opt.optionId
-              : opt.option_id != null
-              ? opt.option_id
-              : null;
-          incrementOptionCounts(optId);
-        });
-        // Increment totalCount only once for the entire ranking vote
-        record.totalCount = (record.totalCount || 0) + 1;
+        // Case 2: Ranking poll - increment each option, totalCount once
+        const optionIds = rankingData
+          .map((opt) => opt.optionId != null ? opt.optionId : opt.option_id != null ? opt.option_id : null)
+          .filter((id) => id != null);
+
+        if (optionIds.length === 0) {
+          // No valid option IDs, skip
+          await t.rollback();
+          return;
+        }
+
+        // Build JSON_SET expressions for each option ID in Overall and sourceKey
+        const overallUpdates = optionIds
+          .map((optId) => {
+            const key = `id${optId}`;
+            return `JSON_SET(
+              COALESCE(Overall, '{}'),
+              '$.${key}',
+              COALESCE(JSON_EXTRACT(Overall, '$.${key}'), 0) + 1
+            )`;
+          })
+          .join(',\n              ');
+
+        const sourceUpdates = optionIds
+          .map((optId) => {
+            const key = `id${optId}`;
+            return `JSON_SET(
+              COALESCE(${sourceKey}, '{}'),
+              '$.${key}',
+              COALESCE(JSON_EXTRACT(${sourceKey}, '$.${key}'), 0) + 1
+            )`;
+          })
+          .join(',\n              ');
+
+        // Apply all updates sequentially (MySQL JSON_SET can chain)
+        let overallFinal = 'Overall';
+        for (const optId of optionIds) {
+          const key = `id${optId}`;
+          overallFinal = `JSON_SET(
+            COALESCE(${overallFinal}, '{}'),
+            '$.${key}',
+            COALESCE(JSON_EXTRACT(${overallFinal}, '$.${key}'), 0) + 1
+          )`;
+        }
+
+        let sourceFinal = sourceKey;
+        for (const optId of optionIds) {
+          const key = `id${optId}`;
+          sourceFinal = `JSON_SET(
+            COALESCE(${sourceFinal}, '{}'),
+            '$.${key}',
+            COALESCE(JSON_EXTRACT(${sourceFinal}, '$.${key}'), 0) + 1
+          )`;
+        }
+
+        sql = `
+          INSERT INTO user_poll_responses
+            (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
+          VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
+          ON DUPLICATE KEY UPDATE
+            Overall = ${overallFinal},
+            ${sourceKey} = ${sourceFinal},
+            totalCount = COALESCE(totalCount, 0) + 1,
+            updatedAt = NOW()
+        `;
+        replacements = [numericPollId, userId ? +userId : null, normalizedType, dateStr];
       } else {
-        incrementOption(optionId);
+        // Case 3: Regular vote with single optionId
+        if (optionId == null) {
+          // No option ID, skip
+          await t.rollback();
+          return;
+        }
+
+        const key = `id${optionId}`;
+        sql = `
+          INSERT INTO user_poll_responses
+            (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
+          VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
+          ON DUPLICATE KEY UPDATE
+            Overall = JSON_SET(
+              COALESCE(Overall, '{}'),
+              '$.${key}',
+              COALESCE(JSON_EXTRACT(Overall, '$.${key}'), 0) + 1
+            ),
+            ${sourceKey} = JSON_SET(
+              COALESCE(${sourceKey}, '{}'),
+              '$.${key}',
+              COALESCE(JSON_EXTRACT(${sourceKey}, '$.${key}'), 0) + 1
+            ),
+            totalCount = COALESCE(totalCount, 0) + 1,
+            updatedAt = NOW()
+        `;
+        replacements = [numericPollId, userId ? +userId : null, normalizedType, dateStr];
       }
 
-      await record.save({ transaction: t });
+      // Execute the atomic update
+      await database.query(sql, {
+        replacements,
+        transaction: t,
+      });
+
       await t.commit();
-      return;
+      return; // Success - exit function
     } catch (err) {
       await t.rollback();
 
-      // Check if it's a deadlock error
+      // Check if it's a deadlock error (should be extremely rare with this approach)
       if (err.code === 'ER_LOCK_DEADLOCK' || err.errno === 1213) {
         retries++;
         if (retries < maxRetries) {
@@ -187,7 +205,7 @@ const updateDailyResponses = async (inputData) => {
       }
 
       // Log error but don't throw (metrics shouldn't break the flow)
-      console.error('updateDailyResponses: ERROR in transaction rollback:', err);
+      console.error('updateDailyResponses: ERROR:', err);
       if (err.sql) {
         console.error('updateDailyResponses: SQL:', err.sql);
       }
