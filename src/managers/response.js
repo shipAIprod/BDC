@@ -47,7 +47,7 @@ const updateDailyResponses = async (inputData) => {
 
   const { optionId, rankingData = null } = inputData;
 
-  // Retry logic for deadlock handling (should rarely be needed with this approach)
+  // Retry logic for deadlock handling
   const maxRetries = 3;
   let retries = 0;
 
@@ -57,144 +57,134 @@ const updateDailyResponses = async (inputData) => {
     });
 
     try {
-      let sql = '';
-      let replacements = [];
+      await database.query(
+        `
+        INSERT INTO user_poll_responses
+          (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE
+          updatedAt = NOW()
+        `,
+        {
+          replacements: [numericPollId, userId ? +userId : null, normalizedType, dateStr],
+          transaction: t,
+        }
+      );
 
-      // Build the atomic update SQL based on the type of input
       if (
         normalizedType === 'Feedback' &&
         !optionId &&
         (!rankingData || !Array.isArray(rankingData) || rankingData.length === 0)
       ) {
-        // Case 1: Pure feedback (no option) - increment feedbackCount
-        sql = `
-          INSERT INTO user_poll_responses
-            (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
-          VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
-          ON DUPLICATE KEY UPDATE
-            Overall = JSON_SET(
-              COALESCE(Overall, '{}'),
-              '$.feedbackCount',
-              COALESCE(JSON_EXTRACT(Overall, '$.feedbackCount'), 0) + 1
-            ),
-            ${sourceKey} = JSON_SET(
-              COALESCE(${sourceKey}, '{}'),
-              '$.feedbackCount',
-              COALESCE(JSON_EXTRACT(${sourceKey}, '$.feedbackCount'), 0) + 1
-            ),
-            totalCount = COALESCE(totalCount, 0) + 1,
-            updatedAt = NOW()
-        `;
-        replacements = [numericPollId, userId ? +userId : null, normalizedType, dateStr];
+        // Case 1: Pure feedback
+        await database.query(
+          `
+          UPDATE user_poll_responses
+          SET Overall = JSON_SET(
+            COALESCE(Overall, '{}'),
+            '$.feedbackCount',
+            COALESCE(JSON_EXTRACT(Overall, '$.feedbackCount'), 0) + 1
+          ),
+          \`${sourceKey}\` = JSON_SET(
+            COALESCE(\`${sourceKey}\`, '{}'),
+            '$.feedbackCount',
+            COALESCE(JSON_EXTRACT(\`${sourceKey}\`, '$.feedbackCount'), 0) + 1
+          ),
+          totalCount = COALESCE(totalCount, 0) + 1,
+          updatedAt = NOW()
+          WHERE pollId = ? AND date = ? AND type = ?
+          `,
+          {
+            replacements: [numericPollId, dateStr, normalizedType],
+            transaction: t,
+          }
+        );
       } else if (rankingData && Array.isArray(rankingData) && rankingData.length > 0) {
-        // Case 2: Ranking poll - increment each option, totalCount once
+        // Case 2: Ranking poll - increment each option atomically
         const optionIds = rankingData
           .map((opt) => opt.optionId != null ? opt.optionId : opt.option_id != null ? opt.option_id : null)
           .filter((id) => id != null);
 
         if (optionIds.length === 0) {
-          // No valid option IDs, skip
           await t.rollback();
           return;
         }
 
-        // Build JSON_SET expressions for each option ID in Overall and sourceKey
-        const overallUpdates = optionIds
-          .map((optId) => {
-            const key = `id${optId}`;
-            return `JSON_SET(
-              COALESCE(Overall, '{}'),
-              '$.${key}',
-              COALESCE(JSON_EXTRACT(Overall, '$.${key}'), 0) + 1
-            )`;
-          })
-          .join(',\n              ');
-
-        const sourceUpdates = optionIds
-          .map((optId) => {
-            const key = `id${optId}`;
-            return `JSON_SET(
-              COALESCE(${sourceKey}, '{}'),
-              '$.${key}',
-              COALESCE(JSON_EXTRACT(${sourceKey}, '$.${key}'), 0) + 1
-            )`;
-          })
-          .join(',\n              ');
-
-        // Apply all updates sequentially (MySQL JSON_SET can chain)
-        let overallFinal = 'Overall';
+        // Build chained JSON_SET for Overall (increment all options in one query)
+        let overallUpdate = 'Overall';
         for (const optId of optionIds) {
           const key = `id${optId}`;
-          overallFinal = `JSON_SET(
-            COALESCE(${overallFinal}, '{}'),
+          overallUpdate = `JSON_SET(
+            COALESCE(${overallUpdate}, '{}'),
             '$.${key}',
-            COALESCE(JSON_EXTRACT(${overallFinal}, '$.${key}'), 0) + 1
+            COALESCE(JSON_EXTRACT(${overallUpdate}, '$.${key}'), 0) + 1
           )`;
         }
 
-        let sourceFinal = sourceKey;
+        // Build chained JSON_SET for sourceKey
+        let sourceUpdate = sourceKey;
         for (const optId of optionIds) {
           const key = `id${optId}`;
-          sourceFinal = `JSON_SET(
-            COALESCE(${sourceFinal}, '{}'),
+          sourceUpdate = `JSON_SET(
+            COALESCE(${sourceUpdate}, '{}'),
             '$.${key}',
-            COALESCE(JSON_EXTRACT(${sourceFinal}, '$.${key}'), 0) + 1
+            COALESCE(JSON_EXTRACT(${sourceUpdate}, '$.${key}'), 0) + 1
           )`;
         }
 
-        sql = `
-          INSERT INTO user_poll_responses
-            (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
-          VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
-          ON DUPLICATE KEY UPDATE
-            Overall = ${overallFinal},
-            ${sourceKey} = ${sourceFinal},
-            totalCount = COALESCE(totalCount, 0) + 1,
-            updatedAt = NOW()
-        `;
-        replacements = [numericPollId, userId ? +userId : null, normalizedType, dateStr];
+        await database.query(
+          `
+          UPDATE user_poll_responses
+          SET Overall = ${overallUpdate},
+          \`${sourceKey}\` = ${sourceUpdate},
+          totalCount = COALESCE(totalCount, 0) + 1,
+          updatedAt = NOW()
+          WHERE pollId = ? AND date = ? AND type = ?
+          `,
+          {
+            replacements: [numericPollId, dateStr, normalizedType],
+            transaction: t,
+          }
+        );
       } else {
         // Case 3: Regular vote with single optionId
         if (optionId == null) {
-          // No option ID, skip
           await t.rollback();
           return;
         }
 
         const key = `id${optionId}`;
-        sql = `
-          INSERT INTO user_poll_responses
-            (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
-          VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
-          ON DUPLICATE KEY UPDATE
-            Overall = JSON_SET(
-              COALESCE(Overall, '{}'),
-              '$.${key}',
-              COALESCE(JSON_EXTRACT(Overall, '$.${key}'), 0) + 1
-            ),
-            ${sourceKey} = JSON_SET(
-              COALESCE(${sourceKey}, '{}'),
-              '$.${key}',
-              COALESCE(JSON_EXTRACT(${sourceKey}, '$.${key}'), 0) + 1
-            ),
-            totalCount = COALESCE(totalCount, 0) + 1,
-            updatedAt = NOW()
-        `;
-        replacements = [numericPollId, userId ? +userId : null, normalizedType, dateStr];
+
+        await database.query(
+          `
+          UPDATE user_poll_responses
+          SET Overall = JSON_SET(
+            COALESCE(Overall, '{}'),
+            '$.${key}',
+            COALESCE(JSON_EXTRACT(Overall, '$.${key}'), 0) + 1
+          ),
+          \`${sourceKey}\` = JSON_SET(
+            COALESCE(\`${sourceKey}\`, '{}'),
+            '$.${key}',
+            COALESCE(JSON_EXTRACT(\`${sourceKey}\`, '$.${key}'), 0) + 1
+          ),
+          totalCount = COALESCE(totalCount, 0) + 1,
+          updatedAt = NOW()
+          WHERE pollId = ? AND date = ? AND type = ?
+          `,
+          {
+            replacements: [numericPollId, dateStr, normalizedType],
+            transaction: t,
+          }
+        );
       }
 
-      // Execute the atomic update
-      await database.query(sql, {
-        replacements,
-        transaction: t,
-      });
-
       await t.commit();
-      return; // Success - exit function
+      return;
     } catch (err) {
       await t.rollback();
 
-      // Check if it's a deadlock error (should be extremely rare with this approach)
+      // Check if it's a deadlock error
       if (err.code === 'ER_LOCK_DEADLOCK' || err.errno === 1213) {
         retries++;
         if (retries < maxRetries) {
@@ -205,7 +195,7 @@ const updateDailyResponses = async (inputData) => {
       }
 
       // Log error but don't throw (metrics shouldn't break the flow)
-      console.error('updateDailyResponses: ERROR:', err);
+      console.error('updateDailyResponses: ERROR in transaction rollback:', err);
       if (err.sql) {
         console.error('updateDailyResponses: SQL:', err.sql);
       }
