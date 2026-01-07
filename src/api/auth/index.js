@@ -58,6 +58,7 @@ const login = (req, res, next) => {
         return res.json({
           unverified: true,
           email: user.email,
+          name: user.name || null,
           message: 'Account not verified. Please verify your email to continue.'
         });
       }
