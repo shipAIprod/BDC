@@ -22,6 +22,8 @@ import * as userLib from '../users';
 import * as userSettingsLib from '../userSettings';
 import * as userInfoLib from '../../lib/userInfo';
 import gamify from '../../controllers/gamification';
+import * as onboardingController from '../../controllers/onboarding';
+import * as onboardingLib from '../onboarding';
 
 const planResponseLimitId = 1;
 const planParticipantLimitId = 2;
@@ -531,11 +533,40 @@ export const updateLimitAndSendPlanChangedEmail = async ({ user, plan }) => {
       userId: user.id,
     });
   }
-  await emailLib.sendPlanChangeEmail({
-    subject: 'User changed plan',
-    user,
-    plan,
-  });
+
+  // Get plan data and onboarding data for detailed email format
+  try {
+    // Get plan data for email (start date and expiry date)
+    const emailData = await onboardingLib.getPlanDataForEmail(plan, user.user_setting);
+
+    // Get onboarding data if available
+    let onboardingData = null;
+    try {
+      onboardingData = await onboardingController.get(user.id);
+    } catch (err) {
+      // Onboarding data is optional, continue without it
+      console.error('Failed to get onboarding data for plan update email:', err);
+    }
+
+    // Send detailed plan change email
+    await emailLib.sendPlanChangeEmail({
+      subject: 'Digital Joy Engage – User Updated Plan',
+      user,
+      plan,
+      previousPlan: plan.previousPlan,
+      planStartDate: emailData.planStartDate,
+      planExpiryDate: emailData.planExpiryDate,
+      onboardingData: onboardingData || null,
+    });
+  } catch (err) {
+    // Fallback to simple format if detailed format fails
+    console.error('Failed to send detailed plan change email, using simple format:', err);
+    await emailLib.sendPlanChangeEmail({
+      subject: 'User changed plan',
+      user,
+      plan,
+    });
+  }
 };
 
 export const getPlansByCharacteristics = async ({
