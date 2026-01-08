@@ -11,22 +11,24 @@ const customLogger = (msg) => {
     return;
   }
 
-  // Log UPDATE operations
-  if (message.match(/UPDATE\s+/i)) {
-    console.log('[DB UPDATE]', message);
-    return;
-  }
+  if (false){
+    // Log UPDATE operations
+    if (message.match(/UPDATE\s+/i)) {
+      console.log('[DB UPDATE]', message);
+      return;
+    }
 
-  // Log DELETE operations
-  if (message.match(/DELETE\s+/i)) {
-    console.log('[DB DELETE]', message);
-    return;
-  }
+    // Log DELETE operations
+    if (message.match(/DELETE\s+/i)) {
+      console.log('[DB DELETE]', message);
+      return;
+    }
 
-  // Log INSERT operations
-  if (message.match(/INSERT\s+/i)) {
-    console.log('[DB INSERT]', message);
-    return;
+    // Log INSERT operations
+    if (message.match(/INSERT\s+/i)) {
+      console.log('[DB INSERT]', message);
+      return;
+    }
   }
 
   // Don't log SELECT queries (too verbose)
@@ -46,7 +48,8 @@ const sequelize = new Sequelize(
   config.sequelize.uri,
   {
     ...config.sequelize.options,
-    logging: customLogger,
+    logging: customLogger
+
   }
 );
 
