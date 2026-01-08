@@ -5,7 +5,7 @@ module.exports = {
     {
       name: 'ballot-app',
       script: 'src/index.js',
-      watch: true,
+      watch: process.env.NODE_ENV === 'local',
       ignore_watch: [
         'node_modules',
         '.git',
