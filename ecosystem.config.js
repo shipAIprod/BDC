@@ -5,7 +5,6 @@ module.exports = {
     {
       name: 'ballot-app',
       script: 'src/index.js',
-      watch: process.env.NODE_ENV === 'local',
       ignore_watch: [
         'node_modules',
         '.git',
@@ -22,6 +21,7 @@ module.exports = {
       env: {
         NODE_ENV: 'local',
         SLS_ENV: 'local',
+        watch: true,
         PORT: 9000,
         FRONTEND_PORT: 8080,
         CDN_ORIGIN: 'http://localhost:9000/',
@@ -112,6 +112,7 @@ module.exports = {
       env_staging: {
         NODE_ENV: 'staging',
         SLS_ENV: 'staging',
+        watch: false,
         CDN_ORIGIN: 'https://eq.digitaljoy.media',
         SERVER_ORIGIN: 'https://engageqa.digitaljoy.media',
         FRONTEND_ORIGIN: 'https://engageqa.digitaljoy.media',
@@ -182,6 +183,7 @@ module.exports = {
       env_preprod: {
         NODE_ENV: 'preprod',
         SLS_ENV: 'preprod',
+        watch: false,
         CDN_ORIGIN: 'https://epre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
         FRONTEND_ORIGIN: 'https://engagepre2.digitaljoy.media',
@@ -253,6 +255,7 @@ module.exports = {
       env_prod: {
         NODE_ENV: 'prod',
         SLS_ENV: 'prod',
+        watch: false,
         CDN_ORIGIN: 'https://e.digitaljoy.media',
         SERVER_ORIGIN: 'https://engage.digitaljoy.media',
         FRONTEND_ORIGIN: 'https://engage.digitaljoy.media',
