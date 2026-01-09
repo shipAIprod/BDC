@@ -367,7 +367,7 @@ const getPollCSV = async ({ userId, pollId, question: questionText, options, whi
       csvBuilder.addLine(['Option Voted For', 'Participant Phone Number', 'Submission Date']);
       SMSVoters
         .map((v) => [
-          `Response ${v.optionText}`,
+          optionsMap[v.optionId] ? `${optionsMap[v.optionId]}` : `Response ${v.optionText}`,
           v.isAnonymous ? 'Anonymous' : v.voterId,
           getFormattedDateTime(new Date(v.dateTime)).replace(',', ''),
         ])
