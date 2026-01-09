@@ -204,11 +204,10 @@ export const getPlanInfo = async (userId) => {
       where: {
         userId: +userId,
       },
-      attributes: ['responseCount', 'planLimit'],
+      attributes: ['planLimit'],
     });
 
     return {
-      responseCount: userInfo.responseCount,
       planLimit: userInfo.planLimit,
     };
   } catch (err) {

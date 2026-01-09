@@ -5,7 +5,6 @@ module.exports = {
     {
       name: 'ballot-app',
       script: 'src/index.js',
-      watch: true,
       ignore_watch: [
         'node_modules',
         '.git',
@@ -22,6 +21,7 @@ module.exports = {
       env: {
         NODE_ENV: 'local',
         SLS_ENV: 'local',
+        watch: true,
         PORT: 9000,
         FRONTEND_PORT: 8080,
         CDN_ORIGIN: 'http://localhost:9000/',
@@ -112,6 +112,7 @@ module.exports = {
       env_staging: {
         NODE_ENV: 'staging',
         SLS_ENV: 'staging',
+        watch: false,
         CDN_ORIGIN: 'https://eq.digitaljoy.media',
         SERVER_ORIGIN: 'https://engageqa.digitaljoy.media',
         FRONTEND_ORIGIN: 'https://engageqa.digitaljoy.media',
@@ -128,7 +129,7 @@ module.exports = {
           'wss://8cwbgzfltg.execute-api.us-east-2.amazonaws.com/staging/',
         DATABASE_URL:
           'engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com',
-        DATABASE_NAME: 'ballot_staging_recovered',
+        DATABASE_NAME: 'ballot_staging',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',
@@ -182,6 +183,7 @@ module.exports = {
       env_preprod: {
         NODE_ENV: 'preprod',
         SLS_ENV: 'preprod',
+        watch: false,
         CDN_ORIGIN: 'https://epre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
         FRONTEND_ORIGIN: 'https://engagepre2.digitaljoy.media',
@@ -202,6 +204,9 @@ module.exports = {
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
         API_ROOT: '/s/',
         NEXTGEN_CDN_ORIGIN: 'https://playpre2.digitaljoy.media',
+        stripePublishableKey: 'pk_test_51Sef6vQYxaFW6OaLUk5obTZ2KB7zHazrFNE7ynS6piAgM40QE02NGgFwMnwTqMR55tqaJ2ZylHfcMd4Ty7nSv8Ym00OyYgg20T',
+        stripeSecretKey: 'sk_test_51Sef6vQYxaFW6OaLJvdNCIZciwoo2TtqahsWzvetwxbR71sTP9Fm8hxPg3kcgUZshQuJwYbunhebdUVguuN77rgy00zSLLPqTN',
+        stripeWebhookSecret: 'whsec_A1N9G5LE5eFiMoSYfoxM4P6quXJhvCme',
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
         TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
@@ -250,6 +255,7 @@ module.exports = {
       env_prod: {
         NODE_ENV: 'prod',
         SLS_ENV: 'prod',
+        watch: false,
         CDN_ORIGIN: 'https://e.digitaljoy.media',
         SERVER_ORIGIN: 'https://engage.digitaljoy.media',
         FRONTEND_ORIGIN: 'https://engage.digitaljoy.media',
@@ -321,8 +327,17 @@ module.exports = {
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
-      instances: 1,
+      instances: 'max',
       exec_mode: 'cluster',
+      log_file: '~/.pm2/logs/ballot-app-combined.log',
+      out_file: '~/.pm2/logs/ballot-app-out.log',
+      error_file: '~/.pm2/logs/ballot-app-error.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      merge_logs: true,
+      log_type: 'json',
+      // Log rotation settings
+      log_rotate_max_size: '50M',
+      log_rotate_retain: 365, // Keep logs for 1 year
     },
   ],
 };

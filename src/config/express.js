@@ -6,6 +6,7 @@ import cors from 'cors';
 import config from './environment';
 import * as userLib from '../../src/lib/users';
 import BallotError from '../../src/lib/errors/BallotError';
+import requestRateMonitor from '../../monitoring/requestRateMonitor';
 
 export default function (app) {
   const env = app.get('env');
@@ -17,6 +18,7 @@ export default function (app) {
   });
 
   app.use(cors());
+  app.use(requestRateMonitor());
   app.use(compression());
   app.use(bodyParser.urlencoded({ extended: false }));
   app.use(
@@ -31,6 +33,60 @@ export default function (app) {
       },
     }),
   );
+  app.use((req, res, next) => {
+    const timestamp = new Date().toISOString();
+    const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+    // Store requestId for use in response
+    req.requestId = requestId;
+
+    // Get pathname without query string (works for both /s/ and non-/s/ paths)
+    const pathname = req.originalUrl.split('?')[0]; // Remove query string
+
+    // Define JMeter test endpoints to log (works with or without /s/ prefix)
+    const jmeterEndpoints = [
+      /\/play\/[^\/]+\/data$/i,                                    // GET /play/{accountName}/data (or /s/play/...)
+      /\/api\/user\/[^\/]+\/game\/settings/i,                      // GET /api/user/{accountName}/game/settings
+      /\/api\/user\/[^\/]+\/poll\/active\/settings/i,              // GET /api/user/{accountName}/poll/active/settings
+      /\/api\/poll\/\d+\/results$/i,                               // GET /api/poll/{pollId}/results
+      /\/api\/receiveWebVote$/i,                                    // POST /api/receiveWebVote
+    ];
+
+    // Check if this is a JMeter test endpoint
+    const isJmeterEndpoint = jmeterEndpoints.some((pattern) => pattern.test(pathname));
+
+    // Only log JMeter test endpoints
+    if (isJmeterEndpoint) {
+      const logData = {
+        timestamp,
+        requestId,
+        method: req.method,
+        path: req.originalUrl,
+        ip: req.ip
+      };
+
+      // Log body for POST requests (helps debug validation issues)
+      if (req.method === 'POST' && req.body) {
+        logData.body = req.body;
+      }
+
+      console.log(`[REQUEST] ${JSON.stringify(logData)}`);
+
+      // Track response
+      const startTime = Date.now();
+      res.on('finish', () => {
+        const duration = Date.now() - startTime;
+        console.log(`[RESPONSE] ${new Date().toISOString()} | ${requestId} | ${req.method} ${req.originalUrl} | Status: ${res.statusCode} | Duration: ${duration}ms`);
+
+        // Alert if vote endpoint doesn't return 202
+        if (pathname.includes('/api/receiveWebVote') && res.statusCode !== 202 && res.statusCode !== 400) {
+          console.error(`[${requestId}] UNEXPECTED STATUS for vote endpoint: ${res.statusCode} (expected 202 or 400)`);
+        }
+      });
+    }
+
+    next();
+  });
   const publicPaths = [
     { url: /\/favicon\.ico/gi, methods: ['GET'] },
     { url: /\/play\//gi, methods: ['GET'] },

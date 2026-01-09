@@ -23,7 +23,6 @@ import User from '../../models/user';
  * @property {Array} gamingPollGroups
  * @property {String} gamingLogoUrl
  * @property {String} gamingAdEmbed
- * @property {Number} responseCount
  * @property {String} timeZone
  * @property {Number} userId
  */

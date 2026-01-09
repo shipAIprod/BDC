@@ -7,70 +7,369 @@ import AnalyticsOptionSource from '../models/analytics_option_source';
 import PollVoter from '../models/poll_voter';
 import database from '../lib/database';
 import { Sequelize } from 'sequelize';
+import Redis from 'redis';
+import { promisify } from 'util';
+import Redlock from 'redlock';
 
 const votes = {};
 const analytics = {};
 
-const updateAnalyticsByPollId = async (voteInfo) => {
+// Create Redis client for analytics (reuse existing connection if possible)
+const host = process.env.CACHE_URL;
+const port = process.env.CACHE_PORT;
+const analyticsCache = Cache.cache;
+
+// Initialize Redlock for distributed locking
+const redlock = new Redlock([analyticsCache], {
+  driftFactor: 0.01,
+  retryCount: 0,
+  retryDelay: 200,
+  retryJitter: 200,
+});
+
+redlock.on('clientError', (err) => {
+  console.error('[Analytics Redlock] Client error:', err);
+});
+
+// Promisify Redis methods
+const incrAsync = promisify(analyticsCache.incr).bind(analyticsCache);
+const incrbyAsync = promisify(analyticsCache.incrby).bind(analyticsCache);
+const decrbyAsync = promisify(analyticsCache.decrby).bind(analyticsCache);
+const saddAsync = promisify(analyticsCache.sadd).bind(analyticsCache);
+const smembersAsync = promisify(analyticsCache.smembers).bind(analyticsCache);
+const getAsync = promisify(analyticsCache.get).bind(analyticsCache);
+const keysAsync = promisify(analyticsCache.keys).bind(analyticsCache);
+const delAsync = promisify(analyticsCache.del).bind(analyticsCache);
+const evalAsync = promisify(analyticsCache.eval).bind(analyticsCache);
+
+/**
+ * Update analytics using Redis counters (fast, no DB connection)
+ * This replaces the slow DB transaction with fast Redis increments
+ */
+const updateAnalyticsByPollIdRedis = async (voteInfo) => {
   const { pollId, source, optionId, rankingData = null } = voteInfo;
-  const t = await database.transaction({
-    isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.REPEATABLE_READ // or SERIALIZABLE
-  });
+  const startTime = Date.now();
+
+  console.log(`[Analytics Redis] Starting increment for pollId: ${pollId}, source: ${source}, optionId: ${optionId}`);
+
   try {
-    // CRITICAL: Use SELECT FOR UPDATE to lock the row
-    // This prevents other transactions from reading until this one commits
-    let [record] = await AnalyticsOptionSource.findOrCreate({
-      where: { pollId: +pollId },
-      defaults: {
-        Overall: {},
-        FB: {},
-        TW: {},
-        SMS: {},
-        CMS: {},
-        WEB: {},
-      },
-      transaction: t,
-      lock: t.LOCK.UPDATE, // This is the key - locks the row
-    });
-
-    console.log('updateAnalyticsByPollId: record found or created');
-
-    // Update counters
     if (rankingData !== null && rankingData.length > 0) {
-      rankingData.forEach((option) => {
-        record[source] = {...record[source], [`id${option.optionId}`]: record[source][`id${option.optionId}`] += option.points};
-        record.Overall = {...record.Overall, [`id${option.optionId}`]: record.Overall[`id${option.optionId}`] += option.points};
-      });
+      // For ranking polls, increment multiple option counters with points
+      for (const option of rankingData) {
+        const optionKey = `id${option.optionId}`;
+        const points = option.points || 1;
+        // Increment source-specific counter (e.g., WEB) by points
+        // Note: Overall is calculated as sum of all sources during sync, not stored separately
+        await incrbyAsync(`analytics:${pollId}:${source}:${optionKey}`, points);
+      }
+      console.log(`[Analytics Redis] Incrementing ranking poll with ${rankingData.length} options`);
     } else {
-      record[source] = {...record[source], [`id${optionId}`]: record[source][`id${optionId}`] += 1};
-      record.Overall = {...record.Overall, [`id${optionId}`]: record.Overall[`id${optionId}`] += 1};
+      // For regular polls, single option increment
+      const optionKey = `id${optionId}`;
+      // Increment source-specific counter (e.g., SMS, WEB)
+      // Note: Overall is calculated as sum of all sources during sync, not stored separately
+      await incrAsync(`analytics:${pollId}:${source}:${optionKey}`);
+      console.log(`[Analytics Redis] Incrementing regular poll - key: analytics:${pollId}:${source}:id${optionId}`);
     }
 
-    console.log('updated record[source]:', record[source]);
-    console.log('updated record.Overall:', record.Overall);
+    // Mark this poll as needing sync to DB
+    await saddAsync('analytics:polls:needs_sync', pollId.toString());
+    console.log(`[Analytics Redis] Marked poll ${pollId} for sync`);
 
-    // Save the updated record
-    await record.save({ transaction: t });
-    await t.commit();
+    const duration = Date.now() - startTime;
+    if (duration > 10) {
+      console.log(`[Analytics Redis] Slow increment: ${duration}ms for poll ${pollId}`);
+    }
 
-    console.log('Analytics updated', pollId, '-', new Date());
   } catch (err) {
-    await t.rollback();
-    console.error('updateAnalyticsByPollId: ERROR in transaction rollback:', err);
-    if (err.sql) {
-      console.error('updateAnalyticsByPollId: SQL:', err.sql);
+    console.error('updateAnalyticsByPollIdRedis: ERROR:', err);
+    console.error('updateAnalyticsByPollIdRedis: Redis may not be connected');
+    // Don't throw - Redis errors shouldn't block vote processing
+    // Analytics will be synced on next background job run
+  }
+};
+
+/**
+ * Background job: Sync Redis counters to database
+ * Runs every 5 seconds, batches all updates efficiently
+ * Uses Redlock to ensure only one instance runs sync at a time
+ */
+const syncAnalyticsToDB = async () => {
+  const startTime = Date.now();
+  let pollsSynced = 0;
+  let errors = 0;
+  let lock = null;
+
+  try {
+    // Acquire distributed lock to prevent concurrent syncs across instances
+    // Lock TTL: 15 seconds (should be enough for sync, but prevents deadlock)
+    lock = await redlock.lock('analytics:sync:lock', 15000);
+    console.log('[Analytics Sync] Acquired distributed lock');
+
+    // Get all polls that need syncing
+    const pollsToSync = await smembersAsync('analytics:polls:needs_sync');
+
+    if (!pollsToSync || pollsToSync.length === 0) {
+      return; // Nothing to sync
     }
-    if (err.stack) {
-      console.error('updateAnalyticsByPollId: Error stack:', err.stack);
+
+    // Process polls in batches to avoid overwhelming DB
+    const BATCH_SIZE = 10; // Process 10 polls at a time
+    for (let i = 0; i < pollsToSync.length; i += BATCH_SIZE) {
+      const batch = pollsToSync.slice(i, i + BATCH_SIZE);
+
+      await Promise.all(batch.map(async (pollId) => {
+        try {
+          await syncSinglePollAnalytics(pollId);
+          pollsSynced++;
+        } catch (err) {
+          console.error(`syncAnalyticsToDB: Error syncing poll ${pollId}:`, err);
+          console.error('syncAnalyticsToDB: Error stack:', err.stack);
+          errors++;
+        }
+      }));
     }
+
+    // Clear the sync set after processing
+    if (pollsSynced > 0) {
+      await delAsync('analytics:polls:needs_sync');
+    }
+
+    const duration = Date.now() - startTime;
+    if (pollsSynced > 0 || errors > 0) {
+      console.log(`[Analytics Sync] Synced ${pollsSynced} polls, ${errors} errors, ${duration}ms`);
+    }
+
+  } catch (err) {
+    // If it's a lock error, another instance is already syncing - that's OK
+    if (err.name === 'LockError' || (err.message && err.message.includes('lock'))) {
+      console.log('[Analytics Sync] Lock already held by another instance, skipping this run');
+      return;
+    }
+    console.error('syncAnalyticsToDB: ERROR:', err);
+    console.error('syncAnalyticsToDB: Error stack:', err.stack);
+  } finally {
+    // Always release the lock if we acquired it
+    if (lock) {
+      try {
+        await lock.unlock();
+        console.log('[Analytics Sync] Released distributed lock');
+      } catch (unlockErr) {
+        console.error('[Analytics Sync] Error releasing lock:', unlockErr);
+      }
+    }
+  }
+};
+
+/**
+ * Sync analytics for a single poll from Redis to DB
+ * Uses atomic SQL UPDATE to merge Redis counters with DB values
+ * Clears Redis counters only after successful DB commit to prevent double-counting
+ */
+const syncSinglePollAnalytics = async (pollId) => {
+  try {
+    // Get all Redis keys for this poll
+    const pattern = `analytics:${pollId}:*`;
+    const keys = await keysAsync(pattern);
+
+    if (!keys || keys.length === 0) {
+      return; // No counters for this poll
+    }
+
+    // Filter out any keys that have value 0 (shouldn't happen, but safety check)
+    const keysWithValues = await Promise.all(keys.map(async (key) => {
+      const value = await getAsync(key);
+      const numValue = parseInt(value || '0', 10);
+      // Log for debugging
+      if (numValue > 0) {
+        console.log(`[Analytics Sync] Read Redis key ${key} = ${numValue}`);
+      }
+      return { key, value: numValue };
+    }));
+
+    // Only process keys with values > 0
+    const validKeys = keysWithValues.filter((kv) => kv.value > 0);
+
+    if (validKeys.length === 0) {
+      return; // All counters are 0, nothing to sync
+    }
+
+    const keysToProcess = validKeys.map((kv) => kv.key);
+
+    // Use the pre-filtered key-value pairs
+    const keyValuePairs = validKeys;
+
+    // Aggregate counters by source and option
+    // Note: Overall is calculated as sum of all sources, not stored separately in Redis
+    const sourceCounters = {
+      FB: {},
+      TW: {},
+      SMS: {},
+      CMS: {},
+      WEB: {},
+    };
+
+    for (const { key, value } of keyValuePairs) {
+      // Parse: analytics:{pollId}:{source}:{optionKey}
+      const parts = key.split(':');
+      if (parts.length === 4) {
+        const source = parts[2]; // FB, TW, SMS, CMS, WEB (no Overall in Redis)
+        const optionKey = parts[3]; // id123
+
+        if (sourceCounters[source]) {
+          sourceCounters[source][optionKey] = (sourceCounters[source][optionKey] || 0) + value;
+        }
+      }
+    }
+
+    // Use transaction for atomic updates
+    const t = await database.transaction();
+
+    try {
+      // Update each source and calculate Overall as sum of all sources
+      // First, collect all increments by option to calculate Overall correctly
+      const optionIncrements = {}; // optionKey -> total increment from all sources
+
+      for (const source of ['FB', 'TW', 'SMS', 'CMS', 'WEB']) {
+        for (const [optionKey, incrementValue] of Object.entries(sourceCounters[source])) {
+          if (incrementValue > 0) {
+            // Track total increment per option for Overall calculation
+            optionIncrements[optionKey] = (optionIncrements[optionKey] || 0) + incrementValue;
+
+            // Update source column only
+            await database.query(`
+              INSERT INTO analytics_option_source (pollId, \`${source}\`, createdAt, updatedAt)
+              VALUES (?, JSON_SET('{}', '$.${optionKey}', ?), NOW(), NOW())
+              ON DUPLICATE KEY UPDATE
+                \`${source}\` = JSON_SET(COALESCE(\`${source}\`, '{}'), '$.${optionKey}',
+                  COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?),
+                updatedAt = NOW()
+            `, {
+              replacements: [pollId, incrementValue, incrementValue],
+              transaction: t
+            });
+          }
+        }
+      }
+
+      // Update Overall as sum of all source increments
+      for (const [optionKey, totalIncrement] of Object.entries(optionIncrements)) {
+        await database.query(`
+          INSERT INTO analytics_option_source (pollId, Overall, createdAt, updatedAt)
+          VALUES (?, JSON_SET('{}', '$.${optionKey}', ?), NOW(), NOW())
+          ON DUPLICATE KEY UPDATE
+            Overall = JSON_SET(COALESCE(Overall, '{}'), '$.${optionKey}',
+              COALESCE(JSON_EXTRACT(Overall, '$.${optionKey}'), 0) + ?),
+            updatedAt = NOW()
+        `, {
+          replacements: [pollId, totalIncrement, totalIncrement],
+          transaction: t
+        });
+      }
+
+      // Commit transaction - only if this succeeds, we decrement Redis counters
+      await t.commit();
+      console.log(`[Analytics Sync] Successfully synced poll ${pollId} to DB`);
+
+      // Now decrement Redis counters by the amount we synced
+      // Use Lua script to atomically decrement (prevents race conditions)
+      // This ensures we only subtract what we read, preserving any votes that came in between
+      try {
+        const decrementScript = `
+          for i = 1, #KEYS do
+            local key = KEYS[i]
+            local decrement = tonumber(ARGV[i])
+            if decrement and decrement > 0 then
+              local current = redis.call('GET', key)
+              local currentNum = tonumber(current) or 0
+              if currentNum >= decrement then
+                redis.call('DECRBY', key, decrement)
+              else
+                -- If counter is less than what we're trying to decrement, set to 0
+                -- This handles edge cases where counter was already decremented
+                redis.call('SET', key, 0)
+              end
+            end
+          end
+          return 1
+        `;
+        // Prepare arguments for Lua script: keys first, then values
+        const decrementValues = keyValuePairs.map((kv) => kv.value.toString());
+        const scriptArgs = [...keysToProcess, ...decrementValues];
+
+        // Log what we're decrementing
+        keyValuePairs.forEach((kv) => {
+          console.log(`[Analytics Sync] Will decrement ${kv.key} by ${kv.value}`);
+        });
+
+        // Execute Lua script: EVAL script numkeys key1 key2 ... arg1 arg2 ...
+        await evalAsync(decrementScript, keysToProcess.length, ...scriptArgs);
+
+        // Verify decrement worked
+        const verifyPairs = await Promise.all(keysToProcess.map(async (key) => {
+          const value = await getAsync(key);
+          return { key, value: parseInt(value || '0', 10) };
+        }));
+        verifyPairs.forEach((kv) => {
+          if (kv.value > 0) {
+            console.log(`[Analytics Sync] WARNING: Counter ${kv.key} still has value ${kv.value} after decrement`);
+          }
+        });
+
+        const syncedCount = keyValuePairs.filter((kv) => kv.value > 0).length;
+        const totalSynced = keyValuePairs.reduce((sum, kv) => sum + kv.value, 0);
+        const logMsg = `[Analytics Sync] Decremented ${syncedCount} Redis counters ` +
+          `(${totalSynced} total votes synced) for poll ${pollId}`;
+        console.log(logMsg);
+      } catch (decrErr) {
+        // Log but don't throw - DB sync succeeded, Redis decrement failure is non-fatal
+        console.error(`[Analytics Sync] Warning: Failed to decrement Redis counters for poll ${pollId}:`, decrErr);
+        // Counters will be synced again on next run (may cause slight double-counting, but better than losing data)
+      }
+
+    } catch (err) {
+      // Rollback transaction on error
+      await t.rollback();
+      console.error(`[Analytics Sync] DB transaction failed for poll ${pollId}, rolling back`);
+      // Redis counters are NOT decremented on error - they'll be retried on next sync
+      throw err;
+    }
+
+  } catch (err) {
+    console.error(`syncSinglePollAnalytics: Error for poll ${pollId}:`, err);
+    console.error('syncSinglePollAnalytics: Error stack:', err.stack);
+    // Redis counters are NOT cleared on error - they'll be retried
     throw err;
   }
 };
 
+// Start background sync job (every 5 seconds)
+const SYNC_INTERVAL_MS = 5000; // 5 seconds
+let syncJobRunning = false;
+
+setInterval(async () => {
+  if (syncJobRunning) {
+    return; // Skip if previous sync still running
+  }
+
+  syncJobRunning = true;
+  try {
+    await syncAnalyticsToDB();
+  } catch (err) {
+    console.error('Analytics sync job error:', err);
+  } finally {
+    syncJobRunning = false;
+  }
+}, SYNC_INTERVAL_MS);
+
+console.log(`[Analytics] Background sync job started (every ${SYNC_INTERVAL_MS}ms)`);
+
+// Keep old function name for compatibility, but use Redis version
+const updateAnalyticsByPollId = updateAnalyticsByPollIdRedis;
+
 const broadcast = async (voteInfo, isRankingPoll = false) => {
   const { pollId, optionId, rankingData = null } = voteInfo;
   try {
-    console.log('isRankingPoll:', isRankingPoll);
     // Broadcast results event for chart updates
     // Send only the incremental vote (delta: true means frontend will sum it)
     const formattedVotes = {};
@@ -81,7 +380,6 @@ const broadcast = async (voteInfo, isRankingPoll = false) => {
     } else {
       formattedVotes[optionId] = 1;
     }
-    console.log('formattedVotes:', formattedVotes);
     await Clients.broadcast('poll', pollId, 'results', {
       delta: true,
       set: formattedVotes,
@@ -98,7 +396,10 @@ const processRankingPollVote = async (voteInfo) => {
   console.log('Processing ranking poll vote with data:', rankingData);
 
   // For now, we only support one question per ranking poll
-  const question = voteInfo.pollInfo && voteInfo.pollInfo.questions && voteInfo.pollInfo.questions.length > 0 ? voteInfo.pollInfo.questions[0] : null;
+  const hasQuestions = voteInfo.pollInfo &&
+    voteInfo.pollInfo.questions &&
+    voteInfo.pollInfo.questions.length > 0;
+  const question = hasQuestions ? voteInfo.pollInfo.questions[0] : null;
   const questionId = question ? question.id : null;
 
   if (questionId === null) {
@@ -152,7 +453,6 @@ const processRankingPollVote = async (voteInfo) => {
       analytics[pollId].WEB[optionKey] = 0;
     }
 
-    console.log('Incrementing', pollId, option.optionId, option.points);
     votes[pollId][option.optionId] += option.points;
     analytics[pollId].Overall[optionKey] += option.points;
     // TODO: hardcoded to WEB or receiving source?
@@ -209,15 +509,13 @@ const processVote = async (voteInfo, isRankingPoll) => {
     analytics[pollId].WEB[optionKey] = 0;
   }
 
-  console.log('Incrementing', pollId, optionId, count);
   votes[pollId][optionId] += count;
   analytics[pollId].Overall[optionKey] += count;
   analytics[pollId][source][optionKey] += count;
 };
 
 const processVotes = async (voteInfo, isRankingPoll = false) => {
-  const { optionId, pollId, source} = voteInfo;
-  console.log('processVotes optionId:', optionId, 'pollId:', pollId, 'source:', source);
+    console.log('Executing processVotes');
     try {
       // Broadcast in the background - don't await it, don't let it block
       broadcast(voteInfo, isRankingPoll).catch((err) => {
@@ -229,16 +527,11 @@ const processVotes = async (voteInfo, isRankingPoll = false) => {
         console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
       });
 
-      console.log('processVotes: analytics completed, cleaning up');
-      //delete analytics[pollId];
-      //delete votes[pollId];
-      console.log('processVotes: cleanup complete');
     } catch (err) {
       console.error('processVotes: Vote tick error:', err);
       console.error('processVotes: Error stack:', err.stack);
       // Sentry.captureException(err);
   }
-  console.log('processVotes: COMPLETE');
 };
 
 const insertToPollVoters = async ({
@@ -286,7 +579,6 @@ const insertToPollVoters = async ({
 
 const injest = async (inputData, isRankingPoll = false) => {
   try {
-    console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
     // TODO: validate this logic because it is being validated in the publishToSNS
     const canVote = await Cache.canVoteOnPoll(inputData);
     if (!canVote) return canVote;

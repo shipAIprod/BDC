@@ -58,7 +58,9 @@ export const voteAllowed = async (event, res) => {
 };
 
 export const receiveWebVote = async (event, res) => {
-  console.log('-----receiveWebVote-----: ' + JSON.stringify(event.body));
+  const requestId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  const startTime = Date.now();
+  console.log(`[${requestId}] -----receiveWebVote----- START: ${JSON.stringify(event.body)}`);
   const {
     body: { pollId: _pollId, id: optionId, options: rankingOptions, userCookie, count, recaptchaToken },
     headers: { service },
@@ -67,33 +69,88 @@ export const receiveWebVote = async (event, res) => {
   const pollId = _pollId && Number(_pollId);
 
   if (service === 'ping') {
+    console.log(`[${requestId}] Ping request - returning immediately`);
     res.send(response.success());
+    return;
   }
+
+  // Quick synchronous validation - fail fast for invalid requests
+  const pollIdInvalid = isNaN(pollId);
+  const userCookieInvalid = !userCookie || !userCookie.trim().length;
+
+  if (pollIdInvalid || userCookieInvalid) {
+    console.error(`[${requestId}] VALIDATION FAILED - pollId: ${pollId}, userCookie: ${userCookie}, pollIdInvalid: ${pollIdInvalid}, userCookieInvalid: ${userCookieInvalid}`);
+    res.status(400).send(response.failure({
+      message: 'Invalid vote data.',
+      id: 'RECEIVE_WEB_VOTE',
+      statusCode: 400,
+    }));
+    return;
+  }
+
+  console.log(`[${requestId}] Sending 202 response`);
+  res.status(202).send(response.success({
+    message: 'Vote received, processing...',
+    requestId
+  }));
+
+  const responseTime = Date.now() - startTime;
+  console.log(`[${requestId}] Response sent in ${responseTime}ms - processing asynchronously`);
+
+  // Process vote asynchronously (fire and forget)
+  // Don't await - let it run in background
+  processVoteAsync({
+    requestId,
+    pollId,
+    optionId,
+    rankingOptions,
+    userCookie,
+    count,
+    recaptchaToken
+  }).catch((err) => {
+    console.error(`[${requestId}] Error processing vote asynchronously:`, err);
+    console.error(`[${requestId}] Error details:`, {
+      message: err.message,
+      stack: err.stack,
+      name: err.name,
+      code: err.code
+    });
+    console.error(`[${requestId}] Vote data that failed:`, JSON.stringify({
+      pollId,
+      optionId,
+      rankingOptions,
+      userCookie,
+      count
+    }));
+  });
+};
+
+/**
+ * Process vote asynchronously - all heavy operations happen here
+ * This runs in the background after HTTP response is sent
+ */
+async function processVoteAsync({ requestId, pollId, optionId, rankingOptions, userCookie, count, recaptchaToken }) {
+  const processStartTime = Date.now();
+
   try {
+    console.log(`[${requestId}] Starting async vote processing for pollId: ${pollId}`);
+
     const voteAllowed = await isVoteAllowed({ pollId, voterId: userCookie });
     if (!voteAllowed) {
-      throw new BallotError({
-        message: 'Already voted',
-        id: 'VOTE_NOT_ALLOWED',
-        statusCode: 403,
-      });
+      console.warn(`[${requestId}] Vote not allowed - pollId: ${pollId}, voterId: ${userCookie}`);
+      return; // Silently fail - user already got 202 response
     }
 
-    // TODO: again getting poll from database???
+    // Get poll data (database query)
     const poll = await webPollLib.getByPollId(pollId);
     if (!poll) {
-      throw new BallotError({
-        message: 'There is no poll with this ID',
-        id: 'RECEIVE_WEB_VOTE',
-        statusCode: 404,
-      });
+      console.warn(`[${requestId}] Poll not found: ${pollId}`);
+      return; // Silently fail - user already got 202 response
     }
 
     // Check if this is a ranking poll
     const isRankingPoll = poll.poll ? poll.poll.type === 'ranking' : poll.type === 'ranking';
-    const userCookieInvalid = !userCookie || !userCookie.trim().length;
-    const pollIdInvalid = isNaN(pollId);
-    let message = '';
+
     const voteRequest = {
       pollId,
       userCookie,
@@ -107,58 +164,65 @@ export const receiveWebVote = async (event, res) => {
 
     if (isRankingPoll) {
       const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length < 2;
+
       // Validate ranking poll vote
-      if (pollIdInvalid || rankingOptionsInvalid || userCookieInvalid) {
-        throw new BallotError({
-          message: 'Invalid ranking poll vote data.',
-          id: 'RECEIVE_WEB_VOTE',
-          statusCode: 400,
-        });
+      if (rankingOptionsInvalid) {
+        console.warn(`[${requestId}] Invalid ranking poll vote data`);
+        return;
       }
 
       // Validate ranking options structure
       for (const option of rankingOptions) {
         if (!option.optionId || !option.order ||
             isNaN(Number(option.optionId)) ||
-            isNaN(Number(option.order))) {
-          throw new BallotError({
-            message: 'Invalid ranking option structure.',
-            id: 'RECEIVE_WEB_VOTE',
-            statusCode: 400,
-          });
+            isNaN(Number(option.order)))
+        {
+          console.warn(`[${requestId}] Invalid ranking option structure`);
+          return;
         }
       }
 
       voteRequest.rankingData = rankingOptions;
 
-      message = 'Ranking vote received successfully';
+      // message = 'Ranking vote received successfully';
     } else {
       const optionIdInvalid = !optionId ||isNaN(Number(optionId));
       // Handle regular poll vote
-      if (pollIdInvalid || optionIdInvalid || userCookieInvalid) {
-        throw new BallotError({
-          message: 'Unable to find poll.',
-          id: 'RECEIVE_WEB_VOTE',
-          statusCode: 400,
-        });
+      if (optionIdInvalid) {
+        console.warn(`[${requestId}] Invalid optionId: ${optionId}`);
+        return;
       }
 
       voteRequest.optionId = +optionId;
-
-      message = 'Vote received successfully';
     }
 
     const { captchaEnabled } = await featureLib.getByUserId(+voteRequest.userId);
     captchaEnabled && (await recaptchaLib.checkVoteRecaptchaToken(recaptchaToken));
 
+    // Publish to SNS / process vote - this is a heavy operation
     await publishToSNS(voteRequest, poll, {isRankingPoll});
-    res.send(response.success({ message }));
+    const processTime = Date.now() - processStartTime;
+    console.log(`[${requestId}] Vote processed successfully in ${processTime}ms`);
 
-  } catch (e) {
-    await errorHandler(e);
-    res.send(response.failure(e));
+    // Add summary for tracking
+    console.log(`[${requestId}] VOTE_SUCCESS_SUMMARY: pollId=${pollId}, optionId=${optionId || 'ranking'}, voterId=${userCookie}, time=${processTime}ms`);
+  } catch (err) {
+    const processTime = Date.now() - processStartTime;
+    console.error(`[${requestId}] ERROR in async vote processing (${processTime}ms):`, err);
+    console.error(`[${requestId}] Error stack:`, err.stack);
+
+    // Check if it's a connection pool error
+    if (err.message && (
+        err.message.includes('timeout') ||
+        err.message.includes('pool') ||
+        err.message.includes('connection')
+    )) {
+      console.error(`[${requestId}] DATABASE CONNECTION POOL ERROR - This is likely the bottleneck!`);
+    }
+    // Re-throw to be caught by caller's catch block
+    throw err;
   }
-};
+}
 
 async function checkTokenAuthentication(token, email, callback) {
   try {

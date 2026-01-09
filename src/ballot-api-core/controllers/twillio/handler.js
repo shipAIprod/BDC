@@ -137,7 +137,6 @@ function sendCall(state, prompt, language, poll, callback = null) {
 }
 
 const getReplyMessage = async (action, poll, canVote = false) => {
-  console.log('getReplyMessage', action, poll);
   const textMessage = {
     body: '',
     to: action.voterId,
@@ -185,7 +184,6 @@ const getReplyMessage = async (action, poll, canVote = false) => {
 };
 
 async function sendMessage(textMessage, callback = null) {
-  console.log('sendMessage', textMessage);
   if (!textMessage.body.trim().length) return;
   const client = new twilio.twiml.MessagingResponse();
   try {
@@ -355,7 +353,6 @@ export const sendSMS = async function (req, res) {
 
 const validateTwilioInbound = (event, url) =>
   new Promise((y, n) => {
-    console.log('validateTwilioInbound', JSON.stringify(event));
     if (
       typeof event.body.To !== 'string' ||
       !event.body.To ||
@@ -392,7 +389,6 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
-    console.log('🚀 ~ processTwilioSMS ~ poll 1:', poll);
     if (!poll) {
       console.log('Query to DDB failed OR no active polls @ findPoll');
     }
@@ -414,7 +410,6 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     let action = responseAction.getForTextInput(poll, event.body);
-    console.log('🚀 ~ processTwilioSMS ~ action 1:', action);
     const { MessagingServiceSid: serviceSid } = event.body;
     if (
       typeof serviceSid === 'string' &&
@@ -427,7 +422,6 @@ const processTwilioSMS = async (event, context, callback) => {
 
     // ignore message if option not found for MC
     if (poll && poll.type === 'poll' && !action.optionId) return callback();
-    console.log('🚀 ~ processTwilioSMS ~ action:', action);
 
     const { canVote } = await publishToSNS(action, poll, {isUsaNumber});
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
@@ -476,8 +470,6 @@ export const receiveTwilioSMS = async (req, res) => {
       body: req.body,
       headers: req.headers,
     };
-    console.log('🚀 ~ receiveTwilioSMS ~ event:', event);
-
     await validateTwilioInbound(event, twilioTextApiUrl);
 
     let responseSent = false;
@@ -521,7 +513,6 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
       body: req.body,
       headers: req.headers,
     };
-    console.log('🚀 ~ receiveTwilioSMSGatedAccess ~ event:', event);
 
     await validateTwilioInbound(event, twilioTextGatedApiUrl);
     const { To: recipientNumber, From: senderNumber, MessagingServiceSid: serviceSid } = event.body;

@@ -105,7 +105,8 @@ export const getPollResultsById = async (req, res) => {
         statusCode: 400,
       });
     }
-    res.send(response.success(await pollLib.getResults(pollId)));
+    const results = await pollLib.getResults(pollId);
+    res.send(response.success(results));
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
