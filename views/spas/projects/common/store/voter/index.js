@@ -376,17 +376,31 @@ export default {
         await dispatch('getVoterData', accountName);
       } catch (e) {
         Sentry.captureException(e);
-        throw new Error(e);
+
+        // Prefer backend error message (BallotError) over generic Axios text
+        const apiError = (e.response || {}).data;
+        if (apiError && apiError.message) {
+          // Strip leading status code like "[401] " if present
+          const friendlyMessage = apiError.message.replace(/^\[\d+\]\s*/, '');
+          throw new Error(friendlyMessage);
+        }
+
+        // Fallback to a generic, user-friendly error
+        throw new Error('Incorrect email or password');
       }
     },
     async forgotPassword({ state, commit, rootState, dispatch }, {
       email,
-      accountName
+      accountName,
+      returnUrl,
+      pollGroupId
     }) {
       try {
         const { data } = await axios.post(state.gamificationLinks.forgotPassword, {
           email,
-          accountName
+          accountName,
+          returnUrl: returnUrl || window.location.href,
+          pollGroupId
         });
         if ((data || {}).errorMessage) {
           commit('setError', data.errorMessage);
@@ -638,9 +652,12 @@ export default {
       return data;
     },
     async registerVote({ state, getters }, data) {
-      if (!state.authorizationToken) return;
+      if (!state.authorizationToken) {
+        console.log('common store voter/index.js registerVote: NO AUTHORIZATION TOKEN');
+        return;
+      };
       if (!state.voteId) {
-        console.warn('Cannot register vote: voteId is null');
+        console.log('common store voter/index.js registerVote: voteId is null');
         return;
       }
 
@@ -656,6 +673,7 @@ export default {
           }
         });
       } catch (err) {
+        console.error('common store voter/index.js registerVote: ERROR', err);
         console.error(err);
       }
     },
@@ -708,7 +726,7 @@ export default {
         console.warn('Cannot set start timestamp: voteId is null');
         return;
       }
-      
+
       await axios.put(`${process.env.VUE_APP_SLS_URL}/api/poll/start`, {
         voteId: state.voteId
       }, {

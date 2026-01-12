@@ -1,3 +1,5 @@
+import { Op } from 'sequelize';
+import sequelize from '../../lib/database';
 import BallotError from '../lib/BallotError';
 import ActivePollId from '../../models/active_poll_id';
 import AnalyticsOptionSource from '../../models/analytics_option_source';
@@ -113,6 +115,21 @@ export const getActivePollIdByUserId = async (userId) => {
   }
 };
 
+export const getActivePollByUserIdFromPoll = async (userId) => {
+  try {
+    const poll = await Poll.findOne({
+      where: { userId, isActive: true, isDeleted: false },
+    });
+    return { pollId: poll ? poll.get({ plain: true }).id : null };
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_ACTIVE_POLL_ID_BY_USER_ID',
+      statusCode: 400,
+    });
+  }
+};
+
 export const getResults = async (pollId) => {
   try {
     const data = await AnalyticsOptionSource.findOne({
@@ -132,6 +149,21 @@ export const getResults = async (pollId) => {
       totalVotes += rawData[optionId];
     }
 
+    // Get poll type to determine if we should return percentages or raw scores
+    const poll = await Poll.findOne({
+      where: { id: +pollId },
+      attributes: ['type']
+    });
+
+    // For ranking polls, return raw scores instead of percentages
+    if (poll && poll.type === 'ranking') {
+      return {
+        percentages: results, // Keep the same structure but with raw scores
+        total: totalVotes,
+      };
+    }
+
+    // For regular polls, convert to percentages
     for (let optionId in results) {
       results[optionId] = totalVotes
         ? Math.round((results[optionId] / totalVotes) * 100 * 100) / 100
@@ -142,7 +174,9 @@ export const getResults = async (pollId) => {
       percentages: results,
       total: totalVotes,
     };
+   
   } catch (e) {
+    if (e instanceof BallotError) throw e;
     throw new BallotError({
       message: e,
       id: 'GET_POLL_RESULTS',
@@ -176,7 +210,7 @@ export const getById = async (pollId) => {
 };
 
 const formatPollInfo = async ({ poll, webPoll, keywords }) => {
- 
+
   const data = {
     id: poll.id,
     isActive: poll.isActive,
@@ -291,11 +325,15 @@ export const getViewModel = async ({ poll, webPoll, keywords, viewType }) => {
  * @param {Number} userId
  * @returns {Promise<WebPoll[]>}
  */
-export const getPollsByUserId = async (userId) => {
+export const getWebPollsByUserId = async (userId) => {
   try {
     const webPolls = await WebPoll.findAll({
       where: { userId },
       order: [['stopTimeStamp', 'DESC']],
+      include: [{
+        model: Poll,
+        attributes: ['type']
+      }],
       raw: true,
     });
 

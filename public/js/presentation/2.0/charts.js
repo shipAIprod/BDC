@@ -76,13 +76,24 @@ var Charts = (function($, PollS, SettingsS, ChartC, BarC, PieC, ColumnC, Instruc
   }
 
   function onPollResults(data) {
-    if(PollS.type() !== 'poll') return;
+    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') {
+      console.log('Charts: Poll type not supported, returning');
+      return;
+    }
     activeChart.handle.updateData(PollS.results());
   }
 
   function onPollUpdate(data) {
-    if(PollS.type() !== 'poll') return;
-    initUI();
+    if(PollS.type() !== 'poll' && PollS.type() !== 'ranking') {
+      return;
+    }
+
+    // Check if this is a ranking poll change event with vote data
+    if(PollS.type() === 'ranking' && data && data.set) {
+      activeChart.handle.updateData(data.set);
+    } else {
+      initUI();
+    }
   }
 
   function reflow() {

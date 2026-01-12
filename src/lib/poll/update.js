@@ -255,7 +255,9 @@ export const stop = async (pollId, userId) => {
   await removePollId(poll.id);
   await notifyClients(userId, poll.id, false);
 
-  await webPollLib.stopPoll(pollId);
+  if (poll.poll_setting.WEBVotingEnabled) {  // if web voting is enabled, stop it
+    await webPollLib.stopPoll(pollId);
+  }
 };
 
 export const activate = async (poll, user) => {
@@ -505,7 +507,7 @@ export const activatePoll = async (user, pollToActivate) => {
     await pollSettingByPollId(poll.id, { scheduled: false });
     await removePollId(poll.id);
     await notifyClients(user.id, poll.id, false);
-    await webPollLib.stopPoll(poll.id);
+    poll.poll_setting.WEBVotingEnabled && await webPollLib.stopPoll(poll.id);
   }
 
   await updateByKeyValues(pollToActivate.id, user.id, ['isActive'], [true]);

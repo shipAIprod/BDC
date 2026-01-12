@@ -9,9 +9,9 @@
       :class="{ multivote: showMultiVote }"
       id="btn-multivote"
       v-on:click="submit($event)"
-      v-if="!(!isVoteable || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || next)"
+      v-if="!(!isVoteable || !votingEnabled || (pollType === 'poll' && !selectedOptions.length) || (pollType === 'ranking' && !hasRankingOptions) || next)"
     >
-    <span v-if="isVoting && !this.hasNextPoll" class="icon">  
+    <span v-if="isVoting && !this.hasNextPoll" class="icon">
       <fa-icon
         :icon="'spinner'"
         size="1x"
@@ -49,6 +49,9 @@ export default {
       'fontLoaded',
       'next'
     ]),
+    ...mapState('pollGroup', [
+      'pollGroupModeActive'
+    ]),
     ...mapGetters('poll', [
       'selectedOptions',
       'fontFamilyCSS',
@@ -60,8 +63,19 @@ export default {
       'pollId',
       'getFeedback',
       'accountName',
-      'nextLink'
-    ])
+      'nextLink',
+      'options'
+    ]),
+    ...mapGetters('pollGroup', [
+      'hasNextPoll'
+    ]),
+    hasRankingOptions() {
+      // Check if parent component has ranked options
+      if (this.pollType === 'ranking' && this.$parent) {
+        return this.$parent.rankedOptions && this.$parent.rankedOptions.length > 0;
+      }
+      return false;
+    }
   },
   methods: {
     ...mapMutations('poll', [
@@ -87,6 +101,12 @@ export default {
           recaptchaToken,
           registerVote: this.registerVote
         }).then(() => {
+          this.showNext(true);
+          this.onVote();
+        });
+      } else if (this.pollType === 'ranking') {
+        // Handle ranking poll submission
+        this.$parent.submitRankingVote().then(() => {
           this.showNext(true);
           this.onVote();
         });

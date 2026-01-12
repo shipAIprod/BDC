@@ -1,0 +1,113 @@
+services:
+  database:
+    container_name: ballot-app-mysql
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ballot_local
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: root
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/initdb:/docker-entrypoint-initdb.d:ro
+    command: --default-authentication-plugin=mysql_native_password
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    container_name: ballot-app-redis
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+  ballot-app:
+    build:
+      context: .
+      dockerfile: docker/ballot-app/Dockerfile
+    container_name: ballot-app
+    ports:
+      - "9000:9000"
+    volumes:
+      - .:/usr/src/app
+      - ballot-app-node-modules:/usr/src/app/node_modules
+    working_dir: /usr/src/app
+    entrypoint: [ "sh", "/usr/src/app/docker/ballot-app/entrypoint.sh" ]
+    environment:
+      CACHE_URL: redis
+      CACHE_PORT: 6379
+      DISABLE_PUPPETEER: "true"
+      DATABASE_URL: "mysql://admin:root@database:3306/ballot_local"
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  ballot-play:
+    profiles: [ "spas" ]
+    build:
+      context: .
+      dockerfile: docker/play/Dockerfile
+    container_name: ballot-play
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./views:/usr/src/app/views
+      - spas-node-modules:/usr/src/app/views/spas/node_modules
+    working_dir: /usr/src/app/views/spas/projects/play
+    entrypoint: [ "sh", "/usr/local/bin/entrypoint.sh" ]
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: 200
+      VUE_APP_API_URL: "http://localhost:9000"
+      DISABLE_ESLINT_PLUGIN: "true"
+      # Force webpack-dev-server to use localhost for WebSocket
+      WDS_SOCKET_HOST: "localhost"
+      WDS_SOCKET_PORT: "8081"
+    restart: unless-stopped
+
+  ballot-presentation:
+    profiles: [ "spas" ]
+    build:
+      context: .
+      dockerfile: docker/presentation/Dockerfile
+    container_name: ballot-presentation
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./views:/usr/src/app/views
+      - ./docker/presentation/index.dev.html:/usr/src/app/views/spas/projects/presentation/public/index.html:ro
+      - ./public:/usr/src/app/public:ro
+      - spas-node-modules:/usr/src/app/views/spas/node_modules
+    working_dir: /usr/src/app/views/spas/projects/presentation
+    entrypoint: [ "sh", "/usr/local/bin/entrypoint-presentation.sh" ]
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: 200
+      VUE_APP_API_URL: "http://localhost:9000"
+      DISABLE_ESLINT_PLUGIN: "true"
+      # Force webpack-dev-server to use localhost for WebSocket
+      WDS_SOCKET_HOST: "localhost"
+      WDS_SOCKET_PORT: "8082"
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  redis-data:
+  ballot-app-node-modules:
+  spas-node-modules:
+
+

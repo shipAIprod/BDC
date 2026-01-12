@@ -139,10 +139,12 @@ export const getActivePollGroupSettings = async (req, res) => {
 
 export const getPollSettingsByAccountName = async (event, res) => {
   try {
+    console.log('getPollSettingsByAccountName: START');
     const {
       query: { voterId },
     } = event;
     const accountName = getAccountName(event.params);
+    console.log('getPollSettingsByAccountName: accountName:', accountName);
     const user = await userLib.getByAccountName(accountName);
     if (!user) {
       throw new BallotError({
@@ -151,7 +153,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
         statusCode: 404,
       });
     }
-    let { pollId } = (await pollLib.getActivePollIdByUserId(+user.userId)) || { pollId: null };
+    let { pollId } = (await pollLib.getActivePollByUserIdFromPoll(+user.userId)) || (await pollLib.getActivePollIdByUserId(+user.userId)) || { pollId: null };
     const webPoll = pollId
       ? await webPollLib.getByPollId(pollId)
       : await webPollLib.getLastActivePoll(+user.userId);
@@ -172,6 +174,8 @@ export const getPollSettingsByAccountName = async (event, res) => {
     data.audienceQaEnabled = user.audienceQa;
     data.audienceQaLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${accountName}/audienceQA`;
     data.isFreeAccount = userLib.isFreeAccount(user);
+    console.log('getPollSettingsByAccountName: voterId:', voterId);
+    console.log('getPollSettingsByAccountName: typeof voterId:', typeof voterId);
     if (voterId) {
       data.voteExists = ((await pollVotersLib.getVoteEntry({ voterId, pollId })) || []).length > 0;
     }
@@ -183,6 +187,7 @@ export const getPollSettingsByAccountName = async (event, res) => {
           accountName: accountName,
         });
     data.voteId = voteId;
+    console.log('POST getPollSettingsByAccountName: voteId:', voteId);
     res.send(response.success(data));
   } catch (e) {
     await errorHandler(e);

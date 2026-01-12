@@ -30,13 +30,13 @@ export const registerVote = async (req, res) => {
   try {
     const _voterId = req.user.id;
     const { voteId } = req.params;
-    let { pollId, weight, id: optionId, answer, userCookie } = req.body;
+    let { pollId, weight, id: optionId, answer, userCookie, options: rankingOptions } = req.body;
     const voterId = _voterId && _voterId !== '0' ? _voterId : userCookie;
     pollId = +pollId;
     weight = +weight || 1;
     optionId = +optionId;
 
-    if (isNaN(pollId) || (isNaN(optionId) && !answer)) {
+    if (isNaN(pollId) || (isNaN(optionId) && !answer && !rankingOptions)) {
       throw new BallotError({
         message: 'Missing inputs',
         id: 'REGISTER_VOTE',
@@ -181,8 +181,12 @@ export const registerVote = async (req, res) => {
     const startTimestamp = moment(voteLog.startTimeStamp).valueOf();
 
     /** @type {import('../lib/voterPoints').VoteHistory} */
+    const optionFound = options.find((o) => o.id === optionId);
+    const rankingOptionFound = rankingOptions && rankingOptions.length > 0 ? rankingOptions.find((o) => o.optionId === optionId) : null;
+    const someOptionFound = optionFound ? optionFound.text : rankingOptionFound ? rankingOptionFound.order : null;
+    const finalAnswer = answer || someOptionFound;
     const voteInfo = {
-      answer: answer || options.find((o) => o.id === optionId).text,
+      answer: finalAnswer,
       correctAnswer:
         correctAnswerText ||
         (correctOptionId

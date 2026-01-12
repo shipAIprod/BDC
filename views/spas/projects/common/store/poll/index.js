@@ -545,7 +545,18 @@ export default {
         return option;
       });
     },
+    updateRankingOptionsResult(state, options) {
+      // Update options with ranking scores
+      state.options = state.options.map((option) => {
+        const rankingOption = options.find(opt => opt.id === option.id);
+        if (rankingOption) {
+          option.percent = rankingOption.percentage || 0; // Use score for bar width calculation
+        }
+        return option;
+      });
+    },
     updateOptionsResultFromVotes(state, votes) {
+      console.log('updateOptionsResultFromVotes', votes);
       for (const optionId in votes) {
         if (!state.options.some(opt => opt.id === +optionId)) {
           delete votes[optionId];
@@ -559,13 +570,17 @@ export default {
       for (const opt of state.options) {
         const optionId = Object.keys(votes).find(id => opt.id === +id);
 
-        const votesBefore = Math.round((opt.percent / 100) * oldTotal);
+        // Fix NaN issue when oldTotal is 0 or opt.percent is NaN/undefined
+        const currentPercent = opt.percent || 0;
+        const votesBefore = Math.round((currentPercent / 100) * oldTotal);
 
         if (optionId) {
           const votesAfter = votesBefore + votes[optionId];
           opt.percent = (votesAfter / newTotal) * 100;
+          console.log(`Option ${opt.id}: ${votesAfter} votes - ${opt.percent.toFixed(2)}%`);
         } else {
           opt.percent = (votesBefore / newTotal) * 100;
+          console.log(`Option ${opt.id}: ${votesBefore} votes - ${opt.percent.toFixed(2)}%`);
         }
       }
       state.totalVotes = newTotal;
@@ -893,13 +908,30 @@ export default {
           data
         } = await axios.get(getters.getPollResultsByIdLink);
         if (!data) return;
-        const {
-          percentages,
-          total
-        } = data;
-        commit('updateOptionsResult', percentages);
-        commit('updateTotalVotes', total);
-        commit('computeDisplayPercentages');
+
+        // For ranking polls, treat percentages as ranking scores
+        if (state.pollType === 'ranking') {
+          const { percentages, total } = data;
+          if (percentages) {
+            // Convert percentages to ranking scores format
+            const optionsWithScores = state.options.map(option => ({
+              id: option.id,
+              percentage: percentages[option.id] || 0
+            }));
+            commit('updateRankingOptionsResult', optionsWithScores);
+            commit('updateOptionsResultFromVotes', percentages);
+            commit('updateTotalVotes', total);
+          }
+        } else {
+          // For regular polls, use percentages as normal
+          const {
+            percentages,
+            total
+          } = data;
+          commit('updateOptionsResult', percentages);
+          commit('updateTotalVotes', total);
+          commit('computeDisplayPercentages');
+        }
       } catch (e) {
         Sentry.captureException(e);
       }
@@ -956,13 +988,11 @@ export default {
     },
     async loadPollFeatures({state, commit}) {
       try {
-        const {
-          data: {
-            body
-          }
-        } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
-        commit('setFeatures', JSON.parse(body));
+        const { data } = await axios.get(`${state.templateLinks.pollBase}${state.pollId}/features`);
+        console.log('loadPollFeatures - raw response:', data);
+        commit('setFeatures', data);
       } catch (e) {
+        console.error('loadPollFeatures error:', e);
         Sentry.captureException(e);
       }
     },
@@ -1010,21 +1040,25 @@ export default {
               'Content-Type': 'application/json',
             }
           });
-          return await registerVote(data);
+          await registerVote(data);
         }
       } catch (e) {
         console.log('e', e);
         Sentry.captureException(e);
       }
     },
-    async submitFeedback({dispatch, state}, recaptchaToken) {
+    async submitFeedback({dispatch, state, rootState}, recaptchaToken) {
       // dispatch('completeVoting');
+      const authorName = rootState.voter && rootState.voter.name ? rootState.voter.name : '';
+      const authorEmail = rootState.voter && rootState.voter.email ? rootState.voter.email : '';
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
         message: state.feedback,
         voterId: new UserToken().getByPollId(state.pollId, state.revision),
-        recaptchaToken
+        recaptchaToken,
+        authorName,
+        authorEmail
       });
       dispatch('completeVoting');
     },
@@ -1081,6 +1115,7 @@ export default {
     },
     setResults({commit}, data) {
       try {
+        console.log('setResults', data);
         const {
           payload: {
             delta,

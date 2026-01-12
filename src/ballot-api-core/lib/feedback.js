@@ -129,7 +129,9 @@ export const list = async ({ pollId, userId, properties, refDateTime, order, lim
       limit,
     });
 
-    return feedbacks.map((item) => item.get({ plain: true }));
+    const result = feedbacks.map((item) => item.get({ plain: true }));
+    console.log('result in getFeedback', result);
+    return result;
   } catch (e) {
     throw new BallotError({
       message: e,

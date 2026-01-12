@@ -59,6 +59,10 @@ const User = database.define(
       type: Sequelize.STRING,
       allowNull: true,
     },
+    profile_picture: {
+      type: Sequelize.STRING,
+      allowNull: true,
+    },
     planId: {
       type: Sequelize.INTEGER,
     },
@@ -122,15 +126,26 @@ const User = database.define(
     planLengthName: Sequelize.STRING,
     planLimit: Sequelize.INTEGER,
     profanityFilterEnabled: Sequelize.BOOLEAN,
-    responseCount: {
-      type: Sequelize.INTEGER,
-      allowNull: false,
-      defaultValue: 0,
-    },
     timeZone: Sequelize.STRING,
     serviceSid: Sequelize.STRING,
+    externalToken: {
+      type: Sequelize.STRING,
+      allowNull: true,
+    },
     isPaidUser: {
       type: Sequelize.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    verificationReminderSent: {
+      type: Sequelize.BOOLEAN,
+      field: 'verification_reminder_sent',
+      allowNull: false,
+      defaultValue: false,
+    },
+    onboardingCompleted: {
+      type: Sequelize.BOOLEAN,
+      field: 'onboarding_completed',
       allowNull: false,
       defaultValue: false,
     },

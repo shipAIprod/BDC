@@ -25,7 +25,7 @@
           </a>
         </div>
         <div class="ex-ctrl-sec">
-          <a href="#" v-if="pollType === 'poll'" class="btn btn-simple" @click="togglePageSetting('hideResults');">
+          <a href="#" v-if="['poll', 'ranking'].includes(pollType)" class="btn btn-simple" @click="togglePageSetting('hideResults');">
             {{ hideResults ? 'Show' : 'Hide' }} <br/>results
           </a>
           <a href="#" class="btn btn-simple" @click="togglePageSetting('showInstructions');">
@@ -170,6 +170,9 @@ export default {
           break;
         case 'qa':
           await this.loadQaResults(this.accountName);
+          break;
+        case 'ranking':
+          await this.loadPollResults();
           break;
         default:
           await this.loadPollResults();

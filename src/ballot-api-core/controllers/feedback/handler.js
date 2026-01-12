@@ -56,7 +56,12 @@ const getList = async (req) => {
   try {
     const { refDateTime, order, sortBy, checkModeration, limit, selected } = req.query;
 
-    const { pollId, accountName: userId } = req.params;
+    const { pollId, accountName } = req.params;
+    let userId = null;
+    if (accountName) {
+      const user = await userLib.getByAccountName(accountName);
+      userId = user ? user.userId : null;
+    }
 
     const stateExpression = selected ? { selected } : {};
     stateExpression.pollId = +pollId;
@@ -76,7 +81,7 @@ const getList = async (req) => {
     }
 
     return await feedbackLib.list({
-      userId,
+      userId: userId ? +userId : null,
       properties: stateExpression,
       refDateTime: refDateTime,
       order,
@@ -372,7 +377,7 @@ export const getRepliesForFeedback = async (req, res) => {
 export const logWebFeedback = async (event, res) => {
   try {
     console.log('logWebFeedback: ', JSON.stringify(event.body));
-    const { pollId: _pollId, message, voterId, recaptchaToken } = event.body;
+    const { pollId: _pollId, message, voterId, recaptchaToken, authorName, authorEmail } = event.body;
     const pollId = _pollId && Number(_pollId);
     if (isNaN(pollId) || !message || !message.trim().length || !voterId || !voterId.trim().length) {
       res.send(
@@ -390,6 +395,8 @@ export const logWebFeedback = async (event, res) => {
       feedback: message.trim(),
       type: ['Feedback'],
       dateTime: new Date().toUTCString(),
+      authorName: authorName || '',
+      authorEmail: authorEmail || '',
     };
 
     const poll = await webPollLib.getByPollId(pollId);

@@ -15,14 +15,16 @@ export const getAll = [
         query: { pageNumber, limit, order = 'des', filter = '' }
       } = req;
 
-      const filters = filter ? filter.split(',') : [];
       const filterMap = {
         Live: 'Live',
         Standard: 'Standard',
         Active: 'Active',
         Inactive: 'Inactive'
       };
-      const filterMapped = filters.map((filter) => filterMap[filter]);
+
+      const filters = filter ? filter.split(',') : [];
+      const filterMapped = filters.map((f) => filterMap[f]).filter(Boolean);
+      const searchTerms = filters.filter((f) => !filterMap[f]);
 
       // Parallel fetch of active poll groups, poll groups and polls
       const [
@@ -45,6 +47,47 @@ export const getAll = [
         })
       ]);
 
+      // Calculate vote counts for poll groups
+      // Collect all poll IDs from all poll groups
+      // Ensure pollIds is always an array (fallback to polls array if pollIds is missing)
+      const allPollGroupPollIds = pollGroups
+        .flatMap((group) => {
+          // Use pollIds if available, otherwise extract from polls array
+          if (group.pollIds && group.pollIds.length > 0) {
+            return group.pollIds;
+          }
+          // Fallback: extract poll IDs from polls array if pollIds is not set
+          if (group.polls && Array.isArray(group.polls)) {
+            return group.polls.map((poll) => poll.id).filter((id) => id != null);
+          }
+          return [];
+        })
+        .filter((id) => id != null);
+
+      // Get vote counts for all polls in poll groups
+      const pollGroupVoteCounts = {};
+      if (allPollGroupPollIds.length > 0) {
+        const percentages = await pollLib.get.batchGetVotePercentages(allPollGroupPollIds);
+        const voteCounts = pollLib.get.calculateVoteCounts(percentages);
+
+        // Map vote counts back to poll groups
+        pollGroups.forEach((group) => {
+          // Use pollIds if available, otherwise extract from polls array
+          let groupPollIds = group.pollIds || [];
+          if (!groupPollIds || groupPollIds.length === 0) {
+            // Fallback: extract poll IDs from polls array if pollIds is not set
+            if (group.polls && Array.isArray(group.polls)) {
+              groupPollIds = group.polls.map((poll) => poll.id).filter((id) => id != null);
+            }
+          }
+          const groupVoteCount = groupPollIds.reduce((sum, pollId) => {
+            const voteCount = voteCounts[pollId] || 0;
+            return sum + voteCount;
+          }, 0);
+          pollGroupVoteCounts[group.pollGroupId] = groupVoteCount;
+        });
+      }
+
       // Transform data
       let result = [
         ...pollGroups.map((item) => ({
@@ -52,7 +95,11 @@ export const getAll = [
           id: item.pollGroupId,
           dateModified: item.dateModified,
           type: 'pollgroup',
-          data: item
+          data: {
+            ...item,
+            voteCount: pollGroupVoteCounts[item.pollGroupId] || 0
+          },
+          position: item.polls && item.polls.length ? item.polls[0].position : null
         })),
         ...polls.map((item) => ({
           label: item.label || item.poll_questions[0].question,
@@ -64,6 +111,16 @@ export const getAll = [
         }))
       ];
 
+      // Apply search
+      if (searchTerms.length > 0) {
+        result = result.filter((item) => {
+          const label = item.label ? item.label.toString().toLowerCase() : '';
+          return searchTerms.some((searchTerm) => 
+            label.includes(searchTerm.toLowerCase())
+          );
+        });
+      }
+
       // Apply filters
       let filteredResults = [];
 
@@ -73,11 +130,14 @@ export const getAll = [
           'Standard': (item) => item.type === 'pollgroup',
           'Active': (item) => item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive,
           'Inactive': (item) => item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive
-        }
+        };
 
-        filteredResults = result.filter((item) => {
-          return filterMapped.map((filter) => filtersMapped[filter](item)).some((filter) => filter);
-        });
+        filteredResults = result.filter((item) =>
+          filterMapped.some((filterName) => {
+            const filterFn = filtersMapped[filterName];
+            return filterFn && filterFn(item);
+          })
+        );
       } else {
         filteredResults = result;
       }

@@ -1,4 +1,5 @@
 import { Op } from 'sequelize';
+import sequelize from '../database';
 import { get } from 'lodash';
 import moment from 'moment';
 
@@ -325,20 +326,101 @@ const getVotePercentages = async (pollId) => {
   }
 };
 
-const batchGetVotePercentages = async (pollIds) => {
+export const batchGetVotePercentages = async (pollIds) => {
   try {
+    if (!pollIds || pollIds.length === 0) {
+      return {};
+    }
+
     const results = {};
-    const items = await AnalyticsOptionSource.findAll({
-      where: {
-        pollId: {
-          [Op.in]: pollIds,
-        },
-      },
+
+    // Initialize results for all pollIds
+    pollIds.forEach((pollId) => {
+      results[pollId] = {};
     });
 
-    items.forEach((item) => {
-      results[item.pollId] = item.Overall || {};
+    // Get poll types directly from Poll table (more efficient than querying poll_voters)
+    const polls = await Poll.findAll({
+      where: {
+        id: { [Op.in]: pollIds },
+      },
+      attributes: ['id', 'type'],
     });
+
+    // Separate polls by type
+    const rankingPollIds = polls
+      .filter((poll) => poll.type === 'ranking')
+      .map((poll) => poll.id);
+    const oePollIds = polls
+      .filter((poll) => poll.type === 'qa' || poll.type === 'wordCloud')
+      .map((poll) => poll.id);
+    const regularPollIds = polls
+      .filter((poll) => poll.type !== 'ranking' && poll.type !== 'qa')
+      .map((poll) => poll.id);
+
+    // Handle ranking polls: count total voters
+    if (rankingPollIds.length > 0) {
+      const rankingVoteCounts = await sequelize.query(
+        `SELECT pollId, COUNT(*) as voteCount
+         FROM poll_voters
+         WHERE pollId IN (:pollIds)
+         GROUP BY pollId`,
+        {
+          replacements: { pollIds: rankingPollIds },
+          type: sequelize.QueryTypes.SELECT,
+        }
+      );
+
+      rankingVoteCounts.forEach((item) => {
+        // For ranking polls, store total count using _total key
+        results[item.pollId] = { _total: parseInt(item.voteCount, 10) || 0 };
+      });
+    }
+
+    // Handle OE polls: count total voters
+    if (oePollIds.length > 0) {
+      const oeVoteCounts = await sequelize.query(
+        `SELECT pollId, COUNT(*) as voteCount
+         FROM feedback
+         WHERE pollId IN (:pollIds)
+         GROUP BY pollId`,
+        {
+          replacements: { pollIds: oePollIds },
+          type: sequelize.QueryTypes.SELECT,
+        }
+      );
+
+      oeVoteCounts.forEach((item) => {
+        results[item.pollId] = { _total: parseInt(item.voteCount, 10) || 0 };
+      });
+    }
+
+    // Handle regular polls: count votes per optionId using optimized GROUP BY query
+    if (regularPollIds.length > 0) {
+      const regularVoteCounts = await sequelize.query(
+        `SELECT pollId, optionId, COUNT(*) as voteCount
+         FROM poll_voters
+         WHERE pollId IN (:pollIds) AND optionId IS NOT NULL
+         GROUP BY pollId, optionId`,
+        {
+          replacements: { pollIds: regularPollIds },
+          type: sequelize.QueryTypes.SELECT,
+        }
+      );
+
+      regularVoteCounts.forEach((item) => {
+        const pollId = item.pollId;
+        const optionId = item.optionId;
+        const voteCount = parseInt(item.voteCount, 10) || 0;
+
+        if (!results[pollId]) {
+          results[pollId] = {};
+        }
+
+        // Use the same key format as analytics_option_source: id{optionId}
+        results[pollId][`id${optionId}`] = voteCount;
+      });
+    }
 
     return results;
   } catch (err) {
@@ -381,7 +463,7 @@ export const paginatedList = async ({
         userId,
         isDeleted: false,
       },
-      order: [['position', 'ASC']],
+      order: [['isActive', 'DESC'], ['position', 'ASC']],
       limit,
       offset: offset * limit,
       include: [
@@ -426,17 +508,45 @@ export const paginatedList = async ({
     // Attach vote counts to polls
     polls.forEach((poll, index) => {
       const percentage = percentages[poll.id] || {};
-      polls[index].dataValues.voteCount = Object.keys(percentage).reduce(
-        (sum, key) =>
-          percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
-        0
-      );
+      // For ranking polls, check for _total key; for regular polls, sum all option counts
+      if (percentage._total !== undefined) {
+        polls[index].dataValues.voteCount = percentage._total;
+      } else {
+        polls[index].dataValues.voteCount = Object.keys(percentage).reduce(
+          (sum, key) =>
+            percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
+          0
+        );
+      }
     });
 
     return polls;
   } catch (err) {
     throw new BallotError({ id: 'GET_PAGINATED_LIST', message: err });
   }
+};
+
+/**
+ * Calculate vote counts from percentages returned by batchGetVotePercentages
+ * @param {Object} percentages - Object mapping pollId to percentage data
+ * @returns {Object} - Object mapping pollId to voteCount
+ */
+export const calculateVoteCounts = (percentages) => {
+  const voteCounts = {};
+  Object.keys(percentages).forEach((pollId) => {
+    const percentage = percentages[pollId] || {};
+    // For ranking polls, check for _total key; for regular polls, sum all option counts
+    if (percentage._total !== undefined) {
+      voteCounts[pollId] = percentage._total;
+    } else {
+      voteCounts[pollId] = Object.keys(percentage).reduce(
+        (sum, key) =>
+          percentage.hasOwnProperty(key) ? sum + percentage[key] : sum,
+        0
+      );
+    }
+  });
+  return voteCounts;
 };
 
 export const publicList = async ({ lowerLimit, upperLimit }) => {
@@ -528,36 +638,127 @@ export const latestPollQuestions = async (userId) => {
   }
 };
 
-export const pollAnalytics = async (pollId) => {
+export const pollAnalytics = async (pollId, type = 'poll') => {
   try {
-    const result = await AnalyticsOptionSource.findOne({
-      where: { pollId: +pollId },
+    const pollIdNum = +pollId;
+
+    // Get poll type first to determine query strategy
+    const poll = await Poll.findOne({
+      where: { id: pollIdNum },
+      attributes: ['id', 'type'],
+      include: [{
+        model: PollQuestion,
+        include: [{
+          model: PollOption
+        }]
+      }]
     });
-    return result ? result.get({ plain: true }) : null;
+
+    if (!poll) {
+      throw new BallotError({ id: 'POLL_ANALYTICS', message: 'Poll not found' });
+    }
+
+    // Build options map more efficiently
+    const firstQuestion = poll.poll_questions && poll.poll_questions[0];
+    const options = (firstQuestion && firstQuestion.poll_options) || [];
+    const optionsIdsMap = Object.fromEntries(
+      options.map((option) => [`id${option.id}`, 0])
+    );
+
+    // Initialize result structure with shared map reference (more memory efficient)
+    const sourceKeys = ['Overall', 'CMS', 'FB', 'TW', 'SMS', 'WEB'];
+    const result = {
+      pollId: pollIdNum,
+      ...Object.fromEntries(
+        sourceKeys.map((key) => [key, { ...optionsIdsMap }])
+      )
+    };
+
+    if (type === 'ranking') {
+      const voters = await PollVoter.findAll({
+        where: {
+          pollId: pollIdNum,
+          rankingData: { [Op.ne]: null }
+        },
+        attributes: ['rankingData', 'source']
+      });
+      const totalVotes = type === 'ranking' ? await PollVoter.count({ where: { pollId: pollIdNum } }) : null;
+
+      voters.forEach((voter) => {
+        const pointsOptionIds = voter.rankingData.map((option) => ({
+          optionId: option.optionId,
+          points: option.points,
+        }));
+        pointsOptionIds.forEach((pointsOptionId) => {
+          const { optionId, points } = pointsOptionId;
+          const optionKey = `id${optionId}`;
+          result[voter.source][optionKey] = (result[voter.source][optionKey] || 0) + points;
+          // Accumulate overall points
+          result.Overall[optionKey] = (result.Overall[optionKey] || 0) + points;
+        });
+        result.totalVotes = totalVotes;
+      });
+    } else {
+      // For regular polls, use optimized grouped query
+      const queryResult = await sequelize.query(
+        `SELECT source, optionId, count(*) as vote_count
+         FROM poll_voters
+         WHERE pollId = :pollId AND optionId IS NOT NULL
+         GROUP BY source, optionId`,
+        {
+          replacements: { pollId: pollIdNum },
+          type: sequelize.QueryTypes.SELECT
+        }
+      );
+      // Process query results in a single pass
+      queryResult.forEach((item) => {
+        const optionKey = `id${item.optionId}`;
+        const voteCount = +item.vote_count;
+
+        // Set source-specific count
+        if (result[item.source]) {
+          result[item.source][optionKey] = voteCount;
+        }
+
+        // Accumulate overall count
+        result.Overall[optionKey] = (result.Overall[optionKey] || 0) + voteCount;
+      });
+    }
+
+    return result;
   } catch (err) {
+    if (err instanceof BallotError) throw err;
     throw new BallotError({ id: 'POLL_ANALYTICS', message: err });
   }
 };
 
-export const getByPhoneNumber = async (toPhone) => {
+export const getByPhoneNumber = async (toPhone, isUsaNumber = false) => {
   try {
-    const poll = await Poll.findOne({
+    console.log('🚀 ~ getByPhoneNumber ~ toPhone:', toPhone);
+    console.log('🚀 ~ getByPhoneNumber ~ isUsaNumber:', isUsaNumber);
+    const findPollByPhoneNumber = async (phone) => await Poll.findOne({
       where: {
-        phoneNumber: +toPhone,
-        isActive: true,
+        phoneNumber: +phone,
+        isActive: true
       },
       include: [
-        {
-          model: PollSettings,
-        },
-        {
-          model: PollQuestion,
-          include: PollOption,
-        },
-      ],
+        { model: PollSettings },
+        { model: PollQuestion, include: PollOption }
+      ]
     });
 
-    if (!poll) return null;
+    let poll = await findPollByPhoneNumber(toPhone);
+    console.log('🚀 ~ getByPhoneNumber ~ poll:', poll);
+
+    if (!poll && toPhone.length === 11 && isUsaNumber) {
+      console.log('🚀 ~ getByPhoneNumber ~ poll 2:', poll);
+      poll = await findPollByPhoneNumber(toPhone.substring(1));
+    }
+
+    if (!poll) {
+      console.log('🚀 ~ getByPhoneNumber ~ poll 3:', poll);
+      return null;
+    }
 
     const pollData = poll.toJSON();
 
@@ -658,7 +859,7 @@ export const getByPhoneNumber = async (toPhone) => {
 
     return transformed;
   } catch (e) {
-    return null;
+    return null;q
   }
 };
 
@@ -1010,6 +1211,7 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
         position: queryCondition,
         isDeleted: 0,
         userId: poll.userId,
+        pollGroupId: null, // Only for engage polls for presentation
       },
       include: [
         {

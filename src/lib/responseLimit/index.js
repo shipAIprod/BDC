@@ -7,6 +7,9 @@ import BallotError from '../errors/BallotError';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import WebPoll from '../../models/web_poll';
+import PollVoter from '../../models/poll_voter';
+import Feedback from '../../models/feedback';
+import UserPollResponses from '../../models/user_poll_responses';
 
 export const updateLimit = async ({ plan, userId }, replace = false) => {
   try {
@@ -16,10 +19,6 @@ export const updateLimit = async ({ plan, userId }, replace = false) => {
         : Sequelize.literal(`planLimit + ${plan.responses}`),
       notification: {},
     };
-
-    if (plan.clearUsedResponses) {
-      updateData.responseCount = 0;
-    }
 
     await User.update(updateData, {
       where: { id: userId },
@@ -36,6 +35,17 @@ export const updateLimit = async ({ plan, userId }, replace = false) => {
   }
 };
 
+export const getMonthlyLimit = (planLimit) => {
+  const freeTrialResponses = 150;
+  const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;
+  if (!hasBonus) {
+    return Math.ceil(planLimit / 12);
+  }
+
+  const baseYearlyResponses = planLimit - freeTrialResponses;
+  return Math.ceil(baseYearlyResponses / 12) + freeTrialResponses;
+};
+
 export const getPlanInfo = async (userId) => {
   try {
     const user = await User.findByPk(userId);
@@ -48,7 +58,6 @@ export const getPlanInfo = async (userId) => {
     }
 
     return {
-      responseCount: user.responseCount,
       planLimit: user.planLimit,
     };
   } catch (e) {
@@ -81,7 +90,7 @@ export const insertResponseLimitsForExistingUsers = async () => {
 
     if (!userCount) {
       const users = await database.query(
-        `SELECT u.userId, u.email, 0 as responseCount, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
+        `SELECT u.userId, u.email, pl.value, u.phoneNumber, u.countryCode FROM auth_user as u
           INNER JOIN plan_limits as pl ON u.planId=pl.id`,
         { type: Sequelize.QueryTypes.SELECT }
       );
@@ -96,7 +105,6 @@ export const insertResponseLimitsForExistingUsers = async () => {
 
         await User.update(
           {
-            responseCount: 0,
             planLimit: user.value,
             phoneNumber: phoneNumber,
             email: user.email,
@@ -270,6 +278,55 @@ const getBillingPeriod = (activatingDate) => {
 };
 
 /**
+ * Generic helper to sum responses (totalCount) from user_poll_responses
+ * with optional filters for polls and date range.
+ *
+ * @param {Object} params
+ * @param {number} params.userId - Owner of the polls
+ * @param {string|string[]} [params.pollIds] - Single pollId or array of pollIds
+ * @param {string} [params.startDate] - Inclusive start date (YYYY-MM-DD, DATEONLY)
+ * @param {string} [params.endDate] - Inclusive end date (YYYY-MM-DD, DATEONLY)
+ * @param {string[]} [params.types] - Types to include (default ['Vote', 'Feedback'])
+ * @returns {Promise<number>} Sum of totalCount matching the filters
+ */
+export const getResponsesTotal = async ({
+  userId,
+  pollIds,
+  startDate,
+  endDate,
+  types = ['Vote', 'Feedback'],
+}) => {
+  if (!userId) return 0;
+
+  const where = {
+    userId: +userId,
+  };
+
+  if (types && types.length > 0) {
+    where.type = { [Op.in]: types };
+  }
+
+  if (pollIds && Array.isArray(pollIds) && pollIds.length > 0) {
+    where.pollId = { [Op.in]: pollIds };
+  } else if (pollIds != null && !Array.isArray(pollIds)) {
+    where.pollId = +pollIds;
+  }
+
+  if (startDate || endDate) {
+    where.date = {};
+    if (startDate) {
+      where.date[Op.gte] = startDate;
+    }
+    if (endDate) {
+      where.date[Op.lte] = endDate;
+    }
+  }
+
+  const totalCount = await UserPollResponses.sum('totalCount', { where });
+  return totalCount || 0;
+};
+
+/**
  * Gets the number of responses received in the current billing period.
  * If plan started on Jan 10th:
  * - On March 5th: counts Feb 10th to March 10th
@@ -280,15 +337,6 @@ const getBillingPeriod = (activatingDate) => {
  */
 export const getMonthlyResponseCount = async (userId) => {
   try {
-    const userPolls = await WebPoll.findAll({
-      where: { userId: +userId },
-    });
-
-    if (!userPolls || userPolls.length === 0) {
-      console.log('No polls found for user');
-      return 0;
-    }
-
     const userSettings = await UserSettings.findOne({ where: { userId } });
     if (!userSettings) {
       console.log('No user settings found for user');
@@ -298,11 +346,18 @@ export const getMonthlyResponseCount = async (userId) => {
     const [, , currentPeriodStart, currentPeriodEnd] =
       getBillingPeriod(userSettings.activatingDate);
 
-    const pollIds = userPolls.map((userPoll) => userPoll.pollId);
-    const user = await User.findByPk(userId);
-    const totalCount = user.responseCount;
+    // Convert billing period to DATEONLY strings (UTC)
+    const startDateStr = currentPeriodStart.toISOString().slice(0, 10);
+    const endDateStr = currentPeriodEnd.toISOString().slice(0, 10);
 
-    return totalCount;
+    // Sum totalCount directly in the database using the generic helper
+    const totalCount = await getResponsesTotal({
+      userId,
+      startDate: startDateStr,
+      endDate: endDateStr,
+    });
+
+    return totalCount || 0;
   } catch (e) {
     console.error('Error getting monthly count:', e);
     throw e;

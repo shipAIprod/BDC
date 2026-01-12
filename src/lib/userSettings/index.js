@@ -37,6 +37,8 @@ export const updateActivatingDate = async (userId, planLength, strict = false) =
   try {
     const daysToExpiry = (await UserPlan.getTimeToExpiry(userId)) / 60 / 60 / 24;
     if (!strict && planLength === 'month' && daysToExpiry > 30) return;
+    console.log('new Date().toISOString()', (new Date()).toISOString());
+    console.log('planLength === year', planLength === 'year');
     return await UserSettings.update({
       activatingDate: (planLength === 'year')
         ? Sequelize.fn('DATE_ADD',

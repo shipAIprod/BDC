@@ -1,8 +1,8 @@
 import aws from 'aws-sdk';
 import User from '../../models/user.js';
 import WebPoll from '../../models/web_poll.js';
-import PollVoter from '../../models/poll_voter.js';
 import { Op } from 'sequelize';
+import * as responseLimitLib from '../../lib/responseLimit';
 import VoteManager from '../../managers/vote';
 import FeedbackManager from '../../managers/feedback';
 import ResponseManager from '../../managers/response';
@@ -14,29 +14,40 @@ const sns = new aws.SNS();
  * It previously published messages to SNS for Vote and Feedback types, but has been refactored to directly call
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
-async function publishToSNS(data, poll) {
+async function publishToSNS(data, poll, extraData = {}) {
+  const { isUsaNumber = false, isRankingPoll = false } = extraData;
+
+  console.log('executing publishToSNS');
   if (!data.type) {
+    console.log('no type found in data', data);
     return null;
   }
   let canVote = false;
   for (const responseType of data.type) {
+    console.log('gonna publishToSNS for responseType', responseType);
     let message = JSON.parse(JSON.stringify(data));
     message.type = responseType;
+    console.log('gonna publishToSNS for message', message);
     if (poll) {
+      console.log('gonna publishToSNS for poll', poll.pollId);
       message.pollInfo = poll;
     }
     if (['Vote', 'Feedback'].indexOf(responseType) === -1) {
+      console.log('gonna publishToSNS for pushToSNS', message);
       await pushToSNS(message, responseType);
       continue;
     }
-    const userInfo = await getUserInfo(message);
+    console.log('gonna getUserInfo');
+    const userInfo = await getUserInfo(message, isUsaNumber);
     if (!userInfo) return null;
     message.userInfo = userInfo;
     message.userId = message.userInfo.userId;
     message.planActivatingDate = message.userInfo.planActivatingDate;
     message.planLengthName = message.userInfo.planLengthName;
 
+    console.log('gonna checkResponseCount');
     const atLimit = await checkResponseCount(message);
+    console.log('atLimit', atLimit);
     if (atLimit) {
       throw {
         message: 'Response Limit reached. Not publishing to SNS',
@@ -44,15 +55,30 @@ async function publishToSNS(data, poll) {
       };
     }
     if (responseType === 'Vote') {
-      canVote = await VoteManager.injest(message);
-      await ResponseManager.injest(message);
+      console.log('call VoteManager.injest');
+      try {
+        canVote = await VoteManager.injest(message, isRankingPoll);
+        console.log('retrieved canVote', canVote);
+        await ResponseManager.injest(message);
+      } catch (err) {
+        console.error('Error in VoteManager.injest:', err);
+        throw err;
+      }
     } else if (responseType === 'Feedback') {
-      const canVote = await FeedbackManager.injest(message);
-      await ResponseManager.injest(message);
+      console.log('call FeedbackManager.injest');
+      try {
+        canVote = await FeedbackManager.injest(message);
+        console.log('retrieved canVote', canVote);
+        await ResponseManager.injest(message);
+      } catch (err) {
+        console.error('Error in FeedbackManager.injest:', err);
+        throw err;
+      }
     }
     // Return value for Feedback/Vote
     // If you want to return something, you can return { voterId: data.voterId };
   }
+  console.log('return canVote', canVote);
   return { voterId: data.voterId, canVote };
 }
 
@@ -76,113 +102,10 @@ function pushToSNS(message, responseType) {
   });
 }
 
-const getMonthlyLimit = (planLimit) => {
-  // Check if this plan includes the bonus by checking remainder
-  const freeTrialResponses = 150;
-  const hasBonus = (planLimit - freeTrialResponses) % 12 === 0;
-  if (!hasBonus) {
-    // No bonus - just divide by 12
-    return Math.ceil(planLimit / 12);
-  }
-
-  // Has bonus - subtract bonus, divide by 12, add bonus back
-  const baseYearlyResponses = planLimit - freeTrialResponses;
-  return Math.ceil(baseYearlyResponses / 12) + freeTrialResponses;
-};
-
-/**
- * Gets the number of responses received in the current billing period.
- * If plan started on Jan 10th:
- * - On March 5th: counts Feb 10th to March 10th
- * - On March 15th: counts March 10th to April 10th
- *
- * @param {number} userId - The ID of the poll creator
- * @returns {Promise<number>} The number of responses in current period
- */
-const getMonthlyResponseCount = async (userId, planActivatingDate) => {
-  try {
-    // Get all polls created by this user
-    const userPolls = await WebPoll.findAll({
-      where: {
-        userId: +userId,
-      },
-    });
-
-    if (!userPolls || userPolls.length === 0) {
-      console.log('No polls found for user');
-      return 0;
-    }
-
-
-    // Calculate current billing period
-    const planStartDate = new Date(planActivatingDate);
-    const today = new Date();
-
-    // Calculate how many months have passed since plan start
-    const monthsDiff =
-      (today.getFullYear() - planStartDate.getFullYear()) * 12 +
-      (today.getMonth() - planStartDate.getMonth());
-
-    // Set period dates using UTC to match database timestamps
-    const currentPeriodStart = new Date(
-      Date.UTC(
-        planStartDate.getUTCFullYear(),
-        planStartDate.getUTCMonth() + monthsDiff,
-        planStartDate.getUTCDate(),
-        0,
-        0,
-        0,
-        0,
-      ),
-    );
-
-    // If we haven't reached the start day this month, use previous period
-    if (today.getUTCDate() < planStartDate.getUTCDate()) {
-      currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
-    }
-
-    const currentPeriodEnd = new Date(
-      Date.UTC(
-        currentPeriodStart.getUTCFullYear(),
-        currentPeriodStart.getUTCMonth() + 1,
-        currentPeriodStart.getUTCDate(),
-        23,
-        59,
-        59,
-        999,
-      ),
-    );
-
-    const pollIds = userPolls.map((p) => p.pollId);
-
-    // Get all votes for these polls in the current period
-    const votes = await PollVoter.findAll({
-      where: {
-        pollId: {
-          [Op.in]: pollIds,
-        },
-        dateTime: {
-          [Op.between]: [currentPeriodStart, currentPeriodEnd],
-        },
-      },
-      raw: true,
-    });
-
-
-    return votes.length;
-  } catch (e) {
-    console.error('Error getting monthly count:', e);
-    throw e;
-  }
-};
-
 async function checkResponseCount({ userInfo }) {
   const monthlyLimit =
-    userInfo.planLengthName === 'year' ? getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
-  const monthlyResponseCount = await getMonthlyResponseCount(
-    userInfo.userId,
-    userInfo.planActivatingDate,
-  );
+    userInfo.planLengthName === 'year' ? responseLimitLib.getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
+  const monthlyResponseCount = await responseLimitLib.getMonthlyResponseCount(userInfo.userId);
   let atLimit = false;
   if (monthlyResponseCount >= monthlyLimit) {
     atLimit = true;
@@ -224,12 +147,16 @@ async function checkResponsePercent({ responseCount, planLimit, email, userId, n
   }
 }
 
-async function getUserInfo(data) {
+async function getUserInfo(data, isUsaNumber = false) {
+  console.log("executing getUserInfo")
   if (data.userId) {
+    console.log("call getUserInfoByUserId")
     return await getUserInfoByUserId(data.userId);
   } else if (data.accountId) {
-    return await getUserInfoByPhoneNumber(data.accountId);
+    console.log("call getUserInfoByPhoneNumber")
+    return await getUserInfoByPhoneNumber(data.accountId, isUsaNumber);
   } else {
+    console.log("returning null")
     return null;
   }
 }
@@ -248,16 +175,30 @@ async function getUserInfoByUserId(userId) {
   }
 }
 
-async function getUserInfoByPhoneNumber(phoneNumber) {
+async function getUserInfoByPhoneNumber(phoneNumber, isUsaNumber = false) {
+  console.log('executing getUserInfoByPhoneNumber', phoneNumber, isUsaNumber);
   try {
-    const user = await User.findOne({
+    console.log('call User.findOne with phoneNumber', phoneNumber);
+    let user = await User.findOne({
       where: {
         phoneNumber: +phoneNumber,
       },
     });
+
+    if (!user && isUsaNumber) {
+      console.log('call User.findOne with phoneNumber', phoneNumber.substring(1));
+      user = await User.findOne({
+        where: {
+          phoneNumber: +(phoneNumber.substring(1)),
+        },
+      });
+    }
+
     if (!user) {
+      console.log('returning null');
       return null;
     } else {
+      console.log('returning user', user);
       return user.get({ plain: true });
     }
   } catch (err) {

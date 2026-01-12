@@ -11,6 +11,7 @@ const PollVoter = database.define('poll_voter', {
   isAnonymous: Sequelize.TINYINT,
   optionId: {
     type: Sequelize.INTEGER,
+    allowNull: true, // Allow null for ranking polls
     references: {
       model: 'poll_option',
       key: 'id',
@@ -25,6 +26,11 @@ const PollVoter = database.define('poll_voter', {
     },
   },
   source: Sequelize.STRING,
+  rankingData: {
+    type: Sequelize.JSON,
+    allowNull: true,
+    comment: 'JSON field to store ranking poll vote data with optionId and order'
+  },
 });
 
 export default PollVoter;
