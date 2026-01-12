@@ -28,6 +28,7 @@ const smallSize = 64;
 const SOURCE_DIR = path.join(__dirname, "icon_sources");
 const OUTPUT_DIR = path.join(__dirname, "..", "public", "img", "gallery");
 const INDEX_FILE = path.join(OUTPUT_DIR, "icons.index.json");
+const VERSION_FILE = path.join(OUTPUT_DIR, "version.json");
 
 /* ===============================
    HELPERS
@@ -165,6 +166,13 @@ async function buildGallery() {
     fs.writeFileSync(
         INDEX_FILE,
         JSON.stringify(index, null, 2),
+        "utf-8"
+    );
+
+    // Write version file for cache busting the JSON index
+    fs.writeFileSync(
+        VERSION_FILE,
+        JSON.stringify({ version: version }, null, 2),
         "utf-8"
     );
 
