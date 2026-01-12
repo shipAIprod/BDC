@@ -23,7 +23,7 @@ const sharp = require("sharp");
 ================================ */
 
 const largeSize = 256;
-const smallSize = 48;
+const smallSize = 64;
 
 const SOURCE_DIR = path.join(__dirname, "icon_sources");
 const OUTPUT_DIR = path.join(__dirname, "..", "public", "img", "gallery");
