@@ -5,7 +5,7 @@ module.exports = {
   outputDir: '../../../../public/nextGen',
   indexPath: '../../../nextGen.ejs',
   // Disable ESLint during development
-  lintOnSave: true,
+  lintOnSave: false,
   // Configure dev server for Docker
   devServer: {
     public: 'localhost:8081',
