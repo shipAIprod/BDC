@@ -6,9 +6,12 @@
     <div class="ex-code" v-if="WEBVotingEnabled">
       <img v-if="qrCode" :src="qrCode" alt="QR">
     </div>
-   <h3 v-if="WEBVotingEnabled">
-     {{joinAt}}<br/><strong>digitaljoyengage.com</strong><span class="badge">#{{eventCode}}</span>
-   </h3>
+    
+   <div v-if="WEBVotingEnabled" class="join-at-container">
+     <div class="join-at-text">{{joinAt}}</div>
+     <div><strong>enterengage.digitaljoy.media</strong></div>
+     <div><span class="badge">#{{eventCode}}</span></div>
+   </div>
   </div>
 </template>
 
@@ -78,6 +81,17 @@ export default {
     width: 100%;
     max-width: 150px;
     height: auto;
+  }
+ 
+}
+.join-at-container {
+  font-size: 19px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  .join-at-text {
+    font-size: 1.5rem;
   }
 }
 @media only screen and (max-width: 1200px) {
