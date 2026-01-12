@@ -95,6 +95,10 @@ async function buildGallery() {
     cleanOutputDir();
 
     const index = [];
+    
+    // Generate a version timestamp for cache busting
+    // This ensures images are reloaded when the gallery is rebuilt
+    const version = Date.now();
 
     const categories = fs
         .readdirSync(SOURCE_DIR, { withFileTypes: true })
@@ -140,6 +144,7 @@ async function buildGallery() {
                 .toFile(outputLarge);
 
             // Register icon in index
+            // Add version query parameter to force cache refresh when gallery is rebuilt
             index.push({
                 id: iconId,
                 name: name,
@@ -149,8 +154,8 @@ async function buildGallery() {
                 },
                 keywords: keywords,
                 icons: {
-                    small: `/img/gallery/${category}/${iconId}/small.png`,
-                    large: `/img/gallery/${category}/${iconId}/large.png`
+                    small: `/img/gallery/${category}/${iconId}/small.png?v=${version}`,
+                    large: `/img/gallery/${category}/${iconId}/large.png?v=${version}`
                 }
             });
         }
@@ -166,6 +171,7 @@ async function buildGallery() {
     console.log("✔ Icon gallery built successfully");
     console.log(`✔ Icons indexed: ${index.length}`);
     console.log(`✔ Sizes: ${smallSize}px / ${largeSize}px`);
+    console.log(`✔ Version: ${version}`);
 }
 
 buildGallery().catch(err => {
