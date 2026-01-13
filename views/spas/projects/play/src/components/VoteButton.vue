@@ -39,6 +39,10 @@ export default {
     onVote: {
       type: Function,
       default: () => {},
+    },
+    hasRankedOptions: {
+      type: Boolean,
+      default: false
     }
   },
   computed: {
@@ -70,9 +74,20 @@ export default {
       'hasNextPoll'
     ]),
     hasRankingOptions() {
-      // Check if parent component has ranked options
-      if (this.pollType === 'ranking' && this.$parent) {
-        return this.$parent.rankedOptions && this.$parent.rankedOptions.length > 0;
+      // Use prop if provided, otherwise fallback to parent access
+      if (this.pollType === 'ranking') {
+        if (this.hasRankedOptions !== undefined) {
+          return this.hasRankedOptions;
+        }
+        // Fallback: try to access through parent
+        if (this.$parent) {
+          if (this.$parent.$refs && this.$parent.$refs.rankingPollOptions) {
+            return this.$parent.$refs.rankingPollOptions.hasRankedOptions;
+          }
+          if (this.$parent.hasRankedOptions !== undefined) {
+            return this.$parent.hasRankedOptions;
+          }
+        }
       }
       return false;
     }

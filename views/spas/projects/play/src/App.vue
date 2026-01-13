@@ -15,7 +15,7 @@
     <Summary v-if="view === 'summary'" />
     <PollGroups v-if="view === 'pollGroups' && !showSignup" />
     <Winner v-if="view === 'winner'" />
-    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible && !showSignup">
+    <div class="swpoll-content " :class="{ 'swpoll-content-ranking-poll': isRankingPoll }" v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible && !showSignup">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -114,6 +114,9 @@ export default {
     };
   },
   computed: {
+    isRankingPoll() {
+      return this.pollType === 'ranking';
+    },
     pollIdOrPollGroupIdOrIsAuthenticated() {
       return `${this.pollId}|${this.isAuthenticated}|${this.pollGroupId}`;
     },
@@ -882,8 +885,13 @@ body {
   }
 }
 
+
 *+.swpoll-content {
   padding: 60px 0;
+}
+
+.swpoll-content-ranking-poll {
+  // flex: unset !important;
 }
 
 .preloader-enter-active,
