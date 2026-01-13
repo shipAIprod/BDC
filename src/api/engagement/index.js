@@ -15,14 +15,16 @@ export const getAll = [
         query: { pageNumber, limit, order = 'des', filter = '' }
       } = req;
 
-      const filters = filter ? filter.split(',') : [];
       const filterMap = {
         Live: 'Live',
         Standard: 'Standard',
         Active: 'Active',
         Inactive: 'Inactive'
       };
-      const filterMapped = filters.map((filter) => filterMap[filter]);
+
+      const filters = filter ? filter.split(',') : [];
+      const filterMapped = filters.map((f) => filterMap[f]).filter(Boolean);
+      const searchTerms = filters.filter((f) => !filterMap[f]);
 
       // Parallel fetch of active poll groups, poll groups and polls
       const [
@@ -65,6 +67,16 @@ export const getAll = [
         }))
       ];
 
+      // Apply search
+      if (searchTerms.length > 0) {
+        result = result.filter((item) => {
+          const label = item.label ? item.label.toString().toLowerCase() : '';
+          return searchTerms.some((searchTerm) => 
+            label.includes(searchTerm.toLowerCase())
+          );
+        });
+      }
+
       // Apply filters
       let filteredResults = [];
 
@@ -76,9 +88,12 @@ export const getAll = [
           'Inactive': (item) => item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive
         };
 
-        filteredResults = result.filter((item) => {
-          return filterMapped.map((filter) => filtersMapped[filter](item)).some((filter) => filter);
-        });
+        filteredResults = result.filter((item) =>
+          filterMapped.some((filterName) => {
+            const filterFn = filtersMapped[filterName];
+            return filterFn && filterFn(item);
+          })
+        );
       } else {
         filteredResults = result;
       }
