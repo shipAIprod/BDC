@@ -577,10 +577,10 @@ export default {
         if (optionId) {
           const votesAfter = votesBefore + votes[optionId];
           opt.percent = (votesAfter / newTotal) * 100;
-          console.log(`Option ${opt.id}: ${votesAfter} votes, ${opt.percent.toFixed(2)}%`);
+          console.log(`Option ${opt.id}: ${votesAfter} votes - ${opt.percent.toFixed(2)}%`);
         } else {
           opt.percent = (votesBefore / newTotal) * 100;
-          console.log(`Option ${opt.id}: ${votesBefore} votes, ${opt.percent.toFixed(2)}%`);
+          console.log(`Option ${opt.id}: ${votesBefore} votes - ${opt.percent.toFixed(2)}%`);
         }
       }
       state.totalVotes = newTotal;
