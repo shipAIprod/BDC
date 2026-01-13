@@ -38,9 +38,9 @@ const isVoteAllowed = async ({ pollId, voterId, userId = null }) => {
       statusCode: 404,
     });
   }
-
+  const isQAPoll = poll.poll ? poll.poll.type === 'qa' : poll.type === 'qa';
   const totalVotes =
-    poll.type === 'qa'
+    isQAPoll
       ? await feedbackLib.getVoterAnswersCount({ voterId, userId, pollId })
       : await pollVoterLib.getPollVotesCount({ pollId, voterId, source: 'WEB' });
 
