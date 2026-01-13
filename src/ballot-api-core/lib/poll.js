@@ -310,11 +310,15 @@ export const getViewModel = async ({ poll, webPoll, keywords, viewType }) => {
  * @param {Number} userId
  * @returns {Promise<WebPoll[]>}
  */
-export const getPollsByUserId = async (userId) => {
+export const getWebPollsByUserId = async (userId) => {
   try {
     const webPolls = await WebPoll.findAll({
       where: { userId },
       order: [['stopTimeStamp', 'DESC']],
+      include: [{
+        model: Poll,
+        attributes: ['type']
+      }],
       raw: true,
     });
 
