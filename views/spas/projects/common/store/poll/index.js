@@ -1047,14 +1047,18 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async submitFeedback({dispatch, state}, recaptchaToken) {
+    async submitFeedback({dispatch, state, rootState}, recaptchaToken) {
       // dispatch('completeVoting');
+      const authorName = rootState.voter && rootState.voter.name ? rootState.voter.name : '';
+      const authorEmail = rootState.voter && rootState.voter.email ? rootState.voter.email : '';
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
         message: state.feedback,
         voterId: new UserToken().getByPollId(state.pollId, state.revision),
-        recaptchaToken
+        recaptchaToken,
+        authorName,
+        authorEmail
       });
       dispatch('completeVoting');
     },
