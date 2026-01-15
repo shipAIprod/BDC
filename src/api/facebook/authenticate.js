@@ -41,7 +41,7 @@ function getNewToken(media_token, res) {
 }
 
 function checkPermissions(token, callback) {
-  const permissionUrl = `https://graph.facebook.com/v10.0/me/permissions?access_token=${token}`;
+  const permissionUrl = `https://graph.facebook.com/v19.0/me/permissions?access_token=${token}`;
   const permissions = ['public_profile', 'publish_pages', 'manage_pages'];
   request(permissionUrl, (error, response, body) => {
     body = body && JSON.parse(body);
@@ -81,7 +81,7 @@ const confirm = (req, res) => {
         console.log('FB dont have mediumToken or doesnt match secret');
         return res.status(400).end();
       }
-      let url = 'https://graph.facebook.com/v10.0/oauth/access_token?';
+      let url = 'https://graph.facebook.com/v19.0/oauth/access_token?';
       url += `client_id=${process.env.FACEBOOK_CLIENT_ID}`;
       url += `&redirect_uri=${redirect_uri}`;
       url += `&client_secret=${process.env.FACEBOOK_CLIENT_SECRET}`;
