@@ -13,9 +13,9 @@ const bucketsByType = {
   tweetImage: 'engage-uploads',
   logo: 'engage-uploads',
   'stay-tuned': 'static.excitem.com',
-  background: 'static.excitem.com',
-  headerImage: 'static.excitem.com',
-  gameLogo: 'static.excitem.com',
+  background: 'engage-assets-all.s3.us-east-2.amazonaws.com',
+  headerImage: 'engage-assets-all.s3.us-east-2.amazonaws.com',
+  gameLogo: 'engage-assets-all.s3.us-east-2.amazonaws.com',
   badgeImage: 'engage-uploads'
 };
 

@@ -18,3 +18,4 @@ dump.rdb
 /views/nextgen.ejs
 /views/nextGen.ejs
 /views/chat.ejs
+backups/

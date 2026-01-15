@@ -24,7 +24,7 @@
           :disabled="votingComplete"
           class="ranking-options"
           :class="{ 'is-empty': safeRankedOptions.length === 0 }"
-          :animation="200"
+          :animation="0"
           ghostClass="ghost"
           chooseClass="choose"
         >
@@ -74,7 +74,7 @@
           class="available-options"
           :class="{ 'is-empty': safeAvailableOptions.length === 0 }"
           :style="safeAvailableOptions.length === 0 ? { position: 'relative', bottom: '10px' } : {}"
-          :animation="200"
+          :animation="0"
           ghostClass="ghost"
           chooseClass="choose"
         >
@@ -1305,10 +1305,6 @@ ul {
   }
 }
 
-// Transition for draggable items
-.flip-list-move {
-  transition: transform 0.3s;
-}
 
 // Mobile responsive styles for ranking polls
 @media only screen and (max-width: 650px) {

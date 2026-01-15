@@ -117,10 +117,11 @@ export const create = [
           }),
         );
       } else {
+        const errorMessage = err && err.message ? err.message : (typeof err === 'string' ? err : 'Failed to create user');
         next(
           new BallotError({
             id: 'CREATE_USER',
-            message: err,
+            message: errorMessage,
             statusCode: 500,
           }),
         );
@@ -143,6 +144,94 @@ export const sendVerificationEmail = async (req, res, next) => {
   } catch (err) {
     throw new BallotError({
       id: 'SEND_VERIFICATION_EMAIL',
+      message: err,
+      statusCode: 500,
+    });
+  }
+};
+
+/**
+ * Send verification reminder email to unverified users
+ * This is a different template from the initial verification email
+ * Used by the scheduled job to remind users after 5 days
+ */
+export const sendVerificationReminderEmail = async (req, res, next) => {
+  try {
+    const { email, name } = req.body;
+    
+    if (!email || !name) {
+      throw new BallotError({
+        message: 'Email and name are required',
+        id: 'SEND_VERIFICATION_REMINDER_EMAIL_MISSING_PARAMS',
+        statusCode: 400,
+      });
+    }
+
+    // Check if user exists and is still unverified
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found',
+        id: 'SEND_VERIFICATION_REMINDER_USER_NOT_FOUND',
+        statusCode: 404,
+      });
+    }
+
+    // If user is already verified, don't send reminder
+    if (user.verified) {
+      return res.json({ 
+        status: 'success', 
+        message: 'User already verified, reminder not sent' 
+      });
+    }
+
+    // If reminder was already sent, don't send again
+    if (user.verificationReminderSent) {
+      return res.json({ 
+        status: 'success', 
+        message: 'Reminder already sent, skipping' 
+      });
+    }
+
+    const token = generateUserToken(email, name);
+    const verifyLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
+    
+    // New reminder email template
+    const body = `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
+        <p>Hello ${name},</p>
+        
+        <p>We noticed you haven't verified your Digital Joy Engage account yet. Verifying only takes a minute and allows you to start creating and engaging with your audience.</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+          <a href="${verifyLink}" 
+             style="display: inline-block; padding: 12px 30px; background-color: #4CAF50; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">
+            Verify Your Account
+          </a>
+        </div>
+        
+        <p>If you didn't create this account, you can ignore this email.</p>
+        
+        <p>Thank you,<br/>Digital Joy Team</p>
+      </div>
+    `;
+
+    await sendEmail({
+      subject: 'Almost There! Verify Your Digital Joy Engage Account to Get Started',
+      body,
+      email,
+    });
+
+    // Mark reminder as sent
+    await User.update(
+      { verificationReminderSent: true },
+      { where: { email } }
+    );
+
+    return res.json({ status: 'success' });
+  } catch (err) {
+    throw new BallotError({
+      id: 'SEND_VERIFICATION_REMINDER_EMAIL',
       message: err,
       statusCode: 500,
     });
@@ -410,6 +499,150 @@ export const updateUserPasswordById = async (req, res, next) => {
     next(err);
   }
 };
+
+export const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, password } = req.body;
+    const { data: { user } } = req;
+
+    if (!currentPassword || !password) {
+      return res.status(400).json({
+        error: 'Current password and new password are required',
+        code: 'MISSING_PASSWORD',
+      });
+    }
+
+    if (typeof currentPassword !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        error: 'Passwords must be strings',
+        code: 'INVALID_PASSWORD_TYPE',
+      });
+    }
+
+    // Verify current password
+    const isCurrentPasswordValid = await user.verifyPassword(currentPassword);
+    if (!isCurrentPasswordValid) {
+      return res.status(400).json({
+        error: 'Current password is incorrect',
+        code: 'INVALID_CURRENT_PASSWORD',
+      });
+    }
+
+    // Validate new password format
+    if (
+      password.length < 8 ||
+      password.length > 72 ||
+      !hasSpecialCharacter(password)
+    ) {
+      return res.status(400).json({
+        error: INVALID_PASSWORD_ERROR_MESSAGE,
+        code: 'INVALID_PASSWORD',
+      });
+    }
+
+    // Verify new password is different from current password
+    const isSamePassword = await user.verifyPassword(password);
+    if (isSamePassword) {
+      return res.status(400).json({
+        error: 'New password must be different from current password',
+        code: 'SAME_PASSWORD',
+      });
+    }
+
+    // Update password
+    await User.update(
+      { password },
+      {
+        individualHooks: true,
+        where: {
+          id: user.id,
+        },
+      },
+    );
+
+    res.json({
+      success: true,
+      message: 'Password has been successfully updated',
+    });
+  } catch (err) {
+    err.status = err.status || 500;
+    next(err);
+  }
+};
+
+export const update = async (req, res, next) => {
+  try {
+    const { data: { user } } = req;
+    if (!user) {
+      throw new BallotError({
+        message: 'User not found in request',
+        id: 'USER_NOT_FOUND_IN_REQUEST',
+        statusCode: 400,
+      });
+    }
+
+    const { name, avatar } = req.body;
+    const updateData = {};
+
+    if (name !== undefined) {
+      if (typeof name !== 'string' || name.trim().length < 2) {
+        return res.status(400).json({
+          error: 'Name must be at least 2 characters long',
+          code: 'INVALID_NAME',
+        });
+      }
+      updateData.name = name.trim();
+    }
+
+    if (avatar !== undefined) {
+      if (typeof avatar !== 'string') {
+        return res.status(400).json({
+          error: 'Avatar must be a string',
+          code: 'INVALID_AVATAR',
+        });
+      }
+      // Map avatar to profile_picture field in the database
+      updateData.profile_picture = avatar;
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        error: 'No valid fields to update',
+        code: 'NO_FIELDS_TO_UPDATE',
+      });
+    }
+
+    const userId = user.id || (user.get && user.get().id);
+    if (!userId) {
+      throw new BallotError({
+        message: 'User ID not found',
+        id: 'USER_ID_NOT_FOUND',
+        statusCode: 400,
+      });
+    }
+
+    await User.update(updateData, {
+      where: {
+        id: userId,
+      },
+    });
+
+    const updatedUser = await userLib.getOne(userId);
+    if (!updatedUser) {
+      throw new BallotError({
+        message: 'User not found after update',
+        id: 'USER_NOT_FOUND_AFTER_UPDATE',
+        statusCode: 404,
+      });
+    }
+
+    res.json(userLib.toJSON(updatedUser.get()));
+  } catch (err) {
+    err.status = err.status || 500;
+    next(err);
+  }
+};
+
 //TODO: DEPRECATE ROUTE - CALL THE PLAN IN STEAD WITH THE isFree DECORATION
 export const isFreeAccount = (req, res, next) => {
   try {

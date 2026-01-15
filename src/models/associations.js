@@ -48,6 +48,8 @@ import ChatSetting from './chat_setting';
 import OptionPoint from './option_point';
 import WebPoll from './web_poll';
 import Keywords from './keywords';
+import UserPollResponses from './user_poll_responses';
+import Onboarding from './onboarding';
 
 export function initializeAssociations() {
   // User associations
@@ -56,6 +58,10 @@ export function initializeAssociations() {
 
   // User & UserSettings associations
   User.hasOne(UserSettings, { foreignKey: 'userId' });
+
+  // User & Onboarding associations
+  User.hasOne(Onboarding, { foreignKey: 'userId' });
+  Onboarding.belongsTo(User, { foreignKey: 'userId' });
 
   // User & UserGroup associations
   User.belongsToMany(Group, {
@@ -191,6 +197,9 @@ export function initializeAssociations() {
 
   // AnalyticsOptionSource associations
   AnalyticsOptionSource.belongsTo(Poll, { foreignKey: 'pollId' });
+
+  // UserPollResponses (daily responses usage) associations
+  UserPollResponses.belongsTo(Poll, { foreignKey: 'pollId' });
 
   // ChatGuest associations
   ChatGuest.belongsTo(ChatSetting, { foreignKey: 'chatId' });
