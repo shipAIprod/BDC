@@ -10,7 +10,7 @@ pipelines:
             - npm config set python /usr/bin/python3
             - npm config set cache /opt/atlassian/pipelines/agent/build/.npm
             - npm install
-            - npm test || echo "Backend tests completed with warnings"
+            - npm test
       - step:
           name: '[DEV] Checkout and Zip'
           script:
@@ -66,8 +66,11 @@ pipelines:
       - step:
           name: '[DJA-DEV] Run Backend Tests'
           script:
+            - apk add --no-cache python3 make g++
+            - npm config set python /usr/bin/python3
+            - npm config set cache /opt/atlassian/pipelines/agent/build/.npm
             - npm install
-            - npm test || echo "Backend tests completed with warnings"
+            - npm test
       - step:
           name: '[DJA-DEV] Checkout and Zip'
           script:
