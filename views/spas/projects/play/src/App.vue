@@ -4,7 +4,7 @@
     :style="{
       fontFamily: fontFamilyCSS
     }">
-    <BrandingHeader v-if="showBranding" />
+    <BrandingHeader v-if="showBranding " />
     <AuthHeader v-if="showAuthHeader && isAuthenticated" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
@@ -15,7 +15,13 @@
     <Summary v-if="view === 'summary'" />
     <PollGroups v-if="view === 'pollGroups' && !showSignup" />
     <Winner v-if="view === 'winner'" />
-    <div class="swpoll-content" v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible && !showSignup">
+    <div
+      class="swpoll-content"
+      :class="{
+        'swpoll-content--ranking': pollType === 'ranking',
+        'swpoll-content--ranking-no-branding': !showBranding
+      }"
+      v-if="['poll', 'correctAnswer'].includes(view) && !stayTunedVisible && !showSignup">
       <Admin v-if="showAdmin" />
       <transition name="preloader">
         <Preloader v-if="!loaded" />
@@ -886,6 +892,14 @@ body {
     max-width: var(--content-block-width);
     margin: 0 auto;
   }
+}
+
+.swpoll-content--ranking {
+  flex: unset;
+}
+
+.swpoll-content--ranking-no-branding {
+  padding-top: 60px;
 }
 
 *+.swpoll-content {
