@@ -20,6 +20,8 @@ import Poll from '../../models/poll';
 import WebPoll from '../../models/web_poll';
 import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
+import PollVoter from '../../models/poll_voter';
+import AnalyticsOptionSource from '../../models/analytics_option_source';
 import * as pollHandler from '../../ballot-api-core/controllers/poll/handler';
 
 // Initialize associations for tests
@@ -37,11 +39,12 @@ describe('Poll API Endpoints - Integration Tests', () => {
   let testWebPoll;
   let testPollQuestion;
   let testPollOptions = [];
+  let testAnalyticsOptionSource;
 
   beforeEach(async () => {
     sandbox.restore();
 
-    // Create test user
+    // Create test user: email: 'test-user@example.com', accountName: 'test-account', password: 'hashed-password', salt: 'test-salt', active: true
     testUser = await User.create({
       email: `test-${Date.now()}@example.com`,
       accountName: `test-account-${Date.now()}`,
@@ -50,7 +53,7 @@ describe('Poll API Endpoints - Integration Tests', () => {
       active: true
     });
 
-    // Create test poll
+    // Create test poll: type: 'poll', position: 1, revision: 1, label: 'Test Poll'
     testPoll = await Poll.create({
       userId: testUser.id,
       isActive: true,
@@ -60,7 +63,7 @@ describe('Poll API Endpoints - Integration Tests', () => {
       label: 'Test Poll'
     });
 
-    // Create test poll question
+    // Create test poll question: What is your favorite color?
     testPollQuestion = await PollQuestion.create({
       pollId: testPoll.id,
       question: 'What is your favorite color?',
@@ -69,7 +72,7 @@ describe('Poll API Endpoints - Integration Tests', () => {
       isDeleted: false
     });
 
-    // Create test poll options
+    // Create test poll options: Red, Blue, Green
     testPollOptions = await Promise.all([
       PollOption.create({
         questionId: testPollQuestion.id,
@@ -139,6 +142,47 @@ describe('Poll API Endpoints - Integration Tests', () => {
       stayTunedBackground: null,
       stayTunedTemplate: null
     });
+
+    // Create test analytics option source: Overall: { '1': 10, '2': 20, '3': 30 }
+    // associated results: percentages: { '1': 41.67%, '2': 25%, '3': 33.33% }, total: 120 votes
+    testAnalyticsOptionSource = await AnalyticsOptionSource.create({
+      pollId: testPoll.id,
+      Overall: {
+        '1': 50,
+        '2': 30,
+        '3': 40
+      },
+      WEB: {
+        '1': 20,
+        '2': 20,
+        '3': 30
+      },
+      SMS: {
+        '1': 30,
+        '2': 10,
+        '3': 10
+      }
+    });
+
+    // Create test poll voters for corresponding analytics option source: optionId: 1, optionId: 2, optionId: 3: 120 votes total: WEB source: 70 votes, SMS source: 50 votes
+    // create 70 votes for WEB source
+    for (let i = 0; i < 70; i++) {
+      await PollVoter.create({
+        pollId: testPoll.id,
+        // Randomly assign an optionId between 1 and 3 for this test vote
+        optionId: Math.floor(Math.random() * 3) + 1,
+        source: 'WEB'
+      });
+    }
+    // create 50 votes for SMS source
+    for (let i = 0; i < 50; i++) {
+      await PollVoter.create({
+        pollId: testPoll.id,
+        // Randomly assign an optionId between 1 and 3 for this test vote
+        optionId: Math.floor(Math.random() * 3) + 1,
+        source: 'SMS'
+      });
+    }
   });
 
   describe('GET /api/poll/:pollId/settings', () => {
@@ -163,8 +207,6 @@ describe('Poll API Endpoints - Integration Tests', () => {
       // Test response structure (handler returns the view model directly)
       expect(response).to.be.an('object');
       expect(response).to.have.property('templateName');
-
-      console.log('🚀 ~ it ~ response:', response);
     });
 
     it('should return error for invalid poll ID format', async () => {
@@ -262,6 +304,17 @@ describe('Poll API Endpoints - Integration Tests', () => {
 
       // Results endpoint should return data (structure may vary)
       expect(response).to.exist;
+      expect(response).to.have.property('percentages');
+      expect(response).to.have.property('total');
+      expect(response.percentages).to.be.an('object');
+      expect(response.total).to.be.a('number');
+      expect(response.percentages['1']).to.be.a('number');
+      expect(response.percentages['2']).to.be.a('number');
+      expect(response.percentages['3']).to.be.a('number');
+      expect(response.percentages['1']).to.be.equal(41.67);
+      expect(response.percentages['2']).to.be.equal(25);
+      expect(response.percentages['3']).to.be.equal(33.33);
+      expect(response.total).to.be.equal(120);
     });
 
     it('should return error for invalid poll ID format', async () => {
