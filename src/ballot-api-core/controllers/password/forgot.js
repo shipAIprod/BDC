@@ -31,7 +31,10 @@ export const handler = async (req, res) => {
     });
   }
 
-  const user = await authenticationUser.findUserByEmail(email);
+  // Use accountName if provided to find the correct user (users can have same email across different accounts)
+  const user = accountName
+    ? await authenticationUser.findUserByEmailAndAccount(email, accountName)
+    : await authenticationUser.findUserByEmail(email);
 
   if (!user || user.provider !== 'email') {
     throw new BallotError({
@@ -47,7 +50,23 @@ export const handler = async (req, res) => {
     return { code: resetCode };
   }
 
-  const URL = `${process.env.NEXTGEN_CDN_ORIGIN}/${accountName}?resetToken=${resetCode}`;
+  // Build reset URL based on context (poll group vs single poll)
+  let resetUrl;
+  if (pollGroupId) {
+    // Poll group format: /pollGroups/{accountName}/pollgroup/{pollGroupId}
+    const baseUrl = `${process.env.NEXTGEN_CDN_ORIGIN}/pollGroups/${accountName}/pollgroup/${pollGroupId}`;
+    resetUrl = `${baseUrl}?resetToken=${resetCode}`;
+  } else {
+    // Single poll format: /{accountName}
+    resetUrl = `${process.env.NEXTGEN_CDN_ORIGIN}/${accountName}?resetToken=${resetCode}`;
+  }
+
+  // Add returnUrl if provided to redirect user back after reset
+  if (returnUrl) {
+    resetUrl += `&returnUrl=${encodeURIComponent(returnUrl)}`;
+  }
+
+  const URL = resetUrl;
 
   const body = `Hi ${user.name},<br><br>
     Click the button below to reset your password <br><br>

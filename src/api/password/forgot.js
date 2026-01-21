@@ -4,7 +4,7 @@ import randomString from 'crypto-random-string';
 
 import * as User from '../users';
 import ForgotPasswordModel from '../../models/password_reset';
-import { forgotPassword as sendEmail } from '../email/email.controller';
+import { forgotPassword as sendForgotPasswordEmail } from '../email/email.controller';
 
 const isLimitReached = async (userId) => {
   const dateWithFiveMinutesLimit = moment().subtract(5, 'minutes').toDate();
@@ -31,7 +31,6 @@ const saveForgotPasswordCode = async (req, res, next) => {
     const { id: userId } = req.user;
 
     const limitReached = await isLimitReached(userId);
-
     if (limitReached) {
       return res.status(400).json({
         code: 'TIME_LIMIT_REACHED',
@@ -41,7 +40,6 @@ const saveForgotPasswordCode = async (req, res, next) => {
 
     const expireDate = moment().add(1, 'day').toDate();
     const resetCode = randomString({ length: 64 });
-
     await ForgotPasswordModel.update(
       {
         valid: false
@@ -65,5 +63,5 @@ const saveForgotPasswordCode = async (req, res, next) => {
 };
 
 export default function() {
-  return [User.findUserByEmail, saveForgotPasswordCode, sendEmail];
+  return [User.findUserByEmail, saveForgotPasswordCode, sendForgotPasswordEmail];
 }
