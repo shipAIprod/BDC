@@ -291,6 +291,52 @@ export const setEventCode = async (req, res, next) => {
     next(e);
   }
 };
+
+/**
+ * Verify user when registered via social login
+ * Social login providers (Google, Facebook, Microsoft) already verify identity,
+ * so we can mark the user as verified immediately
+ * @param {Object} req Request
+ * @param {Object} res Response
+ * @param {Function} next Next middleware
+ */
+export const verifySocialLoginUser = async (req, res, next) => {
+  try {
+    const { userId } = req.data;
+    if (!userId) {
+      return next();
+    }
+
+    const user = await User.findByPk(userId);
+    if (!user) {
+      return next();
+    }
+
+    // Check if this is a social login registration
+    // We check both the user record and req.data to be safe
+    const hasSocialId = user.socialId || req.data.socialId;
+    const hasProvider = user.provider || req.data.provider;
+    const isSocialProvider = hasProvider && ['google', 'facebook', 'microsoft'].includes(hasProvider.toLowerCase());
+
+    // If user has socialId and provider from a supported OAuth provider,
+    // mark them as verified since OAuth providers already verify identity
+    if (hasSocialId && isSocialProvider && !user.verified) {
+      await User.update(
+        { verified: true },
+        { where: { id: userId } }
+      );
+      // Update the user object in the request to reflect the change
+      user.verified = true;
+      req.user = user;
+    }
+
+    next();
+  } catch (err) {
+    // Don't block the flow if verification fails
+    console.error('Error verifying social login user:', err);
+    next();
+  }
+};
 export const getUserTour = async (req, res, next) => {
   try {
     const {
