@@ -23,6 +23,7 @@ const clearUndefinedProperties = (obj) =>
 
 export const createCustomer = ({ name, email, plan, expiresAt }) => {
   const [firstname, lastname] = name.split(' ');
+  console.log('[createCustomer] NODE_ENV', NODE_ENV);
   return hubSpotClient.crm.contacts.basicApi.create({
     properties: {
       firstname,
@@ -37,29 +38,35 @@ export const createCustomer = ({ name, email, plan, expiresAt }) => {
   });
 };
 
-const findContactByEmail = async (email) => {
-  const {
-    results: [contact],
-  } = await hubSpotClient.crm.contacts.searchApi.doSearch({
-    filterGroups: [
-      {
-        filters: [
-          {
-            propertyName: 'email',
-            operator: 'EQ',
-            value: email,
-          },
-          {
-            propertyName: 'environment',
-            operator: 'EQ',
-            value: NODE_ENV
-          }
-        ],
-      },
-    ],
-  });
+export const findContactByEmail = async (email) => {
+  console.log('[findContactByEmail] NODE_ENV', NODE_ENV);
+  try {
+    const {
+      results: [contact],
+    } = await hubSpotClient.crm.contacts.searchApi.doSearch({
+      filterGroups: [
+        {
+          filters: [
+            {
+              propertyName: 'email',
+              operator: 'EQ',
+              value: email,
+            },
+            {
+              propertyName: 'environment',
+              operator: 'EQ',
+              value: NODE_ENV
+            }
+          ],
+        },
+      ],
+    });
 
-  return contact;
+    return contact;
+  } catch (err) {
+    console.error('[findContactByEmail] Error searching for contact:', err);
+    return null;
+  }
 };
 
 export const addDeal = async ({ email, amount, plan, paymentDate, length, externalId }) => {
@@ -292,15 +299,21 @@ export const sendOnboardingToHubspot = async ({
   industry,
   usage,
   goals,
+  contact,
 }) => {
-  const contact = await findContactByEmail(email);
-  if (!contact){
+  // Use provided contact or find by email
+  let contactToUpdate = contact;
+  if (!contactToUpdate) {
+    contactToUpdate = await findContactByEmail(email);
+  }
+  
+  if (!contactToUpdate){
     console.log('[sendOnboardingToHubspot] Contact not found');
     return;
   }
 
   // Guard clause: already synced
-  if (contact.properties && contact.properties.onboarding_synced_at){
+  if (contactToUpdate.properties && contactToUpdate.properties.onboarding_synced_at){
     console.log('[sendOnboardingToHubspot] Already synced');
     return;
   }
@@ -316,7 +329,7 @@ export const sendOnboardingToHubspot = async ({
     achieve_with_engage: goalsLabels.length ? goalsLabels.join(';') : undefined,
   });
 
-  await hubSpotClient.crm.contacts.basicApi.update(contact.id, {
+  await hubSpotClient.crm.contacts.basicApi.update(contactToUpdate.id, {
     properties,
   });
 };
@@ -332,7 +345,9 @@ export const updateIndustryInHubspot = async ({
   email,
   industry,
 }) => {
-  const contact = await findContactByEmail(email);
+  console.log('email', email);
+  const contact= await findContactByEmail(email);
+  console.log('contact', contact);
   if (!contact) {
     console.log('[updateIndustryInHubspot] Contact not found');
     return;
