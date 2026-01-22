@@ -80,116 +80,93 @@ const updateDailyResponses = async (inputData) => {
   const startTime = Date.now();
 
   try {
-    // Redis key format: daily_responses:{pollId}:{userId}:{type}:{date}:{source}:{optionKey}
-    const baseKey = `daily_responses:${numericPollId}:${userId || 'null'}:${normalizedType}:${dateStr}:${sourceKey}`;
+    let [record] = await UserPollResponses.findOrCreate({
+      where: { pollId: numericPollId, date: dateStr, type: normalizedType },
+      defaults: {
+        // Option A format: per option only, e.g. { id12: 3, id13: 5 }
+        Overall: {},
+        FB: {},
+        TW: {},
+        SMS: {},
+        CMS: {},
+        WEB: {},
+        userId: userId ? +userId : null,
+        type: normalizedType,
+        totalCount: 0,
+      },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
 
-    if (rankingData && Array.isArray(rankingData) && rankingData.length > 0) {
-      // Case 1: Ranking poll - increment each option with points
-      for (const option of rankingData) {
-        const optId = option.optionId || option.option_id;
-        if (optId) {
-          const optionKey = `id${optId}`;
-          const points = option.points || 1;
-          await incrbyAsync(`${baseKey}:${optionKey}`, points);
-        }
-      }
-      console.log(`[Daily Responses Redis] Incrementing ranking poll with ${rankingData.length} options`);
-    } else if (optionId) {
-      // Case 2: Regular vote with single optionId
-      const optionKey = `id${optionId}`;
-      await incrAsync(`${baseKey}:${optionKey}`);
-      console.log(`[Daily Responses Redis] Incrementing regular poll - key: ${baseKey}:${optionKey}`);
-    } else if (normalizedType === 'Feedback') {
-      // Case 3: Pure feedback (no optionId)
-      await incrAsync(`${baseKey}:feedbackCount`);
-      console.log(`[Daily Responses Redis] Incrementing feedback - key: ${baseKey}:feedbackCount`);
+    // Ensure all buckets exist (per-option only, no total field)
+    const ensureBucket = (obj) =>
+      obj && typeof obj === 'object' ? obj : {};
+
+    record.Overall = ensureBucket(record.Overall);
+    record.FB = ensureBucket(record.FB);
+    record.TW = ensureBucket(record.TW);
+    record.SMS = ensureBucket(record.SMS);
+    record.CMS = ensureBucket(record.CMS);
+    record.WEB = ensureBucket(record.WEB);
+
+    // Initialize totalCount if it doesn't exist
+    if (record.totalCount == null) {
+      record.totalCount = 0;
     }
 
-    // Mark this poll as needing sync to DB (reuse existing analytics sync set)
-    await saddAsync('analytics:polls:needs_sync', numericPollId.toString());
-    console.log(`[Daily Responses Redis] Marked poll ${numericPollId} for sync`);
+    // Helper to increment option counts in JSONs (without totalCount)
+    const incrementOptionCounts = (optionId) => {
+      if (optionId == null) return;
+      const key = `id${optionId}`;
 
-    const duration = Date.now() - startTime;
-    if (duration > 10) {
-      console.log(`[Daily Responses Redis] Slow increment: ${duration}ms for poll ${numericPollId}`);
-    }
-  } catch (err) {
-    console.error('updateDailyResponses: Redis ERROR (non-fatal):', err);
-    console.error('updateDailyResponses: Redis may not be connected');
-    // Don't throw - Redis errors shouldn't block vote processing
-    // Daily responses will be synced on next background job run
-  }
-};
+      // Per-option counts in Overall and sourceKey
+      record.Overall[key] = (record.Overall[key] || 0) + 1;
+      record[sourceKey][key] = (record[sourceKey][key] || 0) + 1;
+    };
 
-/**
- * Background job: Sync daily responses from Redis to database
- * Runs every 5 seconds, batches all updates efficiently
- * Uses Redlock to ensure only one instance runs sync at a time
- */
-const syncDailyResponsesToDB = async () => {
-  const startTime = Date.now();
-  let rowsSynced = 0;
-  let errors = 0;
-  let lock = null;
+    // Helper to increment counts for a specific optionId (includes totalCount)
+    const incrementOption = (optionId) => {
+      incrementOptionCounts(optionId);
+      // Increment totalCount for each vote
+      record.totalCount = (record.totalCount || 0) + 1;
+    };
 
-  try {
-    // Acquire distributed lock to prevent concurrent syncs across instances
-    lock = await redlock.lock('daily_responses:sync:lock', 15000);
-    console.log('[Daily Responses Sync] Acquired distributed lock');
+    // Increment counters:
+    // - For Vote: per-option (Option A format)
+    // - For Feedback without optionId: aggregate only (feedbackCount)
+    const { optionId, rankingData = null } = inputData;
 
-    // Get all unique (pollId, userId, type, date) combinations that need syncing
-    // Pattern: daily_responses:{pollId}:{userId}:{type}:{date}:{source}:{optionKey}
-    const pattern = 'daily_responses:*';
-    const allKeys = await keysAsync(pattern);
-
-    if (!allKeys || allKeys.length === 0) {
-      return; // Nothing to sync
-    }
-
-    // Group keys by (pollId, userId, type, date) to batch updates
-    const groupedKeys = new Map(); // Key: "pollId:userId:type:date", Value: array of Redis keys
-
-    for (const key of allKeys) {
-      // Parse: daily_responses:{pollId}:{userId}:{type}:{date}:{source}:{optionKey}
-      const parts = key.split(':');
-      if (parts.length >= 6) {
-        const pollId = parts[1];
-        const userId = parts[2];
-        const type = parts[3];
-        const date = parts[4];
-        const groupKey = `${pollId}:${userId}:${type}:${date}`;
-
-        if (!groupedKeys.has(groupKey)) {
-          groupedKeys.set(groupKey, []);
-        }
-        groupedKeys.get(groupKey).push(key);
-      }
+    if (
+      normalizedType === 'Feedback' &&
+      !optionId &&
+      (!rankingData || !Array.isArray(rankingData) || rankingData.length === 0)
+    ) {
+      // Pure feedback (no option) - track only totals by day/source
+      record.Overall.feedbackCount = (record.Overall.feedbackCount || 0) + 1;
+      record[sourceKey].feedbackCount =
+        (record[sourceKey].feedbackCount || 0) + 1;
+      // Increment totalCount for each feedback
+      record.totalCount = (record.totalCount || 0) + 1;
+    } else if (rankingData && Array.isArray(rankingData) && rankingData.length > 0) {
+      // For ranking polls: increment option counts for each option in ranking
+      // but totalCount only once per vote (not per option)
+      rankingData.forEach((opt) => {
+        const optId =
+          opt.optionId != null
+            ? opt.optionId
+            : opt.option_id != null
+            ? opt.option_id
+            : null;
+        incrementOptionCounts(optId);
+      });
+      // Increment totalCount only once for the entire ranking vote
+      record.totalCount = (record.totalCount || 0) + 1;
+    } else {
+      incrementOption(optionId);
     }
 
-    // Process each group in batches
-    const BATCH_SIZE = 10;
-    const groups = Array.from(groupedKeys.entries());
-
-    for (let i = 0; i < groups.length; i += BATCH_SIZE) {
-      const batch = groups.slice(i, i + BATCH_SIZE);
-
-      await Promise.all(batch.map(async ([groupKey, keys]) => {
-        try {
-          await syncSingleDailyResponseGroup(groupKey, keys);
-          rowsSynced++;
-        } catch (err) {
-          console.error(`syncDailyResponsesToDB: Error syncing group ${groupKey}:`, err);
-          console.error('syncDailyResponsesToDB: Error stack:', err.stack);
-          errors++;
-        }
-      }));
-    }
-
-    const duration = Date.now() - startTime;
-    if (rowsSynced > 0 || errors > 0) {
-      console.log(`[Daily Responses Sync] Synced ${rowsSynced} groups, ${errors} errors, ${duration}ms`);
-    }
-
+    await record.save({ transaction: t });
+    await t.commit();
   } catch (err) {
     // If it's a lock error, another instance is already syncing - that's OK
     if (err.name === 'LockError' || (err.message && err.message.includes('lock'))) {
