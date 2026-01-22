@@ -185,15 +185,17 @@ export const save = async (userId, data) => {
       Sentry.captureException(emailError);
     });
 
+    // Get or create HubSpot contact
+    let hubspotContact = null;
     try {
-      await onboardingLib.createHubSpotCustomer({
+      hubspotContact = await onboardingLib.getOrCreateHubSpotCustomer({
         user,
         plan,
         userSettings,
       });
+      console.log('hubspotContact', hubspotContact);
     } catch (err) {
-      // Log only – contact might already exist
-      console.warn('HubSpot contact creation failed:', err);
+      console.warn('HubSpot contact get/create failed:', err);
       Sentry.captureException(err);
     }
     
@@ -211,11 +213,13 @@ export const save = async (userId, data) => {
         const usageIds = useCasesStored ? useCasesStored.map((item) => item.id) : null;
         const goalsIds = goalsStored ? goalsStored.map((item) => item.id) : null;
 
+        // Use the contact we just created, or let sendOnboardingToHubspot find it by email
         await hubspotLib.sendOnboardingToHubspot({
           email: user.email,
           industry: industryId,
           usage: usageIds,
           goals: goalsIds,
+          contact: hubspotContact,
         });
         onboarding.onboardingSyncedAt = new Date();
         await onboarding.save();
