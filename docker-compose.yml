@@ -65,13 +65,13 @@ services:
     volumes:
       - ./views:/usr/src/app/views
       - spas-node-modules:/usr/src/app/views/spas/node_modules
+      - ./public:/usr/src/app/public
     working_dir: /usr/src/app/views/spas/projects/play
     entrypoint: [ "sh", "/usr/local/bin/entrypoint.sh" ]
     environment:
       NODE_ENV: development
       CHOKIDAR_USEPOLLING: "true"
       CHOKIDAR_INTERVAL: 200
-      VUE_APP_API_URL: "http://localhost:9000"
       DISABLE_ESLINT_PLUGIN: "true"
       # Force webpack-dev-server to use localhost for WebSocket
       WDS_SOCKET_HOST: "localhost"
