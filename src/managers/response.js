@@ -4,35 +4,6 @@ import database from '../lib/database';
 import User from '../models/user';
 import UserPollResponses from '../models/user_poll_responses';
 import { Sequelize } from 'sequelize';
-import Cache from '../helpers/cache';
-import { promisify } from 'util';
-import Redlock from 'redlock';
-
-// Get Redis client (same as analytics)
-const analyticsCache = Cache.cache;
-
-// Initialize Redlock for distributed locking
-const redlock = new Redlock([analyticsCache], {
-  driftFactor: 0.01,
-  retryCount: 0,
-  retryDelay: 200,
-  retryJitter: 200,
-});
-
-redlock.on('clientError', (err) => {
-  console.error('[Daily Responses Redlock] Client error:', err);
-});
-
-// Promisify Redis methods
-const incrAsync = promisify(analyticsCache.incr).bind(analyticsCache);
-const incrbyAsync = promisify(analyticsCache.incrby).bind(analyticsCache);
-const saddAsync = promisify(analyticsCache.sadd).bind(analyticsCache);
-const smembersAsync = promisify(analyticsCache.smembers).bind(analyticsCache);
-const getAsync = promisify(analyticsCache.get).bind(analyticsCache);
-const keysAsync = promisify(analyticsCache.keys).bind(analyticsCache);
-const delAsync = promisify(analyticsCache.del).bind(analyticsCache);
-const evalAsync = promisify(analyticsCache.eval).bind(analyticsCache);
-
 
 // Helper: normalize vote source to one of our known keys
 const getNormalizedSource = (source) => {
@@ -52,9 +23,7 @@ const getNormalizedType = (type) => {
   return type;
 };
 
-/**
- * Update daily aggregated responses using Redis counters (fast, no DB locks)
- */
+// Helper: update daily aggregated responses for this pollId + date + type
 const updateDailyResponses = async (inputData) => {
   // We only care about Vote and Feedback events for daily usage
   if (!['Vote', 'Feedback'].includes(inputData.type)) return;
@@ -76,8 +45,9 @@ const updateDailyResponses = async (inputData) => {
   const today = new Date();
   const dateStr = today.toISOString().slice(0, 10);
 
-  const { optionId, rankingData = null } = inputData;
-  const startTime = Date.now();
+  const t = await database.transaction({
+    isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.REPEATABLE_READ,
+  });
 
   try {
     let [record] = await UserPollResponses.findOrCreate({
@@ -168,213 +138,17 @@ const updateDailyResponses = async (inputData) => {
     await record.save({ transaction: t });
     await t.commit();
   } catch (err) {
-    // If it's a lock error, another instance is already syncing - that's OK
-    if (err.name === 'LockError' || (err.message && err.message.includes('lock'))) {
-      console.log('[Daily Responses Sync] Lock already held by another instance, skipping this run');
-      return;
+    await t.rollback();
+    console.error('updateDailyResponses: ERROR in transaction rollback:', err);
+    if (err.sql) {
+      console.error('updateDailyResponses: SQL:', err.sql);
     }
-    console.error('syncDailyResponsesToDB: ERROR:', err);
-    console.error('syncDailyResponsesToDB: Error stack:', err.stack);
-  } finally {
-    // Always release the lock if we acquired it
-    if (lock) {
-      try {
-        await lock.unlock();
-        console.log('[Daily Responses Sync] Released distributed lock');
-      } catch (unlockErr) {
-        console.error('[Daily Responses Sync] Error releasing lock:', unlockErr);
-      }
+    if (err.stack) {
+      console.error('updateDailyResponses: Error stack:', err.stack);
     }
+    // No rethrow: we don't queremos romper el flujo de voto por fallo de métricas
   }
 };
-
-/**
- * Sync a single (pollId, userId, type, date) group from Redis to DB
- */
-const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
-  const [pollId, userId, type, date] = groupKey.split(':');
-  const numericPollId = +pollId;
-  const numericUserId = userId === 'null' ? null : +userId;
-
-  try {
-    // Get all values for this group
-    const keyValuePairs = await Promise.all(redisKeys.map(async (key) => {
-      const value = await getAsync(key);
-      const numValue = parseInt(value || '0', 10);
-      return { key, value: numValue };
-    }));
-
-    // Only process keys with values > 0
-    const validPairs = keyValuePairs.filter((kv) => kv.value > 0);
-    if (validPairs.length === 0) {
-      return; // Nothing to sync
-    }
-
-    // Parse keys to extract source and optionKey
-    // Format: daily_responses:{pollId}:{userId}:{type}:{date}:{source}:{optionKey}
-    const sourceCounters = {
-      CMS: {},
-      FB: {},
-      SMS: {},
-      TW: {},
-      WEB: {},
-    };
-
-    for (const { key, value } of validPairs) {
-      const parts = key.split(':');
-      if (parts.length >= 7) {
-        const source = parts[5]; // CMS, FB, SMS, TW, WEB
-        const optionKey = parts[6]; // id123 or feedbackCount
-
-        if (sourceCounters[source]) {
-          sourceCounters[source][optionKey] = (sourceCounters[source][optionKey] || 0) + value;
-        }
-      }
-    }
-
-    // Use transaction for atomic updates
-    const t = await database.transaction({
-      isolationLevel: Sequelize.Transaction.ISOLATION_LEVELS.READ_COMMITTED,
-    });
-
-    try {
-      // Insert or get existing row
-      await database.query(
-        `
-        INSERT INTO user_poll_responses
-          (pollId, userId, type, date, CMS, FB, Overall, SMS, TW, WEB, totalCount, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, '{}', '{}', '{}', '{}', '{}', '{}', 0, NOW(), NOW())
-        ON DUPLICATE KEY UPDATE
-          updatedAt = NOW()
-        `,
-        {
-          replacements: [numericPollId, numericUserId, type, date],
-          transaction: t,
-        }
-      );
-
-      // Calculate Overall as sum of all sources
-      const optionIncrements = {}; // optionKey -> total increment from all sources
-
-      // Update each source column
-      for (const source of ['CMS', 'FB', 'SMS', 'TW', 'WEB']) {
-        for (const [optionKey, incrementValue] of Object.entries(sourceCounters[source])) {
-          if (incrementValue > 0) {
-            // Track total increment per option for Overall calculation
-            optionIncrements[optionKey] = (optionIncrements[optionKey] || 0) + incrementValue;
-
-            // Update source column
-            await database.query(
-              `
-              UPDATE user_poll_responses
-              SET \`${source}\` = JSON_SET(
-                COALESCE(\`${source}\`, '{}'),
-                '$.${optionKey}',
-                COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?
-              ),
-              totalCount = COALESCE(totalCount, 0) + ?,
-              updatedAt = NOW()
-              WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
-              `,
-              {
-                replacements: [incrementValue, incrementValue, numericPollId, numericUserId, type, date],
-                transaction: t,
-              }
-            );
-          }
-        }
-      }
-
-      // Update Overall as sum of all source increments
-      for (const [optionKey, totalIncrement] of Object.entries(optionIncrements)) {
-        await database.query(
-          `
-          UPDATE user_poll_responses
-          SET Overall = JSON_SET(
-            COALESCE(Overall, '{}'),
-            '$.${optionKey}',
-            COALESCE(JSON_EXTRACT(Overall, '$.${optionKey}'), 0) + ?
-          ),
-          updatedAt = NOW()
-          WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
-          `,
-          {
-            replacements: [totalIncrement, numericPollId, numericUserId, type, date],
-            transaction: t,
-          }
-        );
-      }
-
-      // Commit transaction
-      await t.commit();
-      console.log(`[Daily Responses Sync] Successfully synced group ${groupKey} to DB`);
-
-      // Decrement Redis counters using Lua script (atomic)
-      try {
-        const decrementScript = `
-          for i = 1, #KEYS do
-            local key = KEYS[i]
-            local decrement = tonumber(ARGV[i])
-            if decrement and decrement > 0 then
-              local current = redis.call('GET', key)
-              local currentNum = tonumber(current) or 0
-              if currentNum >= decrement then
-                redis.call('DECRBY', key, decrement)
-              else
-                redis.call('SET', key, 0)
-              end
-            end
-          end
-          return 1
-        `;
-
-        const decrementValues = validPairs.map((kv) => kv.value.toString());
-        const keysToDecrement = validPairs.map((kv) => kv.key);
-        const scriptArgs = [...keysToDecrement, ...decrementValues];
-
-        await evalAsync(decrementScript, keysToDecrement.length, ...scriptArgs);
-
-        const totalSynced = validPairs.reduce((sum, kv) => sum + kv.value, 0);
-        console.log(`[Daily Responses Sync] Decremented ${validPairs.length} Redis counters (${totalSynced} total) for group ${groupKey}`);
-
-      } catch (decrErr) {
-        console.error(`[Daily Responses Sync] Warning: Failed to decrement Redis counters for group ${groupKey}:`, decrErr);
-      }
-
-    } catch (err) {
-      await t.rollback();
-      console.error(`[Daily Responses Sync] DB transaction failed for group ${groupKey}, rolling back`);
-      throw err;
-    }
-
-  } catch (err) {
-    console.error(`syncSingleDailyResponseGroup: Error for group ${groupKey}:`, err);
-    console.error('syncSingleDailyResponseGroup: Error stack:', err.stack);
-    throw err;
-  }
-};
-
-// Start background sync job (every 5 seconds)
-const SYNC_INTERVAL_MS = 5000;
-let syncJobRunning = false;
-
-setInterval(async () => {
-  if (syncJobRunning) {
-    return; // Skip if previous sync still running
-  }
-
-  syncJobRunning = true;
-  try {
-    await syncDailyResponsesToDB();
-  } catch (err) {
-    console.error('Daily Responses sync job error:', err);
-  } finally {
-    syncJobRunning = false;
-  }
-}, SYNC_INTERVAL_MS);
-
-console.log(`[Daily Responses] Background sync job started (every ${SYNC_INTERVAL_MS}ms)`);
-
 
 const track = async (inputData) => {
   console.log('[ResponseManager] track called with:', {
