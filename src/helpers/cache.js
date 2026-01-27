@@ -98,4 +98,5 @@ const canVoteOnPoll = async (voteInfo) => {
 
 module.exports = {
   canVoteOnPoll,
+  cache
 };
