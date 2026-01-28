@@ -3,7 +3,6 @@ import * as Sentry from '@sentry/node';
 import database from '../lib/database';
 import User from '../models/user';
 import UserPollResponses from '../models/user_poll_responses';
-import Poll from '../models/poll';
 import { Sequelize } from 'sequelize';
 import Cache from '../helpers/cache';
 import { promisify } from 'util';
@@ -94,6 +93,11 @@ const updateDailyResponses = async (inputData) => {
           await incrbyAsync(`${baseKey}:${optionKey}`, points);
         }
       }
+
+      // Also track the number of ranking poll votes explicitly per source
+      // This lets the sync job know exactly how many votes to add to totalCount
+      await incrAsync(`${baseKey}:_voteCount`);
+
       console.log(`[Daily Responses Redis] Incrementing ranking poll with ${rankingData.length} options`);
     } else if (optionId) {
       // Case 2: Regular vote with single optionId
@@ -244,13 +248,29 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
       WEB: {},
     };
 
+    // For ranking polls we also track explicit vote counts per source
+    // using the special "_voteCount" key in Redis.
+    const voteCountBySource = {
+      CMS: 0,
+      FB: 0,
+      SMS: 0,
+      TW: 0,
+      WEB: 0,
+    };
+
     for (const { key, value } of validPairs) {
       const parts = key.split(':');
       if (parts.length >= 7) {
         const source = parts[5]; // CMS, FB, SMS, TW, WEB
-        const optionKey = parts[6]; // id123 or feedbackCount
+        const optionKey = parts[6]; // id123, feedbackCount or _voteCount
 
-        if (sourceCounters[source]) {
+        if (!sourceCounters[source]) continue;
+
+        if (optionKey === '_voteCount') {
+          // Special counter: how many ranking poll votes we have for this source
+          voteCountBySource[source] += value;
+        } else {
+          // Regular option counter
           sourceCounters[source][optionKey] = (sourceCounters[source][optionKey] || 0) + value;
         }
       }
@@ -280,31 +300,9 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
       // Calculate Overall as sum of all sources
       const optionIncrements = {}; // optionKey -> total increment from all sources
 
-      // Check if this is a ranking poll by querying the database
-      let isRankingPoll = false;
-      try {
-        const poll = await Poll.findByPk(numericPollId, {
-          attributes: ['type'],
-          transaction: t,
-        });
-        isRankingPoll = poll && poll.type === 'ranking';
-      } catch (err) {
-        console.error(`[Daily Responses Sync] Error checking poll type for pollId ${numericPollId}:`, err);
-        // Fallback: detect by multiple options (less reliable but better than nothing)
-        const allOptionKeys = new Set();
-        for (const source of ['CMS', 'FB', 'SMS', 'TW', 'WEB']) {
-          for (const optionKey of Object.keys(sourceCounters[source])) {
-            if (sourceCounters[source][optionKey] > 0) {
-              allOptionKeys.add(optionKey);
-            }
-          }
-        }
-        isRankingPoll = allOptionKeys.size > 1;
-      }
-
-      // For ranking polls, we need to track that we're processing a ranking poll response
-      // The key insight: in ranking polls, each response increments multiple options
-      // So we should only increment totalCount once per response, not per option
+      // Determine if this is a ranking poll for this group:
+      // if we have any _voteCount key, then it's a ranking poll.
+      const isRankingPoll = Object.values(voteCountBySource).some((count) => count > 0);
 
       // Update each source column
       for (const source of ['CMS', 'FB', 'SMS', 'TW', 'WEB']) {
@@ -313,10 +311,10 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
             // Track total increment per option for Overall calculation
             optionIncrements[optionKey] = (optionIncrements[optionKey] || 0) + incrementValue;
 
-            // For ranking polls, don't increment totalCount here (will do it at the end)
-            // For regular polls, increment by the incrementValue
             if (isRankingPoll) {
-              // Update source column without totalCount increment
+              // Ranking poll:
+              // - Per-option JSON scores are updated
+              // - totalCount will be updated later using explicit vote counts
               await database.query(
                 `
                 UPDATE user_poll_responses
@@ -334,7 +332,9 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
                 }
               );
             } else {
-              // Regular poll: update source column and increment totalCount
+              // Regular poll:
+              // - Per-option counts are updated
+              // - totalCount increments by the same amount
               await database.query(
                 `
                 UPDATE user_poll_responses
@@ -357,22 +357,24 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
         }
       }
 
-      // For ranking polls, increment totalCount only once (not per option)
-      // Note: This assumes one response per sync batch. Multiple responses in the same batch
-      // will still only increment totalCount by 1, which is acceptable for daily aggregation
-      if (isRankingPoll && Object.keys(optionIncrements).length > 0) {
-        await database.query(
-          `
-          UPDATE user_poll_responses
-          SET totalCount = COALESCE(totalCount, 0) + 1,
-          updatedAt = NOW()
-          WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
-          `,
-          {
-            replacements: [numericPollId, numericUserId, type, date],
-            transaction: t,
-          }
-        );
+      // For ranking polls, update totalCount using the explicit vote counts
+      if (isRankingPoll) {
+        const totalVotes = Object.values(voteCountBySource).reduce((sum, count) => sum + count, 0);
+
+        if (totalVotes > 0) {
+          await database.query(
+            `
+            UPDATE user_poll_responses
+            SET totalCount = COALESCE(totalCount, 0) + ?,
+            updatedAt = NOW()
+            WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
+            `,
+            {
+              replacements: [totalVotes, numericPollId, numericUserId, type, date],
+              transaction: t,
+            }
+          );
+        }
       }
 
       // Update Overall as sum of all source increments
