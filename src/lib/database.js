@@ -35,13 +35,6 @@ const customLogger = (msg) => {
   // Don't log other operations
 };
 
-// Log pool config BEFORE creating Sequelize instance
-console.log('[DB Config] Pool settings from config:', {
-  max: config.sequelize.options.pool.max || 'NOT SET',
-  min: config.sequelize.options.pool.min || 'NOT SET',
-  idle: config.sequelize.options.pool.idle || 'NOT SET',
-  acquire: config.sequelize.options.pool.acquire || 'NOT SET'
-});
 
 /** @type {import('sequelize').Sequelize} */
 const sequelize = new Sequelize(
