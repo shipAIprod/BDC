@@ -3,7 +3,6 @@ import * as Sentry from '@sentry/node';
 import database from '../lib/database';
 import User from '../models/user';
 import UserPollResponses from '../models/user_poll_responses';
-import Poll from '../models/poll';
 import { Sequelize } from 'sequelize';
 import Cache from '../helpers/cache';
 import { promisify } from 'util';
@@ -280,32 +279,6 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
       // Calculate Overall as sum of all sources
       const optionIncrements = {}; // optionKey -> total increment from all sources
 
-      // Check if this is a ranking poll by querying the database
-      let isRankingPoll = false;
-      try {
-        const poll = await Poll.findByPk(numericPollId, {
-          attributes: ['type'],
-          transaction: t,
-        });
-        isRankingPoll = poll && poll.type === 'ranking';
-      } catch (err) {
-        console.error(`[Daily Responses Sync] Error checking poll type for pollId ${numericPollId}:`, err);
-        // Fallback: detect by multiple options (less reliable but better than nothing)
-        const allOptionKeys = new Set();
-        for (const source of ['CMS', 'FB', 'SMS', 'TW', 'WEB']) {
-          for (const optionKey of Object.keys(sourceCounters[source])) {
-            if (sourceCounters[source][optionKey] > 0) {
-              allOptionKeys.add(optionKey);
-            }
-          }
-        }
-        isRankingPoll = allOptionKeys.size > 1;
-      }
-
-      // For ranking polls, we need to track that we're processing a ranking poll response
-      // The key insight: in ranking polls, each response increments multiple options
-      // So we should only increment totalCount once per response, not per option
-
       // Update each source column
       for (const source of ['CMS', 'FB', 'SMS', 'TW', 'WEB']) {
         for (const [optionKey, incrementValue] of Object.entries(sourceCounters[source])) {
@@ -313,66 +286,26 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
             // Track total increment per option for Overall calculation
             optionIncrements[optionKey] = (optionIncrements[optionKey] || 0) + incrementValue;
 
-            // For ranking polls, don't increment totalCount here (will do it at the end)
-            // For regular polls, increment by the incrementValue
-            if (isRankingPoll) {
-              // Update source column without totalCount increment
-              await database.query(
-                `
-                UPDATE user_poll_responses
-                SET \`${source}\` = JSON_SET(
-                  COALESCE(\`${source}\`, '{}'),
-                  '$.${optionKey}',
-                  COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?
-                ),
-                updatedAt = NOW()
-                WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
-                `,
-                {
-                  replacements: [incrementValue, numericPollId, numericUserId, type, date],
-                  transaction: t,
-                }
-              );
-            } else {
-              // Regular poll: update source column and increment totalCount
-              await database.query(
-                `
-                UPDATE user_poll_responses
-                SET \`${source}\` = JSON_SET(
-                  COALESCE(\`${source}\`, '{}'),
-                  '$.${optionKey}',
-                  COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?
-                ),
-                totalCount = COALESCE(totalCount, 0) + ?,
-                updatedAt = NOW()
-                WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
-                `,
-                {
-                  replacements: [incrementValue, incrementValue, numericPollId, numericUserId, type, date],
-                  transaction: t,
-                }
-              );
-            }
+            // Update source column
+            await database.query(
+              `
+              UPDATE user_poll_responses
+              SET \`${source}\` = JSON_SET(
+                COALESCE(\`${source}\`, '{}'),
+                '$.${optionKey}',
+                COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?
+              ),
+              totalCount = COALESCE(totalCount, 0) + ?,
+              updatedAt = NOW()
+              WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
+              `,
+              {
+                replacements: [incrementValue, incrementValue, numericPollId, numericUserId, type, date],
+                transaction: t,
+              }
+            );
           }
         }
-      }
-
-      // For ranking polls, increment totalCount only once (not per option)
-      // Note: This assumes one response per sync batch. Multiple responses in the same batch
-      // will still only increment totalCount by 1, which is acceptable for daily aggregation
-      if (isRankingPoll && Object.keys(optionIncrements).length > 0) {
-        await database.query(
-          `
-          UPDATE user_poll_responses
-          SET totalCount = COALESCE(totalCount, 0) + 1,
-          updatedAt = NOW()
-          WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
-          `,
-          {
-            replacements: [numericPollId, numericUserId, type, date],
-            transaction: t,
-          }
-        );
       }
 
       // Update Overall as sum of all source increments
