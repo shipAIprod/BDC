@@ -35,6 +35,15 @@ const mockRedisClient = (options) => {
         setImmediate(() => callback(null, 1));
       }
     },
+    incrby: function(key, increment, callback) {
+      if (typeof increment === 'function') {
+        // Allow (key, callback) style
+        callback = increment;
+      }
+      if (callback) {
+        setImmediate(() => callback(null, 1));
+      }
+    },
     expire: function(key, seconds, callback) {
       if (callback) {
         setImmediate(() => callback(null, 1));
@@ -50,9 +59,20 @@ const mockRedisClient = (options) => {
         setImmediate(() => callback(null, []));
       }
     },
+    keys: function(pattern, callback) {
+      if (callback) {
+        setImmediate(() => callback(null, [])); // no keys in tests
+      }
+    },
     del: function(keys, callback) {
       if (callback) {
         setImmediate(() => callback(null, 0));
+      }
+    },
+    eval: function(script, numKeys, ...args) {
+      const callback = args[args.length - 1];
+      if (typeof callback === 'function') {
+        setImmediate(() => callback(null, 1)); // pretend success
       }
     },
     on: function(event, handler) {
