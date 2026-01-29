@@ -396,7 +396,9 @@ export default {
       try {
         const { data } = await axios.post(state.gamificationLinks.forgotPassword, {
           email,
-          accountName
+          accountName,
+          returnUrl: window.location.href,
+          pollGroupId: window.location.pathname.includes('/pollGroups') ? window.location.pathname.split('/').pop() : null
         });
         if ((data || {}).errorMessage) {
           commit('setError', data.errorMessage);
