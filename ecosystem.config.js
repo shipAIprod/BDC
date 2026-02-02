@@ -370,7 +370,7 @@ module.exports = {
         leadsMail: 'leads@excitem.tv',
         salesMail: 'sales@digitaljoy.media',
         DDB_THROUGHPUT: 30,
-        TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
+        TWILIO_ACCOUNT_SID: 'MG46fd441a9ac91935983b8a1359e06248',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
         MASTER_PASSWORD_HASH:
           'df70ce88f8b5f4a52cfdbcd56a9e9995550c163f1e47204d9c19f432f6af7ce0',
