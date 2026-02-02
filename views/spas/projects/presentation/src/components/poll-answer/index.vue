@@ -23,11 +23,11 @@
           <div v-if="!hideResults" class="ex-bar-wrap">
             <div class="ex-barbg">
               <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': getBarWidth() < 6 }" :style="{width: `${getBarWidth()}%`, backgroundColor: barColor || chartThemeColorCode}">
-                  <p :style="{color: fontColor, 'font-family': fontFamily}"
+                  <p :style="{color: fontColor, 'font-family': fontFamily}" v-if="pollType !== 'ranking'"
                      class="ex-val">{{ getVotes() }}</p>
               </div>
             </div>
-            <p class="ex-val-dense">{{ getVotes() }}</p>
+            <p class="ex-val-dense">{{ pollType === 'ranking' ? '' : getVotes() }}</p>
           </div>
         </div>
     </div>
@@ -54,6 +54,9 @@ export default {
     },
     multiAnswer: {
       type: String
+    },
+    pollType: {
+      type: String
     }
   },
   computed: {
@@ -74,6 +77,7 @@ export default {
     getVotes() {
       // For ranking polls, show the score/points instead of vote count
       if (this.data.score !== undefined) {
+        console.log('getVotes: score: ', this.data.score, 'for pollType: ', this.pollType);
         return this.data.score.toFixed(1);
       }
 

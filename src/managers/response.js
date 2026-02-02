@@ -93,6 +93,11 @@ const updateDailyResponses = async (inputData) => {
           await incrbyAsync(`${baseKey}:${optionKey}`, points);
         }
       }
+
+      // Also track the number of ranking poll votes explicitly per source
+      // This lets the sync job know exactly how many votes to add to totalCount
+      await incrAsync(`${baseKey}:_voteCount`);
+
       console.log(`[Daily Responses Redis] Incrementing ranking poll with ${rankingData.length} options`);
     } else if (optionId) {
       // Case 2: Regular vote with single optionId
@@ -243,13 +248,29 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
       WEB: {},
     };
 
+    // For ranking polls we also track explicit vote counts per source
+    // using the special "_voteCount" key in Redis.
+    const voteCountBySource = {
+      CMS: 0,
+      FB: 0,
+      SMS: 0,
+      TW: 0,
+      WEB: 0,
+    };
+
     for (const { key, value } of validPairs) {
       const parts = key.split(':');
       if (parts.length >= 7) {
         const source = parts[5]; // CMS, FB, SMS, TW, WEB
-        const optionKey = parts[6]; // id123 or feedbackCount
+        const optionKey = parts[6]; // id123, feedbackCount or _voteCount
 
-        if (sourceCounters[source]) {
+        if (!sourceCounters[source]) continue;
+
+        if (optionKey === '_voteCount') {
+          // Special counter: how many ranking poll votes we have for this source
+          voteCountBySource[source] += value;
+        } else {
+          // Regular option counter
           sourceCounters[source][optionKey] = (sourceCounters[source][optionKey] || 0) + value;
         }
       }
@@ -279,6 +300,10 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
       // Calculate Overall as sum of all sources
       const optionIncrements = {}; // optionKey -> total increment from all sources
 
+      // Determine if this is a ranking poll for this group:
+      // if we have any _voteCount key, then it's a ranking poll.
+      const isRankingPoll = Object.values(voteCountBySource).some((count) => count > 0);
+
       // Update each source column
       for (const source of ['CMS', 'FB', 'SMS', 'TW', 'WEB']) {
         for (const [optionKey, incrementValue] of Object.entries(sourceCounters[source])) {
@@ -286,25 +311,69 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
             // Track total increment per option for Overall calculation
             optionIncrements[optionKey] = (optionIncrements[optionKey] || 0) + incrementValue;
 
-            // Update source column
-            await database.query(
-              `
-              UPDATE user_poll_responses
-              SET \`${source}\` = JSON_SET(
-                COALESCE(\`${source}\`, '{}'),
-                '$.${optionKey}',
-                COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?
-              ),
-              totalCount = COALESCE(totalCount, 0) + ?,
-              updatedAt = NOW()
-              WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
-              `,
-              {
-                replacements: [incrementValue, incrementValue, numericPollId, numericUserId, type, date],
-                transaction: t,
-              }
-            );
+            if (isRankingPoll) {
+              // Ranking poll:
+              // - Per-option JSON scores are updated
+              // - totalCount will be updated later using explicit vote counts
+              await database.query(
+                `
+                UPDATE user_poll_responses
+                SET \`${source}\` = JSON_SET(
+                  COALESCE(\`${source}\`, '{}'),
+                  '$.${optionKey}',
+                  COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?
+                ),
+                updatedAt = NOW()
+                WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
+                `,
+                {
+                  replacements: [incrementValue, numericPollId, numericUserId, type, date],
+                  transaction: t,
+                }
+              );
+            } else {
+              // Regular poll:
+              // - Per-option counts are updated
+              // - totalCount increments by the same amount
+              await database.query(
+                `
+                UPDATE user_poll_responses
+                SET \`${source}\` = JSON_SET(
+                  COALESCE(\`${source}\`, '{}'),
+                  '$.${optionKey}',
+                  COALESCE(JSON_EXTRACT(\`${source}\`, '$.${optionKey}'), 0) + ?
+                ),
+                totalCount = COALESCE(totalCount, 0) + ?,
+                updatedAt = NOW()
+                WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
+                `,
+                {
+                  replacements: [incrementValue, incrementValue, numericPollId, numericUserId, type, date],
+                  transaction: t,
+                }
+              );
+            }
           }
+        }
+      }
+
+      // For ranking polls, update totalCount using the explicit vote counts
+      if (isRankingPoll) {
+        const totalVotes = Object.values(voteCountBySource).reduce((sum, count) => sum + count, 0);
+
+        if (totalVotes > 0) {
+          await database.query(
+            `
+            UPDATE user_poll_responses
+            SET totalCount = COALESCE(totalCount, 0) + ?,
+            updatedAt = NOW()
+            WHERE pollId = ? AND userId = ? AND type = ? AND date = ?
+            `,
+            {
+              replacements: [totalVotes, numericPollId, numericUserId, type, date],
+              transaction: t,
+            }
+          );
         }
       }
 

@@ -189,4 +189,7 @@ export const parseTwitterPoll = async (url, cb) => {
   }
 };
 
-init();
+// Only skip initialization if DISABLE_PUPPETEER is set
+if (process.env.DISABLE_PUPPETEER !== 'true') {
+  init();
+}

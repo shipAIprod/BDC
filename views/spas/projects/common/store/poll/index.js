@@ -577,10 +577,10 @@ export default {
         if (optionId) {
           const votesAfter = votesBefore + votes[optionId];
           opt.percent = (votesAfter / newTotal) * 100;
-          console.log(`Option ${opt.id}: ${votesAfter} votes, ${opt.percent.toFixed(2)}%`);
+          console.log(`Option ${opt.id}: ${votesAfter} votes - ${opt.percent.toFixed(2)}%`);
         } else {
           opt.percent = (votesBefore / newTotal) * 100;
-          console.log(`Option ${opt.id}: ${votesBefore} votes, ${opt.percent.toFixed(2)}%`);
+          console.log(`Option ${opt.id}: ${votesBefore} votes - ${opt.percent.toFixed(2)}%`);
         }
       }
       state.totalVotes = newTotal;
@@ -703,6 +703,24 @@ export default {
         if (state.WEBTimeLimit !== -1) {
           dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
         }
+
+        // info: only execute this if the poll is not a poll group
+        if (!rootGetters['pollGroup/pollGroupModeActive']) {
+          let authenticationMethods = {};
+          if (settings.authenticationMethods) {
+            authenticationMethods = settings.authenticationMethods;
+          } else {
+            authenticationMethods = {
+              "passwordFree": settings.authenticationPasswordFree,
+              "google": settings.authenticationGoogle,
+              "microsoft": settings.authenticationMicrosoft,
+              "email": settings.authenticationEmail,
+              "facebook": settings.authenticationFacebook
+            };
+          }
+          commit('voter/setAuthenticationMethods', authenticationMethods, { root: true });
+        }
+
 
         // info: only execute this if the poll is not a poll group
         if (!rootGetters['pollGroup/pollGroupModeActive']) {
@@ -1047,14 +1065,18 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async submitFeedback({dispatch, state}, recaptchaToken) {
+    async submitFeedback({dispatch, state, rootState}, recaptchaToken) {
       // dispatch('completeVoting');
+      const authorName = rootState.voter && rootState.voter.name ? rootState.voter.name : '';
+      const authorEmail = rootState.voter && rootState.voter.email ? rootState.voter.email : '';
 
       await axios.post(state.templateLinks.submitFeedback, {
         pollId: state.pollId,
         message: state.feedback,
         voterId: new UserToken().getByPollId(state.pollId, state.revision),
-        recaptchaToken
+        recaptchaToken,
+        authorName,
+        authorEmail
       });
       dispatch('completeVoting');
     },

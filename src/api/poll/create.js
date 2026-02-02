@@ -110,7 +110,9 @@ const checkIfActivePollExist = async (req, res, next) => {
     await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
 
     req.data = req.data || {};
-    req.data.pollIdToStop = +poll.id;
+    if (!poll.scheduled || poll.scheduled === false) {
+      req.data.pollIdToStop = +poll.id;
+    }
     next();
   } catch (err) {
     next(err);

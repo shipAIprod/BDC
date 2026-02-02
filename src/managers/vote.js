@@ -374,7 +374,7 @@ const broadcast = async (voteInfo, isRankingPoll = false) => {
     const formattedVotes = {};
     if (isRankingPoll) {
       rankingData.forEach((option) => {
-        formattedVotes['id' + option.optionId] = option.points;
+        formattedVotes[option.optionId] = option.points;
       });
     } else {
       formattedVotes[optionId] = 1;
