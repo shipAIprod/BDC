@@ -163,8 +163,8 @@ pipelines:
             - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
-            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpreprod.digitaljoy.media}
-            - export PLAY_CLOUDFRONT_DIST_PREPROD=$PLAY_CLOUDFRONT_DIST_PREPROD
+            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpre2.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PREPROD=${PLAY_CLOUDFRONT_DIST_PREPROD:-E3SX12F212VA6V}
             - cd views/spas
             - yarn install
             - cd projects/play
@@ -267,8 +267,8 @@ pipelines:
             - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
-            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpreprod.digitaljoy.media}
-            - export PLAY_CLOUDFRONT_DIST_PREPROD=$PLAY_CLOUDFRONT_DIST_PREPROD
+            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpre2.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PREPROD=${PLAY_CLOUDFRONT_DIST_PREPROD:-E3SX12F212VA6V}
             - cd views/spas
             - yarn install
             - cd projects/play
@@ -320,7 +320,7 @@ pipelines:
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
             - export PLAY_S3_BUCKET_PROD=${PLAY_S3_BUCKET_PROD:-play.digitaljoy.media}
-            - export PLAY_CLOUDFRONT_DIST_PROD=$PLAY_CLOUDFRONT_DIST_PROD
+            - export PLAY_CLOUDFRONT_DIST_PROD=${PLAY_CLOUDFRONT_DIST_PROD:-EF9FZSEVWJQY6}
             - cd views/spas
             - yarn install
             - cd projects/play
