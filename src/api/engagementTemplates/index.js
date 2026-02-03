@@ -14,7 +14,7 @@ const toListView = (t) => ({
   version: t.version,
   category: t.category,
   name: t.name,
-  description: t.description,
+  question: t.question,
   pollType: t.pollType,
   icon: t.icon
 });
