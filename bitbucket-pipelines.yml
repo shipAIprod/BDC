@@ -7,10 +7,8 @@ pipelines:
           name: '[DEV] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - npm config set python /usr/bin/python3
-            - npm config set cache /opt/atlassian/pipelines/agent/build/.npm
-            - npm install
-            - npm test
+            - yarn install --ignore-engines
+            - yarn test
       - step:
           name: '[DEV] Checkout and Zip'
           script:
@@ -54,7 +52,7 @@ pipelines:
             - export PLAY_S3_BUCKET_STAGING=${PLAY_S3_BUCKET_STAGING:-playqa2.digitaljoy.media}
             - export PLAY_CLOUDFRONT_DIST_STAGING=${PLAY_CLOUDFRONT_DIST_STAGING:-E3NDV4DUOKWH8Q}
             - cd views/spas
-            - yarn install
+            - yarn install 
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
@@ -67,10 +65,8 @@ pipelines:
           name: '[DJA-DEV] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - npm config set python /usr/bin/python3
-            - npm config set cache /opt/atlassian/pipelines/agent/build/.npm
-            - npm install
-            - npm test
+            - yarn install --ignore-engines
+            - yarn test
       - step:
           name: '[DJA-DEV] Checkout and Zip'
           script:
@@ -123,6 +119,12 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
     DJA-preprod:
+     - step:
+          name: '[DJA-PREPROD] Run Backend Tests'
+          script:
+            - apk add --no-cache python3 make g++
+            - yarn install --ignore-engines
+            - yarn test
       - step:
           name: '[DJA-PREPROD] Checkout and Zip'
           script:
@@ -175,6 +177,12 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
     DJA-prod:
+     - step:
+          name: '[DJA-PROD] Run Backend Tests'
+          script:
+            - apk add --no-cache python3 make g++
+            - yarn install --ignore-engines
+            - yarn test
       - step:
           name: '[DJA-PROD] Checkout and Zip'
           script:
@@ -227,6 +235,12 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
     preprod:
+     - step:
+          name: '[PREPROD] Run Backend Tests'
+          script:
+            - apk add --no-cache python3 make g++
+            - yarn install --ignore-engines
+            - yarn test
       - step:
           name: '[PREPROD] Checkout and Zip'
           script:
@@ -279,6 +293,12 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
     production:
+     - step:
+          name: '[PROD] Run Backend Tests'
+          script:
+            - apk add --no-cache python3 make g++
+            - yarn install --ignore-engines
+            - yarn test
       - step:
           name: '[PROD] Checkout and Zip'
           script:
