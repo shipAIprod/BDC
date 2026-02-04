@@ -119,7 +119,7 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
     DJA-preprod:
-     - step:
+      - step:
           name: '[DJA-PREPROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
@@ -177,7 +177,7 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
     DJA-prod:
-     - step:
+      - step:
           name: '[DJA-PROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
@@ -235,7 +235,7 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
     preprod:
-     - step:
+      - step:
           name: '[PREPROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
@@ -293,7 +293,7 @@ pipelines:
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
     production:
-     - step:
+      - step:
           name: '[PROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
