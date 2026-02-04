@@ -16,7 +16,8 @@ const toListView = (t) => ({
   name: t.name,
   question: t.question,
   pollType: t.pollType,
-  icon: t.icon
+  engagementType: t.engagementType,
+  responseType: t.responseType
 });
 
 export const getMeta = async (req, res, next) => {

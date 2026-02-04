@@ -20,7 +20,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -46,7 +47,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Option A",
       "Option B",
@@ -72,7 +74,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -98,7 +101,8 @@ export const TEMPLATES = [
         "correctAnswer": "Understand the customer's issue"
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Understand the customer's issue",
       "Propose a solution",
@@ -129,7 +133,8 @@ export const TEMPLATES = [
         "correctAnswer": "Use password manager"
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Use same password",
       "Write it down",
@@ -161,7 +166,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Multiple Choice",
     "options": [
       "Video tutorials",
       "Documentation",
@@ -188,7 +194,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -216,7 +223,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Company Vision",
       "Customer use cases",
@@ -248,7 +256,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Documentation",
       "Video tutorials",
@@ -274,7 +283,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -301,7 +311,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": [
       "1",
       "2",
@@ -333,7 +344,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Multiple Choice",
     "options": [
       "I'm an expert",
       "I have some solid background",
@@ -360,7 +372,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -381,7 +394,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -407,7 +421,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Multiple Choice",
     "options": [
       "Never used it",
       "Used it a few times",
@@ -438,7 +453,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Multiple Choice",
     "options": [
       "Learn basics",
       "Complete a project",
@@ -464,7 +480,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -486,7 +503,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -512,7 +530,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Setting up account",
       "Learning features",
@@ -543,7 +562,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Dashboard",
       "Editor",
@@ -569,7 +589,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -594,7 +615,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Everything is clear",
       "A bit too fast",
@@ -624,7 +646,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Energized",
       "Satisfied",
@@ -650,7 +673,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -671,7 +695,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -692,7 +717,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -718,7 +744,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Speed",
       "Ease of use",
@@ -749,7 +776,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Video",
       "Written",
@@ -776,7 +804,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -803,7 +832,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Option A",
       "Option B",
@@ -830,7 +860,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -858,7 +889,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Price",
       "Quality",
@@ -891,7 +923,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Topic A",
       "Topic B",
@@ -922,7 +955,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Multiple Choice",
     "options": [
       "Morning",
       "Afternoon",
@@ -948,7 +982,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -974,7 +1009,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Videos",
       "Articles",
@@ -1000,7 +1036,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1022,7 +1059,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1044,7 +1082,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1066,7 +1105,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -1093,7 +1133,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Auto loans",
       "Mortgages",
@@ -1124,7 +1165,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Wait times",
       "Hours",
@@ -1156,7 +1198,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Income",
       "Credit score",
@@ -1183,7 +1226,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1205,7 +1249,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1227,7 +1272,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -1254,7 +1300,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Budgeting",
       "Investing",
@@ -1286,7 +1333,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Emergency fund",
       "Retirement",
@@ -1313,7 +1361,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1339,7 +1388,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Multiple Choice",
     "options": [
       "Too light",
       "Just right",
@@ -1365,7 +1415,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -1391,7 +1442,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Live chat",
       "Phone",
@@ -1422,7 +1474,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Topic A",
       "Topic B",
@@ -1453,7 +1506,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Excellent",
       "Good",
@@ -1479,7 +1533,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1500,7 +1555,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1521,7 +1577,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -1547,7 +1604,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Keynote",
       "Breakout sessions",
@@ -1578,7 +1636,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Multiple Choice",
     "options": [
       "Very satisfied",
       "Satisfied",
@@ -1605,7 +1664,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1632,7 +1692,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Team trivia",
       "Escape room",
@@ -1659,7 +1720,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1686,7 +1748,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Communication",
       "Efficiency",
@@ -1713,7 +1776,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1739,7 +1803,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Coffee",
       "Music",
@@ -1765,7 +1830,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -1786,7 +1852,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -1812,7 +1879,8 @@ export const TEMPLATES = [
         "correctAnswer": "1971"
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "1965",
       "1971",
@@ -1844,7 +1912,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Polls",
       "Quizzes",
@@ -1875,7 +1944,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Morning",
       "Afternoon",
@@ -1901,7 +1971,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1922,7 +1993,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -1943,7 +2015,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -1969,7 +2042,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Energized",
       "Satisfied",
@@ -1995,7 +2069,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -2021,7 +2096,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Counseling",
       "Tutoring",
@@ -2053,7 +2129,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Very confident",
       "Somewhat confident",
@@ -2084,7 +2161,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Topic A",
       "Topic B",
@@ -2110,7 +2188,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -2136,7 +2215,8 @@ export const TEMPLATES = [
         "correctAnswer": "Homer"
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Plato",
       "Homer",
@@ -2167,7 +2247,8 @@ export const TEMPLATES = [
         "correctAnswer": "32"
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "24",
       "28",
@@ -2199,7 +2280,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Topic A",
       "Topic B",
@@ -2230,7 +2312,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Group work",
       "Lectures",
@@ -2256,7 +2339,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -2277,7 +2361,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "MULTIPLE_QUESTION",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -2298,7 +2383,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -2319,7 +2405,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -2345,7 +2432,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "I love it",
       "Pretty good",
@@ -2372,7 +2460,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -2393,7 +2482,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "wordCloud",
+    "engagementType": "WORD_CLOUD",
+    "responseType": "Word Cloud",
     "options": null,
     "correctAnswer": ""
   },
@@ -2419,7 +2509,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "10",
       "25",
@@ -2450,7 +2541,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "3",
       "5",
@@ -2481,7 +2573,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Innovation",
       "Collaboration",
@@ -2512,7 +2605,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Multiple Choice",
     "options": [
       "Events",
       "Resources",
@@ -2538,7 +2632,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "LIVE_ENGAGEMENT",
+    "responseType": "Open Ended",
     "options": null,
     "correctAnswer": ""
   },
@@ -2564,7 +2659,8 @@ export const TEMPLATES = [
         "correctAnswer": ""
       }
     ],
-    "responseType": "text",
+    "engagementType": "RANKING_POLL",
+    "responseType": "Ranking",
     "options": [
       "Engagement",
       "Growth",
