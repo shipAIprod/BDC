@@ -8,6 +8,7 @@ import * as planLib from '../../lib/plans';
 import * as userTemplateLib from '../../lib/userTemplates';
 import * as userSettingsLib from '../../lib/userSettings';
 import * as userLib from '../../lib/users';
+import UserPollResponses from '../../models/user_poll_responses';
 
 export const findUserByEmail = async (email) => {
   const ERROR_ID = 'FIND_USER_BY_EMAIL';
@@ -65,6 +66,12 @@ export const findUserByEmail = async (email) => {
 
   const features = await FeaturesController.getUserFeatures(+userId);
   userData.user.features = features;
+
+  const responsesUsedCount = await UserPollResponses.sum('totalCount', {
+    where: { userId: +userId },
+  });
+  userData.user.userPollResponsesCount = Number(responsesUsedCount) || 0;
+
   return userData;
 };
 
