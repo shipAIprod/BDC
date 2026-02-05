@@ -7,7 +7,37 @@ import { CATEGORIES, CATEGORY_KEYS } from './constants/categories';
 import { TEMPLATES } from './constants/templates';
 
 // Static per build; bump on redeploy when meta changes.
-export const ENGAGEMENT_TEMPLATES_VERSION = '2026-02-02';
+export const ENGAGEMENT_TEMPLATES_VERSION = '2026-02-05';
+
+const buildCategoryCounts = () => {
+  const countsByCategory = {};
+
+  // Initialize with zeros for stable shape.
+  CATEGORIES.forEach((c) => {
+    const timingCounts = {};
+    TIMING_INTENT_KEYS.forEach((k) => {
+      timingCounts[k] = 0;
+    });
+    countsByCategory[c.key] = {
+      total: 0,
+      countsByTimingIntent: timingCounts
+    };
+  });
+
+  (TEMPLATES || []).forEach((t) => {
+    if (!t || !t.category || !countsByCategory[t.category]) return;
+
+    countsByCategory[t.category].total += 1;
+
+    const intents = Array.isArray(t.timingIntents) ? t.timingIntents : [];
+    intents.forEach((intentKey) => {
+      if (countsByCategory[t.category].countsByTimingIntent[intentKey] === undefined) return;
+      countsByCategory[t.category].countsByTimingIntent[intentKey] += 1;
+    });
+  });
+
+  return countsByCategory;
+};
 
 const toListView = (t) => ({
   id: t.id,
@@ -22,10 +52,17 @@ const toListView = (t) => ({
 
 export const getMeta = async (req, res, next) => {
   try {
+    const countsByCategory = buildCategoryCounts();
+    const categoriesWithCounts = (CATEGORIES || []).map((c) => ({
+      ...c,
+      total: (countsByCategory[c.key] || {}).total || 0,
+      countsByTimingIntent: (countsByCategory[c.key] || {}).countsByTimingIntent || {}
+    }));
+
     res.send({
       version: ENGAGEMENT_TEMPLATES_VERSION,
       timingIntents: TIMING_INTENTS,
-      categories: CATEGORIES
+      categories: categoriesWithCounts
     });
   } catch (e) {
     next(e);
