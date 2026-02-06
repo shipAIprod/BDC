@@ -29,6 +29,10 @@ import OptionPoint from '../../models/option_point';
 import ActivePollId from '../../models/active_poll_id';
 import WebPoll from '../../models/web_poll';
 import AnalyticsOptionSource from '../../models/analytics_option_source';
+import PollGroup from '../../models/poll_group';
+import PollVoter from '../../models/poll_voter';
+import VoteLog from '../../models/vote_log';
+import UserPollResponses from '../../models/user_poll_responses';
 
 // import Tour from '../../models/tour'; // add tour when ready to merge with master
 const { Op } = require('sequelize');
@@ -106,6 +110,9 @@ const deleteFromAuthUser = (userId) =>
 
 const deleteFromPolls = (userId) => Poll.destroy({ where: { userId } }).catch();
 
+const deleteFromPollGroups = (userId) =>
+  PollGroup.destroy({ where: { userId } }).catch();
+
 const deleteFromInvites = (userId) =>
   Invite.destroy({
     where: {
@@ -134,6 +141,15 @@ const deleteFromPollSettings = (pollIds) =>
 
 const deleteQuestions = (pollIds) =>
   PollQuestion.destroy({ where: { pollId: pollIds } }).catch();
+
+const deleteFromPollVoters = (pollIds) =>
+  PollVoter.destroy({ where: { pollId: { [Op.in]: pollIds } } }).catch();
+
+const deleteFromVoteLogs = (pollIds) =>
+  VoteLog.destroy({ where: { pollId: { [Op.in]: pollIds } } }).catch();
+
+const deleteFromUserPollResponses = (userId) =>
+  UserPollResponses.destroy({ where: { userId } }).catch();
 
 const deletePollQuestionsOptions = async (pollIds) => {
   const questionIds = (await getQuestions(pollIds)).map(({ id }) => id);
@@ -207,12 +223,6 @@ const deleteOptionPoints = async (pollIds) => {
   }
 };
 
-const deleteUserInfo = async (userId) => {
-  await User.destroy({
-    where: { userId },
-  });
-};
-
 const deleteActivePollIds = async (pollId) => {
   await ActivePollId.destroy({
     where: { pollId },
@@ -249,7 +259,7 @@ const deleteFromDDB = async (userId, pollIds) => {
   await deleteAnalyticsOptionSource(pollIds);
   await deleteWebPoll(pollIds);
   await deletePoll(pollIds);
-  await deleteUserInfo(userId);
+  // User is deleted in deleteFromCoreTables (after poll_groups) to satisfy FK order
 };
 
 const deleteFromIndependentTables = async (userId, pollIds) => {
@@ -257,6 +267,9 @@ const deleteFromIndependentTables = async (userId, pollIds) => {
     deleteFromMediumTokens(userId),
     deleteFromEndpointSettings(userId),
     deleteFromPaymentLogs(userId),
+    deleteFromVoteLogs(pollIds),
+    deleteFromPollVoters(pollIds),
+    deleteFromUserPollResponses(userId),
     deleteFromPasswordResets(userId),
     deleteFromOnAirSchedules(userId),
     deleteFromNotifications(userId),
@@ -273,7 +286,9 @@ const deleteFromIndependentTables = async (userId, pollIds) => {
 };
 
 const deleteFromCoreTables = async (userId) => {
-  await Promise.all([deleteFromPolls(userId), deleteFromAuthUser(userId)]);
+  await deleteFromPollGroups(userId);
+  await deleteFromPolls(userId);
+  await deleteFromAuthUser(userId);
 };
 
 const notifyTeam = async (user) => {

@@ -712,7 +712,10 @@ const fillUserData = function(userData) {
   $('.current-country-code').text(userData.user.countryCode);
   $('.current-phone-number').text(userData.user.phoneNumber);
   $('.current-plan').text('ID: ' + userData.user.plan.id + ', Price: $' + userData.user.plan.price + ' (recurring: $' + userData.user.plan.recurringPrice + '), Name: [' + userData.user.plan.name + '][' + userData.user.plan.location + '][' + userData.user.plan.userStatus + '][' + userData.user.plan.length + ']');
-  $('.current-responses').text('Plan Limit: ' + userData.user.plan.responses + ', Available: ' + (Number(userData.user.plan.latest.planLimit) - Number(userData.user.plan.latest.responseCount)) + ', Spent: ' + userData.user.plan.latest.responseCount);
+  var spent = Number(userData.user.userPollResponsesCount) || 0;
+  var planLimit = Number(userData.user.planLimit) || 0;
+  var available = Math.max(0, planLimit - spent);
+  $('.current-responses').text('Plan Limit: ' + planLimit + ', Available: ' + available + ', Spent: ' + spent);
   $('.current-logo').text(userData.user.logo);
   $('.creation-date').text(createdDate);
   $('.expiry-date').text(expireDate);
