@@ -87,7 +87,14 @@ const buyPhoneNumber = async ({ phoneNumber, email, isTest }) =>
 
 const removePhoneNumber = (phoneSid) =>
   client.incomingPhoneNumbers(phoneSid)
-  .remove();
+    .remove()
+    .catch((err) => {
+      // 20404 = Twilio "resource not found" (number already released or deleted)
+      if (err.code === 20404 || err.status === 404) {
+        return;
+      }
+      throw err;
+    });
 
 export default {
   getPhoneNumbersByAreaCode,
