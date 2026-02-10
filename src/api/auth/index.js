@@ -201,6 +201,10 @@ const socialCallback = async (req, res, next) => {
       token: securityLib.createJwtToken(req.user.token()),
       url: basePath
     };
+    await userSettingLib.updateByUserId({
+      userId : req.data.userId,
+      data: { last_login_date : Date.now() }
+    }); 
 
     Sentry.configureScope((scope) => {
       scope.setTag('host', req.get('host'));
