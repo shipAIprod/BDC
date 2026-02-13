@@ -7,9 +7,13 @@ import AnalyticsOptionSource from '../models/analytics_option_source';
 import PollVoter from '../models/poll_voter';
 import database from '../lib/database';
 import { Sequelize } from 'sequelize';
+<<<<<<< Updated upstream
 import Redis from 'redis';
 import { promisify } from 'util';
 import Redlock from 'redlock';
+=======
+import { buildVotePayload, validateForInsert } from '../lib/votePayload';
+>>>>>>> Stashed changes
 
 const votes = {};
 const analytics = {};
@@ -543,6 +547,9 @@ const insertToPollVoters = async ({
   dateTime,
   rankingData,
 }) => {
+  // Layer 3: Last-resort safety net — fail loudly if critical fields are missing
+  validateForInsert({ voterId, source, pollId, dateTime });
+
   try {
     const isAnonymous = await common.isAnonymous({ pollId });
     const voteData = {
@@ -579,13 +586,23 @@ const insertToPollVoters = async ({
 
 const injest = async (inputData, isRankingPoll = false) => {
   try {
+<<<<<<< Updated upstream
     // TODO: validate this logic because it is being validated in the publishToSNS
     const canVote = await Cache.canVoteOnPoll(inputData);
+=======
+    console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
+
+    // Layer 2: Normalize & validate the payload regardless of which entry point produced it.
+    // This guarantees dateTime, count, etc. are always present before any downstream usage.
+    const normalizedData = buildVotePayload(inputData);
+
+    const canVote = await Cache.canVoteOnPoll(normalizedData);
+>>>>>>> Stashed changes
     if (!canVote) return canVote;
 
-    await processVote(inputData, isRankingPoll);
-    await insertToPollVoters(inputData);
-    await processVotes(inputData, isRankingPoll);
+    await processVote(normalizedData, isRankingPoll);
+    await insertToPollVoters(normalizedData);
+    await processVotes(normalizedData, isRankingPoll);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);
