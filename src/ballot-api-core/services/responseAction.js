@@ -58,7 +58,6 @@ function isFeedback(text) {
 }
 
 function getForTextInput(poll, { To, From, Body }) {
-  console.log('🚀 ~ getForTextInput ~ poll:', poll);
   let pollOptionIds = [];
   const dateTime = new Date();
   let response = {
@@ -86,7 +85,6 @@ function getForTextInput(poll, { To, From, Body }) {
 
   // Integer match
   pollOptionIds = getOptionIndexMatch(poll, Body);
-  console.log('Integer match results: ' + JSON.stringify(pollOptionIds));
   if (!pollOptionIds.length) {
     // Direct text match
     [pollOptionIds, directMatchType] = getDirectOptionTextMatches(poll, Body);
@@ -106,7 +104,6 @@ function getForTextInput(poll, { To, From, Body }) {
   }
 
   if (pollOptionIds.length) {
-    console.log('Found option match(es): ' + JSON.stringify(pollOptionIds));
     if (directMatchType === 'partial' && isFeedback(Body)) {
       response.type = ['Vote', 'Feedback'];
     } else {
@@ -115,7 +112,6 @@ function getForTextInput(poll, { To, From, Body }) {
     response.optionId = pollOptionIds[0].id; // TODO: Generalize
   }
 
-  console.log('Final response: ' + JSON.stringify(response));
   return response;
 }
 
@@ -145,15 +141,12 @@ function getForCallInput(poll, { To, From, Digits }) {
 
   // Integer match
   pollOptionIds = getOptionIndexMatch(poll, Digits);
-  console.log('Integer match results: ' + JSON.stringify(pollOptionIds));
 
   if (pollOptionIds.length) {
-    console.log('Found option match(es): ' + JSON.stringify(pollOptionIds));
     response.type = ['Vote'];
     response.optionId = pollOptionIds[0].id; // TODO: Generalize
   }
 
-  console.log('Final response: ' + JSON.stringify(response));
   return response;
 }
 
