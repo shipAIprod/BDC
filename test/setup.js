@@ -37,11 +37,18 @@ const mockRedisClient = (options) => {
     },
     incrby: function(key, increment, callback) {
       if (typeof increment === 'function') {
-        // Allow (key, callback) style
         callback = increment;
       }
       if (callback) {
         setImmediate(() => callback(null, 1));
+      }
+    },
+    decrby: function(key, decrement, callback) {
+      if (typeof decrement === 'function') {
+        callback = decrement;
+      }
+      if (callback) {
+        setImmediate(() => callback(null, 0));
       }
     },
     expire: function(key, seconds, callback) {
