@@ -217,14 +217,20 @@ const processTwilioCall = async (event, callback) => {
 
   const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
   if (!poll) {
-    console.log('Query to DDB failed OR no active polls @ findPoll');
+    console.log('[receiveCall] No active poll for To:', event.body.To);
+    const action = responseAction.getForCallInput(null, event.body);
+    await respondToCallingUser(action, null, callback);
+    return;
   }
-
-  if (poll && !poll.SMS_ON) {
+  if (!poll.SMS_ON) {
+    console.log('[receiveCall] Call not enabled for To:', event.body.To);
     return callback();
   }
   let action = responseAction.getForCallInput(poll, event.body);
-  await publishToSNS(action, poll, {isUsaNumber});
+  const result = await publishToSNS(action, poll, { isUsaNumber });
+  if (!result && action.type && action.type.length) {
+    console.error('[receiveCall] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll.pollId);
+  }
   await respondToCallingUser(action, poll, callback);
 };
 
@@ -390,7 +396,7 @@ const processTwilioSMS = async (event, context, callback) => {
 
     const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
     if (!poll) {
-      console.log('No active poll found for phone number:', event.body.To);
+      console.log('[receiveSMS] No active poll for To:', event.body.To);
       return callback();
     }
     if (!poll.SMS_ON) {
@@ -430,7 +436,7 @@ const processTwilioSMS = async (event, context, callback) => {
 
     const result = await publishToSNS(action, poll, { isUsaNumber });
     if (!result) {
-      console.error('publishToSNS returned null - likely DB connection issue');
+      console.error('[receiveSMS] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll && poll.pollId);
       return callback();
     }
     const { canVote } = result;
