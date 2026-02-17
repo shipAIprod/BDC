@@ -390,9 +390,11 @@ const processTwilioSMS = async (event, context, callback) => {
 
     const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
     if (!poll) {
-      console.log('Query to DDB failed OR no active polls @ findPoll');
+      console.log('No active poll found for phone number:', event.body.To);
+      return callback();
     }
-    if (poll && !poll.SMS_ON) {
+    if (!poll.SMS_ON) {
+      console.log('SMS is not enabled for poll:', poll.id);
       return callback();
     }
     if (poll && poll.whitelistId) {
@@ -421,10 +423,18 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     // ignore message if option not found for MC
-    if (poll && poll.type === 'poll' && !action.optionId) return callback();
+    if (poll.type === 'poll' && !action.optionId) {
+      console.log('Option not found for poll:', poll.id);
+      return callback();
+    }
 
-    const { canVote } = await publishToSNS(action, poll, {isUsaNumber});
-    if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
+    const result = await publishToSNS(action, poll, { isUsaNumber });
+    if (!result) {
+      console.error('publishToSNS returned null - likely DB connection issue');
+      return callback();
+    }
+    const { canVote } = result;
+    if (poll.textReplyEnabled) {
       const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
     }
