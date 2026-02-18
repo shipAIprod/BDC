@@ -131,6 +131,7 @@ function getForCallInput(poll, { To, From, Digits }) {
 
   // Basic checks
   if (
+    !poll ||
     typeof poll !== 'object' ||
     typeof poll.options !== 'object' ||
     typeof Digits !== 'string' ||

@@ -33,7 +33,10 @@ async function publishToSNS(data, poll, extraData = {}) {
       continue;
     }
     const userInfo = await getUserInfo(message, isUsaNumber);
-    if (!userInfo) return null;
+    if (!userInfo) {
+      console.error('[publishToSNS] getUserInfo returned null - DB lookup failed or user not found. accountId:', message.accountId, 'userId:', message.userId);
+      return null;
+    }
     message.userInfo = userInfo;
     message.userId = message.userInfo.userId;
     message.planActivatingDate = message.userInfo.planActivatingDate;
