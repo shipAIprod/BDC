@@ -370,7 +370,7 @@ module.exports = {
         leadsMail: 'leads@excitem.tv',
         salesMail: 'sales@digitaljoy.media',
         DDB_THROUGHPUT: 30,
-        TWILIO_ACCOUNT_SID: 'MG46fd441a9ac91935983b8a1359e06248',
+        TWILIO_ACCOUNT_SID: 'AC5a150dbb030c2d146da4836404399fce',
         TWILIO_AUTH_TOKEN: 'd3da24755a5d0820cc7fce5f64eb641c',
         MASTER_PASSWORD_HASH:
           'df70ce88f8b5f4a52cfdbcd56a9e9995550c163f1e47204d9c19f432f6af7ce0',
@@ -393,7 +393,7 @@ module.exports = {
         AMPLITUDE_API_KEY: '2aeab0cda59159192ad5ee119f8e2a25',
         RELEASE_DATE: now,
         HUBSPOT_API_KEY: 'pat-na1-8062c879-9f45-4b60-bf6a-44993c16a339',
-        TWILIO_MESSAGING_SID: 'MG04d655a630101e9e6c56055c36eea8b2',
+        TWILIO_MESSAGING_SID: 'MG46fd441a9ac91935983b8a1359e06248',
         //ballot-api-core env
         ENCRYPTION_SECRET_KEY: 'd1MewqU6K5cIoYerVGvoKQTPITZWuYVG',
         APP_USER_JWT_SECRET:
