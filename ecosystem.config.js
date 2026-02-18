@@ -400,7 +400,7 @@ module.exports = {
         AMPLITUDE_API_KEY: '2aeab0cda59159192ad5ee119f8e2a25',
         RELEASE_DATE: now,
         HUBSPOT_API_KEY: 'pat-na1-8062c879-9f45-4b60-bf6a-44993c16a339',
-        TWILIO_MESSAGING_SID: 'MG04d655a630101e9e6c56055c36eea8b2',
+        TWILIO_MESSAGING_SID: 'MG46fd441a9ac91935983b8a1359e06248',
         //ballot-api-core env
         ENCRYPTION_SECRET_KEY: 'd1MewqU6K5cIoYerVGvoKQTPITZWuYVG',
         APP_USER_JWT_SECRET:
