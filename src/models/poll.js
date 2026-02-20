@@ -12,7 +12,7 @@ const Poll = database.define('poll', {
   isActive: Sequelize.BOOLEAN,
   stopDate: Sequelize.DATE,
   isDeleted: Sequelize.BOOLEAN,
-  type: Sequelize.ENUM('poll', 'qa', 'wordCloud'),
+  type: Sequelize.ENUM('poll', 'qa', 'wordCloud', 'ranking'),
   position: {
     type: Sequelize.INTEGER,
     allowNull: true,
