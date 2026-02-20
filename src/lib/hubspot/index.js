@@ -23,7 +23,6 @@ const clearUndefinedProperties = (obj) =>
 
 export const createCustomer = ({ name, email, plan, expiresAt }) => {
   const [firstname, lastname] = name.split(' ');
-  console.log('[createCustomer] NODE_ENV', NODE_ENV);
   return hubSpotClient.crm.contacts.basicApi.create({
     properties: {
       firstname,
@@ -39,7 +38,6 @@ export const createCustomer = ({ name, email, plan, expiresAt }) => {
 };
 
 export const findContactByEmail = async (email) => {
-  console.log('[findContactByEmail] NODE_ENV', NODE_ENV);
   try {
     const {
       results: [contact],
@@ -306,7 +304,7 @@ export const sendOnboardingToHubspot = async ({
   if (!contactToUpdate) {
     contactToUpdate = await findContactByEmail(email);
   }
-  
+
   if (!contactToUpdate){
     console.log('[sendOnboardingToHubspot] Contact not found');
     return;

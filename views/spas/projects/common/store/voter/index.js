@@ -400,7 +400,7 @@ export default {
           email,
           accountName,
           returnUrl: returnUrl || window.location.href,
-          pollGroupId
+          pollGroupId: window.location.pathname.includes('/pollGroups') ? window.location.pathname.split('/').pop() : pollGroupId
         });
         if ((data || {}).errorMessage) {
           commit('setError', data.errorMessage);
