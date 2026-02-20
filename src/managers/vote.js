@@ -102,7 +102,7 @@ const syncAnalyticsToDB = async () => {
 
   try {
     // Acquire distributed lock to prevent concurrent syncs across instances
-    lock = await redlock.lock('analytics:sync:lock', 30000);
+    lock = await redlock.lock('analytics:sync:lock', 120000);
     console.log('[Analytics Sync] Acquired distributed lock');
 
     // Get all polls that need syncing

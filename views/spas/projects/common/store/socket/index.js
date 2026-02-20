@@ -23,8 +23,8 @@ export default {
     SOCKET_RECONNECT(state, event) {
       console.log('WSS reconnect', event);
     },
-    SOCKET_ONMESSAGE(state, event) {
-      console.log('WSS message', event);
+    SOCKET_ONMESSAGE() {
+      // Handled by action routing; omit per-message logging (hot path during live voting)
     }
   },
   actions: {
