@@ -394,13 +394,10 @@ const processTwilioSMS = async (event, context, callback) => {
       isUsaNumber = true;
     }
 
-    const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
-    const t0 = logTiming ? Date.now() : 0;
-    const [poll, preloadedUserInfo] = await Promise.all([
-      pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber),
-      getUserInfoByPhoneNumber(event.body.To, isUsaNumber),
-    ]);
-    const t1 = logTiming ? Date.now() : 0;
+    const t0 = Date.now();
+    const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
+    const getByPhoneNumberMs = Date.now() - t0;
+
     if (!poll) {
       console.log('[receiveSMS] No active poll for To:', event.body.To);
       return callback();
@@ -440,15 +437,17 @@ const processTwilioSMS = async (event, context, callback) => {
       return callback();
     }
 
-    const t2 = logTiming ? Date.now() : 0;
-    const { canVote } = await publishToSNS(action, poll, { isUsaNumber, preloadedUserInfo });
-    if (logTiming) {
-      const t3 = Date.now();
-      console.log('[receiveSMS-timing]', JSON.stringify({
-        getByPhoneNumberMs: t1 - t0,
-        publishToSNSMs: t3 - t2,
-      }));
+    const t1 = Date.now();
+    const result = await publishToSNS(action, poll, { isUsaNumber });
+    const publishToSNSMs = Date.now() - t1;
+
+    console.log(`[receiveSMS-timing] ${JSON.stringify({ getByPhoneNumberMs, publishToSNSMs })}`);
+
+    if (!result) {
+      console.error('[receiveSMS] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll && poll.pollId);
+      return callback();
     }
+    const { canVote } = result;
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
