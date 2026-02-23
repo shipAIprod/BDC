@@ -1,7 +1,7 @@
 import twilio from 'twilio';
 import IvrPrompt from '../../../models/ivr_prompt';
 import ClearedPhoneNumber from '../../../models/cleared_phone_number';
-import { publishToSNS } from '../../services/publishToSNS';
+import { publishToSNS, getUserInfoByPhoneNumber } from '../../services/publishToSNS';
 import * as responseAction from '../../services/responseAction';
 import * as userLib from '../../lib/user';
 import * as pollLib from '../../../lib/poll';
@@ -394,7 +394,13 @@ const processTwilioSMS = async (event, context, callback) => {
       isUsaNumber = true;
     }
 
-    const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
+    const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
+    const t0 = logTiming ? Date.now() : 0;
+    const [poll, preloadedUserInfo] = await Promise.all([
+      pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber),
+      getUserInfoByPhoneNumber(event.body.To, isUsaNumber),
+    ]);
+    const t1 = logTiming ? Date.now() : 0;
     if (!poll) {
       console.log('[receiveSMS] No active poll for To:', event.body.To);
       return callback();
@@ -434,7 +440,15 @@ const processTwilioSMS = async (event, context, callback) => {
       return callback();
     }
 
-    const result = await publishToSNS(action, poll, { isUsaNumber });
+    const t2 = logTiming ? Date.now() : 0;
+    const result = await publishToSNS(action, poll, { isUsaNumber, preloadedUserInfo });
+    if (logTiming) {
+      const t3 = Date.now();
+      console.log('[receiveSMS-timing]', JSON.stringify({
+        getByPhoneNumberMs: t1 - t0,
+        publishToSNSMs: t3 - t2,
+      }));
+    }
     if (!result) {
       console.error('[receiveSMS] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll && poll.pollId);
       return callback();

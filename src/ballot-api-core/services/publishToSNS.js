@@ -15,7 +15,7 @@ const sns = new aws.SNS();
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
 async function publishToSNS(data, poll, extraData = {}) {
-  const { isUsaNumber = false, isRankingPoll = false } = extraData;
+  const { isUsaNumber = false, isRankingPoll = false, preloadedUserInfo } = extraData;
 
   if (!data.type) {
     console.log('no type found in data', data);
@@ -32,7 +32,13 @@ async function publishToSNS(data, poll, extraData = {}) {
       await pushToSNS(message, responseType);
       continue;
     }
-    const userInfo = await getUserInfo(message, isUsaNumber);
+    const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
+    let getUserInfoMs = 0; let checkResponseCountMs = 0; let voteInjestMs = 0; let responseInjestMs = 0;
+    const _t0 = logTiming ? Date.now() : 0;
+    const userInfo = preloadedUserInfo !== undefined
+      ? preloadedUserInfo
+      : await getUserInfo(message, isUsaNumber);
+    if (logTiming) getUserInfoMs = Date.now() - _t0;
     if (!userInfo) {
       console.error('[publishToSNS] getUserInfo returned null - DB lookup failed or user not found. accountId:', message.accountId, 'userId:', message.userId);
       return null;
@@ -42,7 +48,9 @@ async function publishToSNS(data, poll, extraData = {}) {
     message.planActivatingDate = message.userInfo.planActivatingDate;
     message.planLengthName = message.userInfo.planLengthName;
 
+    const _t1 = logTiming ? Date.now() : 0;
     const atLimit = await checkResponseCount(message);
+    if (logTiming) checkResponseCountMs = Date.now() - _t1;
     if (atLimit) {
       throw {
         message: 'Response Limit reached. Not publishing to SNS',
@@ -51,8 +59,18 @@ async function publishToSNS(data, poll, extraData = {}) {
     }
     if (responseType === 'Vote') {
       try {
+        const _t2 = logTiming ? Date.now() : 0;
         canVote = await VoteManager.injest(message, isRankingPoll);
-        await ResponseManager.injest(message);
+        if (logTiming) voteInjestMs = Date.now() - _t2;
+        if (logTiming) {
+          const _t3 = Date.now();
+          console.log('[receiveSMS-timing] publishToSNS', JSON.stringify({
+            getUserInfoMs, checkResponseCountMs, voteInjestMs, responseInjestMs: 0,
+          }));
+        }
+        ResponseManager.injest(message).catch((err) => {
+          console.error('ResponseManager.injest (fire-and-forget) error:', err);
+        });
       } catch (err) {
         console.error('Error in VoteManager.injest:', err);
         throw err;
@@ -189,4 +207,4 @@ async function getUserInfoByPhoneNumber(phoneNumber, isUsaNumber = false) {
   }
 }
 
-export { publishToSNS, checkResponseCount };
+export { publishToSNS, checkResponseCount, getUserInfoByPhoneNumber };

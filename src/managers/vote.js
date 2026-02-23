@@ -521,8 +521,8 @@ const processVotes = async (voteInfo, isRankingPoll = false) => {
         console.error('processVotes: Background broadcast error (non-fatal):', err.message);
       });
 
-      // Save analytics in the background - don't await it, don't let it block
-      await updateAnalyticsByPollId(voteInfo).catch((err) => {
+      // Save analytics in the background - fire-and-forget to keep vote latency low
+      updateAnalyticsByPollId(voteInfo).catch((err) => {
         console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
       });
 
@@ -533,17 +533,27 @@ const processVotes = async (voteInfo, isRankingPoll = false) => {
   }
 };
 
-const insertToPollVoters = async ({
-  voterId,
-  source,
-  pollId,
-  optionId,
-  feedback: optionText,
-  dateTime,
-  rankingData,
-}) => {
+const insertToPollVoters = async (
+  {
+    voterId,
+    source,
+    pollId,
+    optionId,
+    feedback: optionText,
+    dateTime,
+    rankingData,
+  },
+  opts = {},
+) => {
+  const { preloadedIsAnonymous } = opts;
+  const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
   try {
-    const isAnonymous = await common.isAnonymous({ pollId });
+    const _t0 = logTiming ? Date.now() : 0;
+    const isAnonymous =
+      preloadedIsAnonymous !== undefined
+        ? preloadedIsAnonymous
+        : await common.isAnonymous({ pollId });
+    const isAnonymousMs = logTiming ? Date.now() - _t0 : 0;
     const voteData = {
       voteId: utils.uuidv4(),
       optionId: optionId || null,
@@ -558,7 +568,13 @@ const insertToPollVoters = async ({
 
     let result;
     try {
+      const _t1 = logTiming ? Date.now() : 0;
       result = await PollVoter.create(voteData);
+      if (logTiming) {
+        console.log('[receiveSMS-timing] insertToPollVoters', JSON.stringify({
+          isAnonymousMs, PollVoterCreateMs: Date.now() - _t1,
+        }));
+      }
     } catch (createError) {
       console.error('insertToPollVoters: ERROR in PollVoter.create:', createError);
       if (createError.sql) {
@@ -577,14 +593,33 @@ const insertToPollVoters = async ({
 };
 
 const injest = async (inputData, isRankingPoll = false) => {
+  const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
   try {
-    // TODO: validate this logic because it is being validated in the publishToSNS
-    const canVote = await Cache.canVoteOnPoll(inputData);
+    const _t0 = logTiming ? Date.now() : 0;
+    const pollId = inputData.pollInfo && inputData.pollInfo.pollId;
+    const [canVote, preloadedIsAnonymous] = await Promise.all([
+      Cache.canVoteOnPoll(inputData),
+      common.isAnonymous({ pollId }),
+    ]);
+    const canVoteOnPollMs = logTiming ? Date.now() - _t0 : 0;
     if (!canVote) return canVote;
 
+    const _t1 = logTiming ? Date.now() : 0;
     await processVote(inputData, isRankingPoll);
-    await insertToPollVoters(inputData);
+    const processVoteMs = logTiming ? Date.now() - _t1 : 0;
+
+    const _t2 = logTiming ? Date.now() : 0;
+    await insertToPollVoters(inputData, { preloadedIsAnonymous });
+    const insertToPollVotersMs = logTiming ? Date.now() - _t2 : 0;
+
+    const _t3 = logTiming ? Date.now() : 0;
     await processVotes(inputData, isRankingPoll);
+    if (logTiming) {
+      console.log('[receiveSMS-timing] VoteManager.injest', JSON.stringify({
+        canVoteOnPollMs, processVoteMs, insertToPollVotersMs, processVotesMs: Date.now() - _t3,
+      }));
+    }
+
     return true;
   } catch (err) {
     console.error('Error in injest:', err);
