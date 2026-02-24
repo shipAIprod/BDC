@@ -40,7 +40,8 @@ export default {
     return {
       loaded: false,
       connectionQueue: [],
-      refreshIntervalId: null
+      refreshIntervalId: null,
+      diagnosticsIntervalId: null
     }
   },
   methods: {
@@ -66,7 +67,7 @@ export default {
     startPeriodicResultsRefresh() {
       if (this.refreshIntervalId) return;
       if (['wordCloud', 'qa'].includes(this.pollType)) return;
-      const REFRESH_MS = 60000;
+      const REFRESH_MS = 15000;
       this.refreshIntervalId = setInterval(() => {
         if (this.pollId && this.websocketConnected) {
           this.loadPollResults();
@@ -77,6 +78,20 @@ export default {
       if (this.refreshIntervalId) {
         clearInterval(this.refreshIntervalId);
         this.refreshIntervalId = null;
+      }
+    },
+    startResultsDiagnostics() {
+      if (this.diagnosticsIntervalId) return;
+      if (['wordCloud', 'qa'].includes(this.pollType)) return;
+      const DIAG_MS = 5000;
+      this.diagnosticsIntervalId = setInterval(() => {
+        this.$store.dispatch('poll/logResultsDiagnostics');
+      }, DIAG_MS);
+    },
+    stopResultsDiagnostics() {
+      if (this.diagnosticsIntervalId) {
+        clearInterval(this.diagnosticsIntervalId);
+        this.diagnosticsIntervalId = null;
       }
     }
   },
@@ -141,17 +156,17 @@ export default {
       await utils.wait();
       await this.checkNextPoll();
       await this.loadPollSettings();
-      await this.loadPollFeatures();
-      await this.getUserInfo();
-      switch (this.pollType) {
-        case 'wordCloud':
-          await this.loadWordCloudResults(this.accountName);
-          break;
-        case 'qa':
-          await this.loadQaResults(this.accountName);
-          break;
-        default:
-          await this.loadPollResults();
+      const type = this.pollType;
+      if (type === 'wordCloud') {
+        await Promise.all([this.loadPollFeatures(), this.loadWordCloudResults(this.accountName), this.getUserInfo()]);
+      } else if (type === 'qa') {
+        await Promise.all([this.loadPollFeatures(), this.loadQaResults(this.accountName), this.getUserInfo()]);
+      } else {
+        await Promise.all([
+          this.loadPollResults(),
+          this.loadPollFeatures(),
+          this.getUserInfo()
+        ]);
       }
       await this.loadPageSettings();
       this.fontFamily && WebFont.load({
@@ -161,6 +176,7 @@ export default {
       });
       this.setLoaded(true);
       this.startPeriodicResultsRefresh();
+      this.startResultsDiagnostics();
     } catch (e) {
       this.setLoaded(true);
       this.$notify({
@@ -174,6 +190,7 @@ export default {
   },
   beforeDestroy() {
     this.stopPeriodicResultsRefresh();
+    this.stopResultsDiagnostics();
   }
 }
 </script>

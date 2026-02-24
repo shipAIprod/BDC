@@ -106,7 +106,16 @@ const state = {
   optionActionText: '',
   voteLimitReached: false,
   pollGroupId: null,
-  voteExists: false
+  voteExists: false,
+  resultsBaselineLoaded: false,
+  pendingResultsDeltas: [],
+  pendingResultsFlushTimer: null,
+  resultsDiagnostics: {
+    messagesReceived: 0,
+    batchesApplied: 0,
+    totalVotesApplied: 0,
+    lastReceivedAt: null
+  }
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -347,6 +356,15 @@ export default {
     setPollId(state, pollId) {
       state.oldPollId = state.pollId;
       state.pollId = pollId;
+      if (state.pollId !== state.oldPollId) {
+        state.resultsBaselineLoaded = false;
+        if (state.pendingResultsFlushTimer) {
+          clearTimeout(state.pendingResultsFlushTimer);
+          state.pendingResultsFlushTimer = null;
+        }
+        state.pendingResultsDeltas = [];
+        state.resultsDiagnostics = { messagesReceived: 0, batchesApplied: 0, totalVotesApplied: 0, lastReceivedAt: null };
+      }
     },
     setQuestion(state, question) {
       state.question = question;
@@ -538,9 +556,14 @@ export default {
       state.componentsLoaded = value;
     },
     updateOptionsResult(state, data) {
+      const counts = data.counts || {};
       state.options = state.options.map((option) => {
         if (typeof data[option.id] === 'number') {
           option.percent = data[option.id] || 0;
+        }
+        const count = typeof counts[option.id] === 'number' ? counts[option.id] : counts[String(option.id)];
+        if (typeof count === 'number') {
+          option.count = count;
         }
         return option;
       });
@@ -571,13 +594,17 @@ export default {
 
         // Fix NaN issue when oldTotal is 0 or opt.percent is NaN/undefined
         const currentPercent = opt.percent || 0;
-        const votesBefore = Math.round((currentPercent / 100) * oldTotal);
+        const votesBefore = typeof opt.count === 'number'
+          ? opt.count
+          : Math.round((currentPercent / 100) * oldTotal);
 
         if (optionId) {
           const votesAfter = votesBefore + votes[optionId];
           opt.percent = (votesAfter / newTotal) * 100;
+          opt.count = votesAfter;
         } else {
           opt.percent = (votesBefore / newTotal) * 100;
+          opt.count = votesBefore;
         }
       }
       state.totalVotes = newTotal;
@@ -599,6 +626,9 @@ export default {
     },
     updateTotalVotes(state, total) {
       state.totalVotes = total;
+    },
+    setResultsBaselineLoaded(state, value) {
+      state.resultsBaselineLoaded = value;
     },
     updatePollSettings(state, data) {
       Object.assign(state, data);
@@ -919,12 +949,13 @@ export default {
     async loadPollResults({commit, getters, state}) {
       try {
         if (!state.pollId) return;
-        const {
-          data
-        } = await axios.get(getters.getPollResultsByIdLink);
+        const response = await axios.get(getters.getPollResultsByIdLink);
+        const data = response.data && response.data.data !== undefined ? response.data.data : response.data;
         if (!data) return;
 
-        // For ranking polls, treat percentages as ranking scores
+        if (state.viewType === 'presentation') {
+          commit('setResultsBaselineLoaded', true);
+        }
         if (state.pollType === 'ranking') {
           const { percentages, total } = data;
           if (percentages) {
@@ -938,12 +969,8 @@ export default {
             commit('updateTotalVotes', total);
           }
         } else {
-          // For regular polls, use percentages as normal
-          const {
-            percentages,
-            total
-          } = data;
-          commit('updateOptionsResult', percentages);
+          const { percentages, counts, total } = data;
+          commit('updateOptionsResult', { ...percentages, counts: counts || {} });
           commit('updateTotalVotes', total);
           commit('computeDisplayPercentages');
         }
@@ -1128,7 +1155,7 @@ export default {
         }
       });
     },
-    setResults({commit}, data) {
+    setResults({ commit, state, dispatch }, data) {
       try {
         const {
           payload: {
@@ -1137,24 +1164,70 @@ export default {
           }
         } = data;
         if (delta) {
-          commit('updateOptionsResultFromVotes', set);
-          commit('computeDisplayPercentages');
+          if (!state.resultsBaselineLoaded && state.viewType === 'presentation') {
+            return;
+          }
+          state.resultsDiagnostics.messagesReceived += 1;
+          state.resultsDiagnostics.lastReceivedAt = Date.now();
+          dispatch('applyResultsDelta', set);
         } else {
+          if (state.pendingResultsFlushTimer) {
+            clearTimeout(state.pendingResultsFlushTimer);
+            state.pendingResultsFlushTimer = null;
+          }
+          state.pendingResultsDeltas = [];
+          state.resultsDiagnostics = { messagesReceived: 0, batchesApplied: 0, totalVotesApplied: 0, lastReceivedAt: null };
           const results = {};
           const {
             percentages,
+            counts = {},
             total
           } = set;
-          for (let optionId in percentages) {
+          for (const optionId in percentages) {
             results[+optionId.replace('id', '')] = percentages[optionId];
           }
-          commit('updateOptionsResult', results);
+          commit('updateOptionsResult', { ...results, counts });
           commit('updateTotalVotes', total);
           commit('computeDisplayPercentages');
         }
       } catch (e) {
         Sentry.captureException(e);
       }
+    },
+    applyResultsDelta({ commit, state }, set) {
+      state.pendingResultsDeltas.push({ ...set });
+      if (state.pendingResultsFlushTimer) return;
+      const BATCH_MS = 100;
+      state.pendingResultsFlushTimer = setTimeout(() => {
+        state.pendingResultsFlushTimer = null;
+        const deltas = state.pendingResultsDeltas.splice(0, state.pendingResultsDeltas.length);
+        if (deltas.length === 0) return;
+        const merged = deltas.reduce((acc, d) => {
+          for (const k in d) {
+            acc[k] = (acc[k] || 0) + d[k];
+          }
+          return acc;
+        }, {});
+        const votesInBatch = Object.values(merged).reduce((s, v) => s + v, 0);
+        state.resultsDiagnostics.batchesApplied += 1;
+        state.resultsDiagnostics.totalVotesApplied += votesInBatch;
+        commit('updateOptionsResultFromVotes', merged);
+        commit('computeDisplayPercentages');
+      }, BATCH_MS);
+    },
+    logResultsDiagnostics({ state }) {
+      if (state.viewType !== 'presentation' || !state.pollId) return;
+      const d = state.resultsDiagnostics;
+      if (d.messagesReceived === 0 && d.batchesApplied === 0) return;
+      const lag = d.lastReceivedAt ? Date.now() - d.lastReceivedAt : null;
+      console.log('[WS results] pollId=%s received=%d batches=%d votesApplied=%d totalVotes=%d lastReceivedAgo=%s',
+        state.pollId,
+        d.messagesReceived,
+        d.batchesApplied,
+        d.totalVotesApplied,
+        state.totalVotes,
+        lag != null ? `${lag}ms` : 'n/a'
+      );
     },
     updatePollSettings({dispatch, commit}, data) {
       try {
