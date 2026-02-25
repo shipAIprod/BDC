@@ -39,19 +39,20 @@ const socialAuthResponse = ({ id, token, errorMessage }, cb) => {
 // controllers
 const login = (req, res, next) => {
   const ERROR_ID = 'AUTHENTICATION_FAILED';
-  
+
   passport.authenticate('local', async (err, user) => {
     try {
       if (err) throw new BallotError({ message: err, id: ERROR_ID });
 
       if (!user) {
+        console.log('- user not found -');
         throw new BallotError({
           message: 'Incorrect credentials. Authentication failed.',
           id: ERROR_ID,
           statusCode: 401
         });
       }
-      
+
       if (!user.verified) {
         throw new BallotError({
           message: 'User not verified. Please verify your email.',
@@ -71,7 +72,7 @@ const login = (req, res, next) => {
       await userSettingLib.updateByUserId({
         userId : user.id,
         data: { last_login_date : Date.now() }
-      }); 
+      });
       return res.json({ token, user });
     } catch (err) {
       next(err);
@@ -140,7 +141,7 @@ const attachSocialProfile = async (req, res, next) => {
       if (type === 'signin' && user) {
         if (user.socialId === id && user.provider === provider) {
           response.token = securityLib.createJwtToken(user.token());
-          
+
           if (req.get('host').includes('chat')) {
             response.url = '/home';
           } else {
@@ -204,7 +205,7 @@ const socialCallback = async (req, res, next) => {
     await userSettingLib.updateByUserId({
       userId : req.data.userId,
       data: { last_login_date : Date.now() }
-    }); 
+    });
 
     Sentry.configureScope((scope) => {
       scope.setTag('host', req.get('host'));
@@ -234,7 +235,7 @@ const socialCallback = async (req, res, next) => {
         type: 'social'
       }
     });
-    
+
     socialAuthResponse(
       { id: windowId, token: response.token },
       (err, sendResponse) => res.json(sendResponse ? response : {})
