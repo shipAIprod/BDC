@@ -146,6 +146,9 @@ export default {
     // @todo: Port these changes to the play template as well, if all is good
     websocketConnected(connected) {
       console.log('websocketConnected', connected, this.pollId, this.accountName);
+      if (this.pollId && ['poll', 'ranking'].includes(this.pollType)) {
+        console.log('[PollResults] WS %s pollId=%s', connected ? 'connected' : 'disconnected', this.pollId);
+      }
       if (!connected) return;
 
       for (const request of [...this.accountNameWebsocketRequests, { action: 'join', groupName: `/poll:${this.pollId}` }]) {

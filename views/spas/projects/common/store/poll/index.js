@@ -976,8 +976,13 @@ export default {
             return;
           }
           if (percentages) {
-            const scores = counts || percentages;
-            commit('updateOptionsResult', { ...percentages, counts: scores });
+            // Convert percentages to ranking scores format
+            const optionsWithScores = state.options.map(option => ({
+              id: option.id,
+              percentage: percentages[option.id] || 0
+            }));
+            commit('updateRankingOptionsResult', optionsWithScores);
+            commit('updateOptionsResultFromVotes', percentages);
             commit('updateTotalVotes', total);
             console.log('[PollResults] API applied ranking pollId=%s total=%d', state.pollId, total);
           }
@@ -1176,12 +1181,9 @@ export default {
     },
     setResults({ commit, state, dispatch }, data) {
       try {
-        const {
-          payload: {
-            delta,
-            set
-          }
-        } = data;
+        const payload = (data && data.payload) || {};
+        const { delta, set } = payload;
+        if (set == null) return;
         if (delta) {
           if (!state.resultsBaselineLoaded && state.viewType === 'presentation') {
             if (state.resultsDiagnostics.messagesReceived === 0) {
