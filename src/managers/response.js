@@ -139,7 +139,7 @@ const syncDailyResponsesToDB = async () => {
 
   try {
     // Acquire distributed lock to prevent concurrent syncs across instances
-    lock = await redlock.lock('daily_responses:sync:lock', 30000);
+    lock = await redlock.lock('daily_responses:sync:lock', 120000);
     console.log('[Daily Responses Sync] Acquired distributed lock');
 
     // Get all unique (pollId, userId, type, date) combinations that need syncing
