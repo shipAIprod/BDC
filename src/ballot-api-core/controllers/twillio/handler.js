@@ -441,7 +441,7 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     const t2 = logTiming ? Date.now() : 0;
-    const result = await publishToSNS(action, poll, { isUsaNumber, preloadedUserInfo });
+    const { canVote } = await publishToSNS(action, poll, { isUsaNumber, preloadedUserInfo });
     if (logTiming) {
       const t3 = Date.now();
       console.log('[receiveSMS-timing]', JSON.stringify({
@@ -449,12 +449,7 @@ const processTwilioSMS = async (event, context, callback) => {
         publishToSNSMs: t3 - t2,
       }));
     }
-    if (!result) {
-      console.error('[receiveSMS] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll && poll.pollId);
-      return callback();
-    }
-    const { canVote } = result;
-    if (poll.textReplyEnabled) {
+    if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
     }
