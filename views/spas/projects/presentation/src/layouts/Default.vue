@@ -175,7 +175,7 @@ export default {
         }
       });
       this.setLoaded(true);
-      this.startPeriodicResultsRefresh();
+      // this.startPeriodicResultsRefresh(); // Disabled: rely on WebSocket for real-time updates
       this.startResultsDiagnostics();
     } catch (e) {
       this.setLoaded(true);
@@ -189,7 +189,7 @@ export default {
     }
   },
   beforeDestroy() {
-    this.stopPeriodicResultsRefresh();
+    // this.stopPeriodicResultsRefresh(); // Disabled with startPeriodicResultsRefresh
     this.stopResultsDiagnostics();
   }
 }
