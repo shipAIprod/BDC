@@ -156,11 +156,11 @@ export const getResults = async (pollId) => {
     });
 
     if (poll && poll.type === 'ranking') {
-      return {
-        percentages: counts,
-        counts: { ...counts },
-        total: totalVotes,
-      };
+      const out = { percentages: counts, counts: { ...counts }, total: totalVotes };
+      if (totalVotes > 0) {
+        console.log('[PollResults] pollId=%s type=ranking total=%d options=%d', pid, totalVotes, Object.keys(counts).length);
+      }
+      return out;
     }
 
     const percentages = {};
@@ -170,11 +170,11 @@ export const getResults = async (pollId) => {
         : 0;
     }
 
-    return {
-      percentages,
-      counts: { ...counts },
-      total: totalVotes,
-    };
+    const out = { percentages, counts: { ...counts }, total: totalVotes };
+    if (totalVotes > 0) {
+      console.log('[PollResults] pollId=%s type=poll total=%d options=%d', pid, totalVotes, Object.keys(counts).length);
+    }
+    return out;
   } catch (e) {
     if (e instanceof BallotError) throw e;
     throw new BallotError({
