@@ -41,7 +41,9 @@ export default {
       loaded: false,
       connectionQueue: [],
       refreshIntervalId: null,
-      diagnosticsIntervalId: null
+      diagnosticsIntervalId: null,
+      lastStaleSyncAt: 0,
+      mountedAt: 0
     }
   },
   methods: {
@@ -83,9 +85,29 @@ export default {
     startResultsDiagnostics() {
       if (this.diagnosticsIntervalId) return;
       if (['wordCloud', 'qa'].includes(this.pollType)) return;
+      this.mountedAt = Date.now();
       const DIAG_MS = 5000;
+      const STALE_SYNC_COOLDOWN_MS = 30000;
+      const NO_MESSAGES_GRACE_MS = 60000;
       this.diagnosticsIntervalId = setInterval(() => {
         this.$store.dispatch('poll/logResultsDiagnostics');
+        const now = Date.now();
+        const canSync = this.pollId && (now - this.lastStaleSyncAt) > STALE_SYNC_COOLDOWN_MS;
+        if (this.resultsStale && canSync) {
+          this.lastStaleSyncAt = now;
+          console.warn('[WS] Stale: no vote messages for 30s - reconnecting and syncing from API');
+          if (this.$socket && this.$socket.close) {
+            this.$socket.close();
+          }
+          this.loadPollResults();
+        } else if (this.resultsNeverReceived && this.pollId && (now - this.mountedAt) > NO_MESSAGES_GRACE_MS && canSync) {
+          this.lastStaleSyncAt = now;
+          console.warn('[WS] No vote messages received for 60s - reconnecting and syncing from API');
+          if (this.$socket && this.$socket.close) {
+            this.$socket.close();
+          }
+          this.loadPollResults();
+        }
       }, DIAG_MS);
     },
     stopResultsDiagnostics() {
@@ -104,7 +126,9 @@ export default {
       'pollId',
       'pollType',
       'oldPollId',
-      'pollWebsocketRequests'
+      'pollWebsocketRequests',
+      'resultsStale',
+      'resultsNeverReceived'
     ]),
     ...mapGetters([
       'showSettings',
