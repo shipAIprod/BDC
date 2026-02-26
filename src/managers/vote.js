@@ -571,6 +571,7 @@ const insertToPollVoters = async ({
     const createStart = Date.now();
     let result;
     try {
+      const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
       const _t1 = logTiming ? Date.now() : 0;
       result = await PollVoter.create(voteData);
       if (logTiming) {

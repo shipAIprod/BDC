@@ -41,7 +41,9 @@ export default {
       loaded: false,
       connectionQueue: [],
       refreshIntervalId: null,
-      diagnosticsIntervalId: null
+      diagnosticsIntervalId: null,
+      lastStaleSyncAt: 0,
+      mountedAt: 0
     }
   },
   methods: {
@@ -83,9 +85,29 @@ export default {
     startResultsDiagnostics() {
       if (this.diagnosticsIntervalId) return;
       if (['wordCloud', 'qa'].includes(this.pollType)) return;
+      this.mountedAt = Date.now();
       const DIAG_MS = 5000;
+      const STALE_SYNC_COOLDOWN_MS = 5000;
+      const NO_MESSAGES_GRACE_MS = 20000;
       this.diagnosticsIntervalId = setInterval(() => {
         this.$store.dispatch('poll/logResultsDiagnostics');
+        const now = Date.now();
+        const canSync = this.pollId && (now - this.lastStaleSyncAt) > STALE_SYNC_COOLDOWN_MS;
+        if (this.resultsStale && canSync) {
+          this.lastStaleSyncAt = now;
+          console.warn('[WS] Stale: no vote messages for 5s - reconnecting and syncing from API');
+          if (this.$socket && this.$socket.close) {
+            this.$socket.close();
+          }
+          this.loadPollResults();
+        } else if (this.resultsNeverReceived && this.pollId && (now - this.mountedAt) > NO_MESSAGES_GRACE_MS && canSync) {
+          this.lastStaleSyncAt = now;
+          console.warn('[WS] No vote messages received for 20s - reconnecting and syncing from API');
+          if (this.$socket && this.$socket.close) {
+            this.$socket.close();
+          }
+          this.loadPollResults();
+        }
       }, DIAG_MS);
     },
     stopResultsDiagnostics() {
@@ -104,7 +126,9 @@ export default {
       'pollId',
       'pollType',
       'oldPollId',
-      'pollWebsocketRequests'
+      'pollWebsocketRequests',
+      'resultsStale',
+      'resultsNeverReceived'
     ]),
     ...mapGetters([
       'showSettings',
@@ -122,6 +146,9 @@ export default {
     // @todo: Port these changes to the play template as well, if all is good
     websocketConnected(connected) {
       console.log('websocketConnected', connected, this.pollId, this.accountName);
+      if (this.pollId && ['poll', 'ranking'].includes(this.pollType)) {
+        console.log('[PollResults] WS %s pollId=%s', connected ? 'connected' : 'disconnected', this.pollId);
+      }
       if (!connected) return;
 
       for (const request of [...this.accountNameWebsocketRequests, { action: 'join', groupName: `/poll:${this.pollId}` }]) {

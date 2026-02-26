@@ -207,6 +207,16 @@ export default {
     getFeedback(state) {
       return state.feedback;
     },
+    resultsStale(state) {
+      if (state.viewType !== 'presentation' || !state.pollId) return false;
+      const d = state.resultsDiagnostics;
+      if (!d.lastReceivedAt || d.messagesReceived === 0) return false;
+      return (Date.now() - d.lastReceivedAt) > 30000;
+    },
+    resultsNeverReceived(state) {
+      if (state.viewType !== 'presentation' || !state.pollId) return false;
+      return state.resultsDiagnostics.messagesReceived === 0;
+    },
     wordCloudData(state) {
       return state.wordCloudData;
     },
@@ -951,13 +961,20 @@ export default {
         if (!state.pollId) return;
         const response = await axios.get(getters.getPollResultsByIdLink);
         const data = response.data && response.data.data !== undefined ? response.data.data : response.data;
-        if (!data) return;
+        if (!data) {
+          console.warn('[PollResults] API empty pollId=%s', state.pollId);
+          return;
+        }
 
         if (state.viewType === 'presentation') {
           commit('setResultsBaselineLoaded', true);
         }
         if (state.pollType === 'ranking') {
-          const { percentages, total } = data;
+          const { percentages, counts, total } = data;
+          if (state.viewType === 'presentation' && total < state.totalVotes) {
+            console.warn('[PollResults] SKIP ranking stale guard pollId=%s apiTotal=%d currentTotal=%d', state.pollId, total, state.totalVotes);
+            return;
+          }
           if (percentages) {
             // Convert percentages to ranking scores format
             const optionsWithScores = state.options.map(option => ({
@@ -967,14 +984,21 @@ export default {
             commit('updateRankingOptionsResult', optionsWithScores);
             commit('updateOptionsResultFromVotes', percentages);
             commit('updateTotalVotes', total);
+            console.log('[PollResults] API applied ranking pollId=%s total=%d', state.pollId, total);
           }
         } else {
           const { percentages, counts, total } = data;
+          if (state.viewType === 'presentation' && total < state.totalVotes) {
+            console.warn('[PollResults] SKIP stale guard pollId=%s apiTotal=%d currentTotal=%d', state.pollId, total, state.totalVotes);
+            return;
+          }
           commit('updateOptionsResult', { ...percentages, counts: counts || {} });
           commit('updateTotalVotes', total);
           commit('computeDisplayPercentages');
+          console.log('[PollResults] API applied pollId=%s total=%d hasCounts=%s', state.pollId, total, !!(counts && Object.keys(counts || {}).length));
         }
       } catch (e) {
+        console.error('[PollResults] loadPollResults error pollId=%s', state.pollId, e);
         Sentry.captureException(e);
       }
     },
@@ -1157,14 +1181,14 @@ export default {
     },
     setResults({ commit, state, dispatch }, data) {
       try {
-        const {
-          payload: {
-            delta,
-            set
-          }
-        } = data;
+        const payload = (data && data.payload) || {};
+        const { delta, set } = payload;
+        if (set == null) return;
         if (delta) {
           if (!state.resultsBaselineLoaded && state.viewType === 'presentation') {
+            if (state.resultsDiagnostics.messagesReceived === 0) {
+              console.warn('[PollResults] WS delta ignored (no baseline): pollId=%s', state.pollId);
+            }
             return;
           }
           state.resultsDiagnostics.messagesReceived += 1;
@@ -1220,13 +1244,15 @@ export default {
       const d = state.resultsDiagnostics;
       if (d.messagesReceived === 0 && d.batchesApplied === 0) return;
       const lag = d.lastReceivedAt ? Date.now() - d.lastReceivedAt : null;
-      console.log('[WS results] pollId=%s received=%d batches=%d votesApplied=%d totalVotes=%d lastReceivedAgo=%s',
+      const stale = lag != null && lag > 30000;
+      console.log('[PollResults] WS pollId=%s received=%d batches=%d votesApplied=%d totalVotes=%d lastReceivedAgo=%s%s',
         state.pollId,
         d.messagesReceived,
         d.batchesApplied,
         d.totalVotesApplied,
         state.totalVotes,
-        lag != null ? `${lag}ms` : 'n/a'
+        lag != null ? `${lag}ms` : 'n/a',
+        stale ? ' STALE' : ''
       );
     },
     updatePollSettings({dispatch, commit}, data) {
