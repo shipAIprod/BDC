@@ -11,18 +11,20 @@ const actions = {
 // Direct function to broadcast to a group
 export const broadcastToGroup = async (groupName, data) => {
   try {
-    // Get all connections for this group
     const connections = await websocketLib.getConnections(groupName);
+    const connectionCount = connections.length;
+    const logVerify = process.env.LOG_BROADCAST_VERIFY === '1' || process.env.LOG_BROADCAST_VERIFY === 'true';
+    if (logVerify && connectionCount === 0 && groupName.startsWith('/poll:')) {
+      console.warn('[Broadcast] group=%s has 0 connections - presentation may not be watching', groupName);
+    }
     const batchLength = 250;
     const batches = [];
 
-    // Split connections into batches
     while (connections.length) {
       batches.push(connections.splice(0, batchLength));
     }
 
-    // Send messages to all connections in batches
-    await Promise.all(
+    const results = await Promise.allSettled(
       batches.map((batch) =>
         Promise.all(
           batch.map(({ domainName, stage, connectionId }) =>
@@ -36,6 +38,10 @@ export const broadcastToGroup = async (groupName, data) => {
         ),
       ),
     );
+    const failed = results.filter((r) => r.status === 'rejected');
+    if (failed.length > 0) {
+      console.error('[Broadcast] group=%s connections=%d failed=%d errors=%s', groupName, connectionCount, failed.length, failed.map((f) => f.reason?.message).join('; '));
+    }
   } catch (e) {
     throw new BallotError({
       message: e,
