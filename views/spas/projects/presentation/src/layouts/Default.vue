@@ -99,14 +99,14 @@ export default {
           if (this.$socket && this.$socket.close) {
             this.$socket.close();
           }
-          this.loadPollResults();
+          this.loadPollResults({ forceRefresh: true });
         } else if (this.resultsNeverReceived && this.pollId && (now - this.mountedAt) > NO_MESSAGES_GRACE_MS && canSync) {
           this.lastStaleSyncAt = now;
           console.warn('[WS] No vote messages received for 20s - reconnecting and syncing from API');
           if (this.$socket && this.$socket.close) {
             this.$socket.close();
           }
-          this.loadPollResults();
+          this.loadPollResults({ forceRefresh: true });
         }
       }, DIAG_MS);
     },

@@ -366,27 +366,53 @@ console.log(`[Analytics] Background sync job started (every ${SYNC_INTERVAL_MS}m
 // Keep old function name for compatibility, but use Redis version
 const updateAnalyticsByPollId = updateAnalyticsByPollIdRedis;
 
-const broadcast = async (voteInfo, isRankingPoll = false) => {
-  const { pollId, optionId, rankingData = null } = voteInfo;
-  try {
-    // Broadcast results event for chart updates
-    // Send only the incremental vote (delta: true means frontend will sum it)
-    const formattedVotes = {};
-    if (isRankingPoll) {
-      rankingData.forEach((option) => {
-        formattedVotes[option.optionId] = option.points;
-      });
-    } else {
-      formattedVotes[optionId] = 1;
-    }
-    await Clients.broadcast('poll', pollId, 'results', {
-      delta: true,
-      set: formattedVotes,
+const BROADCAST_MS = 150;
+const broadcastQueues = {};
+
+const flushBroadcastQueue = (pollId) => {
+  const entry = broadcastQueues[pollId];
+  if (!entry || Object.keys(entry.merged).length === 0) {
+    if (entry) entry.timer = null;
+    return;
+  }
+  const merged = { ...entry.merged };
+  const voteCount = Object.values(merged).reduce((s, v) => s + v, 0);
+  entry.merged = {};
+  entry.timer = null;
+  const logBroadcast = process.env.LOG_BROADCAST_VERIFY === '1' || process.env.LOG_BROADCAST_VERIFY === 'true';
+  Clients.broadcast('poll', pollId, 'results', {
+    delta: true,
+    set: merged,
+  })
+    .then(() => {
+      if (logBroadcast) {
+        console.log('[Broadcast] flushed pollId=%s votes=%d', pollId, voteCount);
+      }
+    })
+    .catch((err) => {
+      console.error('[Broadcast] flushBroadcastQueue ERROR pollId=%s votes=%d (non-fatal):', pollId, voteCount, err.message);
     });
-  } catch (err) {
-    // Don't throw - websocket errors shouldn't crash the vote processing
-    console.error('broadcast: ERROR (non-fatal):', err.message);
-    console.log('broadcast: Continuing despite websocket error');
+};
+
+const queueBroadcast = (voteInfo, isRankingPoll = false) => {
+  const { pollId, optionId, rankingData = null } = voteInfo;
+  const formattedVotes = {};
+  if (isRankingPoll) {
+    rankingData.forEach((option) => {
+      formattedVotes[option.optionId] = option.points;
+    });
+  } else {
+    formattedVotes[optionId] = 1;
+  }
+  if (!broadcastQueues[pollId]) {
+    broadcastQueues[pollId] = { merged: {}, timer: null };
+  }
+  const entry = broadcastQueues[pollId];
+  for (const k in formattedVotes) {
+    entry.merged[k] = (entry.merged[k] || 0) + formattedVotes[k];
+  }
+  if (!entry.timer) {
+    entry.timer = setTimeout(() => flushBroadcastQueue(pollId), BROADCAST_MS);
   }
 };
 
@@ -514,22 +540,14 @@ const processVote = async (voteInfo, isRankingPoll) => {
 };
 
 const processVotes = async (voteInfo, isRankingPoll = false) => {
-    console.log('Executing processVotes');
-    try {
-      // Broadcast in the background - don't await it, don't let it block
-      broadcast(voteInfo, isRankingPoll).catch((err) => {
-        console.error('processVotes: Background broadcast error (non-fatal):', err.message);
-      });
-
-      // Save analytics in the background - fire-and-forget to keep vote latency low
-      updateAnalyticsByPollId(voteInfo).catch((err) => {
-        console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
-      });
-
-    } catch (err) {
-      console.error('processVotes: Vote tick error:', err);
-      console.error('processVotes: Error stack:', err.stack);
-      // Sentry.captureException(err);
+  try {
+    queueBroadcast(voteInfo, isRankingPoll);
+    // Save analytics in the background - fire-and-forget to keep vote latency low
+    updateAnalyticsByPollId(voteInfo).catch((err) => {
+      console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
+    });
+  } catch (err) {
+    console.error('processVotes: Vote tick error:', err);
   }
 };
 
