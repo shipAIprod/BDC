@@ -40,7 +40,7 @@ export const broadcastToGroup = async (groupName, data) => {
     );
     const failed = results.filter((r) => r.status === 'rejected');
     if (failed.length > 0) {
-      console.error('[Broadcast] group=%s connections=%d failed=%d errors=%s', groupName, connectionCount, failed.length, failed.map((f) => f.reason?.message).join('; '));
+      console.error('[Broadcast] group=%s connections=%d failed=%d errors=%s', groupName, connectionCount, failed.length, failed.map((f) => (f.reason && f.reason.message) || String(f.reason)).join('; '));
     }
   } catch (e) {
     throw new BallotError({
