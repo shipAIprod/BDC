@@ -95,7 +95,7 @@ export default {
         const canSync = this.pollId && (now - this.lastStaleSyncAt) > STALE_SYNC_COOLDOWN_MS;
         if (this.resultsStale && canSync) {
           this.lastStaleSyncAt = now;
-          console.warn('[WS] Stale: no vote messages for 5s - reconnecting and syncing from API');
+          console.warn('[WS] Stale: no vote messages for 5s - syncing from API');
           if (this.$socket && this.$socket.close) {
             this.$socket.close();
           }
