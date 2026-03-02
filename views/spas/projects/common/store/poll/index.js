@@ -571,9 +571,13 @@ export default {
         if (typeof data[option.id] === 'number') {
           option.percent = data[option.id] || 0;
         }
-        const count = typeof counts[option.id] === 'number' ? counts[option.id] : counts[String(option.id)];
+        const count = typeof counts[option.id] === 'number'
+          ? counts[option.id]
+          : (typeof counts[String(option.id)] === 'number'
+            ? counts[String(option.id)]
+            : counts[`id${option.id}`]);
         if (typeof count === 'number') {
-          option.count = count;
+          Vue.set(option, 'count', count);
         }
         return option;
       });
@@ -1266,6 +1270,15 @@ export default {
             counts = {},
             total
           } = set;
+          if (state.viewType === 'presentation' && total < state.totalVotes) {
+            console.warn(
+              '[PollResults] SKIP WS stale guard pollId=%s wsTotal=%d currentTotal=%d',
+              state.pollId,
+              total,
+              state.totalVotes
+            );
+            return;
+          }
           const countsSum = Object.values(counts || {}).reduce((sum, n) => sum + (+n || 0), 0);
           if (state.viewType === 'presentation' && Object.keys(counts).length > 0 && countsSum !== total) {
             console.warn(
