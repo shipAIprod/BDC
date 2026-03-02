@@ -11,7 +11,11 @@ const cache = Redis.createClient({
   port,
 });
 
-cache.on('connect', () => console.log('Redis connected'));
+cache.on('connect', () => {
+  if (process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true') {
+    console.log('Redis connected');
+  }
+});
 
 cache.on('error', (err) => console.log('Redis error:', err));
 
