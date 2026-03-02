@@ -211,7 +211,7 @@ export default {
       if (state.viewType !== 'presentation' || !state.pollId) return false;
       const d = state.resultsDiagnostics;
       if (!d.lastReceivedAt || d.messagesReceived === 0) return false;
-      return (Date.now() - d.lastReceivedAt) > 30000;
+      return (Date.now() - d.lastReceivedAt) > 5000;
     },
     resultsNeverReceived(state) {
       if (state.viewType !== 'presentation' || !state.pollId) return false;
@@ -1211,7 +1211,12 @@ export default {
             state.pendingResultsFlushTimer = null;
           }
           state.pendingResultsDeltas = [];
-          state.resultsDiagnostics = { messagesReceived: 0, batchesApplied: 0, totalVotesApplied: 0, lastReceivedAt: null };
+          state.resultsDiagnostics = {
+            messagesReceived: 1,
+            batchesApplied: 0,
+            totalVotesApplied: 0,
+            lastReceivedAt: Date.now()
+          };
           const results = {};
           const {
             percentages,
@@ -1259,7 +1264,7 @@ export default {
       const d = state.resultsDiagnostics;
       if (d.messagesReceived === 0 && d.batchesApplied === 0) return;
       const lag = d.lastReceivedAt ? Date.now() - d.lastReceivedAt : null;
-      const stale = lag != null && lag > 30000;
+      const stale = lag != null && lag > 5000;
       console.log('[PollResults] WS pollId=%s received=%d batches=%d votesApplied=%d totalVotes=%d lastReceivedAgo=%s%s',
         state.pollId,
         d.messagesReceived,
