@@ -403,7 +403,7 @@ const processTwilioSMS = async (event, context, callback) => {
       return callback();
     }
     if (!poll.SMS_ON) {
-      console.log('SMS is not enabled for poll:', poll.id);
+      console.log('[receiveSMS] SMS not enabled for To:', event.body.To);
       return callback();
     }
     if (poll && poll.whitelistId) {
@@ -441,12 +441,15 @@ const processTwilioSMS = async (event, context, callback) => {
     const result = await publishToSNS(action, poll, { isUsaNumber });
     const publishToSNSMs = Date.now() - t1;
 
-    console.log(`[receiveSMS-timing] ${JSON.stringify({ getByPhoneNumberMs, publishToSNSMs })}`);
+    if (process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true') {
+      console.log('[receiveSMS-timing]', JSON.stringify({ getByPhoneNumberMs, publishToSNSMs }));
+    }
 
     if (!result) {
       console.error('[receiveSMS] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll && poll.pollId);
       return callback();
     }
+
     const { canVote } = result;
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll, canVote);

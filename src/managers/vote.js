@@ -43,6 +43,8 @@ const delAsync = promisify(analyticsCache.del).bind(analyticsCache);
 const evalAsync = promisify(analyticsCache.eval).bind(analyticsCache);
 const publishAsync = promisify(analyticsCache.publish).bind(analyticsCache);
 
+const logVerbose = () => process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true';
+
 const CHANNEL_BASELINE_INVALIDATED = 'analytics:baseline:invalidated';
 const analyticsSubscriber = Redis.createClient({ host, port });
 analyticsSubscriber.on('error', (err) => console.error('[Analytics Subscriber] Redis error:', err));
@@ -62,7 +64,7 @@ const updateAnalyticsByPollIdRedis = async (voteInfo) => {
   const { pollId, source, optionId, rankingData = null } = voteInfo;
   const startTime = Date.now();
 
-  console.log(`[Analytics Redis] Starting increment for pollId: ${pollId}, source: ${source}, optionId: ${optionId}`);
+  if (logVerbose()) console.log(`[Analytics Redis] Starting increment for pollId: ${pollId}, source: ${source}, optionId: ${optionId}`);
 
   try {
     if (rankingData !== null && rankingData.length > 0) {
@@ -74,22 +76,22 @@ const updateAnalyticsByPollIdRedis = async (voteInfo) => {
         // Note: Overall is calculated as sum of all sources during sync, not stored separately
         await incrbyAsync(`analytics:${pollId}:${source}:${optionKey}`, points);
       }
-      console.log(`[Analytics Redis] Incrementing ranking poll with ${rankingData.length} options`);
+      if (logVerbose()) console.log(`[Analytics Redis] Incrementing ranking poll with ${rankingData.length} options`);
     } else {
       // For regular polls, single option increment
       const optionKey = `id${optionId}`;
       // Increment source-specific counter (e.g., SMS, WEB)
       // Note: Overall is calculated as sum of all sources during sync, not stored separately
       await incrAsync(`analytics:${pollId}:${source}:${optionKey}`);
-      console.log(`[Analytics Redis] Incrementing regular poll - key: analytics:${pollId}:${source}:id${optionId}`);
+      if (logVerbose()) console.log(`[Analytics Redis] Incrementing regular poll - key: analytics:${pollId}:${source}:id${optionId}`);
     }
 
     // Mark this poll as needing sync to DB
     await saddAsync('analytics:polls:needs_sync', pollId.toString());
-    console.log(`[Analytics Redis] Marked poll ${pollId} for sync`);
+    if (logVerbose()) console.log(`[Analytics Redis] Marked poll ${pollId} for sync`);
 
     const duration = Date.now() - startTime;
-    if (duration > 10) {
+    if (logVerbose() && duration > 10) {
       console.log(`[Analytics Redis] Slow increment: ${duration}ms for poll ${pollId}`);
     }
 
@@ -115,7 +117,7 @@ const syncAnalyticsToDB = async () => {
   try {
     // Acquire distributed lock to prevent concurrent syncs across instances
     lock = await redlock.lock('analytics:sync:lock', 120000);
-    console.log('[Analytics Sync] Acquired distributed lock');
+    if (logVerbose()) console.log('[Analytics Sync] Acquired distributed lock');
 
     // Get all polls that need syncing
     const pollsToSync = await smembersAsync('analytics:polls:needs_sync');
@@ -147,14 +149,14 @@ const syncAnalyticsToDB = async () => {
     }
 
     const duration = Date.now() - startTime;
-    if (pollsSynced > 0 || errors > 0) {
+    if (logVerbose() && (pollsSynced > 0 || errors > 0)) {
       console.log(`[Analytics Sync] Synced ${pollsSynced} polls, ${errors} errors, ${duration}ms`);
     }
 
   } catch (err) {
     // If it's a lock error, another instance is already syncing - that's OK
     if (err.name === 'LockError' || (err.message && err.message.includes('lock'))) {
-      console.log('[Analytics Sync] Lock already held by another instance, skipping this run');
+      if (logVerbose()) console.log('[Analytics Sync] Lock already held by another instance, skipping this run');
       return;
     }
     console.error('syncAnalyticsToDB: ERROR:', err);
@@ -164,7 +166,7 @@ const syncAnalyticsToDB = async () => {
     if (lock) {
       try {
         await lock.unlock();
-        console.log('[Analytics Sync] Released distributed lock');
+        if (logVerbose()) console.log('[Analytics Sync] Released distributed lock');
       } catch (unlockErr) {
         console.error('[Analytics Sync] Error releasing lock:', unlockErr);
       }
@@ -191,8 +193,7 @@ const syncSinglePollAnalytics = async (pollId) => {
     const keysWithValues = await Promise.all(keys.map(async (key) => {
       const value = await getAsync(key);
       const numValue = parseInt(value || '0', 10);
-      // Log for debugging
-      if (numValue > 0) {
+      if (logVerbose() && numValue > 0) {
         console.log(`[Analytics Sync] Read Redis key ${key} = ${numValue}`);
       }
       return { key, value: numValue };
@@ -282,7 +283,7 @@ const syncSinglePollAnalytics = async (pollId) => {
       await t.commit();
       delete broadcastBaselineCache[pollId];
       publishAsync(CHANNEL_BASELINE_INVALIDATED, String(pollId)).catch(() => {});
-      console.log(`[Analytics Sync] Successfully synced poll ${pollId} to DB`);
+      if (logVerbose()) console.log(`[Analytics Sync] Successfully synced poll ${pollId} to DB`);
 
       // Now decrement Redis counters by the amount we synced
       // Use Lua script to atomically decrement (prevents race conditions)
@@ -310,10 +311,11 @@ const syncSinglePollAnalytics = async (pollId) => {
         const decrementValues = keyValuePairs.map((kv) => kv.value.toString());
         const scriptArgs = [...keysToProcess, ...decrementValues];
 
-        // Log what we're decrementing
-        keyValuePairs.forEach((kv) => {
-          console.log(`[Analytics Sync] Will decrement ${kv.key} by ${kv.value}`);
-        });
+        if (logVerbose()) {
+          keyValuePairs.forEach((kv) => {
+            console.log(`[Analytics Sync] Will decrement ${kv.key} by ${kv.value}`);
+          });
+        }
 
         // Execute Lua script: EVAL script numkeys key1 key2 ... arg1 arg2 ...
         await evalAsync(decrementScript, keysToProcess.length, ...scriptArgs);
@@ -323,20 +325,20 @@ const syncSinglePollAnalytics = async (pollId) => {
           const value = await getAsync(key);
           return { key, value: parseInt(value || '0', 10) };
         }));
-        verifyPairs.forEach((kv) => {
-          if (kv.value > 0) {
-            console.log(`[Analytics Sync] WARNING: Counter ${kv.key} still has value ${kv.value} after decrement`);
-          }
-        });
-
-        const syncedCount = keyValuePairs.filter((kv) => kv.value > 0).length;
-        const totalSynced = keyValuePairs.reduce((sum, kv) => sum + kv.value, 0);
-        const logMsg = `[Analytics Sync] Decremented ${syncedCount} Redis counters ` +
-          `(${totalSynced} total votes synced) for poll ${pollId}`;
-        console.log(logMsg);
+        if (logVerbose()) {
+          verifyPairs.forEach((kv) => {
+            if (kv.value > 0) {
+              console.log(`[Analytics Sync] WARNING: Counter ${kv.key} still has value ${kv.value} after decrement`);
+            }
+          });
+          const syncedCount = keyValuePairs.filter((kv) => kv.value > 0).length;
+          const totalSynced = keyValuePairs.reduce((sum, kv) => sum + kv.value, 0);
+          console.log(`[Analytics Sync] Decremented ${syncedCount} Redis counters (${totalSynced} total votes synced) for poll ${pollId}`);
+        }
       } catch (decrErr) {
-        // Log but don't throw - DB sync succeeded, Redis decrement failure is non-fatal
-        console.error(`[Analytics Sync] Warning: Failed to decrement Redis counters for poll ${pollId}:`, decrErr);
+        if (logVerbose()) {
+          console.error(`[Analytics Sync] Warning: Failed to decrement Redis counters for poll ${pollId}:`, decrErr);
+        }
         // Counters will be synced again on next run (may cause slight double-counting, but better than losing data)
       }
 
@@ -375,7 +377,7 @@ setInterval(async () => {
   }
 }, SYNC_INTERVAL_MS);
 
-console.log(`[Analytics] Background sync job started (every ${SYNC_INTERVAL_MS}ms)`);
+if (logVerbose()) console.log(`[Analytics] Background sync job started (every ${SYNC_INTERVAL_MS}ms)`);
 
 // Keep old function name for compatibility, but use Redis version
 const updateAnalyticsByPollId = updateAnalyticsByPollIdRedis;
@@ -627,6 +629,7 @@ const insertToPollVoters = async ({
   rankingData,
   pollInfo,
 }) => {
+  const logTiming = process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true';
   try {
     const startTotal = Date.now();
 
@@ -655,7 +658,6 @@ const insertToPollVoters = async ({
     const createStart = Date.now();
     let result;
     try {
-      const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
       const _t1 = logTiming ? Date.now() : 0;
       result = await PollVoter.create(voteData);
       if (logTiming) {
@@ -672,7 +674,7 @@ const insertToPollVoters = async ({
     }
     const PollVoterCreateMs = Date.now() - createStart;
 
-    console.log(`[receiveSMS-timing] insertToPollVoters ${JSON.stringify({ isAnonymousMs, PollVoterCreateMs })}`);
+    if (logTiming) console.log(`[receiveSMS-timing] insertToPollVoters ${JSON.stringify({ isAnonymousMs, PollVoterCreateMs })}`);
     return result;
   } catch (err) {
     console.error('insertToPollVoters ERROR CAUGHT:', err);
@@ -681,7 +683,7 @@ const insertToPollVoters = async ({
 };
 
 const injest = async (inputData, isRankingPoll = false) => {
-  const logTiming = process.env.RECEIVE_SMS_TIMING === '1' || process.env.RECEIVE_SMS_TIMING === 'true';
+  const logTiming = process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true';
   try {
     const t0 = Date.now();
     // TODO: validate this logic because it is being validated in the publishToSNS
@@ -706,7 +708,7 @@ const injest = async (inputData, isRankingPoll = false) => {
     const processVotesMs = Date.now() - t3;
 
     const timings = { canVoteOnPollMs, processVoteMs, insertToPollVotersMs, processVotesMs };
-    console.log(`[receiveSMS-timing] VoteManager.injest ${JSON.stringify(timings)}`);
+    if (logTiming) console.log(`[receiveSMS-timing] VoteManager.injest ${JSON.stringify(timings)}`);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);

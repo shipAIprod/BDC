@@ -76,7 +76,9 @@ async function publishToSNS(data, poll, extraData = {}) {
         const responseInjestMs = Date.now() - t3;
 
         const vTimings = { getUserInfoMs, checkResponseCountMs, voteInjestMs, responseInjestMs };
-        console.log(`[receiveSMS-timing] publishToSNS ${JSON.stringify(vTimings)}`);
+        if (process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true') {
+          console.log(`[receiveSMS-timing] publishToSNS ${JSON.stringify(vTimings)}`);
+        }
       } catch (err) {
         console.error('Error in VoteManager.injest:', err);
         throw err;
@@ -93,7 +95,9 @@ async function publishToSNS(data, poll, extraData = {}) {
         });
 
         const fTimings = { getUserInfoMs, checkResponseCountMs, feedbackInjestMs };
-        console.log(`[receiveSMS-timing] publishToSNS ${JSON.stringify(fTimings)}`);
+        if (process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true') {
+          console.log(`[receiveSMS-timing] publishToSNS ${JSON.stringify(fTimings)}`);
+        }
       } catch (err) {
         console.error('Error in FeedbackManager.injest:', err);
         throw err;

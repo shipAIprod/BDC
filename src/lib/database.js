@@ -47,7 +47,9 @@ const sequelize = new Sequelize(
 );
 
 // Periodic pool status - query database for actual connection count
+const logVerbose = () => process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true';
 setInterval(async () => {
+  if (!logVerbose()) return;
   try {
     const [results] = await sequelize.query("SHOW STATUS LIKE 'Threads_connected'");
     const threadsConnected = results[0].Value ? parseInt(results[0].Value, 10) : 0;
