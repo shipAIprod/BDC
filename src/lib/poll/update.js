@@ -8,10 +8,11 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import BallotError from '../errors/BallotError';
 import updatePoll from './DB/updatePoll';
-import * as remove from './remove';
 import * as create from './create';
+import * as remove from './remove';
 import controls from '../../controllers/gamification';
 import { notifyClients, removePollId } from './DB/removePoll';
+import Cache from '../../helpers/cache';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
@@ -258,6 +259,7 @@ export const stop = async (pollId, userId) => {
   if (poll.poll_setting.WEBVotingEnabled) {  // if web voting is enabled, stop it
     await webPollLib.stopPoll(pollId);
   }
+  await Cache.invalidatePollByPhoneCache(poll.phoneNumber);
 };
 
 export const activate = async (poll, user) => {
@@ -517,6 +519,8 @@ export const activatePoll = async (user, pollToActivate) => {
     makePollActive: true,
     isNew: false,
   });
+  if (poll) await Cache.invalidatePollByPhoneCache(poll.phoneNumber);
+  await Cache.invalidatePollByPhoneCache(pollToActivate.phoneNumber);
 
   return poll ? poll.id : null;
 };

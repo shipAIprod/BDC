@@ -11,23 +11,17 @@ const cache = Redis.createClient({
   port,
 });
 
-cache.on('connect', () => console.log('Redis connected'));
+cache.on('connect', () => {
+  if (process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true') {
+    console.log('Redis connected');
+  }
+});
 
 cache.on('error', (err) => console.log('Redis error:', err));
 
-/**
- * @typedef {Object} PollInfo
- * @property {Number} generalLimit
- * @property {String} generalLimitPeriod
- * @property {Number} pollId
- */
-
-/**
- * @typedef {Object} UserInfo
- * @property {String} timeZone
- */
-
 const getAsync = promisify(cache.get).bind(cache);
+const setexAsync = promisify(cache.setex).bind(cache);
+const delAsync = promisify(cache.del).bind(cache);
 
 function withTimeout(promise, ms) {
   return Promise.race([
@@ -36,12 +30,74 @@ function withTimeout(promise, ms) {
   ]);
 }
 
+// ── Generic JSON cache helpers ──────────────────────────────────────────────
+
+const getJsonCache = async (key, timeoutMs = 500) => {
+  try {
+    const raw = await withTimeout(getAsync(key), timeoutMs);
+    if (raw === null) return null;
+    return JSON.parse(raw);
+  } catch (err) {
+    return null;
+  }
+};
+
+const setJsonCache = async (key, value, ttlSeconds) => {
+  try {
+    await setexAsync(key, ttlSeconds, JSON.stringify(value));
+  } catch (err) {
+    // Non-fatal — vote processing must not fail because of cache writes
+  }
+};
+
+const getCacheNumber = async (key, timeoutMs = 500) => {
+  try {
+    const raw = await withTimeout(getAsync(key), timeoutMs);
+    return raw !== null ? parseInt(raw, 10) : null;
+  } catch (err) {
+    return null;
+  }
+};
+
+const setCacheNumber = async (key, value, ttlSeconds) => {
+  try {
+    await setexAsync(key, ttlSeconds, value.toString());
+  } catch (err) {
+    // Non-fatal
+  }
+};
+
+const delCache = async (key, timeoutMs = 500) => {
+  try {
+    await withTimeout(delAsync(key), timeoutMs);
+  } catch (err) {
+    // Non-fatal — cache invalidation must not block poll updates
+  }
+};
+
+/**
+ * Invalidate Redis poll cache for receiveSMS when active poll changes.
+ * Clears poll:phone:{phoneNumber} so next SMS triggers fresh DB lookup for active poll.
+ * @param {string|number|null} phoneNumber - Poll's phone number (station number)
+ */
+const invalidatePollByPhoneCache = async (phoneNumber) => {
+  if (phoneNumber == null || phoneNumber === '') return;
+  const str = String(phoneNumber);
+  const keys = [`poll:phone:${str}`];
+  if (str.length === 11 && str.startsWith('1')) {
+    keys.push(`poll:phone:${str.substring(1)}`);
+  }
+  await Promise.all(keys.map((k) => delCache(k)));
+};
+
+// ── canVoteOnPoll (existing) ────────────────────────────────────────────────
+
 /**
  * @param {Object} voteInfo
  * @param {String} voteInfo.source
  * @param {String} voteInfo.voterId
- * @param {PollInfo} voteInfo.pollInfo
- * @param {UserInfo} voteInfo.userInfo
+ * @param {Object} voteInfo.pollInfo
+ * @param {Object} voteInfo.userInfo
  * @returns {Promise<boolean>}
  */
 const canVoteOnPoll = async (voteInfo) => {
@@ -56,10 +112,8 @@ const canVoteOnPoll = async (voteInfo) => {
   const allowedPeriods = ['year', 'month', 'week', 'day', 'hour', 'minute', 'second'];
   const generalLimitPeriod = get(voteInfo, 'pollInfo.generalLimitPeriod', 'year');
 
-  // Validate period
   const period = allowedPeriods.includes(generalLimitPeriod) ? generalLimitPeriod : 'year';
 
-  // Use 'UTC' if timeZone is null, undefined, or falsy
   const timeZone = get(voteInfo, 'userInfo.timeZone') || 'UTC';
   const remainingVotingPeriod = moment()
     .tz(timeZone)
@@ -74,7 +128,7 @@ const canVoteOnPoll = async (voteInfo) => {
       return false;
     }
   } catch (error) {
-    console.log('🚀 ~ canVoteOnPoll ~ error:', error);
+    console.log('canVoteOnPoll error:', error);
   }
 
   await cache.incr(cacheKey);
@@ -87,5 +141,11 @@ const canVoteOnPoll = async (voteInfo) => {
 
 module.exports = {
   canVoteOnPoll,
-  cache
+  cache,
+  delCache,
+  getJsonCache,
+  getCacheNumber,
+  invalidatePollByPhoneCache,
+  setCacheNumber,
+  setJsonCache,
 };

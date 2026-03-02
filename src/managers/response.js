@@ -131,6 +131,8 @@ const updateDailyResponses = async (inputData) => {
  * Runs every 5 seconds, batches all updates efficiently
  * Uses Redlock to ensure only one instance runs sync at a time
  */
+const logSyncVerbose = () => process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true';
+
 const syncDailyResponsesToDB = async () => {
   const startTime = Date.now();
   let rowsSynced = 0;
@@ -139,8 +141,8 @@ const syncDailyResponsesToDB = async () => {
 
   try {
     // Acquire distributed lock to prevent concurrent syncs across instances
-    lock = await redlock.lock('daily_responses:sync:lock', 30000);
-    console.log('[Daily Responses Sync] Acquired distributed lock');
+    lock = await redlock.lock('daily_responses:sync:lock', 120000);
+    if (logSyncVerbose()) console.log('[Daily Responses Sync] Acquired distributed lock');
 
     // Get all unique (pollId, userId, type, date) combinations that need syncing
     // Pattern: daily_responses:{pollId}:{userId}:{type}:{date}:{source}:{optionKey}
@@ -191,14 +193,14 @@ const syncDailyResponsesToDB = async () => {
     }
 
     const duration = Date.now() - startTime;
-    if (rowsSynced > 0 || errors > 0) {
+    if (logSyncVerbose() && (rowsSynced > 0 || errors > 0)) {
       console.log(`[Daily Responses Sync] Synced ${rowsSynced} groups, ${errors} errors, ${duration}ms`);
     }
 
   } catch (err) {
     // If it's a lock error, another instance is already syncing - that's OK
     if (err.name === 'LockError' || (err.message && err.message.includes('lock'))) {
-      console.log('[Daily Responses Sync] Lock already held by another instance, skipping this run');
+      if (logSyncVerbose()) console.log('[Daily Responses Sync] Lock already held by another instance, skipping this run');
       return;
     }
     console.error('syncDailyResponsesToDB: ERROR:', err);
@@ -208,7 +210,7 @@ const syncDailyResponsesToDB = async () => {
     if (lock) {
       try {
         await lock.unlock();
-        console.log('[Daily Responses Sync] Released distributed lock');
+        if (logSyncVerbose()) console.log('[Daily Responses Sync] Released distributed lock');
       } catch (unlockErr) {
         console.error('[Daily Responses Sync] Error releasing lock:', unlockErr);
       }
@@ -399,7 +401,7 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
 
       // Commit transaction
       await t.commit();
-      console.log(`[Daily Responses Sync] Successfully synced group ${groupKey} to DB`);
+      if (logSyncVerbose()) console.log(`[Daily Responses Sync] Successfully synced group ${groupKey} to DB`);
 
       // Decrement Redis counters using Lua script (atomic)
       try {
@@ -426,11 +428,15 @@ const syncSingleDailyResponseGroup = async (groupKey, redisKeys) => {
 
         await evalAsync(decrementScript, keysToDecrement.length, ...scriptArgs);
 
-        const totalSynced = validPairs.reduce((sum, kv) => sum + kv.value, 0);
-        console.log(`[Daily Responses Sync] Decremented ${validPairs.length} Redis counters (${totalSynced} total) for group ${groupKey}`);
+        if (logSyncVerbose()) {
+          const totalSynced = validPairs.reduce((sum, kv) => sum + kv.value, 0);
+          console.log(`[Daily Responses Sync] Decremented ${validPairs.length} Redis counters (${totalSynced} total) for group ${groupKey}`);
+        }
 
       } catch (decrErr) {
-        console.error(`[Daily Responses Sync] Warning: Failed to decrement Redis counters for group ${groupKey}:`, decrErr);
+        if (logSyncVerbose()) {
+          console.error(`[Daily Responses Sync] Warning: Failed to decrement Redis counters for group ${groupKey}:`, decrErr);
+        }
       }
 
     } catch (err) {

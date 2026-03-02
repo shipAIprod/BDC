@@ -96,8 +96,8 @@ export const getPollSettingsByAccountName = async (event, res) => {
 };
 
 export const getPollResultsById = async (req, res) => {
+  const { pollId } = req.params || {};
   try {
-    const { pollId } = req.params;
     if (isNaN(Number(pollId))) {
       throw new BallotError({
         message: 'Missing parameters',
@@ -106,8 +106,10 @@ export const getPollResultsById = async (req, res) => {
       });
     }
     const results = await pollLib.getResults(pollId);
+    console.log('[PollResults] API pollId=%s total=%d', pollId, results.total);
     res.send(response.success(results));
   } catch (e) {
+    console.error('[PollResults] API error pollId=%s', pollId, (e && e.message) || e);
     await errorHandler(e);
     res.send(response.failure(e));
   }

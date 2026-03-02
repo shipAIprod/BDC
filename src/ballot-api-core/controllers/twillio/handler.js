@@ -1,7 +1,7 @@
 import twilio from 'twilio';
 import IvrPrompt from '../../../models/ivr_prompt';
 import ClearedPhoneNumber from '../../../models/cleared_phone_number';
-import { publishToSNS } from '../../services/publishToSNS';
+import { publishToSNS, getUserInfoByPhoneNumber } from '../../services/publishToSNS';
 import * as responseAction from '../../services/responseAction';
 import * as userLib from '../../lib/user';
 import * as pollLib from '../../../lib/poll';
@@ -217,14 +217,20 @@ const processTwilioCall = async (event, callback) => {
 
   const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
   if (!poll) {
-    console.log('Query to DDB failed OR no active polls @ findPoll');
+    console.log('[receiveCall] No active poll for To:', event.body.To);
+    const action = responseAction.getForCallInput(null, event.body);
+    await respondToCallingUser(action, null, callback);
+    return;
   }
-
-  if (poll && !poll.SMS_ON) {
+  if (!poll.SMS_ON) {
+    console.log('[receiveCall] Call not enabled for To:', event.body.To);
     return callback();
   }
   let action = responseAction.getForCallInput(poll, event.body);
-  await publishToSNS(action, poll, {isUsaNumber});
+  const result = await publishToSNS(action, poll, { isUsaNumber });
+  if (!result && action.type && action.type.length) {
+    console.error('[receiveCall] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll.pollId);
+  }
   await respondToCallingUser(action, poll, callback);
 };
 
@@ -388,11 +394,16 @@ const processTwilioSMS = async (event, context, callback) => {
       isUsaNumber = true;
     }
 
+    const t0 = Date.now();
     const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
+    const getByPhoneNumberMs = Date.now() - t0;
+
     if (!poll) {
-      console.log('Query to DDB failed OR no active polls @ findPoll');
+      console.log('[receiveSMS] No active poll for To:', event.body.To);
+      return callback();
     }
-    if (poll && !poll.SMS_ON) {
+    if (!poll.SMS_ON) {
+      console.log('[receiveSMS] SMS not enabled for To:', event.body.To);
       return callback();
     }
     if (poll && poll.whitelistId) {
@@ -421,9 +432,25 @@ const processTwilioSMS = async (event, context, callback) => {
     }
 
     // ignore message if option not found for MC
-    if (poll && poll.type === 'poll' && !action.optionId) return callback();
+    if (poll.type === 'poll' && !action.optionId) {
+      console.log('Option not found for poll:', poll.id);
+      return callback();
+    }
 
-    const { canVote } = await publishToSNS(action, poll, {isUsaNumber});
+    const t1 = Date.now();
+    const result = await publishToSNS(action, poll, { isUsaNumber });
+    const publishToSNSMs = Date.now() - t1;
+
+    if (process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true') {
+      console.log('[receiveSMS-timing]', JSON.stringify({ getByPhoneNumberMs, publishToSNSMs }));
+    }
+
+    if (!result) {
+      console.error('[receiveSMS] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll && poll.pollId);
+      return callback();
+    }
+
+    const { canVote } = result;
     if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
