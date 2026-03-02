@@ -41,6 +41,18 @@ const getAsync = promisify(analyticsCache.get).bind(analyticsCache);
 const keysAsync = promisify(analyticsCache.keys).bind(analyticsCache);
 const delAsync = promisify(analyticsCache.del).bind(analyticsCache);
 const evalAsync = promisify(analyticsCache.eval).bind(analyticsCache);
+const publishAsync = promisify(analyticsCache.publish).bind(analyticsCache);
+
+const CHANNEL_BASELINE_INVALIDATED = 'analytics:baseline:invalidated';
+const analyticsSubscriber = Redis.createClient({ host, port });
+analyticsSubscriber.on('error', (err) => console.error('[Analytics Subscriber] Redis error:', err));
+analyticsSubscriber.subscribe(CHANNEL_BASELINE_INVALIDATED);
+analyticsSubscriber.on('message', (ch, pid) => {
+  if (ch === CHANNEL_BASELINE_INVALIDATED && pid) {
+    delete broadcastBaselineCache[pid];
+    delete broadcastBaselineCache[+pid];
+  }
+});
 
 /**
  * Update analytics using Redis counters (fast, no DB connection)
@@ -268,6 +280,8 @@ const syncSinglePollAnalytics = async (pollId) => {
 
       // Commit transaction - only if this succeeds, we decrement Redis counters
       await t.commit();
+      delete broadcastBaselineCache[pollId];
+      publishAsync(CHANNEL_BASELINE_INVALIDATED, String(pollId)).catch(() => {});
       console.log(`[Analytics Sync] Successfully synced poll ${pollId} to DB`);
 
       // Now decrement Redis counters by the amount we synced
@@ -368,29 +382,81 @@ const updateAnalyticsByPollId = updateAnalyticsByPollIdRedis;
 
 const BROADCAST_MS = 150;
 const broadcastQueues = {};
+const broadcastBaselineCache = {};
 
-const flushBroadcastQueue = (pollId) => {
+/**
+ * Get DB baseline for broadcast. Cached; invalidated when sync completes.
+ */
+const getDbBaseline = async (pid) => {
+  if (broadcastBaselineCache[pid]) return broadcastBaselineCache[pid];
+  const dbRow = await AnalyticsOptionSource.findOne({ where: { pollId: pid } });
+  const counts = {};
+  if (dbRow) {
+    const raw = (dbRow.get && dbRow.get({ plain: true })) || dbRow;
+    const overall = raw.Overall || {};
+    for (const k in overall) {
+      const optionId = +k.replace('id', '');
+      counts[optionId] = (counts[optionId] || 0) + (overall[k] || 0);
+    }
+  }
+  broadcastBaselineCache[pid] = counts;
+  return counts;
+};
+
+/**
+ * Get current totals (cached DB + Redis) for broadcast. Full snapshot so clients recover after refresh.
+ */
+const getCurrentTotalsForBroadcast = async (pollId) => {
+  try {
+    const pid = +pollId;
+    const counts = { ...(await getDbBaseline(pid)) };
+    const keys = await keysAsync(`analytics:${pid}:*`);
+    if (keys && keys.length > 0) {
+      const vals = await Promise.all(keys.map((k) => getAsync(k)));
+      keys.forEach((key, i) => {
+        const parts = key.split(':');
+        if (parts.length === 4) {
+          const optionKey = parts[3];
+          const optionId = +optionKey.replace('id', '');
+          const val = parseInt(vals[i] || '0', 10);
+          if (val > 0) counts[optionId] = (counts[optionId] || 0) + val;
+        }
+      });
+    }
+    const total = Object.values(counts).reduce((s, v) => s + v, 0);
+    const percentages = {};
+    for (const oid in counts) {
+      percentages[oid] = total ? Math.round((counts[oid] / total) * 100 * 100) / 100 : 0;
+    }
+    return { percentages, counts, total };
+  } catch (err) {
+    console.error('[Broadcast] getCurrentTotalsForBroadcast error pollId=%s', pollId, err.message);
+    return null;
+  }
+};
+
+const flushBroadcastQueue = async (pollId) => {
   const entry = broadcastQueues[pollId];
   if (!entry || Object.keys(entry.merged).length === 0) {
     if (entry) entry.timer = null;
     return;
   }
-  const merged = { ...entry.merged };
-  const voteCount = Object.values(merged).reduce((s, v) => s + v, 0);
   entry.merged = {};
   entry.timer = null;
+  const snapshot = await getCurrentTotalsForBroadcast(pollId);
+  if (!snapshot) return;
   const logBroadcast = process.env.LOG_BROADCAST_VERIFY === '1' || process.env.LOG_BROADCAST_VERIFY === 'true';
   Clients.broadcast('poll', pollId, 'results', {
-    delta: true,
-    set: merged,
+    delta: false,
+    set: snapshot,
   })
     .then(() => {
       if (logBroadcast) {
-        console.log('[Broadcast] flushed pollId=%s votes=%d', pollId, voteCount);
+        console.log('[Broadcast] flushed pollId=%s total=%d', pollId, snapshot.total);
       }
     })
     .catch((err) => {
-      console.error('[Broadcast] flushBroadcastQueue ERROR pollId=%s votes=%d (non-fatal):', pollId, voteCount, err.message);
+      console.error('[Broadcast] flushBroadcastQueue ERROR pollId=%s total=%d:', pollId, snapshot.total, err.message);
     });
 };
 
