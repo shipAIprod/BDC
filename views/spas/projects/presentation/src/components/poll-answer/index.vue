@@ -77,12 +77,16 @@ export default {
     getVotes() {
       // For ranking polls, show the score/points instead of vote count
       if (this.data.score !== undefined) {
-        console.log('getVotes: score: ', this.data.score, 'for pollType: ', this.pollType);
         return this.data.score.toFixed(1);
       }
-
-      const voteNumber = (!this.data.percent || !this.totalVotes) ? 0 : Math.round(this.data.percent / 100 * this.totalVotes);
-      return this.showPercentages ? `${this.data.displayPercent ? this.data.displayPercent : 0}%` : voteNumber;
+      if (this.showPercentages) {
+        return `${this.data.displayPercent ? this.data.displayPercent : 0}%`;
+      }
+      // Prefer raw count over percentage-derived value to avoid rounding drift
+      if (typeof this.data.count === 'number') {
+        return this.data.count;
+      }
+      return (!this.data.percent || !this.totalVotes) ? 0 : Math.round(this.data.percent / 100 * this.totalVotes);
     },
     getBarWidth() {
       // For ranking polls, calculate bar width based on score relative to max score
