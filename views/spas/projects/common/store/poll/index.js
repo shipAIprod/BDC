@@ -960,7 +960,21 @@ export default {
       const { forceRefresh = false } = payload;
       try {
         if (!state.pollId) return;
+        const beforeTotal = state.totalVotes;
+        const diagnostics = state.resultsDiagnostics || {};
         const url = getters.getPollResultsByIdLink + (forceRefresh ? `?t=${Date.now()}` : '');
+        if (state.viewType === 'presentation') {
+          const lastReceivedAgo = diagnostics.lastReceivedAt
+            ? Date.now() - diagnostics.lastReceivedAt
+            : null;
+          console.log(
+            '[PollResults] API request pollId=%s forceRefresh=%s currentTotal=%d lastReceivedAgo=%s',
+            state.pollId,
+            forceRefresh,
+            beforeTotal,
+            lastReceivedAgo != null ? `${lastReceivedAgo}ms` : 'n/a'
+          );
+        }
         const response = await axios.get(url);
         const data = response.data && response.data.data !== undefined ? response.data.data : response.data;
         if (!data) {
@@ -973,8 +987,14 @@ export default {
         }
         if (state.pollType === 'ranking') {
           const { percentages, counts, total } = data;
-          if (state.viewType === 'presentation' && total < state.totalVotes) {
-            console.warn('[PollResults] SKIP ranking stale guard pollId=%s apiTotal=%d currentTotal=%d', state.pollId, total, state.totalVotes);
+          if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
+            console.warn(
+              '[PollResults] SKIP ranking stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
+              state.pollId,
+              total,
+              state.totalVotes,
+              forceRefresh
+            );
             return;
           }
           if (percentages) {
@@ -989,15 +1009,38 @@ export default {
           }
         } else {
           const { percentages, counts, total } = data;
-          if (state.viewType === 'presentation' && total < state.totalVotes) {
-            console.warn('[PollResults] SKIP stale guard pollId=%s apiTotal=%d currentTotal=%d', state.pollId, total, state.totalVotes);
+          const countsSum = Object.values(counts || {}).reduce((sum, n) => sum + (+n || 0), 0);
+          if (state.viewType === 'presentation' && counts && Object.keys(counts).length > 0 && countsSum !== total) {
+            console.warn(
+              '[PollResults] API counts mismatch pollId=%s countsSum=%d total=%d forceRefresh=%s',
+              state.pollId,
+              countsSum,
+              total,
+              forceRefresh
+            );
+          }
+          if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
+            console.warn(
+              '[PollResults] SKIP stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
+              state.pollId,
+              total,
+              state.totalVotes,
+              forceRefresh
+            );
             return;
           }
           commit('updateOptionsResult', { ...percentages, counts: counts || {} });
           commit('updateTotalVotes', total);
           commit('computeDisplayPercentages');
           if (state.viewType === 'presentation') {
-            console.log('[PollResults] API applied pollId=%s total=%d (was %d) forceRefresh=%s', state.pollId, total, state.totalVotes, forceRefresh);
+            console.log(
+              '[PollResults] API applied pollId=%s total=%d (was %d) forceRefresh=%s countsKeys=%d',
+              state.pollId,
+              total,
+              beforeTotal,
+              forceRefresh,
+              Object.keys(counts || {}).length
+            );
           } else {
             console.log('[PollResults] API applied pollId=%s total=%d hasCounts=%s', state.pollId, total, !!(counts && Object.keys(counts || {}).length));
           }
@@ -1223,12 +1266,30 @@ export default {
             counts = {},
             total
           } = set;
+          const countsSum = Object.values(counts || {}).reduce((sum, n) => sum + (+n || 0), 0);
+          if (state.viewType === 'presentation' && Object.keys(counts).length > 0 && countsSum !== total) {
+            console.warn(
+              '[PollResults] WS snapshot counts mismatch pollId=%s countsSum=%d total=%d',
+              state.pollId,
+              countsSum,
+              total
+            );
+          }
           for (const optionId in percentages) {
             results[+optionId.replace('id', '')] = percentages[optionId];
           }
           commit('updateOptionsResult', { ...results, counts });
           commit('updateTotalVotes', total);
           commit('computeDisplayPercentages');
+          if (state.viewType === 'presentation') {
+            console.log(
+              '[PollResults] WS snapshot applied pollId=%s total=%d countsKeys=%d percentagesKeys=%d',
+              state.pollId,
+              total,
+              Object.keys(counts || {}).length,
+              Object.keys(percentages || {}).length
+            );
+          }
         }
       } catch (e) {
         console.error('[PollResults] setResults error pollId=%s', state.pollId, e);
