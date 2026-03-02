@@ -17,6 +17,7 @@ cache.on('error', (err) => console.log('Redis error:', err));
 
 const getAsync = promisify(cache.get).bind(cache);
 const setexAsync = promisify(cache.setex).bind(cache);
+const delAsync = promisify(cache.del).bind(cache);
 
 function withTimeout(promise, ms) {
   return Promise.race([
@@ -60,6 +61,29 @@ const setCacheNumber = async (key, value, ttlSeconds) => {
   } catch (err) {
     // Non-fatal
   }
+};
+
+const delCache = async (key, timeoutMs = 500) => {
+  try {
+    await withTimeout(delAsync(key), timeoutMs);
+  } catch (err) {
+    // Non-fatal — cache invalidation must not block poll updates
+  }
+};
+
+/**
+ * Invalidate Redis poll cache for receiveSMS when active poll changes.
+ * Clears poll:phone:{phoneNumber} so next SMS triggers fresh DB lookup for active poll.
+ * @param {string|number|null} phoneNumber - Poll's phone number (station number)
+ */
+const invalidatePollByPhoneCache = async (phoneNumber) => {
+  if (phoneNumber == null || phoneNumber === '') return;
+  const str = String(phoneNumber);
+  const keys = [`poll:phone:${str}`];
+  if (str.length === 11 && str.startsWith('1')) {
+    keys.push(`poll:phone:${str.substring(1)}`);
+  }
+  await Promise.all(keys.map((k) => delCache(k)));
 };
 
 // ── canVoteOnPoll (existing) ────────────────────────────────────────────────
@@ -114,8 +138,10 @@ const canVoteOnPoll = async (voteInfo) => {
 module.exports = {
   canVoteOnPoll,
   cache,
+  delCache,
   getJsonCache,
-  setJsonCache,
   getCacheNumber,
+  invalidatePollByPhoneCache,
   setCacheNumber,
+  setJsonCache,
 };
