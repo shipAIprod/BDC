@@ -8,7 +8,6 @@ import * as planApi from '../../api/plans';
 import * as couponApi from '../../api/coupon';
 import * as appsumoController from '../../api/appsumo';
 import * as pollApi from '../../api/poll';
-import * as hubspotApi from '../../api/hubspot';
 
 const router = express.Router();
 
@@ -31,12 +30,12 @@ router.post('/createUser', [
   pollApi.create.gatherDemoWebPollData,
   pollApi.create.prepareData,
   pollApi.create.createPoll,
-  hubspotApi.createHubspotContact,
   userApi.sendVerificationEmail,
 ]);
 router.get('/signup', templateRendererApi.renderSignUpTemplate);
 router.get('/verify', userApi.verifyUser);
 router.post('/resendValidation', userApi.sendVerificationEmail);
+router.post('/sendVerificationReminder', userApi.sendVerificationReminderEmail);
 router.get('/appsumo/:code', templateRendererApi.renderAppSumoSignUpTemplate);
 router.get('/signup-plans', templateRendererApi.renderPlansPage);
 router.get('/signup-payment', templateRendererApi.renderPaymentPage);

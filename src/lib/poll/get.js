@@ -854,7 +854,8 @@ export const getByPhoneNumber = async (toPhone, isUsaNumber = false) => {
 
     return transformed;
   } catch (e) {
-    return null;q
+    console.error('[getByPhoneNumber] DB/query error, returning null. toPhone:', toPhone, 'err:', (e && e.message) || e);
+    return null;
   }
 };
 

@@ -52,14 +52,18 @@ const login = (req, res, next) => {
         });
       }
       
+      // If user is not verified, return unverified flag instead of throwing error
+      // This allows the frontend to redirect to verification page
       if (!user.verified) {
-        throw new BallotError({
-          message: 'User not verified. Please verify your email.',
-          id: ERROR_ID,
-          statusCode: 401
+        return res.json({
+          unverified: true,
+          email: user.email,
+          name: user.name || null,
+          message: 'Account not verified. Please verify your email to continue.'
         });
       }
 
+      // Normal login flow for verified users
       const token = securityLib.createJwtToken(user.token());
       await track({
         event_type: 'login',
@@ -201,6 +205,10 @@ const socialCallback = async (req, res, next) => {
       token: securityLib.createJwtToken(req.user.token()),
       url: basePath
     };
+    await userSettingLib.updateByUserId({
+      userId : req.data.userId,
+      data: { last_login_date : Date.now() }
+    }); 
 
     Sentry.configureScope((scope) => {
       scope.setTag('host', req.get('host'));

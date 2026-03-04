@@ -39,7 +39,8 @@ export default {
   data() {
     return {
       loaded: false,
-      connectionQueue: []
+      connectionQueue: [],
+      refreshIntervalId: null
     }
   },
   methods: {
@@ -61,7 +62,23 @@ export default {
     ]),
     ...mapMutations([
       'setLoaded'
-    ])
+    ]),
+    startPeriodicResultsRefresh() {
+      if (this.refreshIntervalId) return;
+      if (['wordCloud', 'qa'].includes(this.pollType)) return;
+      const REFRESH_MS = 60000;
+      this.refreshIntervalId = setInterval(() => {
+        if (this.pollId && this.websocketConnected) {
+          this.loadPollResults();
+        }
+      }, REFRESH_MS);
+    },
+    stopPeriodicResultsRefresh() {
+      if (this.refreshIntervalId) {
+        clearInterval(this.refreshIntervalId);
+        this.refreshIntervalId = null;
+      }
+    }
   },
   computed: {
     ...mapState({
@@ -143,6 +160,7 @@ export default {
         }
       });
       this.setLoaded(true);
+      this.startPeriodicResultsRefresh();
     } catch (e) {
       this.setLoaded(true);
       this.$notify({
@@ -153,6 +171,9 @@ export default {
         duration: 5000
       });
     }
+  },
+  beforeDestroy() {
+    this.stopPeriodicResultsRefresh();
   }
 }
 </script>
