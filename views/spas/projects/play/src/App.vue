@@ -202,6 +202,7 @@ export default {
       'email',
       'scoring',
       'isPreview',
+      'voteId',
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -363,6 +364,18 @@ export default {
     isAuthenticationEnabled(value) {
       if (value) {
         this.checkAuth();
+      }
+    },
+    isAuthenticated: {
+      async handler(isAuthenticated) {
+        if (
+          isAuthenticated &&
+          this.pollGroupModeActive &&
+          this.voteId == null &&
+          this.pollId
+        ) {
+          await this.loadPollSettings();
+        }
       }
     }
   },
