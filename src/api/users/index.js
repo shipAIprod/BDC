@@ -422,6 +422,7 @@ export const getUserTemplates = async (req, res, next) => {
         [Op.in]: [],
       },
       type: 'play',
+      isBranded: false,
     };
     if (type && pollTypeToTemplateType[type]) {
       if (pollTypeToTemplateType[type].type) {
@@ -446,10 +447,10 @@ export const getUserTemplates = async (req, res, next) => {
     }
     let count = 0;
     for (const templateData of templatesData) {
-      const asset = await Asset.findOne({
-        where: { id: templateData.assetId },
-      });
-      templateData.dataValues.image = asset.uri;
+      const asset = templateData.assetId
+        ? await Asset.findOne({ where: { id: templateData.assetId } })
+        : null;
+      templateData.dataValues.image = asset ? asset.uri : null;
       if (count === templatesData.length - 1) {
         break;
       }

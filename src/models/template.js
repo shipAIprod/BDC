@@ -25,6 +25,11 @@ let Template = database.define('template', {
     type: Sequelize.BOOLEAN,
     default: false
   },
+  isBranded: {
+    type: Sequelize.BOOLEAN,
+    default: false,
+    allowNull: false
+  }
 }, {
   timestamps: false
 });
