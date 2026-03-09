@@ -2,7 +2,8 @@ import * as pollLib from '../../lib/poll';
 import * as analyticsLib from '../../lib/analytics';
 import * as responseLimitApi from '../responseLimit';
 import BallotError from '../../lib/errors/BallotError';
-import { insertWebPollIntoDDB } from '../../lib/poll/DB/insertPollIntoDDB';
+import { insertWebPollIntoDDB, syncOptionPoints } from '../../lib/poll/DB/insertPollIntoDDB';
+import WebPoll from '../../models/web_poll';
 import { notifyClients } from '../../lib/poll/DB/removePoll';
 import clients from '../event/clients';
 import * as userLib from '../../lib/users';
@@ -70,6 +71,19 @@ const editPollInDDB = async (req, res, next) => {
       userData: { id: userId },
       makePollActive: false,
     });
+
+    const ps = poll.poll_setting || {};
+    if (ps.WEBVotingEnabled && ps.WEBCorrectOptionId != null) {
+      await syncOptionPoints(poll);
+    }
+
+    await WebPoll.update(
+      {
+        correctOptionId: ps.WEBCorrectOptionId ?? null,
+        correctOptionPoints: ps.WEBCorrectOptionPoints ?? null,
+      },
+      { where: { pollId: +pollId } }
+    );
 
     const currentActivePoll = await pollLib.get.active(userId);
     if (currentActivePoll && currentActivePoll.id === poll.id) {
