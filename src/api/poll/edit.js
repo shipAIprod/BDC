@@ -79,8 +79,8 @@ const editPollInDDB = async (req, res, next) => {
 
     await WebPoll.update(
       {
-        correctOptionId: ps.WEBCorrectOptionId ?? null,
-        correctOptionPoints: ps.WEBCorrectOptionPoints ?? null,
+        correctOptionId: ps.WEBCorrectOptionId || null,
+        correctOptionPoints: ps.WEBCorrectOptionPoints || null,
       },
       { where: { pollId: +pollId } }
     );
