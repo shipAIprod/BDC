@@ -304,7 +304,7 @@ export const setTemplateBrandingConfig = async ({
 };
 
 /**
- * Deletes all branding properties for a user-template
+ * Deletes branding template: removes properties, user_template link, and template row
  * @param {number} templateId
  * @param {number} userId
  * @returns {Promise<{ deleted: number }>}
@@ -319,14 +319,31 @@ export const deleteTemplateBrandingConfig = async (templateId, userId) => {
     });
   }
 
+  const template = await Template.findOne({
+    where: { templateId, isBranded: true }
+  });
+  if (!template) {
+    throw new BallotError({
+      id: 'TEMPLATE_NOT_BRANDED',
+      message: 'Template is not a branded template',
+      statusCode: 400
+    });
+  }
+
   try {
-    const result = await UserTemplateProperties.destroy({
+    const propsDeleted = await UserTemplateProperties.destroy({
       where: {
         userTemplateId,
         key: { [Op.in]: ALL_KEYS }
       }
     });
-    return { deleted: result };
+    await UserTemplate.destroy({
+      where: { id: userTemplateId }
+    });
+    await Template.destroy({
+      where: { templateId }
+    });
+    return { deleted: propsDeleted };
   } catch (err) {
     throw new BallotError({
       id: 'DELETE_TEMPLATE_BRANDING_CONFIG',
