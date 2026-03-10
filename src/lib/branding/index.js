@@ -179,6 +179,23 @@ export const createBrandingTemplate = async ({
     }
   }
 
+  const existing = await UserTemplate.findOne({
+    where: { userId },
+    include: [{
+      model: Template,
+      where: { isBranded: true },
+      required: true,
+      attributes: []
+    }]
+  });
+  if (existing) {
+    throw new BallotError({
+      id: 'BRANDING_TEMPLATE_ALREADY_EXISTS',
+      message: 'User already has a branded template',
+      statusCode: 409
+    });
+  }
+
   try {
     const rows = await database.query(
       'SELECT COALESCE(MAX(templateId), 0) + 1 AS nextId FROM templates',
