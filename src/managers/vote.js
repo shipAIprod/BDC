@@ -10,6 +10,7 @@ import { Sequelize } from 'sequelize';
 import Redis from 'redis';
 import { promisify } from 'util';
 import Redlock from 'redlock';
+import { buildVotePayload, validateForInsert } from '../lib/votePayload';
 
 const votes = {};
 const analytics = {};
@@ -629,6 +630,9 @@ const insertToPollVoters = async ({
   rankingData,
   pollInfo,
 }) => {
+  // Layer 3: Last-resort safety net — fail loudly if critical fields are missing
+  validateForInsert({ voterId, source, pollId, dateTime });
+
   const logTiming = process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true';
   try {
     const startTotal = Date.now();
@@ -685,9 +689,15 @@ const insertToPollVoters = async ({
 const injest = async (inputData, isRankingPoll = false) => {
   const logTiming = process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true';
   try {
+    console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
+
+    // Layer 2: Normalize & validate the payload regardless of which entry point produced it.
+    // This guarantees dateTime, count, etc. are always present before any downstream usage.
+    const normalizedData = buildVotePayload(inputData);
+
     const t0 = Date.now();
     // TODO: validate this logic because it is being validated in the publishToSNS
-    const canVote = await Cache.canVoteOnPoll(inputData);
+    const canVote = await Cache.canVoteOnPoll(normalizedData);
     if (!canVote) return canVote;
     const canVoteOnPollMs = Date.now() - t0;
 

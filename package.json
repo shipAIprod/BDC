@@ -10,16 +10,18 @@
   "author": "ExM Eng <eng@excitem.tv>",
   "license": "MIT",
   "devDependencies": {
+    "@types/stripe": "^8.0.417",
     "babel-plugin-transform-object-rest-spread": "^6.23.0",
     "babel-polyfill": "^6.23.0",
     "babel-preset-es2015": "^6.24.1",
     "babel-register": "^6.24.1",
-    "@types/stripe": "^8.0.417",
     "chai": "^4.3.7",
     "eslint": "^3.19.0",
-    "sinon": "^15.1.0",
+    "mocha": "^8.4.0",
+    "sinon": "^9.2.4",
     "sinon-chai": "^3.7.0",
-    "sqlite3": "^5.1.6"
+    "sqlite3": "^5.1.6",
+    "supertest": "^6.3.4"
   },
   "dependencies": {
     "@amplitude/node": "^1.1.1",

@@ -1,5 +1,6 @@
 import Winner from '../../models/winners';
 import AuthenticationUser from '../../models/authentication_user';
+import { getDisplayName } from '../../ballot-api-core/lib/displayName';
 
 function getWinners(req, res, next) {
   Winner.findAll({
@@ -34,7 +35,7 @@ function saveWinner(req, res, next) {
         winnerId,
         userId,
         email: user.email,
-        name: user.name,
+        name: getDisplayName(user.get ? user.get({ plain: true }) : user),
       });
     })
     .then((winner) => {

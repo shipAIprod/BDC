@@ -196,30 +196,24 @@ const editPollCorrectOptionPoints = async (poll) => {
   return affectedCount;
 };
 
-const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
+/**
+ * Sync option_point table with poll's correct option points.
+ * Destroys all existing rows for this poll, then creates one for the correct option if points > 0.
+ * Prevents duplicates and ensures edits take effect.
+ */
+export const syncOptionPoints = async (poll) => {
   try {
-    const { WEBCorrectOptionId, WEBCorrectOptionPoints } = poll.poll_setting;
+    const { WEBCorrectOptionId, WEBCorrectOptionPoints } = poll.poll_setting || {};
 
-    if (!WEBCorrectOptionId) {
-      return;
-    }
+    await OptionPoint.destroy({ where: { pollId: poll.id } });
 
-    // Delete all existing option points for this poll
-    await OptionPoint.destroy({
-      where: {
+    if (WEBCorrectOptionId && WEBCorrectOptionPoints) {
+      await OptionPoint.create({
+        optionId: +WEBCorrectOptionId,
+        points: +WEBCorrectOptionPoints,
         pollId: poll.id,
-        optionId: {
-          [Op.ne]: +WEBCorrectOptionId,
-        },
-      },
-    });
-
-    // Create new option point for correct option
-    await OptionPoint.create({
-      optionId: +WEBCorrectOptionId,
-      points: +WEBCorrectOptionPoints,
-      pollId: poll.id,
-    });
+      });
+    }
   } catch (e) {
     throw new BallotError({
       message: e,
@@ -227,6 +221,12 @@ const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
       statusCode: 500,
     });
   }
+};
+
+const insertPollCorrectOptionPointsIntoDDB = async (poll) => {
+  const { WEBCorrectOptionId, WEBCorrectOptionPoints } = poll.poll_setting || {};
+  if (!WEBCorrectOptionId || !WEBCorrectOptionPoints) return;
+  await syncOptionPoints(poll);
 };
 
 const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) => {
@@ -247,16 +247,13 @@ const putPollDataIntoDDBForActivePoll = async ({ poll, userData }) => {
     : null;
 };
 
-const putPollDataIntoDDBForInactivePoll = async ({ poll, userData }) =>
-  await editPollAttributes(poll)
-    .then(async () =>
-      !!poll.poll_setting.WEBVotingEnabled &&
-      poll.poll_setting.WEBCorrectOptionId &&
-      poll.poll_setting.WEBCorrectOptionPoints
-        ? await insertPollCorrectOptionPointsIntoDDB(poll)
-        : null
-    )
-    .then(async () => insertPollCorrectOptionPointsIntoDDB(poll));
+const putPollDataIntoDDBForInactivePoll = async ({ poll, userData }) => {
+  await editPollAttributes(poll);
+  const ps = poll.poll_setting || {};
+  if (ps.WEBVotingEnabled && ps.WEBCorrectOptionId && ps.WEBCorrectOptionPoints) {
+    await insertPollCorrectOptionPointsIntoDDB(poll);
+  }
+};
 
 const putPollDataIntoDDB = ({ poll, userData, makePollActive }) =>
   makePollActive

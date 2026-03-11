@@ -143,6 +143,7 @@ export const getVotersByAccountName = async (accountName) => {
         'birthday',
         'extras',
         'optIn',
+        'loginWithoutPass',
         'updatedAt'
       ],
     });

@@ -11,10 +11,22 @@
     "SERVERLESS_REGION": "us-west-2",
     "AMPLITUDE_API_KEY": "4e53dda41835343e966a197ddaf31ebb"
   },
+  "docker": {
+    "username": "root",
+    "password": "root",
+    "database": "ballot_local",
+    "host": "database",
+    "port": 3306,
+    "dialect": "mysql",
+    "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
+    "AWS_SECRET": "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",
+    "SERVERLESS_REGION": "us-west-2",
+    "AMPLITUDE_API_KEY": "4e53dda41835343e966a197ddaf31ebb"
+  },
   "staging": {
     "username": "admin",
     "password": "WapFC0wCETlWFJ2bDunt",
-    "database": "ballot_staging_recovered",
+    "database": "ballot_staging",
     "host": "engage-mysql-noprod-instance-1.c3iy0iwa6sja.us-east-2.rds.amazonaws.com",
     "dialect": "mysql",
     "AWS_ACCESS_KEY": "AKIA34KZPB7WCWKJ652S",
