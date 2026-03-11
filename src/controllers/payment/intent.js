@@ -1,7 +1,5 @@
 const stripe = require("stripe")(process.env.stripeSecretKey);
 
-console.log('payment.intent - process.env.stripeSecretKey', process.env.stripeSecretKey);
-
 const createSetupIntent = () => stripe.setupIntents.create();
 
 const getDefaultPaymentMethod = async (customerId) => {

@@ -5,6 +5,7 @@ import * as responseLimitApi from '../responseLimit';
 import * as analyticsLib from '../../lib/analytics';
 import * as pollLib from '../../lib/poll';
 import * as webPollLib from '../../lib/webPoll';
+import Cache from '../../helpers/cache';
 
 export const prepareData = (req, res, next) => {
   req.user.id && (req.userId = req.user.id);
@@ -106,6 +107,7 @@ const checkIfActivePollExist = async (req, res, next) => {
 
     if (!poll) return next();
 
+    await Cache.invalidatePollByPhoneCache(poll.phoneNumber);
     await pollLib.update.updateByKeyValues(poll.id, req.userId, ['isActive'], [false]);
     await pollLib.update.pollSettingByPollId(poll.id, { scheduled: false });
 

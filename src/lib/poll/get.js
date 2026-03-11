@@ -13,7 +13,7 @@ import ActivePollId from '../../models/active_poll_id';
 import AnalyticsOptionSource from '../../models/analytics_option_source';
 import PollVoter from '../../models/poll_voter';
 import BallotError from '../errors/BallotError';
-import { getMonthsToFilter } from '../utils/dateFilters';
+import Cache from '../../helpers/cache';
 
 /**
  * @typedef Poll
@@ -733,10 +733,22 @@ export const pollAnalytics = async (pollId, type = 'poll') => {
 };
 
 export const getByPhoneNumber = async (toPhone, isUsaNumber = false) => {
+  const POLL_CACHE_TTL = 30; // seconds
+  const cacheKey = `poll:phone:${toPhone}`;
+
+  const cached = await Cache.getJsonCache(cacheKey);
+  if (cached) {
+    return cached;
+  }
+
   try {
-    const findPollByPhoneNumber = async (phone) => await Poll.findOne({
+    const phoneNumbers = [String(toPhone)];
+    if (toPhone.length === 11 && isUsaNumber) {
+      phoneNumbers.push(String(toPhone.substring(1)));
+    }
+    const poll = await Poll.findOne({
       where: {
-        phoneNumber: +phone,
+        phoneNumber: phoneNumbers.length > 1 ? { [Op.in]: phoneNumbers } : phoneNumbers[0],
         isActive: true
       },
       include: [
@@ -744,12 +756,6 @@ export const getByPhoneNumber = async (toPhone, isUsaNumber = false) => {
         { model: PollQuestion, include: PollOption }
       ]
     });
-
-    let poll = await findPollByPhoneNumber(toPhone);
-
-    if (!poll && toPhone.length === 11 && isUsaNumber) {
-      poll = await findPollByPhoneNumber(toPhone.substring(1));
-    }
 
     if (!poll) {
       return null;
@@ -852,9 +858,11 @@ export const getByPhoneNumber = async (toPhone, isUsaNumber = false) => {
       });
     }
 
+    await Cache.setJsonCache(cacheKey, transformed, POLL_CACHE_TTL);
     return transformed;
   } catch (e) {
-    console.error('[getByPhoneNumber] DB/query error, returning null. toPhone:', toPhone, 'err:', (e && e.message) || e);
+    console.error('[getByPhoneNumber] DB error, toPhone:', toPhone,
+      'err:', (e && e.message) || e);
     return null;
   }
 };

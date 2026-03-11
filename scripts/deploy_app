@@ -30,4 +30,5 @@ cd ../../views/chat
 yarn install
 npm run $ENVIRONMENT
 cd ../../
-pm2 restart ecosystem.config.js --env $ENVIRONMENT
+# restart works when PM2 already has the app (existing instance); start when fresh (new ASG instance)
+pm2 restart ecosystem.config.js --env $ENVIRONMENT || pm2 start ecosystem.config.js --env $ENVIRONMENT
