@@ -583,11 +583,13 @@ export default {
       });
     },
     updateRankingOptionsResult(state, options) {
-      // Update options with ranking scores
       state.options = state.options.map((option) => {
         const rankingOption = options.find(opt => opt.id === option.id);
         if (rankingOption) {
-          option.percent = rankingOption.percentage || 0; // Use score for bar width calculation
+          option.percent = rankingOption.percentage != null ? rankingOption.percentage : 0;
+          if (typeof rankingOption.count === 'number') {
+            Vue.set(option, 'count', rankingOption.count);
+          }
         }
         return option;
       });
@@ -989,65 +991,42 @@ export default {
         if (state.viewType === 'presentation') {
           commit('setResultsBaselineLoaded', true);
         }
-        if (state.pollType === 'ranking') {
-          const { percentages, counts, total } = data;
-          if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
-            console.warn(
-              '[PollResults] SKIP ranking stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
-              state.pollId,
-              total,
-              state.totalVotes,
-              forceRefresh
-            );
-            return;
-          }
-          if (percentages) {
-            const optionsWithScores = state.options.map(option => ({
-              id: option.id,
-              percentage: percentages[option.id] || 0
-            }));
-            commit('updateRankingOptionsResult', optionsWithScores);
-            commit('updateOptionsResultFromVotes', percentages);
-            commit('updateTotalVotes', total);
-            console.log('[PollResults] API applied ranking pollId=%s total=%d', state.pollId, total);
-          }
+        const { percentages, counts, total } = data;
+        const countsSum = Object.values(counts || {}).reduce((sum, n) => sum + (+n || 0), 0);
+        if (state.viewType === 'presentation' && counts && Object.keys(counts || {}).length > 0 && countsSum !== total) {
+          console.warn(
+            '[PollResults] API counts mismatch pollId=%s countsSum=%d total=%d forceRefresh=%s',
+            state.pollId,
+            countsSum,
+            total,
+            forceRefresh
+          );
+        }
+        if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
+          console.warn(
+            '[PollResults] SKIP stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
+            state.pollId,
+            total,
+            state.totalVotes,
+            forceRefresh
+          );
+          return;
+        }
+        commit('updateOptionsResult', { ...percentages, counts: counts || {} });
+        commit('updateTotalVotes', total);
+        commit('computeDisplayPercentages');
+        if (state.viewType === 'presentation') {
+          console.log(
+            '[PollResults] API applied pollId=%s type=%s total=%d (was %d) forceRefresh=%s countsKeys=%d',
+            state.pollId,
+            state.pollType,
+            total,
+            beforeTotal,
+            forceRefresh,
+            Object.keys(counts || {}).length
+          );
         } else {
-          const { percentages, counts, total } = data;
-          const countsSum = Object.values(counts || {}).reduce((sum, n) => sum + (+n || 0), 0);
-          if (state.viewType === 'presentation' && counts && Object.keys(counts).length > 0 && countsSum !== total) {
-            console.warn(
-              '[PollResults] API counts mismatch pollId=%s countsSum=%d total=%d forceRefresh=%s',
-              state.pollId,
-              countsSum,
-              total,
-              forceRefresh
-            );
-          }
-          if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
-            console.warn(
-              '[PollResults] SKIP stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
-              state.pollId,
-              total,
-              state.totalVotes,
-              forceRefresh
-            );
-            return;
-          }
-          commit('updateOptionsResult', { ...percentages, counts: counts || {} });
-          commit('updateTotalVotes', total);
-          commit('computeDisplayPercentages');
-          if (state.viewType === 'presentation') {
-            console.log(
-              '[PollResults] API applied pollId=%s total=%d (was %d) forceRefresh=%s countsKeys=%d',
-              state.pollId,
-              total,
-              beforeTotal,
-              forceRefresh,
-              Object.keys(counts || {}).length
-            );
-          } else {
-            console.log('[PollResults] API applied pollId=%s total=%d hasCounts=%s', state.pollId, total, !!(counts && Object.keys(counts || {}).length));
-          }
+          console.log('[PollResults] API applied pollId=%s type=%s total=%d hasCounts=%s', state.pollId, state.pollType, total, !!(counts && Object.keys(counts || {}).length));
         }
       } catch (e) {
         const baseUrl = getters.getPollResultsByIdLink;
