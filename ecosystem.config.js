@@ -343,6 +343,9 @@ module.exports = {
         SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
+        LOG_BROADCAST_VERIFY: '1',
+        LOG_RECEIVE_SMS_TIMING: '1',
+        LOG_VERBOSE: '1',
       },
       env_prod: {
         NODE_ENV: 'prod',

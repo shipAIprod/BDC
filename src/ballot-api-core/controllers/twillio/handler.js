@@ -1,7 +1,7 @@
 import twilio from 'twilio';
 import IvrPrompt from '../../../models/ivr_prompt';
 import ClearedPhoneNumber from '../../../models/cleared_phone_number';
-import { publishToSNS } from '../../services/publishToSNS';
+import { publishToSNS, getUserInfoByPhoneNumber } from '../../services/publishToSNS';
 import * as responseAction from '../../services/responseAction';
 import * as userLib from '../../lib/user';
 import * as pollLib from '../../../lib/poll';
@@ -394,13 +394,16 @@ const processTwilioSMS = async (event, context, callback) => {
       isUsaNumber = true;
     }
 
+    const t0 = Date.now();
     const poll = await pollLib.get.getByPhoneNumber(event.body.To, isUsaNumber);
+    const getByPhoneNumberMs = Date.now() - t0;
+
     if (!poll) {
       console.log('[receiveSMS] No active poll for To:', event.body.To);
       return callback();
     }
     if (!poll.SMS_ON) {
-      console.log('SMS is not enabled for poll:', poll.id);
+      console.log('[receiveSMS] SMS not enabled for To:', event.body.To);
       return callback();
     }
     if (poll && poll.whitelistId) {
@@ -434,13 +437,21 @@ const processTwilioSMS = async (event, context, callback) => {
       return callback();
     }
 
+    const t1 = Date.now();
     const result = await publishToSNS(action, poll, { isUsaNumber });
+    const publishToSNSMs = Date.now() - t1;
+
+    if (process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true') {
+      console.log('[receiveSMS-timing]', JSON.stringify({ getByPhoneNumberMs, publishToSNSMs }));
+    }
+
     if (!result) {
       console.error('[receiveSMS] publishToSNS null (DB/timeout?). To:', event.body.To, 'pollId:', poll && poll.pollId);
       return callback();
     }
+
     const { canVote } = result;
-    if (poll.textReplyEnabled) {
+    if ((poll && poll.textReplyEnabled) || typeof poll === 'undefined') {
       const messageData = await getReplyMessage(action, poll, canVote);
       sendMessage(messageData, callback);
     }

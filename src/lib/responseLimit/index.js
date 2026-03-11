@@ -217,34 +217,41 @@ export const migrateUserPlanData = async (startKey = null) => {
   }
 };
 
+const getLastDayOfMonth = (year, month) =>
+  new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+
 const getBillingPeriod = (activatingDate) => {
   const planStartDate = new Date(activatingDate);
   const today = new Date();
+  const anchorDay = planStartDate.getUTCDate();
   const monthsDiff =
     (today.getFullYear() - planStartDate.getFullYear()) * 12 +
     (today.getMonth() - planStartDate.getMonth());
 
+  let periodStartYear = planStartDate.getUTCFullYear();
+  let periodStartMonth = planStartDate.getUTCMonth() + monthsDiff;
+
+  if (today.getUTCDate() < anchorDay) {
+    periodStartMonth -= 1;
+  }
+
+  const lastDayOfStartMonth = getLastDayOfMonth(periodStartYear, periodStartMonth);
+  const periodStartDay = Math.min(anchorDay, lastDayOfStartMonth);
+
   const currentPeriodStart = new Date(
-    Date.UTC(
-      planStartDate.getUTCFullYear(),
-      planStartDate.getUTCMonth() + monthsDiff,
-      planStartDate.getUTCDate(),
-      0,
-      0,
-      0,
-      0
-    )
+    Date.UTC(periodStartYear, periodStartMonth, periodStartDay, 0, 0, 0, 0)
   );
 
-  if (today.getUTCDate() < planStartDate.getUTCDate()) {
-    currentPeriodStart.setUTCMonth(currentPeriodStart.getUTCMonth() - 1);
-  }
+  const periodEndYear = currentPeriodStart.getUTCFullYear();
+  const periodEndMonth = currentPeriodStart.getUTCMonth() + 1;
+  const lastDayOfEndMonth = getLastDayOfMonth(periodEndYear, periodEndMonth);
+  const periodEndDay = Math.min(anchorDay, lastDayOfEndMonth);
 
   const currentPeriodEnd = new Date(
     Date.UTC(
-      currentPeriodStart.getUTCFullYear(),
-      currentPeriodStart.getUTCMonth() + 1,
-      currentPeriodStart.getUTCDate(),
+      periodEndYear,
+      periodEndMonth,
+      periodEndDay,
       23,
       59,
       59,
