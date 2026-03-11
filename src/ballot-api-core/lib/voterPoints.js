@@ -2,6 +2,7 @@ import { get, isNumber } from 'lodash';
 import BallotError from './BallotError';
 import VoterPoint from '../../models/voter_point';
 import AuthenticationUser from '../../models/authentication_user';
+import { getDisplayName } from './displayName';
 
 /**
  * Get voter points record
@@ -262,7 +263,7 @@ export const getLeaderBoardByPollGroup = async (
         ({ userId }) => userId === voter.voterId
       );
       Object.assign(voter, {
-        name: get(user, 'name', 'Anonymous'),
+        name: getDisplayName(user || {}),
       });
     });
 
