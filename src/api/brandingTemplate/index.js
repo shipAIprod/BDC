@@ -13,7 +13,8 @@ const createEditBody = [
   body('secondaryColor').optional().isString(),
   body('tertiaryColor').optional().isString(),
   body('fontFamily').optional().isString(),
-  body('fontProvider').optional().isString()
+  body('fontProvider').optional().isString(),
+  body('selectedBackground').optional({ nullable: true }).isString()
 ];
 
 const requireAuth = (req, res, next) => {
@@ -59,9 +60,10 @@ const createBrandingConfig = async (req, res, next) => {
       secondaryColor,
       tertiaryColor,
       fontFamily,
-      fontProvider
+      fontProvider,
+      selectedBackground
     } = req.body;
-    const hasAnyField = [logoAssetId, primaryColor, secondaryColor, tertiaryColor, fontFamily, fontProvider]
+    const hasAnyField = [logoAssetId, primaryColor, secondaryColor, tertiaryColor, fontFamily, fontProvider, selectedBackground]
       .some((v) => v !== undefined && v !== null && v !== '');
     if (!hasAnyField) {
       return res.status(400).json({ message: 'At least one branding field is required' });
@@ -73,7 +75,8 @@ const createBrandingConfig = async (req, res, next) => {
       secondaryColor,
       tertiaryColor,
       fontFamily,
-      fontProvider
+      fontProvider,
+      selectedBackground
     });
     res.status(201).json(config);
   } catch (e) {
@@ -92,7 +95,8 @@ const editBrandingConfig = async (req, res, next) => {
       secondaryColor,
       tertiaryColor,
       fontFamily,
-      fontProvider
+      fontProvider,
+      selectedBackground
     } = req.body;
     const config = await brandingLib.setTemplateBrandingConfig({
       templateId,
@@ -102,7 +106,8 @@ const editBrandingConfig = async (req, res, next) => {
       secondaryColor,
       tertiaryColor,
       fontFamily,
-      fontProvider
+      fontProvider,
+      selectedBackground
     });
     res.json(config);
   } catch (e) {

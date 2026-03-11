@@ -10,7 +10,8 @@ export const BRANDING_KEYS = Object.freeze({
   SECONDARY_COLOR: 'secondaryColor',
   TERTIARY_COLOR: 'tertiaryColor',
   FONT_FAMILY: 'fontFamily',
-  FONT_PROVIDER: 'fontProvider'
+  FONT_PROVIDER: 'fontProvider',
+  SELECTED_BACKGROUND: 'selectedBackground'
 });
 
 export const ALL_KEYS = Object.values(BRANDING_KEYS);

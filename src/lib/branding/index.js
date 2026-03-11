@@ -10,6 +10,9 @@ import { BRANDING_KEYS, ALL_KEYS } from './keys.js';
 const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
 const ALLOWED_FONT_PROVIDERS = ['google', 'system', 'custom'];
 
+const isValidBackground = (value) =>
+  isValidHexColor(value) || typeof value === 'string';
+
 /**
  * Validates a hex color string
  * @param {string} color
@@ -43,6 +46,8 @@ export const validateBrandingProperty = (key, value) => {
       return typeof value === 'string' && value.trim().length > 0 ? { valid: true } : { valid: false, error: 'fontFamily must be a non-empty string' };
     case BRANDING_KEYS.FONT_PROVIDER:
       return ALLOWED_FONT_PROVIDERS.includes(value) ? { valid: true } : { valid: false, error: `fontProvider must be one of: ${ALLOWED_FONT_PROVIDERS.join(', ')}` };
+    case BRANDING_KEYS.SELECTED_BACKGROUND:
+      return isValidBackground(value) ? { valid: true } : { valid: false, error: 'selectedBackground must be a hex color (#xxx or #xxxxxx) or an image' };
     default:
       return { valid: true };
   }
@@ -161,7 +166,8 @@ export const createBrandingTemplate = async ({
   secondaryColor,
   tertiaryColor,
   fontFamily,
-  fontProvider
+  fontProvider,
+  selectedBackground
 }) => {
   const updates = [
     { key: BRANDING_KEYS.LOGO_ASSET_ID, value: logoAssetId },
@@ -169,7 +175,8 @@ export const createBrandingTemplate = async ({
     { key: BRANDING_KEYS.SECONDARY_COLOR, value: secondaryColor },
     { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
-    { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider }
+    { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
+    { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground }
   ].filter(({ value }) => value !== undefined && value !== null && value !== '');
 
   for (const { key, value } of updates) {
@@ -256,7 +263,8 @@ export const setTemplateBrandingConfig = async ({
   secondaryColor,
   tertiaryColor,
   fontFamily,
-  fontProvider
+  fontProvider,
+  selectedBackground
 }) => {
   const userTemplateId = await getUserTemplateId(userId, templateId);
   if (!userTemplateId) {
@@ -273,7 +281,8 @@ export const setTemplateBrandingConfig = async ({
     { key: BRANDING_KEYS.SECONDARY_COLOR, value: secondaryColor },
     { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
-    { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider }
+    { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
+    { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground }
   ].filter(({ value }) => value !== undefined);
 
   for (const { key, value } of updates) {
