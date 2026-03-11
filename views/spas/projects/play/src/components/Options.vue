@@ -1192,7 +1192,7 @@ ul {
   .available-options-zone {
     border-radius: 12px;
     padding: 16px;
-
+    
     .available-options {
       display: flex;
       flex-direction: column;

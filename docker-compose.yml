@@ -15,7 +15,7 @@ services:
     command: --default-authentication-plugin=mysql_native_password
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -41,7 +41,7 @@ services:
       - .:/usr/src/app
       - ballot-app-node-modules:/usr/src/app/node_modules
     working_dir: /usr/src/app
-    entrypoint: ["sh", "/usr/src/app/docker/ballot-app/entrypoint.sh"]
+    entrypoint: [ "sh", "/usr/src/app/docker/ballot-app/entrypoint.sh" ]
     environment:
       CACHE_URL: redis
       CACHE_PORT: 6379
@@ -57,7 +57,7 @@ services:
     restart: unless-stopped
 
   ballot-play:
-    profiles: ["dev-spas"]
+    profiles: [ "spas" ]
     build:
       context: .
       dockerfile: docker/play/Dockerfile
@@ -69,7 +69,7 @@ services:
       - spas-node-modules:/usr/src/app/views/spas/node_modules
       - ./public:/usr/src/app/public
     working_dir: /usr/src/app/views/spas/projects/play
-    entrypoint: ["sh", "/usr/local/bin/entrypoint.sh"]
+    entrypoint: [ "sh", "/usr/local/bin/entrypoint.sh" ]
     environment:
       NODE_ENV: development
       CHOKIDAR_USEPOLLING: "true"
@@ -81,7 +81,7 @@ services:
     restart: unless-stopped
 
   ballot-presentation:
-    profiles: ["dev-spas"]
+    profiles: [ "spas" ]
     build:
       context: .
       dockerfile: docker/presentation/Dockerfile
@@ -94,7 +94,7 @@ services:
       - ./public:/usr/src/app/public:ro
       - spas-node-modules:/usr/src/app/views/spas/node_modules
     working_dir: /usr/src/app/views/spas/projects/presentation
-    entrypoint: ["sh", "/usr/local/bin/entrypoint-presentation.sh"]
+    entrypoint: [ "sh", "/usr/local/bin/entrypoint-presentation.sh" ]
     environment:
       NODE_ENV: development
       CHOKIDAR_USEPOLLING: "true"
@@ -111,4 +111,5 @@ volumes:
   redis-data:
   ballot-app-node-modules:
   spas-node-modules:
+
 

@@ -376,7 +376,8 @@ export default {
       'setPassword',
       'setConfirmPassword',
       'setBirthday',
-      'setOptIn'
+      'setOptIn',
+      'setResetToken'
     ]),
     ...mapActions('voter', [
       'signup',
@@ -414,6 +415,16 @@ export default {
           ...(this.isOptInEnabled && {optIn: this.optIn})
         });
         this.processing = '';
+
+        // Clean up resetToken from URL and store after successful login
+        this.setResetToken('');
+        const currentUrl = new URL(window.location.href);
+        if (currentUrl.searchParams.has('resetToken')) {
+          currentUrl.searchParams.delete('resetToken');
+          currentUrl.searchParams.delete('returnUrl');
+          window.history.replaceState({}, '', currentUrl.toString());
+        }
+
         window.parent.postMessage({
           auth: true
         }, '*');
@@ -445,7 +456,9 @@ export default {
       this.processing = 'emailSignUp';
       try {
         await this.signup({
-          name: this.authenticationMethods.passwordFree ? 'Anonymous' : this.signUpName,
+          name: this.authenticationMethods.passwordFree
+            ? (this.signUpEmail?.split('@')[0] || 'Anonymous')
+            : this.signUpName,
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.authenticationMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
           birthday: this.authenticationMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,
@@ -454,6 +467,16 @@ export default {
           ...(this.isOptInEnabled && {optIn: this.optIn})
         });
         this.processing = '';
+
+        // Clean up resetToken from URL and store after successful signup
+        this.setResetToken('');
+        const currentUrl = new URL(window.location.href);
+        if (currentUrl.searchParams.has('resetToken')) {
+          currentUrl.searchParams.delete('resetToken');
+          currentUrl.searchParams.delete('returnUrl');
+          window.history.replaceState({}, '', currentUrl.toString());
+        }
+
         window.parent.postMessage({
           auth: true
         }, '*');
@@ -476,7 +499,9 @@ export default {
       try {
         await this.forgotPassword({
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
-          accountName: this.accountName
+          accountName: this.accountName,
+          returnUrl: window.location.href,
+          pollGroupId: this.pollGroupId
         });
         this.processing = '';
         Vue.notify({
@@ -519,6 +544,42 @@ export default {
         });
         this.processing = '';
         this.emailFormType = 'signIn';
+
+        // Clear resetToken from Vuex store
+        this.setResetToken('');
+
+        // Get returnUrl from query params to redirect user back to original location
+        const params = new URLSearchParams(window.location.search);
+        let returnUrl = params.get('returnUrl');
+
+        // Clean up resetToken and returnUrl from current URL
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.delete('resetToken');
+        currentUrl.searchParams.delete('returnUrl');
+        window.history.replaceState({}, '', currentUrl.toString());
+
+        // Clean up resetToken from returnUrl if it exists
+        if (returnUrl) {
+          try {
+            const returnUrlObj = new URL(decodeURIComponent(returnUrl));
+            returnUrlObj.searchParams.delete('resetToken');
+            returnUrlObj.searchParams.delete('returnUrl');
+            returnUrl = returnUrlObj.toString();
+          } catch (e) {
+            // If returnUrl is not a full URL, try to clean it as a relative path
+            const urlMatch = returnUrl.match(/^([^?]+)(\?.*)?$/);
+            if (urlMatch) {
+              const baseUrl = urlMatch[1];
+              const queryString = urlMatch[2] || '';
+              const queryParams = new URLSearchParams(queryString);
+              queryParams.delete('resetToken');
+              queryParams.delete('returnUrl');
+              const cleanQuery = queryParams.toString();
+              returnUrl = baseUrl + (cleanQuery ? `?${cleanQuery}` : '');
+            }
+          }
+        }
+
         Vue.notify({
           group: 'general',
           title: 'Reset Password',
@@ -526,6 +587,13 @@ export default {
           text: 'Your password has been reset, please login',
           duration: 15000
         });
+
+        // Redirect to original URL if provided, otherwise stay on current page (now cleaned)
+        if (returnUrl) {
+          setTimeout(() => {
+            window.location.href = returnUrl;
+          }, 2000);
+        }
       } catch (e) {
         this.processing = '';
         Vue.notify({

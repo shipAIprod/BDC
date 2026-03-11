@@ -8,6 +8,6 @@ if [ ! -d node_modules/mysql2 ] || [ ! -f node_modules/sharp/build/Release/sharp
 fi
 
 # Start PM2
-exec pm2-runtime start ecosystem.config.js --env env
+exec pm2-runtime start ecosystem.config.js --env docker
 
 

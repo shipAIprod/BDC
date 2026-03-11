@@ -1,6 +1,7 @@
 import BallotError from '../../lib/BallotError';
 import * as voterLib from '../../lib/voter';
 import * as voterPointsLib from '../../lib/voterPoints';
+import { getDisplayName } from '../../lib/displayName';
 
 
 export const getAll = async (accountName, sort) => {
@@ -34,6 +35,7 @@ export const getAll = async (accountName, sort) => {
       voter.provider = voter.provider.replace('custom-', '');
       voter.points = voter.points || 0;
       voter.optIn = voter.optIn || false;
+      voter.name = getDisplayName(voter);
       return voter;
     });
     sort && voters.sort((a, b) => b.points - a.points);

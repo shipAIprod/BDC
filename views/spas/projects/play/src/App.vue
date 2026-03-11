@@ -127,6 +127,12 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
+      // Don't show stay tuned if resetToken is present (user is trying to reset password)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('resetToken')) {
+        return false;
+      }
+
       return !this.isPreview &&
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
@@ -196,6 +202,7 @@ export default {
       'email',
       'scoring',
       'isPreview',
+      'voteId',
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -357,6 +364,18 @@ export default {
     isAuthenticationEnabled(value) {
       if (value) {
         this.checkAuth();
+      }
+    },
+    isAuthenticated: {
+      async handler(isAuthenticated) {
+        if (
+          isAuthenticated &&
+          this.pollGroupModeActive &&
+          this.voteId == null &&
+          this.pollId
+        ) {
+          await this.loadPollSettings();
+        }
       }
     }
   },

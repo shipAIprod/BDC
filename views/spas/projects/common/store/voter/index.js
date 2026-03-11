@@ -391,14 +391,16 @@ export default {
     },
     async forgotPassword({ state, commit, rootState, dispatch }, {
       email,
-      accountName
+      accountName,
+      returnUrl,
+      pollGroupId
     }) {
       try {
         const { data } = await axios.post(state.gamificationLinks.forgotPassword, {
           email,
           accountName,
-          returnUrl: window.location.href,
-          pollGroupId: window.location.pathname.includes('/pollGroups') ? window.location.pathname.split('/').pop() : null
+          returnUrl: returnUrl || window.location.href,
+          pollGroupId: window.location.pathname.includes('/pollGroups') ? window.location.pathname.split('/').pop() : pollGroupId
         });
         if ((data || {}).errorMessage) {
           commit('setError', data.errorMessage);

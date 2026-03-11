@@ -42,6 +42,6 @@ COPY . .
 EXPOSE 9000
 
 # Entrypoint will be overridden by docker-compose to use mounted volume
-CMD ["pm2-runtime", "start", "ecosystem.config.js", "--env", "env"]
+CMD ["pm2-runtime", "start", "ecosystem.config.js", "--env", "docker"]
 
 

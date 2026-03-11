@@ -34,7 +34,7 @@ export default async (req, res) => {
     });
     const getIsUsaNumber = (phoneNumber) => {
       if (phoneNumber.length === 12 && phoneNumber.startsWith('+')) {
-        isUsaNumber = true;
+        return true;
       }
 
       phoneNumber = phoneNumber.replace(/^\+/, '');
@@ -42,9 +42,10 @@ export default async (req, res) => {
       // Special case: For some US numbers, Twilio doesn't send the country code
       // Need to be careful in future as we add more countries (don't want them falling into this case)
       if (phoneNumber.length === 10) {
-        phoneNumber = `1${phoneNumber}`;
-        isUsaNumber = true;
+        return true;
       }
+
+      return false;
     };
     users.forEach((user) => {
       const csvData = [];

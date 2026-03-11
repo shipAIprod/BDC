@@ -556,7 +556,6 @@ export default {
       });
     },
     updateOptionsResultFromVotes(state, votes) {
-      console.log('updateOptionsResultFromVotes', votes);
       for (const optionId in votes) {
         if (!state.options.some(opt => opt.id === +optionId)) {
           delete votes[optionId];
@@ -577,10 +576,8 @@ export default {
         if (optionId) {
           const votesAfter = votesBefore + votes[optionId];
           opt.percent = (votesAfter / newTotal) * 100;
-          console.log(`Option ${opt.id}: ${votesAfter} votes - ${opt.percent.toFixed(2)}%`);
         } else {
           opt.percent = (votesBefore / newTotal) * 100;
-          console.log(`Option ${opt.id}: ${votesBefore} votes - ${opt.percent.toFixed(2)}%`);
         }
       }
       state.totalVotes = newTotal;
@@ -1133,7 +1130,6 @@ export default {
     },
     setResults({commit}, data) {
       try {
-        console.log('setResults', data);
         const {
           payload: {
             delta,

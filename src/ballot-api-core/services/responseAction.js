@@ -117,6 +117,7 @@ function getForTextInput(poll, { To, From, Body }) {
 
 function getForCallInput(poll, { To, From, Digits }) {
   let pollOptionIds = [];
+  const dateTime = new Date();
   let response = {
     pollId: (poll && poll.pollId) || -1,
     voterId: From,
@@ -126,11 +127,13 @@ function getForCallInput(poll, { To, From, Digits }) {
     type: null,
     source: 'SMS',
     feedback: Digits,
+    dateTime: dateTime.toUTCString(),
   };
   let directMatchType = '';
 
   // Basic checks
   if (
+    !poll ||
     typeof poll !== 'object' ||
     typeof poll.options !== 'object' ||
     typeof Digits !== 'string' ||

@@ -22,6 +22,7 @@ router.get(
   '/social',
   authApi.attachSocialProfile,
   userApi.create,
+  userApi.verifySocialLoginUser,
   registrationApi.giveInitialAccountName,
   userApi.setEventCode,
   registrationApi.setDefaultTemplates,
