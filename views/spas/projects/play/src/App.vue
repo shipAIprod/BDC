@@ -1067,4 +1067,29 @@ body {
   bottom: 0;
   width: 100%;
 }
+
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f1116;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #6b6f76;
+  border-radius: 8px;
+  border: 2px solid #0f1116;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #8a8f98;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6b6f76 #0f1116;
+}
 </style>
