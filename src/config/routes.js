@@ -31,6 +31,7 @@ import csvRouter from '../routes/csv';
 import pollGroupRouter from '../routes/pollGroup';
 import whitelistRouter from '../routes/whitelist';
 import engagementRouter from '../routes/engagement';
+import engagementTemplatesRouter from '../api/engagementTemplates/routes';
 import playRouter from '../routes/play';
 import apiRouter from '../routes/api';
 import onboardingRouter from '../routes/onboarding';
@@ -72,6 +73,7 @@ export default function (app) {
   router.use('/pollGroup', pollGroupRouter);
   router.use('/whitelist', whitelistRouter);
   router.use('/engagement', engagementRouter);
+  router.use('/engagement/templates', engagementTemplatesRouter);
   router.use('/onboarding', onboardingRouter);
 
   // set the view engine to ejs
