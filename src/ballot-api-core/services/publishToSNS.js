@@ -19,7 +19,7 @@ const RESP_COUNT_CACHE_TTL = 30;    // seconds
  * processing services (VoteManager, FeedbackManager, ResponseManager) instead.
  */
 async function publishToSNS(data, poll, extraData = {}) {
-  const { isUsaNumber = false, isRankingPoll = false, preloadedUserInfo } = extraData;
+  const { isUsaNumber = false, isRankingPoll = false } = extraData;
 
   if (!data.type) {
     console.log('no type found in data', data);
@@ -52,7 +52,7 @@ async function publishToSNS(data, poll, extraData = {}) {
     message.planLengthName = message.userInfo.planLengthName;
 
     const t1 = Date.now();
-    const atLimit = await checkResponseCount(message);
+    const { atLimit, cacheKey } = await checkResponseCount(message);
     const checkResponseCountMs = Date.now() - t1;
 
     if (atLimit) {
@@ -61,6 +61,10 @@ async function publishToSNS(data, poll, extraData = {}) {
         type: 'responseLimit',
       };
     }
+
+    // Increment cache before processing so concurrent votes see updated count.
+    // Prevents race where multiple votes read same cached count and all pass limit.
+    Cache.incrCacheNumber(cacheKey, RESP_COUNT_CACHE_TTL);
 
     if (responseType === 'Vote') {
       try {
@@ -148,7 +152,7 @@ async function checkResponseCount({ userInfo }) {
     responseCount: monthlyResponseCount,
     planLimit: monthlyLimit,
   });
-  return atLimit;
+  return { atLimit, cacheKey };
 }
 
 async function checkResponsePercent({ responseCount, planLimit, email, userId, notification }) {
