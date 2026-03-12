@@ -88,6 +88,7 @@ const state = {
   dynamicLink: window.dynamicLink,
   pollSettingsLink: window.pollSettingsLink,
   previewData: window.previewData,
+  brandingTemplateConfig: window.brandingTemplateConfig || null,
   permissions: window.permissions,
   captchaEnabled: window.captchaEnabled,
   isFreeAccount: false,
@@ -300,7 +301,8 @@ export default {
       permissions,
       captchaEnabled,
       gamificationLinks,
-      revision
+      revision,
+      brandingTemplateConfig
     }) {
       state.templateName = templateName;
       state.staticContentLink = staticContentLink;
@@ -323,6 +325,7 @@ export default {
       state.permissions = permissions;
       state.captchaEnabled = captchaEnabled;
       state.gamificationLinks = gamificationLinks;
+      state.brandingTemplateConfig = brandingTemplateConfig || null;
 
       const userToken = new UserToken();
       if (revision !== userToken.getRevision(lastWebPollId)) {
@@ -652,7 +655,7 @@ export default {
         throw new Error(e);
       }
     },
-    savePollSettings({getters, commit, rootGetters, dispatch}, data) {
+    savePollSettings({ state, getters, commit, rootGetters, dispatch }, data) {
       try {
         if (!(data || {}).type) return;
         const {
@@ -670,6 +673,48 @@ export default {
           brandingImage,
           brandingLink
         } = data;
+        const BRANDING_APPLY_KEYS = [
+          'fontProvider',
+          'questionTextColor',
+          'answerBackgroundColor',
+          'answerTextColor',
+          'cornerStyle',
+          'fontId',
+          'selectedHeaderImage',
+          'WEBHeaderImageURI',
+          'selectedBackground',
+          'WEBBackgroundURI'
+        ];
+        const BRANDING_DEFAULTS = {
+          fontId: 'Open Sans',
+          fontProvider: 'google',
+          questionTextColor: '#FFFFFF',
+          answerBackgroundColor: '#ffffff4d',
+          answerTextColor: '#FFFFFF',
+          cornerStyle: 'round',
+          selectedHeaderImage: null,
+          WEBHeaderImageURI: 'none',
+          selectedBackground: null,
+          WEBBackgroundURI: 'none'
+        };
+        const isDefaultOrEmpty = (key, val) => {
+          if (val === undefined || val === null || val === '') return true;
+          const def = BRANDING_DEFAULTS[key];
+          return val === def || (key.includes('Header') && val === 'none') ||
+            (key.includes('Background') && (val === 'none' || val === ''));
+        };
+        const mergedSettings = { ...settings };
+        if (state.brandingTemplateConfig) {
+          for (const key of BRANDING_APPLY_KEYS) {
+            const pollVal = settings[key];
+            const brandVal = state.brandingTemplateConfig[key];
+            if (isDefaultOrEmpty(key, pollVal) && brandVal !== undefined && brandVal !== null) {
+              mergedSettings[key] = brandVal;
+            } else if (pollVal !== undefined) {
+              mergedSettings[key] = pollVal;
+            }
+          }
+        }
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
         commit('setQuestion', question);
@@ -685,7 +730,7 @@ export default {
           WEBShowCorrectOption: settings.WEBShowCorrectOption,
           playLink: getters.playLink
         });
-        commit('updatePollSettings', settings);
+        commit('updatePollSettings', mergedSettings);
 
         // Set branding fields
         if (brandingName !== undefined) {
@@ -699,8 +744,8 @@ export default {
         }
 
         commit('loadFont', {
-          id: settings.fontId,
-          provider: 'google'
+          id: mergedSettings.fontId || 'Open Sans',
+          provider: mergedSettings.fontProvider || 'google'
         });
         commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
         if (state.WEBTimeLimit !== -1) {

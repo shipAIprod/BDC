@@ -6,6 +6,7 @@ import * as webPollLib from '../../lib/webPoll';
 import * as pollLib from '../../lib/poll';
 import * as userInfoDDBLib from '../../lib/userInfo';
 import * as templateLib from '../../lib/template';
+import * as brandingLib from '../../lib/branding';
 import track from '../../lib/providers/tracking';
 import * as Sentry from '@sentry/node';
 
@@ -176,6 +177,10 @@ export const loadData = async (req, res, next) => {
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
+    const userId = req.user && req.user.id;
+    req.viewModel.brandingTemplateConfig = userId
+      ? await brandingLib.getBrandingForPlayTemplate(userId)
+      : null;
     Sentry.configureScope((scope) => {
       scope.setTag('host', req.get('host'));
       scope.setTag('templateName', templateName);
@@ -440,6 +445,10 @@ const loadPlayTemplate = async (req, res, next) => {
     if (templateName) {
       req.viewModel.templateName = templateName;
     }
+    const userId = req.user && req.user.id;
+    req.viewModel.brandingTemplateConfig = userId
+      ? await brandingLib.getBrandingForPlayTemplate(userId)
+      : null;
     Sentry.configureScope((scope) => {
       scope.setTag('host', req.get('host'));
       scope.setTag('templateName', templateName);

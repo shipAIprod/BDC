@@ -4,6 +4,7 @@ import database from '../database.js';
 import UserTemplate from '../../models/user_template.js';
 import Template from '../../models/template.js';
 import UserTemplateProperties from '../../models/user_template_properties.js';
+import * as assetLib from '../assets/index';
 import BallotError from '../errors/BallotError.js';
 import { BRANDING_KEYS, ALL_KEYS } from './keys.js';
 
@@ -48,6 +49,8 @@ export const validateBrandingProperty = (key, value) => {
       return ALLOWED_FONT_PROVIDERS.includes(value) ? { valid: true } : { valid: false, error: `fontProvider must be one of: ${ALLOWED_FONT_PROVIDERS.join(', ')}` };
     case BRANDING_KEYS.SELECTED_BACKGROUND:
       return isValidBackground(value) ? { valid: true } : { valid: false, error: 'selectedBackground must be a hex color (#xxx or #xxxxxx) or an image' };
+    case BRANDING_KEYS.CORNER_STYLE:
+      return ['round', 'square'].includes(value) ? { valid: true } : { valid: false, error: 'cornerStyle must be round or square' };
     default:
       return { valid: true };
   }
@@ -116,6 +119,76 @@ export const getUserBrandingConfig = async (userId) => {
 };
 
 /**
+ * Gets branding config for Play. Only returns config when user has exactly one Branded template.
+ * @param {number} userId
+ * @returns {Promise<object|null>} poll_setting-like config or null
+ */
+export const getBrandingForPlayTemplate = async (userId) => {
+  if (!userId) return null;
+  try {
+    const row = await UserTemplate.findOne({
+      where: { userId },
+      include: [{
+        model: Template,
+        where: { isBranded: true, name: 'Branded' },
+        required: true,
+        attributes: []
+      }],
+      attributes: ['id', 'templateId']
+    });
+    if (!row) return null;
+
+    const props = await UserTemplateProperties.findAll({
+      where: { userTemplateId: row.id },
+      attributes: ['key', 'value'],
+      raw: true
+    });
+    const brandingProps = props.filter(({ key }) => Object.values(BRANDING_KEYS).includes(key));
+    if (!brandingProps.length) return null;
+
+    const config = {};
+    for (const { key, value } of brandingProps) {
+      if (key === BRANDING_KEYS.LOGO_ASSET_ID) {
+        config[key] = parseInt(value, 10) || null;
+      } else {
+        config[key] = value;
+      }
+    }
+    let selectedHeaderImage = null;
+    let WEBHeaderImageURI = null;
+    if (config.logoAssetId) {
+      try {
+        const asset = await assetLib.getById(config.logoAssetId);
+        if (asset && asset.uri) {
+          const base = process.env.UPLOADS_BASE_PATH || '';
+          selectedHeaderImage = asset.uri.startsWith('http')
+            ? asset.uri
+            : base + asset.uri;
+          WEBHeaderImageURI = selectedHeaderImage;
+        }
+      } catch (err) {
+        // ignore asset lookup errors
+      }
+    }
+    return {
+      fontId: config.fontFamily || 'Open Sans',
+      fontProvider: config.fontProvider || 'google',
+      questionTextColor: config.primaryColor || '#FFFFFF',
+      answerBackgroundColor: config.secondaryColor || '#ffffff4d',
+      answerTextColor: config.tertiaryColor || '#FFFFFF',
+      logoAssetId: config.logoAssetId || null,
+      selectedHeaderImage: selectedHeaderImage,
+      WEBHeaderImageURI: WEBHeaderImageURI,
+      selectedBackground: config.selectedBackground || null,
+      WEBBackgroundURI: config.selectedBackground || null,
+      cornerStyle: config.cornerStyle || 'round'
+    };
+  } catch (err) {
+    return null;
+  }
+};
+
+/**
  * Gets branding config from UserTemplateProperties for a template and user
  * @param {number} templateId
  * @param {number} userId
@@ -167,7 +240,8 @@ export const createBrandingTemplate = async ({
   tertiaryColor,
   fontFamily,
   fontProvider,
-  selectedBackground
+  selectedBackground,
+  cornerStyle
 }) => {
   const updates = [
     { key: BRANDING_KEYS.LOGO_ASSET_ID, value: logoAssetId },
@@ -176,7 +250,8 @@ export const createBrandingTemplate = async ({
     { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
     { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
-    { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground }
+    { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground },
+    { key: BRANDING_KEYS.CORNER_STYLE, value: cornerStyle }
   ].filter(({ value }) => value !== undefined && value !== null && value !== '');
 
   for (const { key, value } of updates) {
@@ -264,7 +339,8 @@ export const setTemplateBrandingConfig = async ({
   tertiaryColor,
   fontFamily,
   fontProvider,
-  selectedBackground
+  selectedBackground,
+  cornerStyle
 }) => {
   const userTemplateId = await getUserTemplateId(userId, templateId);
   if (!userTemplateId) {
@@ -282,7 +358,8 @@ export const setTemplateBrandingConfig = async ({
     { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
     { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
-    { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground }
+    { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground },
+    { key: BRANDING_KEYS.CORNER_STYLE, value: cornerStyle }
   ].filter(({ value }) => value !== undefined);
 
   for (const { key, value } of updates) {
@@ -366,6 +443,7 @@ export { BRANDING_KEYS };
 
 export default {
   getUserBrandingConfig,
+  getBrandingForPlayTemplate,
   getTemplateBrandingConfig,
   createBrandingTemplate,
   setTemplateBrandingConfig,
