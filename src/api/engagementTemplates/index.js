@@ -71,7 +71,7 @@ export const getMeta = async (req, res, next) => {
 
 export const getList = [
   checkQuery('timingIntent')
-    .exists()
+    .optional()
     .isIn(TIMING_INTENT_KEYS),
   checkQuery('category')
     .optional()
@@ -89,7 +89,10 @@ export const getList = [
       const searchLower = typeof search === 'string' ? search.toLowerCase().trim() : '';
 
       const results = TEMPLATES
-        .filter((t) => Array.isArray(t.timingIntents) && t.timingIntents.indexOf(timingIntent) !== -1)
+        .filter((t) => {
+          if (!timingIntent) return true;
+          return Array.isArray(t.timingIntents) && t.timingIntents.indexOf(timingIntent) !== -1;
+        })
         .filter((t) => (!category ? true : t.category === category))
         .filter((t) => {
           if (!searchLower) return true;
