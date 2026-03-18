@@ -56,11 +56,6 @@ export default {
      margin: 0;
      opacity: .5;
    }
-   .swpoll-userbar-logo {
-     display: block;
-     max-width: none;
-     max-height: none;
-   }
    a {
      color: var(--text-color);
      opacity: .5;
@@ -72,6 +67,11 @@ export default {
      }
    }
  }
+ .swpoll-userbar-logo {
+    display: block;
+    max-width: 15rem;
+    max-height: 6rem;
+ }
  .swpoll-userbar-right {
   position: fixed !important;
   right: 0.5rem !important;
@@ -79,15 +79,15 @@ export default {
 
  @media (max-width: 768px) {
    .swpoll-userbar-logo {
-     width: 10rem;
-     height: 10rem;
+     max-width: 10rem;
+     max-height: 4rem;
      object-fit: cover;
    }
  }
  @media (max-width: 480px) {
    .swpoll-userbar-logo {
-     width: 6rem;
-     height: 6rem;
+     max-width: 6rem;
+     max-height: 3rem;
      object-fit: cover;
    }
  }

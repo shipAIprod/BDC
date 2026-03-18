@@ -47,16 +47,41 @@ export default {
   font-weight: 700;
   font-size: 15px;
   line-height: 20px;
+  max-height: 7rem;
 
   .banner {
     display: inline-block;
     width: 100%;
-    height: 90px;
+    max-height: 5rem;
+
 
     img {
       width: 100%;
       object-fit: cover;
       height: 100%;
+      max-height: 5rem;
+    }
+  }
+  @media (max-width: 767px) {
+    & {
+      max-height: 4rem;
+    }
+    .banner {
+      max-height: 3rem;
+      img {
+        max-height: 3rem;
+      }
+    }
+  }
+  @media (max-width: 480px) {
+    & {
+      max-height: 3rem;
+    }
+    .banner {
+      max-height: 1.5rem;
+      img {
+        max-height: 1.5rem;
+      }
     }
   }
 }
