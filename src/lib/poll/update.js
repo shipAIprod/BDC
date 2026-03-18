@@ -116,7 +116,7 @@ export const pollWhitelistId = async (pollId, userId, whitelistId) =>
   updateByKeyValues(pollId, userId, ['whitelistId'], [whitelistId]);
 
 export const pollBranding = async (pollId, userId, brandingData) => {
-  const { brandingName, brandingImage, brandingLink } = brandingData;
+  const { brandingName, brandingImage, brandingLink, logo } = brandingData;
   const keys = [];
   const values = [];
 
@@ -131,6 +131,10 @@ export const pollBranding = async (pollId, userId, brandingData) => {
   if (brandingLink !== undefined) {
     keys.push('brandingLink');
     values.push(brandingLink);
+  }
+  if (logo !== undefined) {
+    keys.push('logo');
+    values.push(logo);
   }
 
   if (keys.length > 0) {
