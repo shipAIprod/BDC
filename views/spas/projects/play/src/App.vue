@@ -5,7 +5,7 @@
       fontFamily: fontFamilyCSS
     }">
     <BrandingHeader v-if="showBranding " />
-    <AuthHeader v-if="showAuthHeader && isAuthenticated" />
+    <AuthHeader v-if="(showAuthHeader && isAuthenticated) || (isPreview && (logo || pollGroupLogo))" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
@@ -233,6 +233,12 @@ export default {
       'pollGroupModeActive',
       'isNextPollLoading'
     ]),
+    logo() {
+      return this.$store.state.poll.logo;
+    },
+    pollGroupLogo() {
+      return this.$store.state.pollGroup.logo;
+    },
     showBranding() {
       // Check branding from both poll and pollGroup states
       const pollBranding = this.$store.state.poll.brandingName || this.$store.state.poll.brandingImage;
