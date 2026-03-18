@@ -1,5 +1,8 @@
 <template>
   <section class="swpoll-congrats">
+    <div class="swpoll-congrats-bg">
+      <Background />
+    </div>
     <canvas class="swpoll-confetti" id="canvas-confetti"></canvas>
 
     <div class="swpoll-congrats-head">
@@ -69,13 +72,15 @@ import {
   mapState,
   mapGetters
 } from 'vuex';
-import VueConfetti from 'vue-confetti'
-import { runInThisContext } from 'vm';
-
+import VueConfetti from 'vue-confetti';
+import Background from './Background';
 Vue.use(VueConfetti);
 
 export default {
   name: 'Congratulations',
+  components: {
+    Background
+  },
   data() {
     return {
       loading: true,
@@ -189,11 +194,22 @@ h5 {
   margin: 0;
 }
 
+.swpoll-congrats-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
 .swpoll-confetti {
   position: absolute;
   left: 0;
   top: 0;
   pointer-events: none;
+  z-index: 1;
 }
 
 .swpoll-congrats {
@@ -232,6 +248,8 @@ h5 {
 }
 
 .swpoll-congrats-head, .swpoll-congrats-body, .swpoll-congrats-foot {
+  position: relative;
+  z-index: 2;
   // -webkit-transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   // transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   // -webkit-transform: translateY(70px);
