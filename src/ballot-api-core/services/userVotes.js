@@ -314,12 +314,20 @@ export const getUserVotesSummary = async (req, res) => {
         }
       })
     );
+    // Keep all-time position aligned with the All-Time leaderboard endpoint
+    // (same source and sorting behavior), including tie ordering.
+    const allTimeVoters = await gameVoter.getAll(accountName, true);
+    const totalPosition =
+      allTimeVoters.findIndex((x) => x.voterId === voterId) + 1;
+    const totalParticipants = allTimeVoters.length;
     const allVoters = await voterPointsLib.getVotersRanked(accountName);
-    const totalPosition = allVoters.findIndex((x) => x.voterId === voterId) + 1;
-    const totalParticipants = allVoters.length;
-    const quizVoters = allVoters.filter((x) =>
-      x.pollGroupsPoints.hasOwnProperty(pollGroupId)
-    );
+    const getPollGroupPoints = (voter) =>
+      Number((voter.pollGroupsPoints || {})[pollGroupId]) || 0;
+    const quizVoters = allVoters
+      .filter((x) =>
+        Object.prototype.hasOwnProperty.call(x.pollGroupsPoints || {}, pollGroupId)
+      )
+      .sort((a, b) => getPollGroupPoints(b) - getPollGroupPoints(a));
     const quizPosition = quizVoters.findIndex((x) => x.voterId === voterId) + 1;
     const quizParticipants = quizVoters.length;
     res.json({
