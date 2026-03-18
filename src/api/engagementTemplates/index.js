@@ -8,6 +8,9 @@ import { TEMPLATES } from './constants/templates';
 
 // Static per build; bump on redeploy when meta changes.
 export const ENGAGEMENT_TEMPLATES_VERSION = '2026-02-05';
+const POLL_TYPE_KEYS = Array.from(
+  new Set((TEMPLATES || []).map((t) => t && t.pollType).filter(Boolean))
+);
 
 const buildCategoryCounts = () => {
   const countsByCategory = {};
@@ -79,12 +82,16 @@ export const getList = [
   checkQuery('search')
     .optional()
     .isString(),
+  checkQuery('pollType')
+    .optional()
+    .isIn(POLL_TYPE_KEYS),
   handleValidationErrors,
   async (req, res, next) => {
     try {
       const timingIntent = req.query.timingIntent;
       const category = req.query.category;
       const search = req.query.search;
+      const pollType = req.query.pollType;
 
       const searchLower = typeof search === 'string' ? search.toLowerCase().trim() : '';
 
@@ -94,6 +101,7 @@ export const getList = [
           return Array.isArray(t.timingIntents) && t.timingIntents.indexOf(timingIntent) !== -1;
         })
         .filter((t) => (!category ? true : t.category === category))
+        .filter((t) => (!pollType ? true : t.pollType === pollType))
         .filter((t) => {
           if (!searchLower) return true;
           const name = t.name ? t.name.toString().toLowerCase() : '';
