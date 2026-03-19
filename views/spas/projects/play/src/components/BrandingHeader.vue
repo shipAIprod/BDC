@@ -1,12 +1,12 @@
 <template>
-  <div class="swpoll-brandingbar">
+  <div class="swpoll-brandingbar" :class="{ 'has-branding-name': brandingName }">
     <div class="banner" v-if="brandingImage">
       <a v-if="brandingLink" :href="brandingLink" target="_blank">
         <img :src="brandingImage" />
       </a>
       <img v-else :src="brandingImage" />
     </div>
-    <div>
+    <div class="branding-name" v-if="brandingName">
       <a :href="brandingLink" target="_blank">{{ brandingName }}</a>
     </div>
   </div>
@@ -35,52 +35,76 @@ export default {
   z-index: 10;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
   align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
   font-style: normal;
   margin: 0;
   width: 100%;
-  background-color: #fff;
   color: #3274c9;
   font-weight: 700;
   font-size: 15px;
   line-height: 20px;
-  max-height: 7rem;
 
-  .banner {
-    display: inline-block;
-    width: 100%;
-    max-height: 5rem;
+  &:not(.has-branding-name) {
+    justify-content: flex-start;
+    min-height: 0;
+    background-color: transparent;
 
-
-    img {
+    .banner {
       width: 100%;
-      object-fit: cover;
-      height: 100%;
-      max-height: 5rem;
+      line-height: 0;
+
+      img {
+        width: 100%;
+        height: auto;
+        max-height: 5rem;
+        display: block;
+        vertical-align: bottom;
+      }
     }
   }
-  @media (max-width: 767px) {
-    & {
-      max-height: 4rem;
-    }
+
+  &.has-branding-name {
+    justify-content: space-between;
+    min-height: 32px;
+    max-height: 7rem;
+    background-color: #fff;
+
     .banner {
-      max-height: 3rem;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+
       img {
-        max-height: 3rem;
+        width: 100%;
+        height: auto;
+        max-height: 6rem;
+        object-fit: cover;
+        display: block;
+      }
+    }
+  }
+
+  @media (max-width: 767px) {
+    &:not(.has-branding-name) .banner img {
+      max-height: 3rem;
+    }
+    &.has-branding-name {
+      max-height: 4rem;
+      .banner img {
+        max-height: 3.5rem;
       }
     }
   }
   @media (max-width: 480px) {
-    & {
-      max-height: 3rem;
-    }
-    .banner {
+    &:not(.has-branding-name) .banner img {
       max-height: 1.5rem;
-      img {
-        max-height: 1.5rem;
+    }
+    &.has-branding-name {
+      max-height: 3rem;
+      .banner img {
+        max-height: 2rem;
       }
     }
   }
