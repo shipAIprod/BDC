@@ -1,10 +1,12 @@
 <template>
-  <div class="swpoll-userbar">
-    <p>Hi, {{ this.authenticationMethods.passwordFree ? email : (name || 'Anonymous') }}</p>
-<!--    <a v-if="view === 'poll' && leaderboardEnabled" @click="switchView('leaderboard')">-->
-<!--      <span>Show Leaderboard</span>-->
-<!--    </a>-->
-    <a href="#" @click.prevent="logout()">Logout</a>
+  <div>
+    <div v-if="isAuthenticated" class="swpoll-userbar">
+      <p>Hi, {{ this.authenticationMethods.passwordFree ? email : (name || 'Anonymous') }}</p>
+      <a href="#" @click.prevent="logout()">Logout</a>
+    </div>
+    <div v-if="logo" class="swpoll-userbar-right">
+      <img :src="logo" class="swpoll-userbar-logo" />
+    </div>
   </div>
 </template>
 
@@ -23,11 +25,15 @@ export default {
       'name',
       'email',
       'view',
-      'authenticationMethods'
+      'authenticationMethods',
+      'isAuthenticated'
     ]),
     ...mapState('pollGroup', [
       'leaderboardEnabled',
-    ])
+    ]),
+    logo() {
+      return this.$store.state.poll.logo || this.$store.state.pollGroup.logo;
+    }
   },
   methods: {
     ...mapActions('voter', [
@@ -44,6 +50,7 @@ export default {
    display: flex;
    column-gap: 16px;
    justify-content: space-between;
+   align-items: center;
    padding: 6px 8px;
    p {
      margin: 0;
@@ -58,6 +65,30 @@ export default {
        opacity: 1;
        text-decoration: none;
      }
+   }
+ }
+ .swpoll-userbar-logo {
+    display: block;
+    max-width: 15rem;
+    max-height: 6rem;
+ }
+ .swpoll-userbar-right {
+  position: fixed !important;
+  right: 0.5rem !important;
+ }
+
+ @media (max-width: 768px) {
+   .swpoll-userbar-logo {
+     max-width: 10rem;
+     max-height: 4rem;
+     object-fit: cover;
+   }
+ }
+ @media (max-width: 480px) {
+   .swpoll-userbar-logo {
+     max-width: 6rem;
+     max-height: 3rem;
+     object-fit: cover;
    }
  }
 </style>
