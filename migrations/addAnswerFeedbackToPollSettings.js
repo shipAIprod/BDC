@@ -1,36 +1,38 @@
-import Sequelize from 'sequelize';
-import database from '../src/lib/database.js';
+'use strict';
 
-const queryInterface = database.getQueryInterface();
-
-export const up = async () => {
-  await queryInterface.addColumn('poll_settings', 'WEBAnswerFeedbackEnabled', {
-    type: Sequelize.BOOLEAN,
-    defaultValue: false,
-    allowNull: true
-  });
-  await queryInterface.addColumn('poll_settings', 'WEBCorrectAnswerFeedback', {
-    type: Sequelize.STRING,
-    allowNull: true
-  });
-  await queryInterface.addColumn('poll_settings', 'WEBIncorrectAnswerFeedback', {
-    type: Sequelize.STRING,
-    allowNull: true
-  });
-  await queryInterface.addColumn('poll_settings', 'WEBAnswerFeedbackURL', {
-    type: Sequelize.STRING,
-    allowNull: true
-  });
-  await queryInterface.addColumn('poll_settings', 'WEBAnswerFeedbackURLLabel', {
-    type: Sequelize.STRING,
-    allowNull: true
-  });
-};
-
-export const down = async () => {
-  await queryInterface.removeColumn('poll_settings', 'WEBAnswerFeedbackEnabled');
-  await queryInterface.removeColumn('poll_settings', 'WEBCorrectAnswerFeedback');
-  await queryInterface.removeColumn('poll_settings', 'WEBIncorrectAnswerFeedback');
-  await queryInterface.removeColumn('poll_settings', 'WEBAnswerFeedbackURL');
-  await queryInterface.removeColumn('poll_settings', 'WEBAnswerFeedbackURLLabel');
+module.exports = {
+  up: function(queryInterface, Sequelize) {
+    return Promise.all([
+      queryInterface.addColumn('poll_settings', 'WEBAnswerFeedbackEnabled', {
+        type: Sequelize.BOOLEAN,
+        defaultValue: false,
+        allowNull: true
+      }),
+      queryInterface.addColumn('poll_settings', 'WEBCorrectAnswerFeedback', {
+        type: Sequelize.STRING,
+        allowNull: true
+      }),
+      queryInterface.addColumn('poll_settings', 'WEBIncorrectAnswerFeedback', {
+        type: Sequelize.STRING,
+        allowNull: true
+      }),
+      queryInterface.addColumn('poll_settings', 'WEBAnswerFeedbackURL', {
+        type: Sequelize.STRING,
+        allowNull: true
+      }),
+      queryInterface.addColumn('poll_settings', 'WEBAnswerFeedbackURLLabel', {
+        type: Sequelize.STRING,
+        allowNull: true
+      })
+    ]);
+  },
+  down: function(queryInterface, Sequelize) {
+    return Promise.all([
+      queryInterface.removeColumn('poll_settings', 'WEBAnswerFeedbackEnabled'),
+      queryInterface.removeColumn('poll_settings', 'WEBCorrectAnswerFeedback'),
+      queryInterface.removeColumn('poll_settings', 'WEBIncorrectAnswerFeedback'),
+      queryInterface.removeColumn('poll_settings', 'WEBAnswerFeedbackURL'),
+      queryInterface.removeColumn('poll_settings', 'WEBAnswerFeedbackURLLabel')
+    ]);
+  }
 };
