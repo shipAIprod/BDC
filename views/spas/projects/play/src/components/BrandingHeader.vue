@@ -56,7 +56,7 @@ export default {
       img {
         width: 100%;
         height: auto;
-        max-height: 5rem;
+        max-height: 110px;
         display: block;
         vertical-align: bottom;
       }
@@ -66,7 +66,7 @@ export default {
   &.has-branding-name {
     justify-content: space-between;
     min-height: 32px;
-    max-height: 7rem;
+    max-height: 155px;
     background-color: #fff;
 
     .banner {
@@ -79,8 +79,8 @@ export default {
       img {
         width: 100%;
         height: auto;
-        max-height: 6rem;
-        object-fit: cover;
+        max-height: 110px;
+        object-fit: contain;
         display: block;
       }
     }
@@ -88,23 +88,29 @@ export default {
 
   @media (max-width: 767px) {
     &:not(.has-branding-name) .banner img {
-      max-height: 3rem;
+      max-height: 70px;
     }
     &.has-branding-name {
-      max-height: 4rem;
+      max-height: 115px;
       .banner img {
-        max-height: 3.5rem;
+        max-height: 70px;
+      }
+      .branding-name a {
+        font-size: 12px;
       }
     }
   }
   @media (max-width: 480px) {
     &:not(.has-branding-name) .banner img {
-      max-height: 1.5rem;
+      max-height: 65px;
     }
     &.has-branding-name {
-      max-height: 3rem;
+      max-height: 110px;
       .banner img {
-        max-height: 2rem;
+        max-height: 65px;
+      }
+      .branding-name a {
+        font-size: 11px;
       }
     }
   }
