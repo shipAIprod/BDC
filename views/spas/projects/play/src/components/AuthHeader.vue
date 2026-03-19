@@ -73,8 +73,9 @@ export default {
     max-height: 6rem;
  }
  .swpoll-userbar-right {
-  position: fixed !important;
-  right: 0.5rem !important;
+  position: fixed;
+  right: 0.5rem;
+  margin-top: 0.5rem;
  }
 
  @media (max-width: 768px) {
