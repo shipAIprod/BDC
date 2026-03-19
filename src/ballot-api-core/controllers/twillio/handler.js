@@ -524,11 +524,12 @@ export const receiveTwilioSMS = async (req, res) => {
       res.json(response.success({ message: 'SMS received' }));
     }
   } catch (error) {
-    console.error(`Failed to receive SMS: [${error.message}]`, error);
+    const msg = error && error.message ? error.message : (typeof error === 'string' ? error : String(error));
+    console.error(`Failed to receive SMS: [${msg}]`, error);
     res.json(
       response.failure({
         status: 400,
-        message: error.message,
+        message: msg,
       }),
     );
   }
@@ -579,11 +580,12 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
       res.json(response.success({ message: 'Gated SMS received' }));
     }
   } catch (error) {
-    console.error(`Failed to receive gated SMS: [${error.message}]`, error);
+    const msg = error && error.message ? error.message : (typeof error === 'string' ? error : String(error));
+    console.error(`Failed to receive gated SMS: [${msg}]`, error);
     res.json(
       response.failure({
         status: 400,
-        message: error.message,
+        message: msg,
       }),
     );
   }
