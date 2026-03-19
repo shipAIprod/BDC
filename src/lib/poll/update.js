@@ -445,7 +445,7 @@ export const setProperty = async ({ propertyName, value, pollId }) => {
   }
 };
 
-export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions }) => {
+export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions = [] }) => {
   const replaceOptions = async (dataOptions) => {
     const options = await PollOption.findAll({
       where: {
