@@ -5,7 +5,7 @@
       fontFamily: fontFamilyCSS
     }">
     <BrandingHeader v-if="showBranding " />
-    <AuthHeader v-if="(showAuthHeader && isAuthenticated) || (isPreview && (logo || pollGroupLogo))" />
+    <AuthHeader v-if="(showAuthHeader && isAuthenticated) || logo || pollGroupLogo" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
