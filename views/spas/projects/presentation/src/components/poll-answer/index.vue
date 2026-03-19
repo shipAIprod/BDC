@@ -91,14 +91,13 @@ export default {
     getBarWidth() {
       // For ranking polls, calculate bar width based on score relative to max score
       if (this.data.score !== undefined) {
-        // Get all options to find max score
         const allOptions = this.$store.state.poll.options;
         const maxScore = Math.max(...allOptions.map(opt => opt.score || 0));
-        return maxScore > 0 ? (this.data.score / maxScore) * 100 : 0;
+        return maxScore > 0 ? Math.min(100, (this.data.score / maxScore) * 100) : 0;
       }
-
-      // For regular polls, use percentage
-      return this.data.percent || 0;
+      // For regular/ranking polls, use percentage (capped to prevent overflow)
+      const pct = this.data.percent != null ? this.data.percent : 0;
+      return Math.min(100, Math.max(0, pct));
     }
   }
 }
@@ -226,6 +225,7 @@ export default {
   min-height: 12px;
   max-height: 50px;
   flex: 1 1 auto;
+  overflow: hidden;
 }
 .ex-bar {
   background-color: $theme-primary;
