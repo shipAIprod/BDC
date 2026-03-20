@@ -4,7 +4,7 @@
     :style="{
       fontFamily: fontFamilyCSS
     }">
-    <BrandingHeader v-if="showBranding " />
+    <BrandingHeader v-if="showBranding" :nav-visible="headerEnabled" />
     <AuthHeader v-if="(showAuthHeader && isAuthenticated) || logo || pollGroupLogo" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
