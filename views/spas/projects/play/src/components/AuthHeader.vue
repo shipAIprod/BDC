@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="swpoll-auth-header">
     <div v-if="isAuthenticated" class="swpoll-userbar">
       <p>Hi, {{ this.authenticationMethods.passwordFree ? email : (name || 'Anonymous') }}</p>
       <a href="#" @click.prevent="logout()">Logout</a>
@@ -45,6 +45,11 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.swpoll-auth-header {
+  position: relative;
+  z-index: 10;
+}
+
  .swpoll-userbar {
    z-index: 10;
    display: flex;
@@ -69,13 +74,14 @@ export default {
  }
  .swpoll-userbar-logo {
     display: block;
-    max-width: 15rem;
-    max-height: 6rem;
+    max-width: 12rem;
+    max-height: 5rem;
  }
  .swpoll-userbar-right {
-  position: fixed;
+  position: absolute;
   right: 0.5rem;
   margin-top: 0.5rem;
+  z-index: 20;
  }
 
  @media (max-width: 768px) {

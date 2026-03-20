@@ -1,5 +1,5 @@
 <template>
-  <div class="swpoll-brandingbar" :class="{ 'has-branding-name': brandingName }">
+  <div class="swpoll-brandingbar" :class="{ 'has-branding-name': brandingName, 'nav-visible': navVisible }">
     <div class="banner" v-if="brandingImage">
       <a v-if="brandingLink" :href="brandingLink" target="_blank">
         <img :src="brandingImage" />
@@ -16,6 +16,12 @@
 import { mapState } from 'vuex';
 export default {
   name: 'BrandingHeader',
+  props: {
+    navVisible: {
+      type: Boolean,
+      default: false
+    }
+  },
   computed: {
     brandingName() {
       return this.$store.state.poll.brandingName || this.$store.state.pollGroup.brandingName;
@@ -38,6 +44,10 @@ export default {
   align-items: center;
   font-style: normal;
   margin: 0;
+
+  &.nav-visible {
+    margin-top: 60px;
+  }
   width: 100%;
   color: #3274c9;
   font-weight: 700;
@@ -67,7 +77,7 @@ export default {
     justify-content: space-between;
     min-height: 32px;
     max-height: 175px;
-    background-color: #fff;
+    color: #fff;
 
     .banner {
       width: 100%;
@@ -87,13 +97,34 @@ export default {
   }
 
   @media (max-width: 767px) {
-    &:not(.has-branding-name) .banner img {
-      max-height: 82px;
+    &:not(.has-branding-name) .banner {
+      min-height: 5rem;
+      height: 5rem;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        min-height: 5rem;
+        object-fit: cover;
+        object-position: center;
+      }
     }
     &.has-branding-name {
       max-height: 130px;
-      .banner img {
-        max-height: 82px;
+      .banner {
+        min-height: 5rem;
+        height: 5rem;
+        overflow: hidden;
+
+        img {
+          width: 100%;
+          height: 100%;
+          min-height: 5rem;
+          max-height: none;
+          object-fit: cover;
+          object-position: center;
+        }
       }
       .branding-name a {
         font-size: 12px;
@@ -101,13 +132,34 @@ export default {
     }
   }
   @media (max-width: 480px) {
-    &:not(.has-branding-name) .banner img {
-      max-height: 77px;
+    &:not(.has-branding-name) .banner {
+      min-height: 5rem;
+      height: 5rem;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        min-height: 5rem;
+        object-fit: cover;
+        object-position: center;
+      }
     }
     &.has-branding-name {
       max-height: 130px;
-      .banner img {
-        max-height: 77px;
+      .banner {
+        min-height: 5rem;
+        height: 5rem;
+        overflow: hidden;
+
+        img {
+          width: 100%;
+          height: 100%;
+          min-height: 5rem;
+          max-height: none;
+          object-fit: cover;
+          object-position: center;
+        }
       }
       .branding-name a {
         font-size: 11px;
