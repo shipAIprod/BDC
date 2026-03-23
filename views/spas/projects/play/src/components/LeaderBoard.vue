@@ -255,7 +255,7 @@ export default {
   justify-content: center;
   z-index: 100;
   text-align: center;
-  padding: 30px;
+  padding: 10rem 2rem 2rem 2rem !important;
 }
 
 .swpoll-lboard-bg {
