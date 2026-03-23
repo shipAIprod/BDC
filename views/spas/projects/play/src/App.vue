@@ -37,7 +37,8 @@
         <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
       <transition name="block-2">
-        <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
+        <HeaderVideo v-if="loaded && WEBHeaderMediaType === 'video' && WEBHeaderVideoURL" />
+        <HeaderImage v-else-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
       </transition>
       <transition name="block-3">
         <Question v-if="loaded" />
@@ -74,6 +75,7 @@ import Preloader from './components/Preloader';
 import Background from './components/Background';
 import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
+import HeaderVideo from './components/HeaderVideo';
 import Question from './components/Question';
 import Options from './components/Options';
 import Feedback from './components/Feedback';
@@ -98,6 +100,7 @@ export default {
     Background,
     Timer,
     HeaderImage,
+    HeaderVideo,
     Question,
     Options,
     Feedback,
@@ -160,6 +163,8 @@ export default {
       'showAdmin',
       'showTimer',
       'WEBHeaderImageURI',
+      'WEBHeaderVideoURL',
+      'WEBHeaderMediaType',
       'headerImage',
       // 'showThankYou',
       'loaded',
