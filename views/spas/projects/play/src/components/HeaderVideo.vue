@@ -13,14 +13,16 @@
           class="embed-iframe"
         ></iframe>
         <div class="video-overlay">
-          <span class="icon-expand"><i class="fa fa-expand"></i></span>
+          <span class="icon-expand">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/></svg>
+          </span>
         </div>
       </div>
 
       <!-- Native video (upload / direct URL) -->
       <div v-else class="video-inline" @click="openFullscreen">
         <!-- Autoplay fallback: thumbnail + play button -->
-        <div v-if="autoplayBlocked" class="fallback-poster" @click.stop="openFullscreen">
+        <div v-if="autoplayBlocked" class="fallback-poster">
           <img v-if="posterSrc" :src="posterSrc" class="poster-img" alt="" />
           <div class="play-overlay">
             <div class="play-circle">
@@ -50,7 +52,7 @@
 
         <!-- Muted icon -->
         <span v-if="!autoplayBlocked" class="icon-muted">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="#fff">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="#fff">
             <path d="M11 5L6 9H2v6h4l5 4V5z"/>
             <line x1="23" y1="9" x2="17" y2="15" stroke="#fff" stroke-width="2"/>
             <line x1="17" y1="9" x2="23" y2="15" stroke="#fff" stroke-width="2"/>
@@ -59,90 +61,9 @@
 
         <!-- Expand icon -->
         <span v-if="!autoplayBlocked" class="icon-expand">
-          <i class="fa fa-expand"></i>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/></svg>
         </span>
       </div>
-
-      <!-- Fullscreen modal -->
-      <transition name="fs-fade">
-        <div v-if="isFullscreen" class="fs-backdrop" @click.self="closeFullscreen">
-          <div class="fs-container" ref="fsContainer" tabindex="0" @keydown="onKeydown">
-            <button class="fs-close" @click="closeFullscreen">
-              <i class="fa fa-times"></i>
-            </button>
-
-            <!-- Fullscreen embed -->
-            <div v-if="isEmbed" class="fs-embed-wrap">
-              <iframe
-                :src="embedSrcFullscreen"
-                frameborder="0"
-                allow="autoplay; encrypted-media; fullscreen"
-                allowfullscreen
-                class="fs-embed-iframe"
-              ></iframe>
-            </div>
-
-            <!-- Fullscreen native video -->
-            <div v-else class="fs-video-wrap" @touchstart="onTouchStart" @touchend="onTouchEnd">
-              <video
-                ref="fsVideo"
-                :src="WEBHeaderVideoURL"
-                playsinline
-                preload="metadata"
-                class="fs-video"
-                @loadedmetadata="onFsMetadata"
-                @timeupdate="onFsTimeUpdate"
-                @ended="onFsEnded"
-              ></video>
-
-              <!-- Controls -->
-              <div class="fs-controls">
-                <button class="ctrl-btn" @click.stop="toggleFsPlay">
-                  <i :class="fsPlaying ? 'fa fa-pause' : 'fa fa-play'"></i>
-                </button>
-
-                <span class="fs-time">{{ formatTime(fsCurrentTime) }} / {{ formatTime(fsDuration) }}</span>
-
-                <div class="fs-seek" @click.stop="seekFs($event)">
-                  <div class="fs-seek-track">
-                    <div class="fs-seek-fill" :style="{ width: fsProgressPercent + '%' }"></div>
-                  </div>
-                </div>
-
-                <div class="fs-volume-group">
-                  <button class="ctrl-btn" @click.stop="toggleFsMute">
-                    <i :class="fsMuted ? 'fa fa-volume-off' : 'fa fa-volume-up'"></i>
-                  </button>
-                  <input
-                    type="range" min="0" max="1" step="0.05"
-                    :value="fsVolume"
-                    class="fs-volume-slider"
-                    @input="setFsVolume($event)"
-                    @click.stop
-                  />
-                </div>
-
-                <div class="fs-speed" @click.stop>
-                  <select v-model="fsSpeed" @change="setFsSpeed" class="speed-select">
-                    <option v-for="s in speeds" :key="s" :value="s">{{ s }}x</option>
-                  </select>
-                </div>
-
-                <button v-if="hasTextTracks" class="ctrl-btn" :class="{ active: captionsOn }" @click.stop="toggleCaptions">
-                  <i class="fa fa-cc"></i>
-                </button>
-                <button v-else class="ctrl-btn disabled" disabled>
-                  <i class="fa fa-cc"></i>
-                </button>
-
-                <button class="ctrl-btn" @click.stop="requestNativeFullscreen">
-                  <i class="fa fa-arrows-alt"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </transition>
     </div>
   </section>
 </template>
@@ -171,9 +92,12 @@ export default {
       fsSpeed: 1,
       captionsOn: false,
       hasTextTracks: false,
+      showPlayIndicator: false,
+      playIndicatorTimer: null,
       speeds: [0.5, 0.75, 1, 1.25, 1.5, 2],
       observer: null,
-      touchStartY: 0
+      touchStartY: 0,
+      _fsOverlay: null
     };
   },
   computed: {
@@ -193,21 +117,13 @@ export default {
       return m ? m[1] : null;
     },
     embedSrc() {
-      if (this.youtubeId) {
-        return `https://www.youtube.com/embed/${this.youtubeId}?autoplay=1&mute=1&loop=0&controls=0&modestbranding=1&playsinline=1`;
-      }
-      if (this.vimeoId) {
-        return `https://player.vimeo.com/video/${this.vimeoId}?autoplay=1&muted=1&loop=0&controls=0`;
-      }
+      if (this.youtubeId) return `https://www.youtube.com/embed/${this.youtubeId}?autoplay=1&mute=1&loop=0&controls=0&modestbranding=1&playsinline=1`;
+      if (this.vimeoId) return `https://player.vimeo.com/video/${this.vimeoId}?autoplay=1&muted=1&loop=0&controls=0`;
       return '';
     },
     embedSrcFullscreen() {
-      if (this.youtubeId) {
-        return `https://www.youtube.com/embed/${this.youtubeId}?autoplay=1&controls=1&modestbranding=1`;
-      }
-      if (this.vimeoId) {
-        return `https://player.vimeo.com/video/${this.vimeoId}?autoplay=1&controls=1`;
-      }
+      if (this.youtubeId) return `https://www.youtube.com/embed/${this.youtubeId}?autoplay=1&controls=1&modestbranding=1`;
+      if (this.vimeoId) return `https://player.vimeo.com/video/${this.vimeoId}?autoplay=1&controls=1`;
       return '';
     },
     progressPercent() {
@@ -218,12 +134,12 @@ export default {
     }
   },
   mounted() {
-    if (!this.isEmbed) {
-      this.setupIntersectionObserver();
-    }
+    if (!this.isEmbed) this.setupIntersectionObserver();
   },
   beforeDestroy() {
     if (this.observer) this.observer.disconnect();
+    if (this.playIndicatorTimer) clearTimeout(this.playIndicatorTimer);
+    this.destroyFsOverlay();
   },
   methods: {
     setupIntersectionObserver() {
@@ -233,9 +149,7 @@ export default {
           this.observer.disconnect();
         }
       }, { threshold: 0.5 });
-      if (this.$refs.container) {
-        this.observer.observe(this.$refs.container);
-      }
+      if (this.$refs.container) this.observer.observe(this.$refs.container);
     },
 
     async attemptAutoplay() {
@@ -253,65 +167,176 @@ export default {
 
     generatePoster(video) {
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth || 640;
-        canvas.height = video.videoHeight || 360;
-        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-        this.posterSrc = canvas.toDataURL('image/jpeg');
-      } catch {
-        this.posterSrc = null;
+        const c = document.createElement('canvas');
+        c.width = video.videoWidth || 640;
+        c.height = video.videoHeight || 360;
+        c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+        this.posterSrc = c.toDataURL('image/jpeg');
+      } catch { this.posterSrc = null; }
+    },
+
+    onMetadata() { const v = this.$refs.video; if (v) this.duration = v.duration; },
+    onTimeUpdate() { const v = this.$refs.video; if (v) this.currentTime = v.currentTime; },
+    onEnded() {},
+    onPlay() { this.autoplayBlocked = false; },
+
+    // ─── Fullscreen (appended to document.body) ───
+    buildFsOverlay() {
+      const overlay = document.createElement('div');
+      overlay.className = 'hv-fs-backdrop';
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) this.closeFullscreen(); });
+
+      const container = document.createElement('div');
+      container.className = 'hv-fs-container';
+      container.tabIndex = 0;
+      container.addEventListener('keydown', (e) => this.onKeydown(e));
+      this._fsContainerEl = container;
+
+      if (this.isEmbed) {
+        const wrap = document.createElement('div');
+        wrap.className = 'hv-fs-player';
+        const frame = document.createElement('div');
+        frame.className = 'hv-fs-video-frame';
+        const iframe = document.createElement('iframe');
+        iframe.src = this.embedSrcFullscreen;
+        iframe.setAttribute('frameborder', '0');
+        iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.className = 'hv-fs-embed-iframe';
+        frame.appendChild(iframe);
+        wrap.appendChild(frame);
+        container.appendChild(wrap);
+      } else {
+        const player = document.createElement('div');
+        player.className = 'hv-fs-player';
+        player.addEventListener('touchstart', (e) => { this.touchStartY = e.touches[0].clientY; }, { passive: true });
+        player.addEventListener('touchend', (e) => { if (e.changedTouches[0].clientY - this.touchStartY > 80) this.closeFullscreen(); });
+
+        // Video frame
+        const frame = document.createElement('div');
+        frame.className = 'hv-fs-video-frame';
+        frame.addEventListener('click', () => this.toggleFsPlay());
+
+        const video = document.createElement('video');
+        video.src = this.WEBHeaderVideoURL;
+        video.setAttribute('playsinline', '');
+        video.preload = 'metadata';
+        video.className = 'hv-fs-video';
+        video.addEventListener('loadedmetadata', () => { this.fsDuration = video.duration; });
+        video.addEventListener('timeupdate', () => { this.fsCurrentTime = video.currentTime; this.updateSeekBar(); });
+        video.addEventListener('ended', () => { this.fsPlaying = false; this.updatePlayBtn(); });
+        this._fsVideoEl = video;
+        frame.appendChild(video);
+
+        // Play indicator overlay
+        const indicator = document.createElement('div');
+        indicator.className = 'hv-play-indicator';
+        indicator.style.opacity = '0';
+        indicator.innerHTML = '<svg viewBox="0 0 24 24" width="36" height="36" fill="#fff"><polygon points="8,5 19,12 8,19"/></svg>';
+        this._fsIndicator = indicator;
+        frame.appendChild(indicator);
+
+        player.appendChild(frame);
+
+        // Controls
+        const controls = document.createElement('div');
+        controls.className = 'hv-fs-controls';
+        controls.addEventListener('click', (e) => e.stopPropagation());
+        controls.innerHTML = this.buildControlsHTML();
+        player.appendChild(controls);
+        this._fsControlsEl = controls;
+
+        this.bindControlEvents(controls);
+        container.appendChild(player);
       }
+
+      overlay.appendChild(container);
+      this._fsOverlay = overlay;
+      return overlay;
     },
 
-    onMetadata() {
-      const v = this.$refs.video;
-      if (v) this.duration = v.duration;
-    },
-    onTimeUpdate() {
-      const v = this.$refs.video;
-      if (v) this.currentTime = v.currentTime;
-    },
-    onEnded() {
-      // Stop on last frame
-    },
-    onPlay() {
-      this.autoplayBlocked = false;
+    buildControlsHTML() {
+      return `
+        <div class="hv-controls-row">
+          <button class="hv-ctrl-btn hv-ctrl-play" data-action="play" title="Play">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg>
+          </button>
+          <span class="hv-fs-time hv-time-current">0:00</span>
+          <div class="hv-fs-seek" data-action="seek">
+            <div class="hv-seek-track">
+              <div class="hv-seek-fill"></div>
+              <div class="hv-seek-thumb"></div>
+            </div>
+          </div>
+          <span class="hv-fs-time hv-time-duration">0:00</span>
+          <div class="hv-volume-group">
+            <button class="hv-ctrl-btn" data-action="mute" title="Mute">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="#fff"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+            <input type="range" min="0" max="1" step="0.05" value="1" class="hv-volume-slider" data-action="volume" />
+          </div>
+          <div class="hv-speed-group">
+            <select class="hv-speed-select" data-action="speed">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+          <button class="hv-ctrl-btn hv-ctrl-cc" data-action="cc" title="Captions" disabled>CC</button>
+          <button class="hv-ctrl-btn" data-action="closefs" title="Exit fullscreen">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/></svg>
+          </button>
+        </div>`;
     },
 
-    // --- Fullscreen ---
+    bindControlEvents(controls) {
+      controls.querySelector('[data-action="play"]').addEventListener('click', () => this.toggleFsPlay());
+      controls.querySelector('[data-action="mute"]').addEventListener('click', () => this.toggleFsMute());
+      controls.querySelector('[data-action="volume"]').addEventListener('input', (e) => this.setFsVolume(e));
+      controls.querySelector('[data-action="speed"]').addEventListener('change', (e) => { this.fsSpeed = parseFloat(e.target.value); this.setFsSpeed(); });
+      controls.querySelector('[data-action="cc"]').addEventListener('click', () => this.toggleCaptions());
+      controls.querySelector('[data-action="closefs"]').addEventListener('click', () => this.closeFullscreen());
+      controls.querySelector('[data-action="seek"]').addEventListener('click', (e) => this.seekFs(e));
+    },
+
     openFullscreen() {
       const v = this.$refs.video;
       this.isFullscreen = true;
 
-      this.$nextTick(() => {
-        if (this.$refs.fsContainer) {
-          this.$refs.fsContainer.focus();
-        }
-        if (!this.isEmbed && this.$refs.fsVideo) {
-          const fsv = this.$refs.fsVideo;
-          fsv.currentTime = v ? v.currentTime : 0;
-          fsv.muted = false;
-          fsv.volume = this.fsVolume;
-          fsv.playbackRate = this.fsSpeed;
-          this.fsMuted = false;
-          fsv.play().catch(() => {});
-          this.fsPlaying = true;
-          this.hasTextTracks = fsv.textTracks && fsv.textTracks.length > 0;
-        }
-        if (v) v.pause();
+      const overlay = this.buildFsOverlay();
+      document.body.appendChild(overlay);
+      requestAnimationFrame(() => { overlay.style.opacity = '1'; });
 
-        // Attempt orientation lock on mobile for landscape videos
-        this.tryLandscapeLock();
-      });
+      if (this._fsContainerEl) this._fsContainerEl.focus();
+
+      if (!this.isEmbed && this._fsVideoEl) {
+        const fsv = this._fsVideoEl;
+        fsv.currentTime = v ? v.currentTime : 0;
+        fsv.muted = false;
+        fsv.volume = this.fsVolume;
+        fsv.playbackRate = this.fsSpeed;
+        this.fsMuted = false;
+        fsv.play().catch(() => {});
+        this.fsPlaying = true;
+        this.hasTextTracks = fsv.textTracks && fsv.textTracks.length > 0;
+        if (this.hasTextTracks) {
+          const ccBtn = this._fsControlsEl.querySelector('[data-action="cc"]');
+          if (ccBtn) ccBtn.disabled = false;
+        }
+        this.updatePlayBtn();
+      }
+      if (v) v.pause();
     },
 
     closeFullscreen() {
-      if (!this.isEmbed && this.$refs.fsVideo) {
-        const fsv = this.$refs.fsVideo;
+      if (!this.isEmbed && this._fsVideoEl) {
+        const fsv = this._fsVideoEl;
         const t = fsv.currentTime;
         fsv.pause();
 
-        // Resume inline muted
         const v = this.$refs.video;
         if (v) {
           v.currentTime = t;
@@ -320,25 +345,28 @@ export default {
         }
         this.currentTime = t;
       }
+
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+
+      this.destroyFsOverlay();
       this.isFullscreen = false;
       this.fsPlaying = false;
-      this.releaseLandscapeLock();
     },
 
-    // --- Fullscreen controls ---
-    onFsMetadata() {
-      const v = this.$refs.fsVideo;
-      if (v) this.fsDuration = v.duration;
+    destroyFsOverlay() {
+      if (this._fsOverlay && this._fsOverlay.parentNode) {
+        this._fsOverlay.parentNode.removeChild(this._fsOverlay);
+      }
+      this._fsOverlay = null;
+      this._fsVideoEl = null;
+      this._fsContainerEl = null;
+      this._fsControlsEl = null;
+      this._fsIndicator = null;
     },
-    onFsTimeUpdate() {
-      const v = this.$refs.fsVideo;
-      if (v) this.fsCurrentTime = v.currentTime;
-    },
-    onFsEnded() {
-      this.fsPlaying = false;
-    },
+
+    // ─── FS control actions ───
     toggleFsPlay() {
-      const v = this.$refs.fsVideo;
+      const v = this._fsVideoEl;
       if (!v) return;
       if (v.paused) {
         v.play().catch(() => {});
@@ -347,110 +375,110 @@ export default {
         v.pause();
         this.fsPlaying = false;
       }
+      this.updatePlayBtn();
+      this.flashPlayIndicator();
     },
+
+    updatePlayBtn() {
+      if (!this._fsControlsEl) return;
+      const btn = this._fsControlsEl.querySelector('[data-action="play"]');
+      if (!btn) return;
+      btn.innerHTML = this.fsPlaying
+        ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg>';
+    },
+
+    updateSeekBar() {
+      if (!this._fsControlsEl) return;
+      const pct = this.fsProgressPercent;
+      const fill = this._fsControlsEl.querySelector('.hv-seek-fill');
+      const thumb = this._fsControlsEl.querySelector('.hv-seek-thumb');
+      const timeCur = this._fsControlsEl.querySelector('.hv-time-current');
+      const timeDur = this._fsControlsEl.querySelector('.hv-time-duration');
+      if (fill) fill.style.width = pct + '%';
+      if (thumb) thumb.style.left = pct + '%';
+      if (timeCur) timeCur.textContent = this.formatTime(this.fsCurrentTime);
+      if (timeDur) timeDur.textContent = this.formatTime(this.fsDuration);
+    },
+
+    flashPlayIndicator() {
+      const el = this._fsIndicator;
+      if (!el) return;
+      el.innerHTML = this.fsPlaying
+        ? '<svg viewBox="0 0 24 24" width="36" height="36" fill="#fff"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="36" height="36" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg>';
+      el.style.opacity = '1';
+      if (this.playIndicatorTimer) clearTimeout(this.playIndicatorTimer);
+      this.playIndicatorTimer = setTimeout(() => { el.style.opacity = '0'; }, 600);
+    },
+
     toggleFsMute() {
-      const v = this.$refs.fsVideo;
+      const v = this._fsVideoEl;
       if (!v) return;
       v.muted = !v.muted;
       this.fsMuted = v.muted;
+      this.updateMuteBtn();
     },
+
+    updateMuteBtn() {
+      if (!this._fsControlsEl) return;
+      const btn = this._fsControlsEl.querySelector('[data-action="mute"]');
+      if (!btn) return;
+      btn.innerHTML = this.fsMuted
+        ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="#fff"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15" stroke="#fff" stroke-width="2"/><line x1="17" y1="9" x2="23" y2="15" stroke="#fff" stroke-width="2"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="18" height="18" fill="#fff"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    },
+
     setFsVolume(e) {
-      const v = this.$refs.fsVideo;
+      const v = this._fsVideoEl;
       if (!v) return;
       const val = parseFloat(e.target.value);
       v.volume = val;
       this.fsVolume = val;
-      if (val > 0 && v.muted) {
-        v.muted = false;
-        this.fsMuted = false;
-      }
+      if (val > 0 && v.muted) { v.muted = false; this.fsMuted = false; this.updateMuteBtn(); }
     },
+
     setFsSpeed() {
-      const v = this.$refs.fsVideo;
+      const v = this._fsVideoEl;
       if (v) v.playbackRate = this.fsSpeed;
     },
+
     seekFs(e) {
-      const v = this.$refs.fsVideo;
+      const v = this._fsVideoEl;
       if (!v) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      const pct = (e.clientX - rect.left) / rect.width;
+      const seekEl = e.currentTarget;
+      const rect = seekEl.getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       v.currentTime = pct * v.duration;
     },
+
     toggleCaptions() {
-      const v = this.$refs.fsVideo;
+      const v = this._fsVideoEl;
       if (!v || !v.textTracks.length) return;
       this.captionsOn = !this.captionsOn;
       for (let i = 0; i < v.textTracks.length; i++) {
         v.textTracks[i].mode = this.captionsOn ? 'showing' : 'hidden';
       }
-    },
-    requestNativeFullscreen() {
-      const el = this.$refs.fsVideo || this.$refs.fsContainer;
-      if (!el) return;
-      const rfs = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-      if (rfs) rfs.call(el);
+      const btn = this._fsControlsEl && this._fsControlsEl.querySelector('[data-action="cc"]');
+      if (btn) btn.style.color = this.captionsOn ? '#e8a838' : '#fff';
     },
 
-    // --- Keyboard ---
+    // ─── Keyboard ───
     onKeydown(e) {
-      const v = this.$refs.fsVideo;
+      const v = this._fsVideoEl;
       if (!v) return;
       switch (e.key) {
-        case ' ':
-          e.preventDefault();
-          this.toggleFsPlay();
-          break;
-        case 'f':
-        case 'F':
-          this.requestNativeFullscreen();
-          break;
-        case 'm':
-        case 'M':
-          this.toggleFsMute();
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          v.currentTime = Math.max(0, v.currentTime - SEEK_STEP);
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          v.currentTime = Math.min(v.duration, v.currentTime + SEEK_STEP);
-          break;
-        case 'Escape':
-          this.closeFullscreen();
-          break;
+        case ' ': e.preventDefault(); this.toggleFsPlay(); break;
+        case 'f': case 'F': this.closeFullscreen(); break;
+        case 'm': case 'M': this.toggleFsMute(); break;
+        case 'ArrowLeft': e.preventDefault(); v.currentTime = Math.max(0, v.currentTime - SEEK_STEP); break;
+        case 'ArrowRight': e.preventDefault(); v.currentTime = Math.min(v.duration, v.currentTime + SEEK_STEP); break;
+        case 'Escape': this.closeFullscreen(); break;
       }
     },
 
-    // --- Mobile gestures ---
-    onTouchStart(e) {
-      this.touchStartY = e.touches[0].clientY;
-    },
-    onTouchEnd(e) {
-      const dy = e.changedTouches[0].clientY - this.touchStartY;
-      if (dy > 80) {
-        this.closeFullscreen();
-      }
-    },
-
-    tryLandscapeLock() {
-      try {
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
-      } catch {
-        // Silently ignored on unsupported browsers
-      }
-    },
-    releaseLandscapeLock() {
-      try {
-        if (screen.orientation && screen.orientation.unlock) {
-          screen.orientation.unlock();
-        }
-      } catch {
-        // Silently ignored
-      }
-    },
+    onTouchStart(e) { this.touchStartY = e.touches[0].clientY; },
+    onTouchEnd(e) { if (e.changedTouches[0].clientY - this.touchStartY > 80) this.closeFullscreen(); },
 
     formatTime(s) {
       if (!s || isNaN(s)) return '0:00';
@@ -474,7 +502,6 @@ section {
   margin: 0 auto 12px;
 }
 
-/* --- Inline player --- */
 .video-inline {
   position: relative;
   width: 100%;
@@ -502,7 +529,6 @@ section {
   inset: 0;
 }
 
-/* Fallback poster */
 .fallback-poster {
   position: absolute;
   inset: 0;
@@ -534,7 +560,6 @@ section {
   justify-content: center;
 }
 
-/* Progress bar */
 .progress-bar {
   position: absolute;
   bottom: 0;
@@ -550,186 +575,227 @@ section {
   transition: width 0.25s linear;
 }
 
-/* Icons */
-.icon-muted,
-.icon-expand {
+.icon-muted {
   position: absolute;
+  bottom: 10px;
+  left: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: rgba(0,0,0,0.45);
   pointer-events: none;
 }
 
-.icon-muted {
-  bottom: 10px;
-  left: 8px;
-}
-
 .icon-expand {
+  position: absolute;
   bottom: 10px;
   right: 8px;
-  color: #fff;
-  font-size: 13px;
-}
-
-/* --- Fullscreen modal --- */
-.fs-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0,0,0,0.92);
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  opacity: 0.7;
+}
+</style>
+
+<!-- Global (unscoped) styles for the body-appended fullscreen overlay -->
+<style lang="scss">
+.hv-fs-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
 }
 
-.fs-container {
+.hv-fs-container {
   position: relative;
   width: 100%;
   max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
   outline: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+
+  &:fullscreen,
+  &:-webkit-full-screen {
+    background: #000;
+    padding: 0;
+    max-width: none;
+  }
 }
 
-.fs-close {
-  position: absolute;
-  top: -40px;
-  right: 4px;
-  z-index: 10;
-  background: none;
-  border: none;
-  color: #fff;
-  font-size: 24px;
-  cursor: pointer;
-  padding: 8px;
+.hv-fs-player {
+  width: 100%;
+  max-width: 1280px;
+  display: flex;
+  flex-direction: column;
 }
 
-.fs-embed-wrap {
+.hv-fs-video-frame {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+  cursor: pointer;
 }
 
-.fs-embed-iframe {
+.hv-fs-video {
   width: 100%;
   height: 100%;
-  border-radius: 4px;
-}
-
-.fs-video-wrap {
-  width: 100%;
-  position: relative;
-  background: #000;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.fs-video {
-  width: 100%;
   display: block;
+  object-fit: contain;
 }
 
-/* --- Controls --- */
-.fs-controls {
+.hv-fs-embed-iframe {
+  width: 100%;
+  height: 100%;
+}
+
+.hv-play-indicator {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  background: rgba(0,0,0,0.7);
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  svg {
+    padding: 18px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+  }
 }
 
-.ctrl-btn {
+/* ─── Controls ─── */
+.hv-fs-controls {
+  width: 100%;
+  background: rgba(20,20,20,0.92);
+  padding: 10px 16px;
+  user-select: none;
+}
+
+.hv-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hv-ctrl-btn {
   background: none;
   border: none;
   color: #fff;
-  font-size: 15px;
   cursor: pointer;
-  padding: 4px 6px;
-  opacity: 0.9;
-  &:hover { opacity: 1; }
-  &.disabled { opacity: 0.35; cursor: default; }
-  &.active { color: #e8a838; }
+  padding: 6px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  &:hover { background: rgba(255,255,255,0.1); }
+  &:disabled { opacity: 0.3; cursor: default; &:hover { background: none; } }
 }
 
-.fs-time {
-  font-size: 12px;
+.hv-ctrl-play {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.hv-ctrl-cc {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 3px;
+}
+
+.hv-fs-time {
+  font-size: 13px;
   color: #ccc;
   white-space: nowrap;
-  min-width: 70px;
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
 }
 
-.fs-seek {
+.hv-fs-seek {
   flex: 1;
   cursor: pointer;
-  padding: 6px 0;
+  padding: 10px 0;
 }
 
-.fs-seek-track {
+.hv-seek-track {
   height: 4px;
   background: rgba(255,255,255,0.2);
   border-radius: 2px;
   position: relative;
 }
 
-.fs-seek-fill {
+.hv-seek-fill {
   height: 100%;
   background: #e8a838;
   border-radius: 2px;
-  transition: width 0.15s linear;
 }
 
-.fs-volume-group {
+.hv-seek-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e8a838;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 4px rgba(0,0,0,0.4);
+}
+
+.hv-volume-group {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.fs-volume-slider {
-  width: 60px;
+.hv-volume-slider {
+  width: 70px;
   accent-color: #e8a838;
   cursor: pointer;
 }
 
-.speed-select {
+.hv-speed-select {
   background: transparent;
   color: #fff;
-  border: 1px solid rgba(255,255,255,0.3);
+  border: 1px solid rgba(255,255,255,0.25);
   border-radius: 4px;
-  padding: 2px 4px;
-  font-size: 12px;
+  padding: 4px 6px;
+  font-size: 13px;
   cursor: pointer;
-  option { background: #222; }
+  outline: none;
+  option { background: #1a1a1a; }
 }
 
-/* Transition */
-.fs-fade-enter-active,
-.fs-fade-leave-active { transition: opacity 0.2s ease; }
-.fs-fade-enter,
-.fs-fade-leave-to { opacity: 0; }
-
-/* Mobile adjustments */
 @media (max-width: 600px) {
-  .fs-container {
-    max-width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .fs-close {
-    top: 8px;
-    right: 8px;
-    z-index: 10;
-  }
-  .fs-controls {
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 6px 8px;
-  }
-  .fs-volume-slider {
-    width: 40px;
-  }
+  .hv-fs-container { padding: 0; }
+  .hv-fs-controls { padding: 6px 8px; }
+  .hv-controls-row { gap: 6px; flex-wrap: nowrap; }
+  .hv-ctrl-play { min-width: 32px; min-height: 32px; }
+  .hv-ctrl-btn { padding: 4px; }
+  .hv-fs-time { font-size: 11px; min-width: 28px; }
+  .hv-volume-slider { width: 40px; }
+  .hv-speed-select { padding: 2px 4px; font-size: 11px; }
+  .hv-ctrl-cc { padding: 2px 5px; font-size: 11px; }
+  .hv-fs-seek { min-width: 0; }
 }
 </style>
