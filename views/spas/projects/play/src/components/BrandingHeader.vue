@@ -77,7 +77,13 @@ export default {
     justify-content: space-between;
     min-height: 32px;
     max-height: 175px;
-    color: #fff;
+
+    .branding-name {
+      width: 100%;
+      text-align: center;
+      background-color: white;
+      color: #3274c9;
+    }
 
     .banner {
       width: 100%;
