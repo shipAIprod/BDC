@@ -215,6 +215,8 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       smsEnabled: poll ? poll.SMS_ON : false,
       WEBBackgroundURI: webPoll.backgroundName,
       WEBHeaderImageURI: webPoll.headerImageURI,
+      WEBHeaderVideoURL: poll && poll.poll_setting ? poll.poll_setting.WEBHeaderVideoURL : null,
+      WEBHeaderMediaType: poll && poll.poll_setting ? poll.poll_setting.WEBHeaderMediaType : 'image',
       WEBShowCorrectOption: webPoll.showCorrectOption,
       WEBCanSkip: webPoll.canSkip,
       WEBTimeLimit: webPoll.timeLimit,

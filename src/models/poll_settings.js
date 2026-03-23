@@ -24,6 +24,11 @@ let PollSetting = database.define('poll_setting', {
   WEBTemplateName: Sequelize.STRING,
   WEBBackgroundURI: Sequelize.STRING,
   WEBHeaderImageURI: Sequelize.STRING,
+  WEBHeaderVideoURL: Sequelize.STRING,
+  WEBHeaderMediaType: {
+    type: Sequelize.STRING,
+    defaultValue: 'image'
+  },
   WEBOnPollClosing: Sequelize.STRING,
   stayTunedTemplate: Sequelize.STRING,
   stayTunedBackground: Sequelize.STRING,
