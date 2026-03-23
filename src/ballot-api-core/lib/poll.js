@@ -317,6 +317,10 @@ export const getViewModel = async ({ poll, webPoll, keywords, viewType }) => {
   templateDescriptor.initPollId = (webPoll || {}).pollId;
   templateDescriptor.pollLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${webPoll.pollId}`;
   templateDescriptor.pollInfo = await formatPollInfo({ poll, webPoll, keywords });
+  templateDescriptor.brandingName = poll && poll.brandingName;
+  templateDescriptor.brandingImage = poll && poll.brandingImage;
+  templateDescriptor.brandingLink = poll && poll.brandingLink;
+  templateDescriptor.logo = poll && poll.logo;
   return templateDescriptor;
 };
 
