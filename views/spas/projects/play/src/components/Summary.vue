@@ -1,5 +1,8 @@
 <template>
   <section class="swpoll-summary">
+    <div class="swpoll-summary-bg">
+      <Background />
+    </div>
     <div class="swpoll-summary-head">
       <button class="swpoll-close btn-closesummary" @click="goToPreviousView">
         <svg
@@ -82,9 +85,13 @@
 
 <script>
 import { mapActions, mapGetters, mapState } from 'vuex';
+import Background from './Background';
 
 export default {
   name: 'Summary',
+  components: {
+    Background
+  },
   computed: {
     ...mapGetters('voter', [
       'getCorrectAnswersCount',
@@ -110,7 +117,7 @@ h5 {
 }
 
 .swpoll-summary {
-  position: relative;
+  position: fixed;
   left: 0;
   top: 0;
   width: 100vw;
@@ -128,10 +135,23 @@ h5 {
   background-color: var(--background-color);
   z-index: 3;
   text-align: center;
+  padding-top: 10rem;
+}
+
+.swpoll-summary-bg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .swpoll-summary-head,
 .swpoll-summary-body {
+  position: relative;
+  z-index: 2;
   // -webkit-transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   // transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   // -webkit-transform: translateY(70px);
