@@ -83,6 +83,10 @@ export default {
       posterSrc: null,
       duration: 0,
       currentTime: 0,
+      embedResumeTime: 0,
+      embedStartedAtMs: null,
+      embedTicker: null,
+      fullscreenOpenedAtMs: null,
       isFullscreen: false,
       fsPlaying: false,
       fsMuted: false,
@@ -122,8 +126,9 @@ export default {
       return '';
     },
     embedSrcFullscreen() {
-      if (this.youtubeId) return `https://www.youtube.com/embed/${this.youtubeId}?autoplay=1&controls=1&modestbranding=1`;
-      if (this.vimeoId) return `https://player.vimeo.com/video/${this.vimeoId}?autoplay=1&controls=1`;
+      const start = Math.max(0, Math.floor(this.embedResumeTime || 0));
+      if (this.youtubeId) return `https://www.youtube.com/embed/${this.youtubeId}?autoplay=1&controls=1&modestbranding=1&playsinline=1&start=${start}`;
+      if (this.vimeoId) return `https://player.vimeo.com/video/${this.vimeoId}?autoplay=1&controls=1#t=${start}s`;
       return '';
     },
     progressPercent() {
@@ -134,22 +139,50 @@ export default {
     }
   },
   mounted() {
-    if (!this.isEmbed) this.setupIntersectionObserver();
+    this.setupIntersectionObserver();
   },
   beforeDestroy() {
     if (this.observer) this.observer.disconnect();
     if (this.playIndicatorTimer) clearTimeout(this.playIndicatorTimer);
+    this.stopEmbedTimer();
     this.destroyFsOverlay();
   },
   methods: {
     setupIntersectionObserver() {
       this.observer = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting) {
-          this.attemptAutoplay();
+          if (this.isEmbed) {
+            this.startEmbedTimer(this.currentTime);
+          } else {
+            this.attemptAutoplay();
+          }
           this.observer.disconnect();
         }
       }, { threshold: 0.5 });
       if (this.$refs.container) this.observer.observe(this.$refs.container);
+    },
+
+    startEmbedTimer(startAt = 0) {
+      if (!this.isEmbed) return;
+      this.stopEmbedTimer();
+      this.embedStartedAtMs = Date.now() - (Math.max(0, startAt) * 1000);
+      this.currentTime = Math.max(0, startAt);
+      this.embedTicker = window.setInterval(() => {
+        if (this.embedStartedAtMs !== null) {
+          this.currentTime = (Date.now() - this.embedStartedAtMs) / 1000;
+        }
+      }, 250);
+    },
+
+    stopEmbedTimer() {
+      if (this.embedTicker) {
+        window.clearInterval(this.embedTicker);
+        this.embedTicker = null;
+      }
+      if (this.embedStartedAtMs !== null) {
+        this.currentTime = (Date.now() - this.embedStartedAtMs) / 1000;
+        this.embedStartedAtMs = null;
+      }
     },
 
     async attemptAutoplay() {
@@ -304,6 +337,11 @@ export default {
 
     openFullscreen() {
       const v = this.$refs.video;
+      if (this.isEmbed) {
+        this.stopEmbedTimer();
+        this.embedResumeTime = this.currentTime;
+        this.fullscreenOpenedAtMs = Date.now();
+      }
       this.isFullscreen = true;
 
       const overlay = this.buildFsOverlay();
@@ -332,7 +370,14 @@ export default {
     },
 
     closeFullscreen() {
-      if (!this.isEmbed && this._fsVideoEl) {
+      if (this.isEmbed) {
+        const elapsed = this.fullscreenOpenedAtMs
+          ? (Date.now() - this.fullscreenOpenedAtMs) / 1000
+          : 0;
+        this.currentTime = (this.embedResumeTime || 0) + elapsed;
+        this.fullscreenOpenedAtMs = null;
+        this.startEmbedTimer(this.currentTime);
+      } else if (this._fsVideoEl) {
         const fsv = this._fsVideoEl;
         const t = fsv.currentTime;
         fsv.pause();
