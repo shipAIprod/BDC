@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import User from '../../models/user';
 import UserSettings from '../../models/user_settings';
 import UserEventCode from '../../controllers/user/eventCode';
@@ -9,6 +10,8 @@ import * as userTemplateLib from '../../lib/userTemplates';
 import * as userSettingsLib from '../../lib/userSettings';
 import * as userLib from '../../lib/users';
 import UserPollResponses from '../../models/user_poll_responses';
+import Poll from '../../models/poll';
+import PollSettings from '../../models/poll_settings';
 
 export const findUserByEmail = async (email) => {
   const ERROR_ID = 'FIND_USER_BY_EMAIL';
@@ -186,33 +189,84 @@ export const updatePhoneNumber = async ({
   newPhoneSID,
   userId,
 }) => {
+  const ERROR_ID = 'UPDATE_PHONE_NUMBER';
   try {
-    await Promise.all([
-      UserSettings.update({ phoneSID: newPhoneSID }, { where: { userId } }),
-      User.update(
+    return await User.sequelize.transaction(async (transaction) => {
+      const user = await User.findByPk(userId, { transaction });
+      if (!user) {
+        throw new BallotError({
+          id: ERROR_ID,
+          message: 'User not found',
+          statusCode: 404,
+        });
+      }
+      const [userSettingsUpdated] = await UserSettings.update(
+        { phoneSID: newPhoneSID },
+        { where: { userId }, transaction }
+      );
+      if (userSettingsUpdated !== 1) {
+        throw new BallotError({
+          id: ERROR_ID,
+          message: 'User settings not found',
+          statusCode: 404,
+        });
+      }
+      const [userUpdated] = await User.update(
         {
-          phoneNumber: newPhoneNumber,
+          phoneNumber: newFullPhoneNumber,
           countryCode: newCountryCode || null,
         },
-        {
-          where: {
-            userId,
-          },
-        }
-      ),
-    ]);
-
-    const updatedUserInfo = await User.findOne({
-      where: { userId: +userId },
-      raw: true,
+        { where: { userId }, transaction }
+      );
+      if (userUpdated !== 1) {
+        throw new BallotError({
+          id: ERROR_ID,
+          message: 'Phone number update failed',
+          statusCode: 500,
+        });
+      }
+      const smsPollIds = await Poll.findAll({
+        where: { userId },
+        attributes: ['id'],
+        include: [{
+          model: PollSettings,
+          required: true,
+          attributes: [],
+          where: { smsEnabled: true },
+        }],
+        raw: true,
+        transaction,
+      });
+      if (smsPollIds.length) {
+        await Poll.update(
+          { phoneNumber: newPhoneNumber },
+          {
+            where: {
+              userId,
+              id: { [Op.in]: smsPollIds.map(({ id }) => id) },
+            },
+            transaction,
+          }
+        );
+      }
+      const updatedUserInfo = await User.findOne({
+        where: { userId: +userId },
+        raw: true,
+        transaction,
+      });
+      return { Attributes: updatedUserInfo };
     });
-
-    return {
-      Attributes: updatedUserInfo,
-    };
   } catch (err) {
+    if (err instanceof BallotError) throw err;
+    if (err && err.name === 'SequelizeUniqueConstraintError') {
+      throw new BallotError({
+        id: ERROR_ID,
+        message: 'Phone number already taken',
+        statusCode: 409,
+      });
+    }
     throw new BallotError({
-      id: 'UPDATE_PHONE_NUMBER',
+      id: ERROR_ID,
       message: err,
       statusCode: 500,
     });
