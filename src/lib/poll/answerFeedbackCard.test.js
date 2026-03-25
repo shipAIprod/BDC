@@ -164,7 +164,8 @@ describe('Participant Side - AnswerFeedbackCard Logic', () => {
         WEBAnswerFeedbackEnabled: true,
         isLastAnswerCorrect: false,
         WEBCorrectAnswerFeedback: 'Great job!',
-        WEBIncorrectAnswerFeedback: 'The correct answer is Paris. It has been the capital of France since the 10th century.',
+        WEBIncorrectAnswerFeedback:
+          'The correct answer is Paris. It has been the capital of France since the 10th century.',
         WEBAnswerFeedbackURL: 'https://example.com/paris',
         WEBAnswerFeedbackURLLabel: 'Learn more about Paris'
       });
@@ -276,10 +277,13 @@ describe('Participant Side - AnswerFeedbackCard Logic', () => {
   // ──────────────────────────────────────────────────────────────
   describe('isLastAnswerCorrect getter (from Vuex store)', () => {
     // This mirrors the store getter:
-    // isLastAnswerCorrect(state) { const selected = state.options.find(o => o.selected); return !!(selected && selected.correct); }
+    // isLastAnswerCorrect(state) {
+    //   const selected = state.options.find(o => o.selected);
+    //   return !!(selected && selected.correct);
+    // }
 
     function computeIsLastAnswerCorrect(options) {
-      const selected = options.find(o => o.selected);
+      const selected = options.find((o) => o.selected);
       return !!(selected && selected.correct);
     }
 

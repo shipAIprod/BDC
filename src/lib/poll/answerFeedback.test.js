@@ -168,7 +168,7 @@ describe('Answer Feedback - Acceptance Criteria', () => {
       expect(settings.WEBAnswerFeedbackURLLabel).to.be.null;
     });
 
-    it('should store feedback values as-is when feedback is disabled (client responsibility to null them)', async () => {
+    it('should store feedback values as-is when disabled (client nulls them)', async () => {
       await createLib.pollSettings({
         pollId: testPoll.id,
         type: 'poll',
