@@ -7,7 +7,7 @@
       <img v-else :src="brandingImage" />
     </div>
     <div class="branding-name" v-if="brandingName">
-      <a :href="brandingLink" target="_blank">{{ brandingName }}</a>
+      <a :style="{ color: questionTextColor }" :href="brandingLink" target="_blank">{{ brandingName }}</a>
     </div>
   </div>
 </template>
@@ -23,6 +23,9 @@ export default {
     }
   },
   computed: {
+    ...mapState('poll', [
+      'questionTextColor'
+    ]),
     brandingName() {
       return this.$store.state.poll.brandingName || this.$store.state.pollGroup.brandingName;
     },
@@ -81,8 +84,7 @@ export default {
     .branding-name {
       width: 100%;
       text-align: center;
-      background-color: white;
-      color: #3274c9;
+      color: #fff;
     }
 
     .banner {
