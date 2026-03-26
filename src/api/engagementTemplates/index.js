@@ -7,9 +7,12 @@ import { CATEGORIES, CATEGORY_KEYS } from './constants/categories';
 import { TEMPLATES } from './constants/templates';
 
 // Static per build; bump on redeploy when meta changes.
-export const ENGAGEMENT_TEMPLATES_VERSION = '2026-02-05';
+export const ENGAGEMENT_TEMPLATES_VERSION = '2026-03-25';
 const POLL_TYPE_KEYS = Array.from(
   new Set((TEMPLATES || []).map((t) => t && t.pollType).filter(Boolean))
+);
+const ENGAGEMENT_TYPE_KEYS = Array.from(
+  new Set((TEMPLATES || []).map((t) => t && t.engagementType).filter(Boolean))
 );
 
 const buildCategoryCounts = () => {
@@ -48,6 +51,7 @@ const toListView = (t) => ({
   category: t.category,
   name: t.name,
   question: t.question,
+  questionCount: Array.isArray(t.questions) ? t.questions.length : 0,
   pollType: t.pollType,
   engagementType: t.engagementType,
   responseType: t.responseType
@@ -85,6 +89,9 @@ export const getList = [
   checkQuery('pollType')
     .optional()
     .isIn(POLL_TYPE_KEYS),
+  checkQuery('engagementType')
+    .optional()
+    .isIn(ENGAGEMENT_TYPE_KEYS),
   handleValidationErrors,
   async (req, res, next) => {
     try {
@@ -92,6 +99,7 @@ export const getList = [
       const category = req.query.category;
       const search = req.query.search;
       const pollType = req.query.pollType;
+      const engagementType = req.query.engagementType;
 
       const searchLower = typeof search === 'string' ? search.toLowerCase().trim() : '';
 
@@ -102,6 +110,7 @@ export const getList = [
         })
         .filter((t) => (!category ? true : t.category === category))
         .filter((t) => (!pollType ? true : t.pollType === pollType))
+        .filter((t) => (!engagementType ? true : t.engagementType === engagementType))
         .filter((t) => {
           if (!searchLower) return true;
           const name = t.name ? t.name.toString().toLowerCase() : '';
