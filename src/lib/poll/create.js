@@ -17,6 +17,7 @@ export const poll = async (userId, data) => {
       type: data.type,
       position: data.position,
       label: data.label,
+      engagementTemplateId: data.engagementTemplateId || null,
       phoneNumber: user.phoneNumber,
       whitelistId: data.whitelistId,
       brandingName: data.brandingName,

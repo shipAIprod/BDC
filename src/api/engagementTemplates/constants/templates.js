@@ -1,5 +1,7 @@
 // Static, versioned, read-only engagement templates (no DB persistence).
-// Source: Poll_Template_Library.csv
+// Sources: Poll_Template_Library.csv, Trivia_Quizzes_Template(*).csv
+
+import { TRIVIA_TEMPLATES } from './triviaTemplates';
 
 export const TEMPLATES = [
   {
@@ -2669,4 +2671,5 @@ export const TEMPLATES = [
     ],
     "correctAnswer": ""
   },
+  ...TRIVIA_TEMPLATES
 ];

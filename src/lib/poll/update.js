@@ -115,6 +115,9 @@ export const pollLabel = async (pollId, userId, label) =>
 export const pollWhitelistId = async (pollId, userId, whitelistId) =>
   updateByKeyValues(pollId, userId, ['whitelistId'], [whitelistId]);
 
+export const pollTemplateOrigin = async (pollId, userId, engagementTemplateId) =>
+  updateByKeyValues(pollId, userId, ['engagementTemplateId'], [engagementTemplateId || null]);
+
 export const pollBranding = async (pollId, userId, brandingData) => {
   const { brandingName, brandingImage, brandingLink, logo } = brandingData;
   const keys = [];
