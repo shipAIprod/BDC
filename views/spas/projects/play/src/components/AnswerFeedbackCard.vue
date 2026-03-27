@@ -83,20 +83,20 @@ export default {
   overflow-wrap: break-word;
 
   &--correct {
-    background-color: rgba(58, 214, 127, 0.15);
+    background-color: rgba(58, 214, 127, 0.35);
 
     .answer-feedback-card__header,
     .answer-feedback-card__icon {
-      color: #2ecc71;
+      color: #1a9c4a;
     }
   }
 
   &--incorrect {
-    background-color: rgba(255, 118, 118, 0.15);
+    background-color: rgba(255, 118, 118, 0.35);
 
     .answer-feedback-card__header,
     .answer-feedback-card__icon {
-      color: #e05252;
+      color: #c0392b;
     }
   }
 
@@ -117,7 +117,7 @@ export default {
   &__message {
     margin: 0 0 10px;
     font-size: 14px;
-    color: rgba(0, 0, 0, 0.75);
+    color: rgba(0, 0, 0, 0.85);
     line-height: 1.5;
   }
 
