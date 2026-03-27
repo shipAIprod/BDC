@@ -55,6 +55,7 @@ const state = {
   WEBIncorrectAnswerFeedback: null,
   WEBAnswerFeedbackURL: null,
   WEBAnswerFeedbackURLLabel: null,
+  lastAnswerCorrect: false,
   twitterEnabled: false,
   facebookEnabled: false,
   smsEnabled: false,
@@ -257,8 +258,7 @@ export default {
         state.WEBStoryLinkURL;
     },
     isLastAnswerCorrect(state) {
-      const selected = state.options.find(o => o.selected);
-      return !!(selected && selected.correct);
+      return state.lastAnswerCorrect;
     },
     submitButtonText(state) {
       return state.submitButtonText;
@@ -362,6 +362,9 @@ export default {
     },
     completeVoting(state) {
       state.votingComplete = true;
+    },
+    setLastAnswerCorrect(state, value) {
+      state.lastAnswerCorrect = value;
     },
     toggleSelection(state, optionId) {
       const selectedOption = state.options.find(({id}) => id === optionId);
@@ -568,6 +571,7 @@ export default {
       state.next = false;
       state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
+      state.lastAnswerCorrect = false;
       state.resetEnabled = false;
       state.feedback = '';
     },
@@ -1148,8 +1152,10 @@ export default {
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
       console.log('vote!');
-      dispatch('completeVoting');
       const options = getters.selectedOptions;
+      const selectedCorrect = options.some(o => o.correct);
+      commit('setLastAnswerCorrect', selectedCorrect);
+      dispatch('completeVoting');
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
 
       try {
