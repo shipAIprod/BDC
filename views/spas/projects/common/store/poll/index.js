@@ -50,6 +50,11 @@ const state = {
   WEBStoryLinkImage: null,
   WEBStoryLinkText: null,
   WEBStoryLinkURL: null,
+  WEBAnswerFeedbackEnabled: false,
+  WEBCorrectAnswerFeedback: null,
+  WEBIncorrectAnswerFeedback: null,
+  WEBAnswerFeedbackURL: null,
+  WEBAnswerFeedbackURLLabel: null,
   twitterEnabled: false,
   facebookEnabled: false,
   smsEnabled: false,
@@ -250,6 +255,10 @@ export default {
       return (state.WEBStoryLinkURL && state.WEBStoryLinkURL.lastIndexOf('http', 0) === -1) ?
         'http://' + state.WEBStoryLinkURL :
         state.WEBStoryLinkURL;
+    },
+    isLastAnswerCorrect(state) {
+      const selected = state.options.find(o => o.selected);
+      return !!(selected && selected.correct);
     },
     submitButtonText(state) {
       return state.submitButtonText;
