@@ -56,6 +56,7 @@ export const getPollGroupSettings = async (req, res) => {
       brandingName,
       brandingImage,
       brandingLink,
+      logo,
       badgeImage,
       timingContext,
       userId,
@@ -73,6 +74,7 @@ export const getPollGroupSettings = async (req, res) => {
       brandingName,
       brandingImage,
       brandingLink,
+      logo,
       badgeImage,
       timingContext,
       userId,
@@ -166,9 +168,6 @@ export const getPollSettingsByAccountName = async (event, res) => {
     const poll = pollId ? await pollLib.getById(pollId) : {};
     const keywords = pollId ? await keywordLib.getByPollId(pollId) : [];
     const data = await pollLib.getViewModel({ poll, webPoll, keywords, viewType: 'dynamic' });
-    data.brandingName = poll.brandingName;
-    data.brandingImage = poll.brandingImage;
-    data.brandingLink = poll.brandingLink;
     data.audienceQaEnabled = user.audienceQa;
     data.audienceQaLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${accountName}/audienceQA`;
     data.isFreeAccount = userLib.isFreeAccount(user);

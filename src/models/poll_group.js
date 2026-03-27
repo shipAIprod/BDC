@@ -9,6 +9,7 @@ const PollGroup = database.define('poll_group', {
   authenticationMethods: Sequelize.JSON,
   badgeImage: Sequelize.STRING,
   brandingImage: Sequelize.STRING,
+  logo: Sequelize.STRING,
   brandingLink: Sequelize.STRING,
   brandingName: Sequelize.STRING,
   dateCreated: Sequelize.DATE,

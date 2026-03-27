@@ -320,6 +320,7 @@ export const setProperty = async (req, res, next) => {
       'brandingName',
       'brandingImage',
       'brandingLink',
+      'logo',
     ];
     const { propertyName, value, pollId } = req.body;
     if (!allowedProperties.includes(propertyName)) {
