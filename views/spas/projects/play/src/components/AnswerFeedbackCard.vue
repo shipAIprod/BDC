@@ -81,6 +81,8 @@ export default {
   box-sizing: border-box;
   word-wrap: break-word;
   overflow-wrap: break-word;
+  position: relative;
+  z-index: 10;
 
   &--correct {
     background-color: rgba(58, 214, 127, 0.35);
