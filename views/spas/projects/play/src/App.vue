@@ -47,6 +47,7 @@
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll && !voteLimitReached"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
+      <AnswerFeedbackCard v-if="loaded" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
@@ -77,6 +78,7 @@ import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
 import Feedback from './components/Feedback';
+import AnswerFeedbackCard from './components/AnswerFeedbackCard';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import Summary from './components/Summary';
@@ -101,6 +103,7 @@ export default {
     Question,
     Options,
     Feedback,
+    AnswerFeedbackCard,
     AuthHeader,
     Leaderboard,
     Summary,
