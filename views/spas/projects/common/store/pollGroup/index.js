@@ -9,6 +9,7 @@ export default {
     brandingName: null,
     brandingImage: null,
     brandingLink: null,
+    logo: null,
     pollIds: [],
     pollsWithCustomStyling: [],
     timingContext: null,
@@ -40,6 +41,7 @@ export default {
       brandingName,
       brandingImage,
       brandingLink,
+      logo,
       pollIds,
       pollsWithCustomStyling,
       timingContext,
@@ -56,6 +58,7 @@ export default {
       state.brandingName = brandingName;
       state.brandingImage = brandingImage;
       state.brandingLink = brandingLink;
+      state.logo = logo;
       state.pollIds = pollIds;
       state.pollsWithCustomStyling = pollsWithCustomStyling;
       state.timingContext = timingContext;
@@ -77,6 +80,9 @@ export default {
     },
     setBrandingLink(state, brandingLink) {
       state.brandingLink = brandingLink;
+    },
+    setLogo(state, logo) {
+      state.logo = logo;
     },
     setLeaderboardEnabled(state, leaderboardEnabled) {
       state.leaderboardEnabled = leaderboardEnabled;
@@ -107,6 +113,9 @@ export default {
     },
     setBrandingLink({ commit }, brandingLink) {
       commit('setBrandingLink', brandingLink);
+    },
+    setLogo({ commit }, logo) {
+      commit('setLogo', logo);
     },
     setLeaderboardEnabled({ commit }, brandingLink) {
       commit('setLeaderboardEnabled', brandingLink);

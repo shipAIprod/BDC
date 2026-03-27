@@ -21,7 +21,8 @@ export const poll = async (userId, data) => {
       whitelistId: data.whitelistId,
       brandingName: data.brandingName,
       brandingImage: data.brandingImage,
-      brandingLink: data.brandingLink
+      brandingLink: data.brandingLink,
+      logo: data.logo
     }).save();
 
     return pollData.dataValues.id;

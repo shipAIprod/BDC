@@ -106,6 +106,7 @@ const state = {
   brandingName: '',
   brandingImage: '',
   brandingLink: '',
+  logo: '',
   features: {},
   showOptionModal: false,
   optionActionText: '',
@@ -408,6 +409,9 @@ export default {
     },
     setBrandingLink(state, brandingLink) {
       state.brandingLink = brandingLink;
+    },
+    setLogo(state, logo) {
+      state.logo = logo;
     },
     setOptions(state, {options, WEBCorrectOptionId, WEBShowCorrectOption, playLink}) {
       state.options = options.map(
@@ -715,7 +719,8 @@ export default {
           position,
           brandingName,
           brandingImage,
-          brandingLink
+          brandingLink,
+          logo
         } = data;
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
@@ -743,6 +748,9 @@ export default {
         }
         if (brandingLink !== undefined) {
           commit('setBrandingLink', brandingLink);
+        }
+        if (logo !== undefined) {
+          commit('setLogo', logo);
         }
 
         commit('loadFont', {
@@ -870,6 +878,7 @@ export default {
           });
           dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
           dispatch('pollGroup/setBrandingImage', state.previewData.brandingImage, { root: true });
+          dispatch('pollGroup/setLogo', state.previewData.logo, { root: true });
           dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
@@ -932,6 +941,7 @@ export default {
             brandingName,
             brandingImage,
             brandingLink,
+            logo,
           } = response.data || { pollInfo: {} };
 
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
@@ -951,7 +961,8 @@ export default {
             ...pollInfo,
             brandingName,
             brandingImage,
-            brandingLink
+            brandingLink,
+            logo
           });
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
