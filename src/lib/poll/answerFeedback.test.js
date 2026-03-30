@@ -322,9 +322,9 @@ describe('Answer Feedback - Acceptance Criteria', () => {
       expect(attr.type.constructor.name).to.include('STRING');
     });
 
-    it('WEBAnswerFeedbackURL should be STRING type', () => {
+    it('WEBAnswerFeedbackURL should be TEXT type', () => {
       const attr = PollSetting.rawAttributes.WEBAnswerFeedbackURL;
-      expect(attr.type.constructor.name).to.include('STRING');
+      expect(attr.type.constructor.name).to.include('TEXT');
     });
 
     it('WEBAnswerFeedbackURLLabel should be STRING type', () => {

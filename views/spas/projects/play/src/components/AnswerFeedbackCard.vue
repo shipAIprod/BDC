@@ -85,20 +85,20 @@ export default {
   z-index: 10;
 
   &--correct {
-    background-color: rgba(58, 214, 127, 0.35);
+    background-color: rgba(58, 214, 127, 0.55);
 
     .answer-feedback-card__header,
     .answer-feedback-card__icon {
-      color: #1a9c4a;
+      color: #147a38;
     }
   }
 
   &--incorrect {
-    background-color: rgba(255, 118, 118, 0.35);
+    background-color: rgba(255, 118, 118, 0.55);
 
     .answer-feedback-card__header,
     .answer-feedback-card__icon {
-      color: #c0392b;
+      color: #a8312b;
     }
   }
 
