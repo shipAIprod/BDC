@@ -1,6 +1,6 @@
 <template>
   <transition name="feedback-card">
-    <div v-if="show" class="answer-feedback-card" :class="isCorrect ? 'answer-feedback-card--correct' : 'answer-feedback-card--incorrect'">
+    <div v-if="show" class="answer-feedback-card" :class="isCorrect ? 'answer-feedback-card--correct' : 'answer-feedback-card--incorrect'" data-iframe-height="1">
       <div class="answer-feedback-card__header">
         <span class="answer-feedback-card__icon">
           <svg v-if="isCorrect" width="18" height="18" viewBox="0 0 18 18" fill="none">
@@ -78,22 +78,27 @@ export default {
   margin-top: 12px;
   margin-bottom: 4px;
   width: 100%;
+  box-sizing: border-box;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  position: relative;
+  z-index: 10;
 
   &--correct {
-    background-color: rgba(58, 214, 127, 0.15);
+    background-color: rgba(58, 214, 127, 0.35);
 
     .answer-feedback-card__header,
     .answer-feedback-card__icon {
-      color: #2ecc71;
+      color: #1a9c4a;
     }
   }
 
   &--incorrect {
-    background-color: rgba(255, 118, 118, 0.15);
+    background-color: rgba(255, 118, 118, 0.35);
 
     .answer-feedback-card__header,
     .answer-feedback-card__icon {
-      color: #e05252;
+      color: #c0392b;
     }
   }
 
@@ -114,7 +119,7 @@ export default {
   &__message {
     margin: 0 0 10px;
     font-size: 14px;
-    color: rgba(0, 0, 0, 0.75);
+    color: rgba(0, 0, 0, 0.85);
     line-height: 1.5;
   }
 
@@ -133,6 +138,26 @@ export default {
 
     svg {
       flex-shrink: 0;
+    }
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .answer-feedback-card {
+    padding: 12px 14px;
+    border-radius: 10px;
+
+    &__header {
+      font-size: 14px;
+      gap: 6px;
+    }
+
+    &__message {
+      font-size: 13px;
+    }
+
+    &__link {
+      font-size: 13px;
     }
   }
 }
