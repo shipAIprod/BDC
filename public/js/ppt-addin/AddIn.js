@@ -27,8 +27,8 @@ var AddIn = (function($, Office, storage, UiNotification, urls, request) {
     var pollId = storage.get('currentPollId', true);
     console.log('currentPollId', pollId);
     if(pollId) {
-      console.log('onLogin presentation', urls.presentation + '?id=' + pollId);
-      next(urls.presentation + '?id=' + pollId);
+      console.log('onLogin presentation', urls.presentation + '?id=' + pollId + '&ppt=1');
+      next(urls.presentation + '?id=' + pollId + '&ppt=1');
     } else {
       console.log('onLogin main', urls.mainPage);
       next(urls.mainPage);
