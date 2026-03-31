@@ -51,9 +51,9 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       if (!currentPollId) return;
       storage.set('currentPollId', currentPollId, true);
       if (googleSlidesReady()) {
-        PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + currentPollId}, 'https://docs.google.com');
+        PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + currentPollId + '&ppt=1'}, 'https://docs.google.com');
       } else {
-        addIn.next(urls.presentation + '?id=' + currentPollId);
+        addIn.next(urls.presentation + '?id=' + currentPollId + '&ppt=1');
       }
     });
 
