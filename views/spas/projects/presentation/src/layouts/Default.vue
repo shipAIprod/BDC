@@ -218,9 +218,17 @@ export default {
       await this.loadPollSettings();
       const type = this.pollType;
       if (type === 'wordCloud') {
-        await Promise.all([this.loadPollFeatures(), this.loadWordCloudResults(this.accountName), this.getUserInfo()]);
+        await this.getUserInfo();
+        await Promise.all([
+          this.loadPollFeatures(),
+          this.loadWordCloudResults(this.accountName)
+        ]);
       } else if (type === 'qa') {
-        await Promise.all([this.loadPollFeatures(), this.loadQaResults(this.accountName), this.getUserInfo()]);
+        await this.getUserInfo();
+        await Promise.all([
+          this.loadPollFeatures(),
+          this.loadQaResults(this.accountName)
+        ]);
       } else {
         await Promise.all([
           this.loadPollResults(),

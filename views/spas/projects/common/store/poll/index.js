@@ -1092,9 +1092,14 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async loadWordCloudResults({ state, commit, getter }, accountName) {
+    async loadWordCloudResults({ state, commit, rootState }, accountName) {
       try {
-        accountName && commit('setWordCloudListURL', accountName);
+        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        resolvedAccountName && commit('setWordCloudListURL', resolvedAccountName);
+        if (!state.wordCloudListURL) {
+          console.warn('loadWordCloudResults skipped: missing accountName for pollId=%s', state.pollId);
+          return;
+        }
         const {
           data: body
         } = await axios.get(state.wordCloudListURL, {
@@ -1109,9 +1114,14 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async loadQaResults({ state, commit, getter }, accountName) {
+    async loadQaResults({ state, commit, rootState }, accountName) {
       try {
-        accountName && commit('setQaListURL', accountName);
+        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        resolvedAccountName && commit('setQaListURL', resolvedAccountName);
+        if (!state.qaListURL) {
+          console.warn('loadQaResults skipped: missing accountName for pollId=%s', state.pollId);
+          return;
+        }
         const {
           data: body
         } = await axios.get(state.qaListURL, {
