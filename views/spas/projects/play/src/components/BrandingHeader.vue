@@ -65,6 +65,7 @@ export default {
     .banner {
       width: 100%;
       line-height: 0;
+      max-width: 1550px;
 
       img {
         width: 100%;
@@ -93,6 +94,7 @@ export default {
       min-height: 0;
       display: flex;
       align-items: center;
+      max-width: 1550px;
 
       img {
         width: 100%;
