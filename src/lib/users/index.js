@@ -311,6 +311,9 @@ export const toJSON = (user) => {
     isOnExpiration: isOnExpiration(user),
     isAppSumoUser: isAppSumoUser(user)
   };
+  if (copy.profile_picture) {
+    copy.avatar = copy.profile_picture;
+  }
   delete copy.password;
   delete copy.salt;
   delete copy.plan;

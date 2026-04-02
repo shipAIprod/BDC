@@ -5,6 +5,7 @@ import * as voterPointsLib from '../lib/voterPoints';
 import * as pointsLib from '../lib/points';
 import * as userLib from '../lib/user';
 import * as webPollLib from '../lib/webPoll';
+import * as pollLib from '../lib/poll';
 import * as voterLib from '../lib/voter';
 import * as gameVoter from '../controllers/game/voter';
 import moment from 'moment';
@@ -267,6 +268,8 @@ export const getUserVotesSummary = async (req, res) => {
     await Promise.all(
       pollIds.map(async (pollId) => {
         const poll = await webPollLib.getByPollId(+pollId);
+        const pollData = await pollLib.getById(+pollId);
+        const pollSetting = pollData && pollData.poll_setting ? pollData.poll_setting : {};
         const voteData = await voteLogsLib.getUserLastVoteByPollId({
           voterId: voterId,
           pollId: +pollId,
@@ -309,17 +312,30 @@ export const getUserVotesSummary = async (req, res) => {
               storyLinkImage: poll.storyLinkImage,
               storyLinkText: poll.storyLinkText,
               storyLinkURL: poll.storyLinkURL,
+              answerFeedbackEnabled: !!pollSetting.WEBAnswerFeedbackEnabled,
+              correctAnswerFeedback: pollSetting.WEBCorrectAnswerFeedback || null,
+              incorrectAnswerFeedback: pollSetting.WEBIncorrectAnswerFeedback || null,
+              answerFeedbackURL: pollSetting.WEBAnswerFeedbackURL || null,
+              answerFeedbackURLLabel: pollSetting.WEBAnswerFeedbackURLLabel || null,
             });
           });
         }
       })
     );
+    // Keep all-time position aligned with the All-Time leaderboard endpoint
+    // (same source and sorting behavior), including tie ordering.
+    const allTimeVoters = await gameVoter.getAll(accountName, true);
+    const totalPosition =
+      allTimeVoters.findIndex((x) => x.voterId === voterId) + 1;
+    const totalParticipants = allTimeVoters.length;
     const allVoters = await voterPointsLib.getVotersRanked(accountName);
-    const totalPosition = allVoters.findIndex((x) => x.voterId === voterId) + 1;
-    const totalParticipants = allVoters.length;
-    const quizVoters = allVoters.filter((x) =>
-      x.pollGroupsPoints.hasOwnProperty(pollGroupId)
-    );
+    const getPollGroupPoints = (voter) =>
+      Number((voter.pollGroupsPoints || {})[pollGroupId]) || 0;
+    const quizVoters = allVoters
+      .filter((x) =>
+        Object.prototype.hasOwnProperty.call(x.pollGroupsPoints || {}, pollGroupId)
+      )
+      .sort((a, b) => getPollGroupPoints(b) - getPollGroupPoints(a));
     const quizPosition = quizVoters.findIndex((x) => x.voterId === voterId) + 1;
     const quizParticipants = quizVoters.length;
     res.json({

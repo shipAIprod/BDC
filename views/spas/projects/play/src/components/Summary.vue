@@ -1,5 +1,8 @@
 <template>
   <section class="swpoll-summary">
+    <div class="swpoll-summary-bg">
+      <Background />
+    </div>
     <div class="swpoll-summary-head">
       <button class="swpoll-close btn-closesummary" @click="goToPreviousView">
         <svg
@@ -47,8 +50,42 @@
               <dd v-if="!summary.correct">{{ summary.answerText }}</dd>
             </dl>
             <div
-              cass="card-q-link"
-              v-if="groupArticles && summary.storyLinkURL"
+              v-if="summary.answerFeedbackEnabled && feedbackMessage(summary)"
+              class="card-q-feedback"
+            >
+              <p>{{ feedbackMessage(summary) }}</p>
+            </div>
+            <div
+              class="card-q-link"
+              v-if="summary.answerFeedbackEnabled && summary.answerFeedbackURL && summary.answerFeedbackURLLabel"
+            >
+              <a
+                :href="formatURL(summary.answerFeedbackURL)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="link-external"
+              >
+                {{ summary.answerFeedbackURLLabel }}
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M14.9999 1.00001L6.24994 9.75001M14.9999 1.00001L15 6.25M14.9999 1.00001L9.74999 1M6.24999 1.00001H1V15H15V9.75"
+                    stroke="white"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
+            <div
+              class="card-q-link"
+              v-else-if="groupArticles && summary.storyLinkURL"
             >
               <a
                 :href="summary.storyLinkURL"
@@ -82,9 +119,13 @@
 
 <script>
 import { mapActions, mapGetters, mapState } from 'vuex';
+import Background from './Background';
 
 export default {
   name: 'Summary',
+  components: {
+    Background
+  },
   computed: {
     ...mapGetters('voter', [
       'getCorrectAnswersCount',
@@ -98,6 +139,16 @@ export default {
     ...mapActions('voter', ['switchView']),
     goToPreviousView() {
       this.switchView(this.previousView);
+    },
+    feedbackMessage(summary) {
+      if (summary.correct) {
+        return summary.correctAnswerFeedback;
+      }
+      return summary.incorrectAnswerFeedback;
+    },
+    formatURL(url) {
+      if (!url) return null;
+      return url.lastIndexOf('http', 0) === -1 ? 'http://' + url : url;
     }
   }
 };
@@ -110,7 +161,7 @@ h5 {
 }
 
 .swpoll-summary {
-  position: relative;
+  position: fixed;
   left: 0;
   top: 0;
   width: 100vw;
@@ -128,10 +179,23 @@ h5 {
   background-color: var(--background-color);
   z-index: 3;
   text-align: center;
+  padding-top: 10rem;
+}
+
+.swpoll-summary-bg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .swpoll-summary-head,
 .swpoll-summary-body {
+  position: relative;
+  z-index: 2;
   // -webkit-transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   // transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
   // -webkit-transform: translateY(70px);
@@ -252,6 +316,20 @@ h5 {
 
 .card-q-badge.danger {
   background-color: var(--danger-color);
+}
+
+.card-q-feedback {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+
+  p {
+    margin: 0;
+    opacity: 0.85;
+  }
 }
 
 .card-q-link {

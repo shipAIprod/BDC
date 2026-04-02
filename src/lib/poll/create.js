@@ -21,7 +21,8 @@ export const poll = async (userId, data) => {
       whitelistId: data.whitelistId,
       brandingName: data.brandingName,
       brandingImage: data.brandingImage,
-      brandingLink: data.brandingLink
+      brandingLink: data.brandingLink,
+      logo: data.logo
     }).save();
 
     return pollData.dataValues.id;
@@ -99,6 +100,11 @@ export const pollSettings = async (data, userId) => {
       WEBStoryLinkURL: WEB.storyLinkURL,
       WEBStoryLinkText: WEB.storyLinkText,
       WEBStoryLinkImage: WEB.storyLinkImage,
+      WEBAnswerFeedbackEnabled: WEB.answerFeedbackEnabled || false,
+      WEBCorrectAnswerFeedback: WEB.correctAnswerFeedback || null,
+      WEBIncorrectAnswerFeedback: WEB.incorrectAnswerFeedback || null,
+      WEBAnswerFeedbackURL: WEB.answerFeedbackURL || null,
+      WEBAnswerFeedbackURLLabel: WEB.answerFeedbackURLLabel || null,
       WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
       WEBHeaderImageURI: WEB.selectedHeaderImage,
       WEBNextPollId: WEB.nextPollId,

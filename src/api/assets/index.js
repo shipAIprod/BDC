@@ -30,6 +30,7 @@ const bucketAssoc = {
   optionImage: 'poll',
   tweetImage: 'poll',
   logo: 'poll',
+  avatar: 'poll',
   'stay-tuned': 'template',
   background: 'template',
   headerImage: 'template',

@@ -18,9 +18,9 @@ var GeneralConfig = function(SettingsController, storage, WCConfig, QAConfig, Po
       e.preventDefault();
       var pollId = storage.get('currentPollId', true);
       if (googleSlidesReady()) {
-        PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + pollId}, 'https://docs.google.com');
+        PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + pollId + '&ppt=1'}, 'https://docs.google.com');
       } else {
-        addIn.next(urls.presentation + '?id=' + pollId);
+        addIn.next(urls.presentation + '?id=' + pollId + '&ppt=1');
       }
     });
 

@@ -251,7 +251,8 @@ export default {
       authorizationToken,
       voterId,
       loginType,
-      name
+      name,
+      email
     }) {
       const path = window.location.pathname.replace('/play', '/');
       let [, view, identifier, , pollGroupId] = path.split('/');
@@ -268,6 +269,7 @@ export default {
       commit('setAuthType', 'email');
       commit('setLoginType', loginType);
       commit('setName', name);
+      commit('setEmail', email || '');
       commit('setAuthState', !!voterId);
     },
     async loginVeevUser({ state, commit, dispatch }) {
@@ -308,22 +310,31 @@ export default {
           return commit('setView', 'unauthorized');
         }
 
-        const {
-          data: {
-            body
-          }
-        } = await axios.post(`${state.gamificationLinks.voterSignIn}/token`, {}, {
+        const { data } = await axios.post(`${state.gamificationLinks.voterSignIn}/token`, {}, {
           headers: {
             Authorization: `Bearer ${state.externalToken}`
           }
         });
+        let loginResponse;
+
+        if (typeof data.body === 'string') {
+          loginResponse = JSON.parse(data.body);
+        } else if (data && typeof data === 'object' && data.authorization_token) {
+          loginResponse = data;
+        } else {
+          const backendMessage = data.reason || data.message || data.id || 'Failed to sign in with invite link';
+          commit('setError', backendMessage);
+          throw new Error(backendMessage);
+        }
+
         const {
           authorization_token: authorizationToken,
           id: voterId,
           loginType,
           name,
+          email,
           errorMessage
-        } = JSON.parse(body);
+        } = loginResponse;
         if (errorMessage) {
           commit('setError', errorMessage);
           throw new Error(state.errorMessage);
@@ -336,10 +347,13 @@ export default {
           authorizationToken,
           voterId,
           loginType,
-          name: name || ''
+          name: name || '',
+          email: email || ''
         });
       } catch (e) {
-        throw new Error(e);
+        const apiError = (e.response || {}).data;
+        const friendlyMessage = (apiError || {}).reason || (apiError || {}).message || (apiError || {}).id || e.message;
+        throw new Error(friendlyMessage);
       }
     },
     async signin({ state, commit, rootState, dispatch }, {
@@ -391,14 +405,16 @@ export default {
     },
     async forgotPassword({ state, commit, rootState, dispatch }, {
       email,
-      accountName
+      accountName,
+      returnUrl,
+      pollGroupId
     }) {
       try {
         const { data } = await axios.post(state.gamificationLinks.forgotPassword, {
           email,
           accountName,
-          returnUrl: window.location.href,
-          pollGroupId: window.location.pathname.includes('/pollGroups') ? window.location.pathname.split('/').pop() : null
+          returnUrl: returnUrl || window.location.href,
+          pollGroupId: window.location.pathname.includes('/pollGroups') ? window.location.pathname.split('/').pop() : pollGroupId
         });
         if ((data || {}).errorMessage) {
           commit('setError', data.errorMessage);

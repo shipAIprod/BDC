@@ -268,9 +268,9 @@ export const loginByExternalToken = async (req, res) => {
     if (!user) {
       const userTokenInfo = await whitelistLib.parseToken(externalToken);
       const whitelist = await whitelistLib.getById(userTokenInfo.whitelistId);
-      const participants = whitelist.participants;
-      const found = participants.filter(
-        (p) => p.email == userTokenInfo.userEmail
+      const participants = (whitelist || {}).participants || [];
+      const found = participants.find(
+        (p) => (p.email || '').toLowerCase() === (userTokenInfo.userEmail || '').toLowerCase()
       );
       if (!found) {
         throw new BallotError({
@@ -280,7 +280,10 @@ export const loginByExternalToken = async (req, res) => {
         });
       }
 
-      user = await voterLib.getVoterByEmail(userTokenInfo.userEmail);
+      user = await voterLib.getVoterByEmailAndAccount(
+        userTokenInfo.userEmail,
+        userTokenInfo.accountName
+      );
       loginType = 'whitelist';
       if (!user) {
         const userData = {
@@ -292,7 +295,10 @@ export const loginByExternalToken = async (req, res) => {
           isWhitelist: true,
         };
         await createUserInternal(userData);
-        user = await voterLib.getVoterByEmail(userTokenInfo.userEmail);
+        user = await voterLib.getVoterByEmailAndAccount(
+          userTokenInfo.userEmail,
+          userTokenInfo.accountName
+        );
 
         if (!user) {
           throw new BallotError({
@@ -304,7 +310,11 @@ export const loginByExternalToken = async (req, res) => {
       }
     }
     const now = new Date().getTime();
-    if (user.tokenExpireDate < now) {
+    if (
+      loginType !== 'whitelist' &&
+      user.tokenExpireDate &&
+      new Date(user.tokenExpireDate).getTime() < now
+    ) {
       throw new BallotError({
         message: 'The provided code has expired',
         id: 'LOGIN_BY_EXTERNAL_TOKEN',
@@ -328,7 +338,8 @@ export const loginByExternalToken = async (req, res) => {
           authorization_token: token,
           id: user.userId,
           loginType,
-          name: user.email,
+          name: user.name || user.email,
+          email: user.email,
         }),
       })
     );
@@ -408,7 +419,10 @@ const createUserInternal = async (userData, options = {}) => {
     }
     delete userInfo.error;
 
-    const user = await voterLib.getVoterByEmail(userInfo.email);
+    const user = await voterLib.getVoterByEmailAndAccount(
+      userInfo.email,
+      userInfo.accountName
+    );
     if (user) {
       throw new BallotError({
         message: 'User already exists',

@@ -1,5 +1,10 @@
 import { Client } from '@hubspot/api-client';
 import * as Sentry from '@sentry/node';
+import {
+  getIndustryLabel,
+  getUsageLabels,
+  getGoalsLabels,
+} from '../onboarding/constants';
 
 const { NODE_ENV, HUBSPOT_API_KEY } = process.env;
 
@@ -32,41 +37,46 @@ export const createCustomer = ({ name, email, plan, expiresAt }) => {
   });
 };
 
-const findContactByEmail = async (email) => {
-  const {
-    results: [contact],
-  } = await hubSpotClient.crm.contacts.searchApi.doSearch({
-    filterGroups: [
-      {
-        filters: [
-          {
-            propertyName: 'email',
-            operator: 'EQ',
-            value: email,
-          },
-          {
-            propertyName: 'environment',
-            operator: 'EQ',
-            value: NODE_ENV
-          }
-        ],
-      },
-    ],
-  });
+export const findContactByEmail = async (email) => {
+  try {
+    const {
+      results: [contact],
+    } = await hubSpotClient.crm.contacts.searchApi.doSearch({
+      filterGroups: [
+        {
+          filters: [
+            {
+              propertyName: 'email',
+              operator: 'EQ',
+              value: email,
+            },
+            {
+              propertyName: 'environment',
+              operator: 'EQ',
+              value: NODE_ENV
+            }
+          ],
+        },
+      ],
+    });
 
-  return contact;
+    return contact;
+  } catch (err) {
+    console.error('[findContactByEmail] Error searching for contact:', err);
+    return null;
+  }
 };
 
 export const addDeal = async ({ email, amount, plan, paymentDate, length, externalId }) => {
   try {
     const contact = await findContactByEmail(email);
     const product = await findProductByExternalId(externalId);
-  
+
     if (!contact || !product) return;
-  
+
     const usageTime = length === 'year' ? 31536000000 : 2592000000;
     const expiredAt = toHubspotDate(Date.now() + usageTime);
-  
+
     const deal = await hubSpotClient.crm.deals.basicApi.create({
       properties: {
         amount: product.properties.amount || (length === 'year' ? amount * 12 : amount),
@@ -76,7 +86,7 @@ export const addDeal = async ({ email, amount, plan, paymentDate, length, extern
         environment: NODE_ENV
       },
     });
-  
+
     await attachDealToContact(deal.id, contact.id);
     await attachProudctToDeal(product.id, deal.id);
   } catch (err) {
@@ -280,4 +290,75 @@ const findProductByExternalId = async (externalId) => {
   });
 
   return product;
+};
+
+export const sendOnboardingToHubspot = async ({
+  email,
+  industry,
+  usage,
+  goals,
+  contact,
+}) => {
+  // Use provided contact or find by email
+  let contactToUpdate = contact;
+  if (!contactToUpdate) {
+    contactToUpdate = await findContactByEmail(email);
+  }
+
+  if (!contactToUpdate){
+    console.log('[sendOnboardingToHubspot] Contact not found');
+    return;
+  }
+
+  // Guard clause: already synced
+  if (contactToUpdate.properties && contactToUpdate.properties.onboarding_synced_at){
+    console.log('[sendOnboardingToHubspot] Already synced');
+    return;
+  }
+
+  // Convert IDs to labels
+  const industryLabel = industry ? getIndustryLabel(industry) : undefined;
+  const usageLabels = usage && usage.length ? getUsageLabels(usage) : [];
+  const goalsLabels = goals && goals.length ? getGoalsLabels(goals) : [];
+
+  const properties = clearUndefinedProperties({
+    industry_sector: industryLabel,
+    engage_usage: usageLabels.length ? usageLabels.join(';') : undefined,
+    achieve_with_engage: goalsLabels.length ? goalsLabels.join(';') : undefined,
+  });
+
+  await hubSpotClient.crm.contacts.basicApi.update(contactToUpdate.id, {
+    properties,
+  });
+};
+
+/**
+ * Update industry in HubSpot for an existing contact
+ * @param {Object} params - Parameters object
+ * @param {String} params.email - User email
+ * @param {String} params.industry - Industry internal ID
+ * @returns {Promise<void>}
+ */
+export const updateIndustryInHubspot = async ({
+  email,
+  industry,
+}) => {
+  console.log('email', email);
+  const contact= await findContactByEmail(email);
+  console.log('contact', contact);
+  if (!contact) {
+    console.log('[updateIndustryInHubspot] Contact not found');
+    return;
+  }
+
+  // Convert ID to label
+  const industryLabel = industry ? getIndustryLabel(industry) : undefined;
+
+  const properties = clearUndefinedProperties({
+    industry_sector: industryLabel,
+  });
+
+  await hubSpotClient.crm.contacts.basicApi.update(contact.id, {
+    properties,
+  });
 };

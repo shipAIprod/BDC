@@ -24,17 +24,17 @@ This will start:
 
 **With SPA development servers (optional):**
 
-SPAs are in the `dev-spas` profile and won't start by default to save resources.
+SPAs are in the `spas` profile and won't start by default to save resources.
 
 ```bash
 # Start with play SPA only
-docker compose --profile dev-spas up -d ballot-play
+docker compose --profile spas up -d ballot-play
 
 # Start with presentation SPA only
-docker compose --profile dev-spas up -d ballot-presentation
+docker compose --profile spas up -d ballot-presentation
 
 # Start with both SPAs
-docker compose --profile dev-spas up -d
+docker compose --profile spas up -d
 ```
 
 This will additionally start:
@@ -102,20 +102,20 @@ docker compose up -d ballot-app
 After the database is initialized, run Sequelize migrations:
 
 ```bash
-docker compose run --rm ballot-app npx sequelize-cli db:migrate
+docker compose exec ballot-app npx sequelize-cli db:migrate --env docker
 ```
 
 **Other migration commands:**
 
 ```bash
 # Check migration status
-docker compose run --rm ballot-app npx sequelize-cli db:migrate:status
+docker compose exec ballot-app npx sequelize-cli db:migrate:status --env docker
 
 # Rollback last migration
-docker compose run --rm ballot-app npx sequelize-cli db:migrate:undo
+docker compose exec ballot-app npx sequelize-cli db:migrate:undo --env docker
 
 # Rollback all migrations
-docker compose run --rm ballot-app npx sequelize-cli db:migrate:undo:all
+docker compose exec ballot-app npx sequelize-cli db:migrate:undo:all --env docker
 ```
 
 ## Managing Dependencies
@@ -126,13 +126,13 @@ All npm operations must be run inside the Docker container.
 
 ```bash
 # Runtime dependency
-docker compose run --rm ballot-app npm install package-name --save
+docker compose exec ballot-app npm install package-name --save
 
 # Development dependency
-docker compose run --rm ballot-app npm install package-name --save-dev
+docker compose exec ballot-app npm install package-name --save-dev
 
 # Uninstall
-docker compose run --rm ballot-app npm uninstall package-name
+docker compose exec ballot-app npm uninstall package-name
 ```
 
 ### SPAs (Play & Presentation)
@@ -146,10 +146,10 @@ SPAs use a **Yarn Workspace** (`views/spas/`) with shared dependencies. Both pro
 
 ```bash
 # For play
-docker compose run --rm ballot-play yarn add package-name
+docker compose exec ballot-play yarn add package-name
 
 # For presentation
-docker compose run --rm ballot-presentation yarn add package-name
+docker compose exec ballot-presentation yarn add package-name
 
 # Workspace-level dependency (shared by all projects)
 docker compose exec ballot-play sh -c "cd /usr/src/app/views/spas && yarn add -W package-name"
@@ -257,13 +257,13 @@ This command:
 
 ```bash
 # List all services (including profiled ones)
-docker compose --profile dev-spas ps -a
+docker compose --profile spas ps -a
 
 # Stop SPAs but keep infrastructure running
 docker compose stop ballot-play ballot-presentation
 
 # Remove SPA containers and volumes
-docker compose --profile dev-spas down -v
+docker compose --profile spas down -v
 ```
 
 ## Project Structure
@@ -367,12 +367,12 @@ docker compose restart ballot-play
 
 **Symptom:** `docker compose up` doesn't start play or presentation.
 
-**Cause:** They're in the `dev-spas` profile and won't start by default.
+**Cause:** They're in the `spas` profile and won't start by default.
 
 **Solution:**
 ```bash
-docker compose --profile dev-spas up -d ballot-play
-docker compose --profile dev-spas up -d ballot-presentation
+docker compose --profile spas up -d ballot-play
+docker compose --profile spas up -d ballot-presentation
 ```
 
 ### URIError warnings in SPA logs

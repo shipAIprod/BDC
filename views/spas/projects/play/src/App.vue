@@ -4,8 +4,8 @@
     :style="{
       fontFamily: fontFamilyCSS
     }">
-    <BrandingHeader v-if="showBranding " />
-    <AuthHeader v-if="showAuthHeader && isAuthenticated" />
+    <BrandingHeader v-if="showBranding" :nav-visible="headerEnabled" />
+    <AuthHeader v-if="(showAuthHeader && isAuthenticated) || logo || pollGroupLogo" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
@@ -47,6 +47,7 @@
         @on-options-loaded="setPollLoaded(true)" :key="`poll-${pollId}`" />
       <Feedback v-if="!(!isVoteable && WEBOnPollClosing === 'tuned') && loaded && isFeedbackPoll && !voteLimitReached"
         @on-feedback-loaded="setPollLoaded(true)" :key="`feedback-${pollId}`" />
+      <AnswerFeedbackCard v-if="loaded" />
       <transition name="block-5">
         <PoweredBy v-if="loaded" data-iframe-height="1" />
       </transition>
@@ -77,6 +78,7 @@ import HeaderImage from './components/HeaderImage';
 import Question from './components/Question';
 import Options from './components/Options';
 import Feedback from './components/Feedback';
+import AnswerFeedbackCard from './components/AnswerFeedbackCard';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import Summary from './components/Summary';
@@ -101,6 +103,7 @@ export default {
     Question,
     Options,
     Feedback,
+    AnswerFeedbackCard,
     AuthHeader,
     Leaderboard,
     Summary,
@@ -127,6 +130,12 @@ export default {
       return !this.isVoteable && this.WEBOnPollClosing === 'hide';
     },
     stayTunedVisible() {
+      // Don't show stay tuned if resetToken is present (user is trying to reset password)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('resetToken')) {
+        return false;
+      }
+
       return !this.isPreview &&
         (
           (!this.isVoteable && this.WEBOnPollClosing === 'tuned') ||
@@ -196,6 +205,7 @@ export default {
       'email',
       'scoring',
       'isPreview',
+      'voteId',
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -223,6 +233,12 @@ export default {
       'pollGroupModeActive',
       'isNextPollLoading'
     ]),
+    logo() {
+      return this.$store.state.poll.logo;
+    },
+    pollGroupLogo() {
+      return this.$store.state.pollGroup.logo;
+    },
     showBranding() {
       // Check branding from both poll and pollGroup states
       const pollBranding = this.$store.state.poll.brandingName || this.$store.state.poll.brandingImage;
@@ -357,6 +373,18 @@ export default {
     isAuthenticationEnabled(value) {
       if (value) {
         this.checkAuth();
+      }
+    },
+    isAuthenticated: {
+      async handler(isAuthenticated) {
+        if (
+          isAuthenticated &&
+          this.pollGroupModeActive &&
+          this.voteId == null &&
+          this.pollId
+        ) {
+          await this.loadPollSettings();
+        }
       }
     }
   },

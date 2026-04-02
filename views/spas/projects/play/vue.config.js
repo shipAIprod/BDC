@@ -19,7 +19,7 @@ module.exports = {
     // Enable hashing for ALL builds (prod, staging, preprod, local)
     // Vue CLI sets NODE_ENV to 'production' for all build commands
     const isBuild = process.env.NODE_ENV === 'production' || process.argv.includes('build');
-
+    
     if (isBuild) {
       // Force filename hashing for JS files - override Vue CLI defaults
       // Use .tap() to modify after Vue CLI sets defaults
@@ -27,7 +27,7 @@ module.exports = {
         .filename('js/[name].[contenthash:8].js')
         .chunkFilename('js/[name].[contenthash:8].js');
     }
-
+    
     // Add HTML loader rule
     config.module
       .rule('html')
@@ -39,7 +39,7 @@ module.exports = {
     // Force hashing in configureWebpack (runs after chainWebpack)
     // This ensures it works even if Vue CLI overrides chainWebpack settings
     const isBuild = process.env.NODE_ENV === 'production' || process.argv.includes('build');
-
+    
     if (isBuild) {
       // Force override to ensure hashing is applied
       if (!config.output) {
@@ -48,7 +48,7 @@ module.exports = {
       config.output.filename = 'js/[name].[contenthash:8].js';
       config.output.chunkFilename = 'js/[name].[contenthash:8].js';
     }
-
+    
     // Add CopyPlugin
     if (!config.plugins) {
       config.plugins = [];

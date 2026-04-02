@@ -1,5 +1,5 @@
 <template>
-  <main class="ex" :class="{'darktheme': darkMode}">
+  <main class="ex" :class="{'darktheme': darkMode, 'ppt-host': isPowerPointView}">
     <div class="preloader-container" v-if="!isLoaded">
       <svg-icon icon="preloader"></svg-icon>
     </div>
@@ -171,6 +171,9 @@ export default {
     ...mapGetters([
       'websocketConnected'
     ]),
+    isPowerPointView() {
+      return utils.getQueryParam('ppt') === '1';
+    }
   },
   watch: {
     // @todo: Port these changes to the play template as well, if all is good
@@ -215,9 +218,17 @@ export default {
       await this.loadPollSettings();
       const type = this.pollType;
       if (type === 'wordCloud') {
-        await Promise.all([this.loadPollFeatures(), this.loadWordCloudResults(this.accountName), this.getUserInfo()]);
+        await this.getUserInfo();
+        await Promise.all([
+          this.loadPollFeatures(),
+          this.loadWordCloudResults(this.accountName)
+        ]);
       } else if (type === 'qa') {
-        await Promise.all([this.loadPollFeatures(), this.loadQaResults(this.accountName), this.getUserInfo()]);
+        await this.getUserInfo();
+        await Promise.all([
+          this.loadPollFeatures(),
+          this.loadQaResults(this.accountName)
+        ]);
       } else {
         await Promise.all([
           this.loadPollResults(),

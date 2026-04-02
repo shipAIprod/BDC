@@ -50,6 +50,12 @@ const state = {
   WEBStoryLinkImage: null,
   WEBStoryLinkText: null,
   WEBStoryLinkURL: null,
+  WEBAnswerFeedbackEnabled: false,
+  WEBCorrectAnswerFeedback: null,
+  WEBIncorrectAnswerFeedback: null,
+  WEBAnswerFeedbackURL: null,
+  WEBAnswerFeedbackURLLabel: null,
+  lastAnswerCorrect: false,
   twitterEnabled: false,
   facebookEnabled: false,
   smsEnabled: false,
@@ -101,6 +107,7 @@ const state = {
   brandingName: '',
   brandingImage: '',
   brandingLink: '',
+  logo: '',
   features: {},
   showOptionModal: false,
   optionActionText: '',
@@ -251,6 +258,9 @@ export default {
         'http://' + state.WEBStoryLinkURL :
         state.WEBStoryLinkURL;
     },
+    isLastAnswerCorrect(state) {
+      return state.lastAnswerCorrect;
+    },
     submitButtonText(state) {
       return state.submitButtonText;
     },
@@ -354,6 +364,9 @@ export default {
     completeVoting(state) {
       state.votingComplete = true;
     },
+    setLastAnswerCorrect(state, value) {
+      state.lastAnswerCorrect = value;
+    },
     toggleSelection(state, optionId) {
       const selectedOption = state.options.find(({id}) => id === optionId);
       selectedOption.selected = !selectedOption.selected;
@@ -399,6 +412,9 @@ export default {
     },
     setBrandingLink(state, brandingLink) {
       state.brandingLink = brandingLink;
+    },
+    setLogo(state, logo) {
+      state.logo = logo;
     },
     setOptions(state, {options, WEBCorrectOptionId, WEBShowCorrectOption, playLink}) {
       state.options = options.map(
@@ -559,6 +575,7 @@ export default {
       state.next = false;
       state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
+      state.lastAnswerCorrect = false;
       state.resetEnabled = false;
       state.feedback = '';
     },
@@ -706,7 +723,8 @@ export default {
           position,
           brandingName,
           brandingImage,
-          brandingLink
+          brandingLink,
+          logo
         } = data;
         commit('setPollId', pollId);
         commit('setActive', isActive || rootGetters['pollGroup/pollGroupModeActive']);
@@ -734,6 +752,9 @@ export default {
         }
         if (brandingLink !== undefined) {
           commit('setBrandingLink', brandingLink);
+        }
+        if (logo !== undefined) {
+          commit('setLogo', logo);
         }
 
         commit('loadFont', {
@@ -861,6 +882,7 @@ export default {
           });
           dispatch('pollGroup/setBrandingName', state.previewData.brandingName, { root: true });
           dispatch('pollGroup/setBrandingImage', state.previewData.brandingImage, { root: true });
+          dispatch('pollGroup/setLogo', state.previewData.logo, { root: true });
           dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
           dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
@@ -923,6 +945,7 @@ export default {
             brandingName,
             brandingImage,
             brandingLink,
+            logo,
           } = response.data || { pollInfo: {} };
 
           if (!rootGetters['pollGroup/pollGroupModeActive'] &&
@@ -942,7 +965,8 @@ export default {
             ...pollInfo,
             brandingName,
             brandingImage,
-            brandingLink
+            brandingLink,
+            logo
           });
           commit('setIsFreeAccount', isFreeAccount);
           dispatch('voter/setVoteId', voteId, { root: true });
@@ -1068,9 +1092,14 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async loadWordCloudResults({ state, commit, getter }, accountName) {
+    async loadWordCloudResults({ state, commit, rootState }, accountName) {
       try {
-        accountName && commit('setWordCloudListURL', accountName);
+        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        resolvedAccountName && commit('setWordCloudListURL', resolvedAccountName);
+        if (!state.wordCloudListURL) {
+          console.warn('loadWordCloudResults skipped: missing accountName for pollId=%s', state.pollId);
+          return;
+        }
         const {
           data: body
         } = await axios.get(state.wordCloudListURL, {
@@ -1085,9 +1114,14 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async loadQaResults({ state, commit, getter }, accountName) {
+    async loadQaResults({ state, commit, rootState }, accountName) {
       try {
-        accountName && commit('setQaListURL', accountName);
+        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        resolvedAccountName && commit('setQaListURL', resolvedAccountName);
+        if (!state.qaListURL) {
+          console.warn('loadQaResults skipped: missing accountName for pollId=%s', state.pollId);
+          return;
+        }
         const {
           data: body
         } = await axios.get(state.qaListURL, {
@@ -1139,8 +1173,10 @@ export default {
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
       console.log('vote!');
-      dispatch('completeVoting');
       const options = getters.selectedOptions;
+      const selectedCorrect = options.some(o => o.correct);
+      commit('setLastAnswerCorrect', selectedCorrect);
+      dispatch('completeVoting');
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
 
       try {
