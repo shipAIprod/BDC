@@ -20,8 +20,9 @@ echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
 
 cd /var/www/html/ballot-app
 nvm use 12
-rm -rf node_modules
-yarn install --ignore-engines
+# rm -rf node_modules
+# yarn install --ignore-engines
+yarn install
 sequelize db:migrate --env $ENVIRONMENT
 cd views/spas
 yarn install
