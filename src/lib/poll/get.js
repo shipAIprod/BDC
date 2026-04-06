@@ -1190,7 +1190,7 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
       raw: true,
     });
 
-    if (!poll || !poll.userId || !poll.position) {
+    if (!poll || !poll.userId) {
       throw new BallotError({
         id: ERROR_ID,
         message: 'Poll not found',
@@ -1198,40 +1198,93 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
       });
     }
 
-    let queryCondition = {
-      [Op.lt]: poll.position,
-    };
-    const orderCondition = [['position', 'DESC']];
-
-    if (next) {
-      queryCondition = {
-        [Op.gt]: poll.position,
-      };
-      orderCondition[0][1] = 'ASC';
-    }
-
-    const pollData = await Poll.findOne({
+    const polls = await Poll.findAll({
       where: {
-        position: queryCondition,
         isDeleted: 0,
         userId: poll.userId,
-        pollGroupId: null, // Only for engage polls for presentation
       },
       include: [
         {
           model: PollSettings,
           where: {
-            product: 'engage',
+            product: {
+              [Op.in]: ['engage', 'pollGroup'],
+            },
           },
         },
       ],
-      order: orderCondition,
+      attributes: ['id', 'pollGroupId', 'position'],
+      order: [['position', 'ASC']],
       raw: true,
     });
 
-    return pollData ? pollData.id : null;
+    if (!polls || !polls.length) return null;
+
+    const engagements = [];
+    const seenPollGroups = new Set();
+
+    polls.forEach((item) => {
+      if (item.pollGroupId) {
+        if (seenPollGroups.has(item.pollGroupId)) return;
+        seenPollGroups.add(item.pollGroupId);
+      }
+      engagements.push({
+        id: item.id,
+        pollGroupId: item.pollGroupId,
+      });
+    });
+
+    if (!engagements.length) return null;
+
+    const currentIndex = poll.pollGroupId
+      ? engagements.findIndex((item) => item.pollGroupId === poll.pollGroupId)
+      : engagements.findIndex((item) => item.id === poll.id);
+
+    if (currentIndex === -1) return null;
+
+    const targetIndex = next ? currentIndex + 1 : currentIndex - 1;
+    if (targetIndex < 0 || targetIndex >= engagements.length) return null;
+
+    return engagements[targetIndex].id;
   } catch (err) {
-    throw new BallotError({ id: '', message: err });
+    throw new BallotError({ id: ERROR_ID, message: err });
+  }
+};
+
+export const getPollGroupQuestionsByPollId = async (pollId) => {
+  try {
+    const poll = await Poll.findOne({
+      where: { id: pollId, isDeleted: 0 },
+      attributes: ['pollGroupId'],
+      raw: true,
+    });
+
+    if (!poll || !poll.pollGroupId) return null;
+
+    const questions = await Poll.findAll({
+      where: {
+        pollGroupId: poll.pollGroupId,
+        isDeleted: 0,
+      },
+      attributes: ['id', 'type', 'position'],
+      include: [{
+        model: PollQuestion,
+        attributes: ['question'],
+      }],
+      order: [['position', 'ASC']],
+    });
+
+    return {
+      pollGroupId: poll.pollGroupId,
+      questions: questions.map((q) => ({
+        id: q.id,
+        question: q.poll_questions && q.poll_questions[0] ? q.poll_questions[0].question : '',
+        type: q.type,
+        position: q.position,
+      })),
+    };
+  } catch (err) {
+    throw new BallotError({ id: 'GET_POLL_GROUP_QUESTIONS', message: err });
   }
 };
 

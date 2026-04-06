@@ -53,7 +53,8 @@ export default {
       'loadWordCloudResults',
       'loadQaResults',
       'loadPollFeatures',
-      'checkNextPoll'
+      'checkNextPoll',
+      'loadPollGroupQuestions'
     ]),
     ...mapActions([
       'getUserInfo',
@@ -216,6 +217,7 @@ export default {
       await utils.wait();
       await this.checkNextPoll();
       await this.loadPollSettings();
+      await this.loadPollGroupQuestions();
       const type = this.pollType;
       if (type === 'wordCloud') {
         await this.getUserInfo();

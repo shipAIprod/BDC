@@ -113,6 +113,8 @@ const state = {
   optionActionText: '',
   voteLimitReached: false,
   pollGroupId: null,
+  pollGroupQuestions: [],
+  currentQuestionIndex: 0,
   voteExists: false,
   resultsBaselineLoaded: false,
   pendingResultsDeltas: [],
@@ -144,6 +146,21 @@ export default {
     },
     isPollGroupMode(state) {
       return !!state.accountName;
+    },
+    isPollGroupPresentation(state) {
+      return state.pollGroupQuestions.length > 1;
+    },
+    pollGroupQuestionCount(state) {
+      return state.pollGroupQuestions.length;
+    },
+    currentQuestionNumber(state) {
+      return state.currentQuestionIndex + 1;
+    },
+    hasNextQuestion(state) {
+      return state.currentQuestionIndex < state.pollGroupQuestions.length - 1;
+    },
+    hasPreviousQuestion(state) {
+      return state.currentQuestionIndex > 0;
     },
     showMultiVote(state) {
       return state.WEBMultiSelect;
@@ -301,6 +318,12 @@ export default {
     },
     setPollGroupId(state, pollGroupId) {
       state.pollGroupId = pollGroupId;
+    },
+    setPollGroupQuestions(state, questions) {
+      state.pollGroupQuestions = questions;
+    },
+    setCurrentQuestionIndex(state, index) {
+      state.currentQuestionIndex = index;
     },
     setEJSVariables(state, {
       templateName,
@@ -1447,6 +1470,29 @@ export default {
     },
     resetStateData({ state }) {
       state = Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
+    },
+    async loadPollGroupQuestions({ state, commit }) {
+      try {
+        commit('setPollGroupId', null);
+        commit('setPollGroupQuestions', []);
+        commit('setCurrentQuestionIndex', 0);
+        if (!state.pollId) return;
+        const url = `${state.templateLinks.groupQuestions}?id=${state.pollId}`;
+        const { data } = utils.embedCode()
+          ? await axios.get(`${url}&eId=${utils.embedCode()}`)
+          : await axios.get(url, {
+              headers: { Authorization: `Bearer ${utils.token()}` }
+            });
+        if (data && data.questions && data.questions.length > 1) {
+          commit('setPollGroupId', data.pollGroupId);
+          commit('setPollGroupQuestions', data.questions);
+          const idx = data.questions.findIndex(q => q.id === state.pollId);
+          commit('setCurrentQuestionIndex', idx !== -1 ? idx : 0);
+        }
+      } catch (e) {
+        if ((e.response || {}).status === 404) return;
+        console.warn('[PollGroup] Failed to load group questions:', e);
+      }
     },
     async checkNextPoll({ commit, dispatch }) {
       try {

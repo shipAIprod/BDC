@@ -135,6 +135,7 @@ const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} })
       presentation: `${viewModel.basePath}presentation/poll`,
       uploadImageLink: `${viewModel.basePath}api/v1/asset/image/`,
       pageSettings: `${viewModel.basePath}presentation/poll/page/settings`,
+      groupQuestions: `${viewModel.basePath}presentation/poll/group-questions`,
       PPTAddinMainPage: `${viewModel.basePath}api/v1/ppt/main`,
       QRCodeLink: `${viewModel.basePath}api/v1/poll/qr-code/`,
       QRCodePresentationLink: `${viewModel.basePath}presentation/qr-code/`,
@@ -351,6 +352,33 @@ export const getPreviousPollId = async (req, res, next) => {
     if (!prevPollId) throw notFoundError;
 
     res.json({ prevPollId });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getPollGroupQuestions = async (req, res, next) => {
+  try {
+    if (!req.pollId) {
+      throw new BallotError({
+        id: 'GET_POLL_GROUP_QUESTIONS',
+        message: 'Poll id required',
+        statusCode: 400,
+      });
+    }
+
+    const questions = await pollLib.get.getPollGroupQuestionsByPollId(req.pollId);
+
+    if (!questions) {
+      throw new BallotError({
+        id: 'GET_POLL_GROUP_QUESTIONS',
+        message: 'Poll does not belong to a group',
+        statusCode: 404,
+        skipSentry: true,
+      });
+    }
+
+    res.json(questions);
   } catch (err) {
     next(err);
   }
