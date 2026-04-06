@@ -144,8 +144,8 @@ const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} })
       resetPoll: `${viewModel.basePath}api/v1/poll/reset`,
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
       serverOrigin: process.env.SERVER_ORIGIN,
-      userBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user`,
-      pollBase: `${process.env.AWS_API_GW_CTRL_API_URL}/api/poll/`
+      userBase: `${viewModel.basePath}api/user`,
+      pollBase: `${viewModel.basePath}api/poll/`
     }),
     template: 'presentation',
     login: 'presentation/2.0/login',

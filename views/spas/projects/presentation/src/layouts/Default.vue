@@ -42,6 +42,7 @@ export default {
       connectionQueue: [],
       refreshIntervalId: null,
       diagnosticsIntervalId: null,
+      feedbackRefreshIntervalId: null,
       lastStaleSyncAt: 0,
       mountedAt: 0
     }
@@ -146,6 +147,25 @@ export default {
         clearInterval(this.diagnosticsIntervalId);
         this.diagnosticsIntervalId = null;
       }
+    },
+    startFeedbackRefresh() {
+      this.stopFeedbackRefresh();
+      if (!['wordCloud', 'qa'].includes(this.pollType)) return;
+      const REFRESH_MS = 10000;
+      this.feedbackRefreshIntervalId = setInterval(() => {
+        if (!this.pollId) return;
+        if (this.pollType === 'qa') {
+          this.loadQaResults(this.accountName);
+        } else if (this.pollType === 'wordCloud') {
+          this.loadWordCloudResults(this.accountName);
+        }
+      }, REFRESH_MS);
+    },
+    stopFeedbackRefresh() {
+      if (this.feedbackRefreshIntervalId) {
+        clearInterval(this.feedbackRefreshIntervalId);
+        this.feedbackRefreshIntervalId = null;
+      }
     }
   },
   computed: {
@@ -208,6 +228,9 @@ export default {
           this.$socket.sendObj(request);
         }
       }
+    },
+    pollType() {
+      this.startFeedbackRefresh();
     }
   },
   async mounted() {
@@ -247,6 +270,7 @@ export default {
       this.setLoaded(true);
       // this.startPeriodicResultsRefresh(); // Disabled: rely on WebSocket for real-time updates
       this.startResultsDiagnostics();
+      this.startFeedbackRefresh();
     } catch (e) {
       this.setLoaded(true);
       this.$notify({
@@ -261,6 +285,7 @@ export default {
   beforeDestroy() {
     // this.stopPeriodicResultsRefresh(); // Disabled with startPeriodicResultsRefresh
     this.stopResultsDiagnostics();
+    this.stopFeedbackRefresh();
   }
 }
 </script>

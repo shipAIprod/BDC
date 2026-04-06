@@ -129,6 +129,25 @@ const state = {
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
 
+const resolveFeedbackAccountName = async ({ accountName, state, rootState }) => {
+  const resolvedFromStore = accountName || ((rootState.user || {}).accountName) || state.accountName;
+  if (resolvedFromStore) return resolvedFromStore;
+  if (!(state.templateLinks || {}).userData) return '';
+
+  try {
+    const { data } = utils.embedCode()
+      ? await axios.get(`${state.templateLinks.userData}?eId=${utils.embedCode()}`)
+      : await axios.get(state.templateLinks.userData, {
+          headers: {
+            Authorization: `Bearer ${utils.token()}`
+          }
+        });
+    return (data || {}).accountName || '';
+  } catch (e) {
+    return '';
+  }
+};
+
 export default {
   namespaced: true,
   state,
@@ -1117,7 +1136,14 @@ export default {
     },
     async loadWordCloudResults({ state, commit, rootState }, accountName) {
       try {
-        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        const resolvedAccountName = await resolveFeedbackAccountName({
+          accountName,
+          state,
+          rootState
+        });
+        if (resolvedAccountName) {
+          commit('setAccountName', resolvedAccountName);
+        }
         resolvedAccountName && commit('setWordCloudListURL', resolvedAccountName);
         if (!state.wordCloudListURL) {
           console.warn('loadWordCloudResults skipped: missing accountName for pollId=%s', state.pollId);
@@ -1139,7 +1165,14 @@ export default {
     },
     async loadQaResults({ state, commit, rootState }, accountName) {
       try {
-        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        const resolvedAccountName = await resolveFeedbackAccountName({
+          accountName,
+          state,
+          rootState
+        });
+        if (resolvedAccountName) {
+          commit('setAccountName', resolvedAccountName);
+        }
         resolvedAccountName && commit('setQaListURL', resolvedAccountName);
         if (!state.qaListURL) {
           console.warn('loadQaResults skipped: missing accountName for pollId=%s', state.pollId);

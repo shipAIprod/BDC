@@ -147,6 +147,7 @@ export default {
       'getPreviousPollId',
       'loadPollSettings',
       'loadPollResults',
+      'loadPollFeatures',
       'loadWordCloudResults',
       'loadQaResults',
       'loadPollGroupQuestions',
@@ -195,16 +196,28 @@ export default {
       await this.loadPollSettings();
       switch (this.pollType) {
         case 'wordCloud':
-          await this.loadWordCloudResults(this.accountName);
+          await Promise.all([
+            this.loadPollFeatures(),
+            this.loadWordCloudResults(this.accountName)
+          ]);
           break;
         case 'qa':
-          await this.loadQaResults(this.accountName);
+          await Promise.all([
+            this.loadPollFeatures(),
+            this.loadQaResults(this.accountName)
+          ]);
           break;
         case 'ranking':
-          await this.loadPollResults();
+          await Promise.all([
+            this.loadPollResults(),
+            this.loadPollFeatures()
+          ]);
           break;
         default:
-          await this.loadPollResults();
+          await Promise.all([
+            this.loadPollResults(),
+            this.loadPollFeatures()
+          ]);
       }
       await this.loadPollGroupQuestions();
       await this.loadPageSettings();
