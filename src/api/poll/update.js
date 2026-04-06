@@ -12,6 +12,7 @@ import * as webPollLib from '../../lib/webPoll';
 import BallotError from '../../lib/errors/BallotError';
 import * as pollLib from '../../lib/poll';
 import * as responseLimitApi from '../responseLimit';
+import Cache from '../../helpers/cache';
 
 /**
  * 1. update RDS set is Active to false
@@ -92,6 +93,11 @@ export const remove = async (req, res, next) => {
       query: { pollId },
       user: { id: userId },
     } = req;
+
+    const poll = await pollLib.get.byIdAndUserId(pollId, userId);
+    if (poll) {
+      await Cache.invalidatePollByPhoneCache(poll.phoneNumber);
+    }
 
     await pollLib.update.updateByKeyValues(
       pollId,
@@ -314,6 +320,7 @@ export const setProperty = async (req, res, next) => {
       'brandingName',
       'brandingImage',
       'brandingLink',
+      'logo',
     ];
     const { propertyName, value, pollId } = req.body;
     if (!allowedProperties.includes(propertyName)) {

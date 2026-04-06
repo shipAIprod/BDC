@@ -40,7 +40,10 @@ export default {
     return {
       loaded: false,
       connectionQueue: [],
-      refreshIntervalId: null
+      refreshIntervalId: null,
+      diagnosticsIntervalId: null,
+      lastStaleSyncAt: 0,
+      mountedAt: 0
     }
   },
   methods: {
@@ -66,7 +69,7 @@ export default {
     startPeriodicResultsRefresh() {
       if (this.refreshIntervalId) return;
       if (['wordCloud', 'qa'].includes(this.pollType)) return;
-      const REFRESH_MS = 60000;
+      const REFRESH_MS = 15000;
       this.refreshIntervalId = setInterval(() => {
         if (this.pollId && this.websocketConnected) {
           this.loadPollResults();
@@ -77,6 +80,70 @@ export default {
       if (this.refreshIntervalId) {
         clearInterval(this.refreshIntervalId);
         this.refreshIntervalId = null;
+      }
+    },
+    startResultsDiagnostics() {
+      if (this.diagnosticsIntervalId) return;
+      if (['wordCloud', 'qa'].includes(this.pollType)) return;
+      this.mountedAt = Date.now();
+      const DIAG_MS = 5000;
+      const STALE_SYNC_COOLDOWN_MS = 5000;
+      const STALE_MS = 5000;
+      const NO_MESSAGES_GRACE_MS = 20000;
+      this.diagnosticsIntervalId = setInterval(() => {
+        this.$store.dispatch('poll/logResultsDiagnostics');
+        const now = Date.now();
+        const canSync = this.pollId && (now - this.lastStaleSyncAt) > STALE_SYNC_COOLDOWN_MS;
+        const diagnostics = this.$store.state.poll.resultsDiagnostics || {};
+        const hasMessages = (diagnostics.messagesReceived || 0) > 0;
+        const lastReceivedAt = diagnostics.lastReceivedAt || 0;
+        const lagMs = lastReceivedAt > 0 ? now - lastReceivedAt : null;
+        const staleNow = hasMessages && lastReceivedAt > 0 && (now - lastReceivedAt) > STALE_MS;
+        if (this.pollId && ['poll', 'ranking'].includes(this.pollType)) {
+          console.log(
+            '[WS] tick pollId=%s connected=%s hasMessages=%s lag=%s stale=%s canSync=%s neverReceived=%s',
+            this.pollId,
+            this.websocketConnected,
+            hasMessages,
+            lagMs != null ? `${lagMs}ms` : 'n/a',
+            staleNow,
+            canSync,
+            this.resultsNeverReceived
+          );
+        }
+        if (staleNow && canSync) {
+          this.lastStaleSyncAt = now;
+          console.warn('[WS] Stale: no vote messages for 5s - syncing from API');
+          if (this.$socket && this.$socket.close) {
+            this.$socket.close();
+          }
+          this.loadPollResults({ forceRefresh: true });
+        } else if (staleNow && !canSync) {
+          console.log(
+            '[WS] Stale but cooling down pollId=%s cooldownLeft=%dms',
+            this.pollId,
+            Math.max(0, STALE_SYNC_COOLDOWN_MS - (now - this.lastStaleSyncAt))
+          );
+        } else if (this.resultsNeverReceived && this.pollId && (now - this.mountedAt) > NO_MESSAGES_GRACE_MS && canSync) {
+          this.lastStaleSyncAt = now;
+          console.warn('[WS] No vote messages received for 20s - reconnecting and syncing from API');
+          if (this.$socket && this.$socket.close) {
+            this.$socket.close();
+          }
+          this.loadPollResults({ forceRefresh: true });
+        } else if (this.resultsNeverReceived && this.pollId && (now - this.mountedAt) > NO_MESSAGES_GRACE_MS && !canSync) {
+          console.log(
+            '[WS] No-messages fallback waiting cooldown pollId=%s cooldownLeft=%dms',
+            this.pollId,
+            Math.max(0, STALE_SYNC_COOLDOWN_MS - (now - this.lastStaleSyncAt))
+          );
+        }
+      }, DIAG_MS);
+    },
+    stopResultsDiagnostics() {
+      if (this.diagnosticsIntervalId) {
+        clearInterval(this.diagnosticsIntervalId);
+        this.diagnosticsIntervalId = null;
       }
     }
   },
@@ -89,7 +156,9 @@ export default {
       'pollId',
       'pollType',
       'oldPollId',
-      'pollWebsocketRequests'
+      'pollWebsocketRequests',
+      'resultsStale',
+      'resultsNeverReceived'
     ]),
     ...mapGetters([
       'showSettings',
@@ -107,6 +176,9 @@ export default {
     // @todo: Port these changes to the play template as well, if all is good
     websocketConnected(connected) {
       console.log('websocketConnected', connected, this.pollId, this.accountName);
+      if (this.pollId && ['poll', 'ranking'].includes(this.pollType)) {
+        console.log('[PollResults] WS %s pollId=%s', connected ? 'connected' : 'disconnected', this.pollId);
+      }
       if (!connected) return;
 
       for (const request of [...this.accountNameWebsocketRequests, { action: 'join', groupName: `/poll:${this.pollId}` }]) {
@@ -141,17 +213,17 @@ export default {
       await utils.wait();
       await this.checkNextPoll();
       await this.loadPollSettings();
-      await this.loadPollFeatures();
-      await this.getUserInfo();
-      switch (this.pollType) {
-        case 'wordCloud':
-          await this.loadWordCloudResults(this.accountName);
-          break;
-        case 'qa':
-          await this.loadQaResults(this.accountName);
-          break;
-        default:
-          await this.loadPollResults();
+      const type = this.pollType;
+      if (type === 'wordCloud') {
+        await Promise.all([this.loadPollFeatures(), this.loadWordCloudResults(this.accountName), this.getUserInfo()]);
+      } else if (type === 'qa') {
+        await Promise.all([this.loadPollFeatures(), this.loadQaResults(this.accountName), this.getUserInfo()]);
+      } else {
+        await Promise.all([
+          this.loadPollResults(),
+          this.loadPollFeatures(),
+          this.getUserInfo()
+        ]);
       }
       await this.loadPageSettings();
       this.fontFamily && WebFont.load({
@@ -160,7 +232,8 @@ export default {
         }
       });
       this.setLoaded(true);
-      this.startPeriodicResultsRefresh();
+      // this.startPeriodicResultsRefresh(); // Disabled: rely on WebSocket for real-time updates
+      this.startResultsDiagnostics();
     } catch (e) {
       this.setLoaded(true);
       this.$notify({
@@ -173,7 +246,8 @@ export default {
     }
   },
   beforeDestroy() {
-    this.stopPeriodicResultsRefresh();
+    // this.stopPeriodicResultsRefresh(); // Disabled with startPeriodicResultsRefresh
+    this.stopResultsDiagnostics();
   }
 }
 </script>

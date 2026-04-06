@@ -42,6 +42,20 @@ const getAsync = promisify(analyticsCache.get).bind(analyticsCache);
 const keysAsync = promisify(analyticsCache.keys).bind(analyticsCache);
 const delAsync = promisify(analyticsCache.del).bind(analyticsCache);
 const evalAsync = promisify(analyticsCache.eval).bind(analyticsCache);
+const publishAsync = promisify(analyticsCache.publish).bind(analyticsCache);
+
+const logVerbose = () => process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true';
+
+const CHANNEL_BASELINE_INVALIDATED = 'analytics:baseline:invalidated';
+const analyticsSubscriber = Redis.createClient({ host, port });
+analyticsSubscriber.on('error', (err) => console.error('[Analytics Subscriber] Redis error:', err));
+analyticsSubscriber.subscribe(CHANNEL_BASELINE_INVALIDATED);
+analyticsSubscriber.on('message', (ch, pid) => {
+  if (ch === CHANNEL_BASELINE_INVALIDATED && pid) {
+    delete broadcastBaselineCache[pid];
+    delete broadcastBaselineCache[+pid];
+  }
+});
 
 /**
  * Update analytics using Redis counters (fast, no DB connection)
@@ -51,7 +65,7 @@ const updateAnalyticsByPollIdRedis = async (voteInfo) => {
   const { pollId, source, optionId, rankingData = null } = voteInfo;
   const startTime = Date.now();
 
-  console.log(`[Analytics Redis] Starting increment for pollId: ${pollId}, source: ${source}, optionId: ${optionId}`);
+  if (logVerbose()) console.log(`[Analytics Redis] Starting increment for pollId: ${pollId}, source: ${source}, optionId: ${optionId}`);
 
   try {
     if (rankingData !== null && rankingData.length > 0) {
@@ -63,22 +77,22 @@ const updateAnalyticsByPollIdRedis = async (voteInfo) => {
         // Note: Overall is calculated as sum of all sources during sync, not stored separately
         await incrbyAsync(`analytics:${pollId}:${source}:${optionKey}`, points);
       }
-      console.log(`[Analytics Redis] Incrementing ranking poll with ${rankingData.length} options`);
+      if (logVerbose()) console.log(`[Analytics Redis] Incrementing ranking poll with ${rankingData.length} options`);
     } else {
       // For regular polls, single option increment
       const optionKey = `id${optionId}`;
       // Increment source-specific counter (e.g., SMS, WEB)
       // Note: Overall is calculated as sum of all sources during sync, not stored separately
       await incrAsync(`analytics:${pollId}:${source}:${optionKey}`);
-      console.log(`[Analytics Redis] Incrementing regular poll - key: analytics:${pollId}:${source}:id${optionId}`);
+      if (logVerbose()) console.log(`[Analytics Redis] Incrementing regular poll - key: analytics:${pollId}:${source}:id${optionId}`);
     }
 
     // Mark this poll as needing sync to DB
     await saddAsync('analytics:polls:needs_sync', pollId.toString());
-    console.log(`[Analytics Redis] Marked poll ${pollId} for sync`);
+    if (logVerbose()) console.log(`[Analytics Redis] Marked poll ${pollId} for sync`);
 
     const duration = Date.now() - startTime;
-    if (duration > 10) {
+    if (logVerbose() && duration > 10) {
       console.log(`[Analytics Redis] Slow increment: ${duration}ms for poll ${pollId}`);
     }
 
@@ -104,7 +118,7 @@ const syncAnalyticsToDB = async () => {
   try {
     // Acquire distributed lock to prevent concurrent syncs across instances
     lock = await redlock.lock('analytics:sync:lock', 120000);
-    console.log('[Analytics Sync] Acquired distributed lock');
+    if (logVerbose()) console.log('[Analytics Sync] Acquired distributed lock');
 
     // Get all polls that need syncing
     const pollsToSync = await smembersAsync('analytics:polls:needs_sync');
@@ -136,14 +150,14 @@ const syncAnalyticsToDB = async () => {
     }
 
     const duration = Date.now() - startTime;
-    if (pollsSynced > 0 || errors > 0) {
+    if (logVerbose() && (pollsSynced > 0 || errors > 0)) {
       console.log(`[Analytics Sync] Synced ${pollsSynced} polls, ${errors} errors, ${duration}ms`);
     }
 
   } catch (err) {
     // If it's a lock error, another instance is already syncing - that's OK
     if (err.name === 'LockError' || (err.message && err.message.includes('lock'))) {
-      console.log('[Analytics Sync] Lock already held by another instance, skipping this run');
+      if (logVerbose()) console.log('[Analytics Sync] Lock already held by another instance, skipping this run');
       return;
     }
     console.error('syncAnalyticsToDB: ERROR:', err);
@@ -153,7 +167,7 @@ const syncAnalyticsToDB = async () => {
     if (lock) {
       try {
         await lock.unlock();
-        console.log('[Analytics Sync] Released distributed lock');
+        if (logVerbose()) console.log('[Analytics Sync] Released distributed lock');
       } catch (unlockErr) {
         console.error('[Analytics Sync] Error releasing lock:', unlockErr);
       }
@@ -180,8 +194,7 @@ const syncSinglePollAnalytics = async (pollId) => {
     const keysWithValues = await Promise.all(keys.map(async (key) => {
       const value = await getAsync(key);
       const numValue = parseInt(value || '0', 10);
-      // Log for debugging
-      if (numValue > 0) {
+      if (logVerbose() && numValue > 0) {
         console.log(`[Analytics Sync] Read Redis key ${key} = ${numValue}`);
       }
       return { key, value: numValue };
@@ -269,7 +282,9 @@ const syncSinglePollAnalytics = async (pollId) => {
 
       // Commit transaction - only if this succeeds, we decrement Redis counters
       await t.commit();
-      console.log(`[Analytics Sync] Successfully synced poll ${pollId} to DB`);
+      delete broadcastBaselineCache[pollId];
+      publishAsync(CHANNEL_BASELINE_INVALIDATED, String(pollId)).catch(() => {});
+      if (logVerbose()) console.log(`[Analytics Sync] Successfully synced poll ${pollId} to DB`);
 
       // Now decrement Redis counters by the amount we synced
       // Use Lua script to atomically decrement (prevents race conditions)
@@ -297,10 +312,11 @@ const syncSinglePollAnalytics = async (pollId) => {
         const decrementValues = keyValuePairs.map((kv) => kv.value.toString());
         const scriptArgs = [...keysToProcess, ...decrementValues];
 
-        // Log what we're decrementing
-        keyValuePairs.forEach((kv) => {
-          console.log(`[Analytics Sync] Will decrement ${kv.key} by ${kv.value}`);
-        });
+        if (logVerbose()) {
+          keyValuePairs.forEach((kv) => {
+            console.log(`[Analytics Sync] Will decrement ${kv.key} by ${kv.value}`);
+          });
+        }
 
         // Execute Lua script: EVAL script numkeys key1 key2 ... arg1 arg2 ...
         await evalAsync(decrementScript, keysToProcess.length, ...scriptArgs);
@@ -310,20 +326,20 @@ const syncSinglePollAnalytics = async (pollId) => {
           const value = await getAsync(key);
           return { key, value: parseInt(value || '0', 10) };
         }));
-        verifyPairs.forEach((kv) => {
-          if (kv.value > 0) {
-            console.log(`[Analytics Sync] WARNING: Counter ${kv.key} still has value ${kv.value} after decrement`);
-          }
-        });
-
-        const syncedCount = keyValuePairs.filter((kv) => kv.value > 0).length;
-        const totalSynced = keyValuePairs.reduce((sum, kv) => sum + kv.value, 0);
-        const logMsg = `[Analytics Sync] Decremented ${syncedCount} Redis counters ` +
-          `(${totalSynced} total votes synced) for poll ${pollId}`;
-        console.log(logMsg);
+        if (logVerbose()) {
+          verifyPairs.forEach((kv) => {
+            if (kv.value > 0) {
+              console.log(`[Analytics Sync] WARNING: Counter ${kv.key} still has value ${kv.value} after decrement`);
+            }
+          });
+          const syncedCount = keyValuePairs.filter((kv) => kv.value > 0).length;
+          const totalSynced = keyValuePairs.reduce((sum, kv) => sum + kv.value, 0);
+          console.log(`[Analytics Sync] Decremented ${syncedCount} Redis counters (${totalSynced} total votes synced) for poll ${pollId}`);
+        }
       } catch (decrErr) {
-        // Log but don't throw - DB sync succeeded, Redis decrement failure is non-fatal
-        console.error(`[Analytics Sync] Warning: Failed to decrement Redis counters for poll ${pollId}:`, decrErr);
+        if (logVerbose()) {
+          console.error(`[Analytics Sync] Warning: Failed to decrement Redis counters for poll ${pollId}:`, decrErr);
+        }
         // Counters will be synced again on next run (may cause slight double-counting, but better than losing data)
       }
 
@@ -362,32 +378,110 @@ setInterval(async () => {
   }
 }, SYNC_INTERVAL_MS);
 
-console.log(`[Analytics] Background sync job started (every ${SYNC_INTERVAL_MS}ms)`);
+if (logVerbose()) console.log(`[Analytics] Background sync job started (every ${SYNC_INTERVAL_MS}ms)`);
 
 // Keep old function name for compatibility, but use Redis version
 const updateAnalyticsByPollId = updateAnalyticsByPollIdRedis;
 
-const broadcast = async (voteInfo, isRankingPoll = false) => {
-  const { pollId, optionId, rankingData = null } = voteInfo;
-  try {
-    // Broadcast results event for chart updates
-    // Send only the incremental vote (delta: true means frontend will sum it)
-    const formattedVotes = {};
-    if (isRankingPoll) {
-      rankingData.forEach((option) => {
-        formattedVotes[option.optionId] = option.points;
-      });
-    } else {
-      formattedVotes[optionId] = 1;
+const BROADCAST_MS = 150;
+const broadcastQueues = {};
+const broadcastBaselineCache = {};
+
+/**
+ * Get DB baseline for broadcast. Cached; invalidated when sync completes.
+ */
+const getDbBaseline = async (pid) => {
+  if (broadcastBaselineCache[pid]) return broadcastBaselineCache[pid];
+  const dbRow = await AnalyticsOptionSource.findOne({ where: { pollId: pid } });
+  const counts = {};
+  if (dbRow) {
+    const raw = (dbRow.get && dbRow.get({ plain: true })) || dbRow;
+    const overall = raw.Overall || {};
+    for (const k in overall) {
+      const optionId = +k.replace('id', '');
+      counts[optionId] = (counts[optionId] || 0) + (overall[k] || 0);
     }
-    await Clients.broadcast('poll', pollId, 'results', {
-      delta: true,
-      set: formattedVotes,
-    });
+  }
+  broadcastBaselineCache[pid] = counts;
+  return counts;
+};
+
+/**
+ * Get current totals (cached DB + Redis) for broadcast. Full snapshot so clients recover after refresh.
+ */
+const getCurrentTotalsForBroadcast = async (pollId) => {
+  try {
+    const pid = +pollId;
+    const counts = { ...(await getDbBaseline(pid)) };
+    const keys = await keysAsync(`analytics:${pid}:*`);
+    if (keys && keys.length > 0) {
+      const vals = await Promise.all(keys.map((k) => getAsync(k)));
+      keys.forEach((key, i) => {
+        const parts = key.split(':');
+        if (parts.length === 4) {
+          const optionKey = parts[3];
+          const optionId = +optionKey.replace('id', '');
+          const val = parseInt(vals[i] || '0', 10);
+          if (val > 0) counts[optionId] = (counts[optionId] || 0) + val;
+        }
+      });
+    }
+    const total = Object.values(counts).reduce((s, v) => s + v, 0);
+    const percentages = {};
+    for (const oid in counts) {
+      percentages[oid] = total ? Math.round((counts[oid] / total) * 100 * 100) / 100 : 0;
+    }
+    return { percentages, counts, total };
   } catch (err) {
-    // Don't throw - websocket errors shouldn't crash the vote processing
-    console.error('broadcast: ERROR (non-fatal):', err.message);
-    console.log('broadcast: Continuing despite websocket error');
+    console.error('[Broadcast] getCurrentTotalsForBroadcast error pollId=%s', pollId, err.message);
+    return null;
+  }
+};
+
+const flushBroadcastQueue = async (pollId) => {
+  const entry = broadcastQueues[pollId];
+  if (!entry || Object.keys(entry.merged).length === 0) {
+    if (entry) entry.timer = null;
+    return;
+  }
+  entry.merged = {};
+  entry.timer = null;
+  const snapshot = await getCurrentTotalsForBroadcast(pollId);
+  if (!snapshot) return;
+  const logBroadcast = process.env.LOG_BROADCAST_VERIFY === '1' || process.env.LOG_BROADCAST_VERIFY === 'true';
+  Clients.broadcast('poll', pollId, 'results', {
+    delta: false,
+    set: snapshot,
+  })
+    .then(() => {
+      if (logBroadcast) {
+        console.log('[Broadcast] flushed pollId=%s total=%d', pollId, snapshot.total);
+      }
+    })
+    .catch((err) => {
+      console.error('[Broadcast] flushBroadcastQueue ERROR pollId=%s total=%d:', pollId, snapshot.total, err.message);
+    });
+};
+
+const queueBroadcast = (voteInfo, isRankingPoll = false) => {
+  const { pollId, optionId, rankingData = null } = voteInfo;
+  const formattedVotes = {};
+  if (isRankingPoll) {
+    rankingData.forEach((option) => {
+      formattedVotes[option.optionId] = option.points;
+    });
+  } else {
+    formattedVotes[optionId] = 1;
+  }
+  if (!broadcastQueues[pollId]) {
+    broadcastQueues[pollId] = { merged: {}, timer: null };
+  }
+  const entry = broadcastQueues[pollId];
+  for (const k in formattedVotes) {
+    entry.merged[k] = (entry.merged[k] || 0) + formattedVotes[k];
+  }
+  if (!entry.timer) {
+    entry.timer = setTimeout(() => flushBroadcastQueue(pollId), BROADCAST_MS);
   }
 };
 
@@ -515,22 +609,14 @@ const processVote = async (voteInfo, isRankingPoll) => {
 };
 
 const processVotes = async (voteInfo, isRankingPoll = false) => {
-    console.log('Executing processVotes');
-    try {
-      // Broadcast in the background - don't await it, don't let it block
-      broadcast(voteInfo, isRankingPoll).catch((err) => {
-        console.error('processVotes: Background broadcast error (non-fatal):', err.message);
-      });
-
-      // Save analytics in the background - don't await it, don't let it block
-      await updateAnalyticsByPollId(voteInfo).catch((err) => {
-        console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
-      });
-
-    } catch (err) {
-      console.error('processVotes: Vote tick error:', err);
-      console.error('processVotes: Error stack:', err.stack);
-      // Sentry.captureException(err);
+  try {
+    queueBroadcast(voteInfo, isRankingPoll);
+    // Save analytics in the background - fire-and-forget to keep vote latency low
+    updateAnalyticsByPollId(voteInfo).catch((err) => {
+      console.error('processVotes: Background updateAnalyticsByPollId error (non-fatal):', err.message);
+    });
+  } catch (err) {
+    console.error('processVotes: Vote tick error:', err);
   }
 };
 
@@ -542,12 +628,25 @@ const insertToPollVoters = async ({
   feedback: optionText,
   dateTime,
   rankingData,
+  pollInfo,
 }) => {
   // Layer 3: Last-resort safety net — fail loudly if critical fields are missing
   validateForInsert({ voterId, source, pollId, dateTime });
 
+  const logTiming = process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true';
   try {
-    const isAnonymous = await common.isAnonymous({ pollId });
+    const startTotal = Date.now();
+
+    // Use the anonymity flag already loaded with the poll to avoid a redundant DB query.
+    // Falls back to DB only if pollInfo is unavailable (non-SMS callers).
+    let isAnonymous;
+    if (pollInfo && pollInfo.anonymityEnabled !== undefined) {
+      isAnonymous = pollInfo.anonymityEnabled;
+    } else {
+      isAnonymous = await common.isAnonymous({ pollId });
+    }
+    const isAnonymousMs = Date.now() - startTotal;
+
     const voteData = {
       voteId: utils.uuidv4(),
       optionId: optionId || null,
@@ -560,19 +659,26 @@ const insertToPollVoters = async ({
       isAnonymous: isAnonymous ? 1 : 0,
     };
 
+    const createStart = Date.now();
     let result;
     try {
+      const _t1 = logTiming ? Date.now() : 0;
       result = await PollVoter.create(voteData);
+      if (logTiming) {
+        console.log('[receiveSMS-timing] insertToPollVoters', JSON.stringify({
+          isAnonymousMs, PollVoterCreateMs: Date.now() - _t1,
+        }));
+      }
     } catch (createError) {
       console.error('insertToPollVoters: ERROR in PollVoter.create:', createError);
       if (createError.sql) {
         console.error('insertToPollVoters: SQL:', createError.sql);
       }
-      if (createError.stack) {
-        console.error('insertToPollVoters: Create error stack:', createError.stack);
-      }
       throw createError;
     }
+    const PollVoterCreateMs = Date.now() - createStart;
+
+    if (logTiming) console.log(`[receiveSMS-timing] insertToPollVoters ${JSON.stringify({ isAnonymousMs, PollVoterCreateMs })}`);
     return result;
   } catch (err) {
     console.error('insertToPollVoters ERROR CAUGHT:', err);
@@ -581,6 +687,7 @@ const insertToPollVoters = async ({
 };
 
 const injest = async (inputData, isRankingPoll = false) => {
+  const logTiming = process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true';
   try {
     console.log(`${new Date()}: Vote injest: [${JSON.stringify(inputData)}]`);
 
@@ -588,13 +695,30 @@ const injest = async (inputData, isRankingPoll = false) => {
     // This guarantees dateTime, count, etc. are always present before any downstream usage.
     const normalizedData = buildVotePayload(inputData);
 
+    const t0 = Date.now();
     // TODO: validate this logic because it is being validated in the publishToSNS
     const canVote = await Cache.canVoteOnPoll(normalizedData);
     if (!canVote) return canVote;
+    const canVoteOnPollMs = Date.now() - t0;
 
-    await processVote(normalizedData, isRankingPoll);
-    await insertToPollVoters(normalizedData);
-    await processVotes(normalizedData, isRankingPoll);
+    const t1 = Date.now();
+    await processVote(inputData, isRankingPoll);
+    const processVoteMs = Date.now() - t1;
+
+    const t2 = Date.now();
+    await insertToPollVoters(inputData);
+    const insertToPollVotersMs = Date.now() - t2;
+
+    // Fire-and-forget: analytics + broadcast are non-critical.
+    // The vote is already persisted in poll_voters above.
+    const t3 = Date.now();
+    processVotes(inputData, isRankingPoll).catch((err) => {
+      console.error('injest: Background processVotes error (non-fatal):', err.message);
+    });
+    const processVotesMs = Date.now() - t3;
+
+    const timings = { canVoteOnPollMs, processVoteMs, insertToPollVotersMs, processVotesMs };
+    if (logTiming) console.log(`[receiveSMS-timing] VoteManager.injest ${JSON.stringify(timings)}`);
     return true;
   } catch (err) {
     console.error('Error in injest:', err);

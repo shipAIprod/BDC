@@ -8,7 +8,7 @@
       :style="{
         color: '#102037',
         backgroundColor: presentationBackground ? '' : backgroundColor || '#e2e3e7',
-        backgroundImage: `url(${presentationBackground})`
+        backgroundImage: presentationBackground ? `url(${presentationBackground})` : undefined
       }"
     >  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
       <div v-if="!pollId" class="not-found-warning">

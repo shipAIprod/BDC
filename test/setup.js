@@ -82,6 +82,12 @@ const mockRedisClient = (options) => {
         setImmediate(() => callback(null, 1)); // pretend success
       }
     },
+    publish: function(channel, message, callback) {
+      if (typeof callback === 'function') {
+        setImmediate(() => callback(null, 1));
+      }
+    },
+    subscribe: noop,
     on: function(event, handler) {
       // Silently handle event listeners (connect, error, etc.)
       return client;

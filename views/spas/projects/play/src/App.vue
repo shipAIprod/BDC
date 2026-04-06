@@ -4,8 +4,8 @@
     :style="{
       fontFamily: fontFamilyCSS
     }">
-    <BrandingHeader v-if="showBranding " />
-    <AuthHeader v-if="showAuthHeader && isAuthenticated" />
+    <BrandingHeader v-if="showBranding" :nav-visible="headerEnabled" />
+    <AuthHeader v-if="(showAuthHeader && isAuthenticated) || logo || pollGroupLogo" />
     <transition name="navheader">
       <NavHeader v-if="headerEnabled" />
     </transition>
@@ -37,7 +37,8 @@
         <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
       <transition name="block-2">
-        <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
+        <HeaderVideo v-if="loaded && WEBHeaderMediaType === 'video' && WEBHeaderVideoURL" />
+        <HeaderImage v-else-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
       </transition>
       <transition name="block-3">
         <Question v-if="loaded" />
@@ -74,6 +75,7 @@ import Preloader from './components/Preloader';
 import Background from './components/Background';
 import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
+import HeaderVideo from './components/HeaderVideo';
 import Question from './components/Question';
 import Options from './components/Options';
 import Feedback from './components/Feedback';
@@ -98,6 +100,7 @@ export default {
     Background,
     Timer,
     HeaderImage,
+    HeaderVideo,
     Question,
     Options,
     Feedback,
@@ -160,6 +163,8 @@ export default {
       'showAdmin',
       'showTimer',
       'WEBHeaderImageURI',
+      'WEBHeaderVideoURL',
+      'WEBHeaderMediaType',
       'headerImage',
       // 'showThankYou',
       'loaded',
@@ -202,6 +207,7 @@ export default {
       'email',
       'scoring',
       'isPreview',
+      'voteId',
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
@@ -229,6 +235,12 @@ export default {
       'pollGroupModeActive',
       'isNextPollLoading'
     ]),
+    logo() {
+      return this.$store.state.poll.logo;
+    },
+    pollGroupLogo() {
+      return this.$store.state.pollGroup.logo;
+    },
     showBranding() {
       // Check branding from both poll and pollGroup states
       const pollBranding = this.$store.state.poll.brandingName || this.$store.state.poll.brandingImage;
@@ -363,6 +375,18 @@ export default {
     isAuthenticationEnabled(value) {
       if (value) {
         this.checkAuth();
+      }
+    },
+    isAuthenticated: {
+      async handler(isAuthenticated) {
+        if (
+          isAuthenticated &&
+          this.pollGroupModeActive &&
+          this.voteId == null &&
+          this.pollId
+        ) {
+          await this.loadPollSettings();
+        }
       }
     }
   },
@@ -1053,5 +1077,30 @@ body {
   position: fixed;
   bottom: 0;
   width: 100%;
+}
+
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f1116;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #6b6f76;
+  border-radius: 8px;
+  border: 2px solid #0f1116;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #8a8f98;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6b6f76 #0f1116;
 }
 </style>

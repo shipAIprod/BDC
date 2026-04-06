@@ -6,8 +6,12 @@ import * as responseLimitLib from '../../lib/responseLimit';
 import VoteManager from '../../managers/vote';
 import FeedbackManager from '../../managers/feedback';
 import ResponseManager from '../../managers/response';
+import Cache from '../../helpers/cache';
 
 const sns = new aws.SNS();
+
+const USER_CACHE_TTL = 60;          // seconds
+const RESP_COUNT_CACHE_TTL = 30;    // seconds
 
 /**
  * This function name is kept as publishToSNS for historical reasons.
@@ -32,9 +36,14 @@ async function publishToSNS(data, poll, extraData = {}) {
       await pushToSNS(message, responseType);
       continue;
     }
+
+    const t0 = Date.now();
     const userInfo = await getUserInfo(message, isUsaNumber);
+    const getUserInfoMs = Date.now() - t0;
+
     if (!userInfo) {
-      console.error('[publishToSNS] getUserInfo returned null - DB lookup failed or user not found. accountId:', message.accountId, 'userId:', message.userId);
+      console.error('[publishToSNS] getUserInfo returned null.',
+        'accountId:', message.accountId, 'userId:', message.userId);
       return null;
     }
     message.userInfo = userInfo;
@@ -42,17 +51,38 @@ async function publishToSNS(data, poll, extraData = {}) {
     message.planActivatingDate = message.userInfo.planActivatingDate;
     message.planLengthName = message.userInfo.planLengthName;
 
-    const atLimit = await checkResponseCount(message);
+    const t1 = Date.now();
+    const { atLimit, cacheKey } = await checkResponseCount(message);
+    const checkResponseCountMs = Date.now() - t1;
+
     if (atLimit) {
       throw {
         message: 'Response Limit reached. Not publishing to SNS',
         type: 'responseLimit',
       };
     }
+
+    // Increment cache before processing so concurrent votes see updated count.
+    // Prevents race where multiple votes read same cached count and all pass limit.
+    Cache.incrCacheNumber(cacheKey, RESP_COUNT_CACHE_TTL);
+
     if (responseType === 'Vote') {
       try {
+        const t2 = Date.now();
         canVote = await VoteManager.injest(message, isRankingPoll);
-        await ResponseManager.injest(message);
+        const voteInjestMs = Date.now() - t2;
+
+        // Fire-and-forget: daily response tracking is non-critical
+        const t3 = Date.now();
+        ResponseManager.injest(message).catch((err) => {
+          console.error('publishToSNS: ResponseManager error:', err.message);
+        });
+        const responseInjestMs = Date.now() - t3;
+
+        const vTimings = { getUserInfoMs, checkResponseCountMs, voteInjestMs, responseInjestMs };
+        if (process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true') {
+          console.log(`[receiveSMS-timing] publishToSNS ${JSON.stringify(vTimings)}`);
+        }
       } catch (err) {
         console.error('Error in VoteManager.injest:', err);
         throw err;
@@ -60,15 +90,23 @@ async function publishToSNS(data, poll, extraData = {}) {
     } else if (responseType === 'Feedback') {
       console.log('call FeedbackManager.injest');
       try {
+        const t2 = Date.now();
         canVote = await FeedbackManager.injest(message);
-        await ResponseManager.injest(message);
+        const feedbackInjestMs = Date.now() - t2;
+
+        ResponseManager.injest(message).catch((err) => {
+          console.error('publishToSNS: Background ResponseManager error:', err.message);
+        });
+
+        const fTimings = { getUserInfoMs, checkResponseCountMs, feedbackInjestMs };
+        if (process.env.LOG_RECEIVE_SMS_TIMING === '1' || process.env.LOG_RECEIVE_SMS_TIMING === 'true') {
+          console.log(`[receiveSMS-timing] publishToSNS ${JSON.stringify(fTimings)}`);
+        }
       } catch (err) {
         console.error('Error in FeedbackManager.injest:', err);
         throw err;
       }
     }
-    // Return value for Feedback/Vote
-    // If you want to return something, you can return { voterId: data.voterId };
   }
   return { voterId: data.voterId, canVote };
 }
@@ -96,18 +134,25 @@ function pushToSNS(message, responseType) {
 async function checkResponseCount({ userInfo }) {
   const monthlyLimit =
     userInfo.planLengthName === 'year' ? responseLimitLib.getMonthlyLimit(userInfo.planLimit) : userInfo.planLimit;
-  const monthlyResponseCount = await responseLimitLib.getMonthlyResponseCount(userInfo.userId);
-  let atLimit = false;
-  if (monthlyResponseCount >= monthlyLimit) {
-    atLimit = true;
+
+  // Try Redis cache first to avoid 2 DB queries per vote
+  const cacheKey = `monthly_resp_count:${userInfo.userId}`;
+  let monthlyResponseCount = await Cache.getCacheNumber(cacheKey);
+
+  if (monthlyResponseCount === null) {
+    monthlyResponseCount = await responseLimitLib.getMonthlyResponseCount(userInfo.userId);
+    await Cache.setCacheNumber(cacheKey, monthlyResponseCount, RESP_COUNT_CACHE_TTL);
   }
+
+  const atLimit = monthlyResponseCount >= monthlyLimit;
+
   // Fire and forget notification
   checkResponsePercent({
     ...userInfo,
     responseCount: monthlyResponseCount,
     planLimit: monthlyLimit,
   });
-  return atLimit;
+  return { atLimit, cacheKey };
 }
 
 async function checkResponsePercent({ responseCount, planLimit, email, userId, notification }) {
@@ -149,13 +194,16 @@ async function getUserInfo(data, isUsaNumber = false) {
 }
 
 async function getUserInfoByUserId(userId) {
+  const cacheKey = `user:id:${userId}`;
+  const cached = await Cache.getJsonCache(cacheKey);
+  if (cached) return cached;
+
   try {
     const user = await User.findByPk(+userId);
-    if (!user) {
-      return null;
-    } else {
-      return user.get({ plain: true });
-    }
+    if (!user) return null;
+    const plain = user.get({ plain: true });
+    await Cache.setJsonCache(cacheKey, plain, USER_CACHE_TTL);
+    return plain;
   } catch (err) {
     console.error('Error in getUserInfoByUserId:', err);
     return null;
@@ -163,30 +211,29 @@ async function getUserInfoByUserId(userId) {
 }
 
 async function getUserInfoByPhoneNumber(phoneNumber, isUsaNumber = false) {
+  const cacheKey = `user:phone:${phoneNumber}`;
+  const cached = await Cache.getJsonCache(cacheKey);
+  if (cached) return cached;
+
   try {
     let user = await User.findOne({
-      where: {
-        phoneNumber: +phoneNumber,
-      },
+      where: { phoneNumber: +phoneNumber },
     });
 
     if (!user && isUsaNumber) {
       user = await User.findOne({
-        where: {
-          phoneNumber: +(phoneNumber.substring(1)),
-        },
+        where: { phoneNumber: +(phoneNumber.substring(1)) },
       });
     }
 
-    if (!user) {
-      return null;
-    } else {
-      return user.get({ plain: true });
-    }
+    if (!user) return null;
+    const plain = user.get({ plain: true });
+    await Cache.setJsonCache(cacheKey, plain, USER_CACHE_TTL);
+    return plain;
   } catch (err) {
     console.error('Error in getUserInfoByPhoneNumber:', err);
     return null;
   }
 }
 
-export { publishToSNS, checkResponseCount };
+export { publishToSNS, checkResponseCount, getUserInfoByPhoneNumber };

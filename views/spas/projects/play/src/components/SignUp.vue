@@ -456,7 +456,9 @@ export default {
       this.processing = 'emailSignUp';
       try {
         await this.signup({
-          name: this.authenticationMethods.passwordFree ? 'Anonymous' : this.signUpName,
+          name: this.authenticationMethods.passwordFree
+            ? (this.signUpEmail?.split('@')[0] || 'Anonymous')
+            : this.signUpName,
           email: this.signUpEmail.length ? this.signUpEmail : undefined,
           password: this.authenticationMethods.passwordFree ? this.generatePassword() : this.signUpPassword.length ? this.signUpPassword : undefined,
           birthday: this.authenticationMethods.passwordFree ? '1980-01-01' : this.signUpBirthday.length ? this.signUpBirthday : undefined,

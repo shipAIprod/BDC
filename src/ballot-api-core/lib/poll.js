@@ -132,49 +132,43 @@ export const getActivePollByUserIdFromPoll = async (userId) => {
 
 export const getResults = async (pollId) => {
   try {
+    const pid = +pollId;
     const data = await AnalyticsOptionSource.findOne({
-      where: { pollId: +pollId },
+      where: { pollId: pid },
     });
 
-    if (!data) {
-      return { percentages: {}, total: 0 };
-    }
-
-    const rawData = data.get({ plain: true }).Overall;
-    const results = {};
+    const counts = {};
     let totalVotes = 0;
 
-    for (let optionId in rawData) {
-      results[+optionId.replace('id', '')] = rawData[optionId];
-      totalVotes += rawData[optionId];
+    if (data) {
+      const rawData = data.get({ plain: true }).Overall || {};
+      for (const optionKey in rawData) {
+        const optionId = +optionKey.replace('id', '');
+        counts[optionId] = rawData[optionKey];
+        totalVotes += rawData[optionKey];
+      }
     }
 
-    // Get poll type to determine if we should return percentages or raw scores
-    const poll = await Poll.findOne({
-      where: { id: +pollId },
-      attributes: ['type']
-    });
-
-    // For ranking polls, return raw scores instead of percentages
-    if (poll && poll.type === 'ranking') {
-      return {
-        percentages: results, // Keep the same structure but with raw scores
-        total: totalVotes,
-      };
-    }
-
-    // For regular polls, convert to percentages
-    for (let optionId in results) {
-      results[optionId] = totalVotes
-        ? Math.round((results[optionId] / totalVotes) * 100 * 100) / 100
+    // Normalize percentages (0-100) for all poll types - consistent with WebSocket broadcast
+    const percentages = {};
+    for (const optionId in counts) {
+      percentages[optionId] = totalVotes
+        ? Math.round((counts[optionId] / totalVotes) * 100 * 100) / 100
         : 0;
     }
 
-    return {
-      percentages: results,
-      total: totalVotes,
-    };
-   
+    const poll = await Poll.findOne({
+      where: { id: pid },
+      attributes: ['type']
+    });
+    const typeLabel = poll && poll.type === 'ranking' ? 'ranking' : 'poll';
+
+    const out = { percentages, counts: { ...counts }, total: totalVotes };
+    if (totalVotes > 0) {
+      const optsCount = Object.keys(counts).length;
+      console.log('[PollResults] pollId=%s type=%s total=%d options=%d', pid, typeLabel, totalVotes, optsCount);
+    }
+    return out;
   } catch (e) {
     if (e instanceof BallotError) throw e;
     throw new BallotError({
@@ -221,6 +215,8 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       smsEnabled: poll ? poll.SMS_ON : false,
       WEBBackgroundURI: webPoll.backgroundName,
       WEBHeaderImageURI: webPoll.headerImageURI,
+      WEBHeaderVideoURL: poll && poll.poll_setting ? poll.poll_setting.WEBHeaderVideoURL : null,
+      WEBHeaderMediaType: poll && poll.poll_setting ? poll.poll_setting.WEBHeaderMediaType : 'image',
       WEBShowCorrectOption: webPoll.showCorrectOption,
       WEBCanSkip: webPoll.canSkip,
       WEBTimeLimit: webPoll.timeLimit,
@@ -317,6 +313,10 @@ export const getViewModel = async ({ poll, webPoll, keywords, viewType }) => {
   templateDescriptor.initPollId = (webPoll || {}).pollId;
   templateDescriptor.pollLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${webPoll.pollId}`;
   templateDescriptor.pollInfo = await formatPollInfo({ poll, webPoll, keywords });
+  templateDescriptor.brandingName = poll && poll.brandingName;
+  templateDescriptor.brandingImage = poll && poll.brandingImage;
+  templateDescriptor.brandingLink = poll && poll.brandingLink;
+  templateDescriptor.logo = poll && poll.logo;
   return templateDescriptor;
 };
 

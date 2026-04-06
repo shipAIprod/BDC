@@ -72,14 +72,18 @@ const requestRateMonitor = () => {
       stats.lastCloudWatchPublish = now;
       stats.responseTimes = []; // Reset response times array
 
-      console.log(`[CloudWatch] Published metrics - RPS: ${stats.requestsPerSecond.toFixed(2)}, ResponseTime: ${avgResponseTime.toFixed(0)}ms, Errors: ${errorsPerMinute.toFixed(2)}/min`);
+      if (process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true') {
+        console.log(`[CloudWatch] Published metrics - RPS: ${stats.requestsPerSecond.toFixed(2)}, ResponseTime: ${avgResponseTime.toFixed(0)}ms, Errors: ${errorsPerMinute.toFixed(2)}/min`);
+      }
     } catch (error) {
       console.error('[CloudWatch] Error publishing metrics:', error.message);
     }
   }, 30000); // Check every 30 seconds
 
   // Log stats every 10 seconds (for console monitoring)
+  const logVerbose = () => process.env.LOG_VERBOSE === '1' || process.env.LOG_VERBOSE === 'true';
   setInterval(() => {
+    if (!logVerbose()) return;
     const uptime = Math.floor((Date.now() - stats.startTime) / 1000);
     const avgResponseTime = stats.responseTimes.length > 0
       ? stats.responseTimes.reduce((a, b) => a + b, 0) / stats.responseTimes.length

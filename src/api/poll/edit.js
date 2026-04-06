@@ -2,7 +2,8 @@ import * as pollLib from '../../lib/poll';
 import * as analyticsLib from '../../lib/analytics';
 import * as responseLimitApi from '../responseLimit';
 import BallotError from '../../lib/errors/BallotError';
-import { insertWebPollIntoDDB } from '../../lib/poll/DB/insertPollIntoDDB';
+import { insertWebPollIntoDDB, syncOptionPoints } from '../../lib/poll/DB/insertPollIntoDDB';
+import WebPoll from '../../models/web_poll';
 import { notifyClients } from '../../lib/poll/DB/removePoll';
 import clients from '../event/clients';
 import * as userLib from '../../lib/users';
@@ -24,12 +25,14 @@ const editPollInRDS = async (req, res, next) => {
         brandingName,
         brandingImage,
         brandingLink,
+        logo,
         position,
+        engagementTemplateId,
       },
       user: { id: userId },
     } = req;
 
-    await Promise.all([
+    const updates = [
       pollLib.update.pollType(pollId, userId, type),
       pollLib.update.pollLabel(pollId, userId, label),
       pollLib.update.pollWhitelistId(pollId, userId, whitelistId),
@@ -40,9 +43,13 @@ const editPollInRDS = async (req, res, next) => {
         options,
         deletedOptions,
       }),
-    ]);
-    if (brandingName !== undefined || brandingImage !== undefined || brandingLink !== undefined) {
-      await pollLib.update.pollBranding(pollId, userId, { brandingName, brandingImage, brandingLink });
+    ];
+    if (engagementTemplateId !== undefined) {
+      updates.push(pollLib.update.pollTemplateOrigin(pollId, userId, engagementTemplateId));
+    }
+    await Promise.all(updates);
+    if (brandingName !== undefined || brandingImage !== undefined || brandingLink !== undefined || logo !== undefined) {
+      await pollLib.update.pollBranding(pollId, userId, { brandingName, brandingImage, brandingLink, logo });
     }
 
     if (req.body.WEB) {
@@ -70,6 +77,19 @@ const editPollInDDB = async (req, res, next) => {
       userData: { id: userId },
       makePollActive: false,
     });
+
+    const ps = poll.poll_setting || {};
+    if (ps.WEBVotingEnabled && ps.WEBCorrectOptionId != null) {
+      await syncOptionPoints(poll);
+    }
+
+    await WebPoll.update(
+      {
+        correctOptionId: ps.WEBCorrectOptionId || null,
+        correctOptionPoints: ps.WEBCorrectOptionPoints || null,
+      },
+      { where: { pollId: +pollId } }
+    );
 
     const currentActivePoll = await pollLib.get.active(userId);
     if (currentActivePoll && currentActivePoll.id === poll.id) {

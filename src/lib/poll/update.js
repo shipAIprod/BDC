@@ -8,10 +8,11 @@ import PollQuestion from '../../models/poll_question';
 import PollOption from '../../models/poll_option';
 import BallotError from '../errors/BallotError';
 import updatePoll from './DB/updatePoll';
-import * as remove from './remove';
 import * as create from './create';
+import * as remove from './remove';
 import controls from '../../controllers/gamification';
 import { notifyClients, removePollId } from './DB/removePoll';
+import Cache from '../../helpers/cache';
 
 const DEFAULT_STAY_TUNED_TEMPLATE_NAME = 'spectrum';
 
@@ -114,8 +115,11 @@ export const pollLabel = async (pollId, userId, label) =>
 export const pollWhitelistId = async (pollId, userId, whitelistId) =>
   updateByKeyValues(pollId, userId, ['whitelistId'], [whitelistId]);
 
+export const pollTemplateOrigin = async (pollId, userId, engagementTemplateId) =>
+  updateByKeyValues(pollId, userId, ['engagementTemplateId'], [engagementTemplateId || null]);
+
 export const pollBranding = async (pollId, userId, brandingData) => {
-  const { brandingName, brandingImage, brandingLink } = brandingData;
+  const { brandingName, brandingImage, brandingLink, logo } = brandingData;
   const keys = [];
   const values = [];
 
@@ -130,6 +134,10 @@ export const pollBranding = async (pollId, userId, brandingData) => {
   if (brandingLink !== undefined) {
     keys.push('brandingLink');
     values.push(brandingLink);
+  }
+  if (logo !== undefined) {
+    keys.push('logo');
+    values.push(logo);
   }
 
   if (keys.length > 0) {
@@ -195,6 +203,8 @@ export const pollSettings = async (pollId, data, userId) => {
         WEBStoryLinkImage: WEB.storyLinkImage,
         WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
         WEBHeaderImageURI: WEB.selectedHeaderImage,
+        WEBHeaderVideoURL: WEB.selectedHeaderVideo || null,
+        WEBHeaderMediaType: WEB.headerMediaType || 'image',
         WEBNextPollId: WEB.nextPollId,
         WEBNextType: WEB.nextType,
         WEBResultsEnabled: WEB.resultsEnabled,
@@ -258,6 +268,7 @@ export const stop = async (pollId, userId) => {
   if (poll.poll_setting.WEBVotingEnabled) {  // if web voting is enabled, stop it
     await webPollLib.stopPoll(pollId);
   }
+  await Cache.invalidatePollByPhoneCache(poll.phoneNumber);
 };
 
 export const activate = async (poll, user) => {
@@ -439,7 +450,7 @@ export const setProperty = async ({ propertyName, value, pollId }) => {
   }
 };
 
-export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions }) => {
+export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions = [] }) => {
   const replaceOptions = async (dataOptions) => {
     const options = await PollOption.findAll({
       where: {
@@ -517,6 +528,8 @@ export const activatePoll = async (user, pollToActivate) => {
     makePollActive: true,
     isNew: false,
   });
+  if (poll) await Cache.invalidatePollByPhoneCache(poll.phoneNumber);
+  await Cache.invalidatePollByPhoneCache(pollToActivate.phoneNumber);
 
   return poll ? poll.id : null;
 };

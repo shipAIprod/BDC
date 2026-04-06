@@ -37,7 +37,8 @@ const bucketAssoc = {
   gameLogo: 'template',
   badgeImage: 'poll',
   presentationBackground: 'poll',
-  brandingImage: 'poll'
+  brandingImage: 'poll',
+  questionVideo: 'poll'
 };
 
 const needThumbnail = ['presentationBackground', 'logo', 'gameLogo', 'stay-tuned', 'background', 'headerImage'];
@@ -71,7 +72,17 @@ const getThumbnail = ({path}, cb) => new Promise ((y, n) =>
   })
 );
 
+const videoTypes = new Set(['questionVideo']);
+const VIDEO_MAX_SIZE = 100 * 1024 * 1024; // 100 MB
+
 const imageFileFilter = (req, file, cb) => {
+  if (videoTypes.has(req.params.type)) {
+    const allowed = /mp4|webm/;
+    if (allowed.test(file.mimetype)) {
+      return cb(null, true);
+    }
+    return cb('Only MP4 and WebM videos are allowed');
+  }
   const fileTypes = /jpeg|jpg|png|gif/;
   if (fileTypes.test(file.mimetype)) {
     return cb(null, true);
@@ -100,9 +111,10 @@ const checkType = (req, res, next) => {
 };
 
 // @todo: Add recaptcha to anyone that uses this to prevent us getting slammed
-const uploadImageToBucket = (bucketName = '') =>
+const uploadImageToBucket = (bucketName = '', isVideo = false) =>
   multer({
     fileFilter: imageFileFilter,
+    limits: isVideo ? { fileSize: VIDEO_MAX_SIZE } : {},
     storage: multerS3({
       s3,
       bucket: bucketName || buckets.template,
@@ -115,7 +127,8 @@ const uploadImageToBucket = (bucketName = '') =>
 const uploadFromFormData = [
   (req, res, next) => {
     req.uploadType = bucketAssoc[req.params.type];
-    return uploadImageToBucket(buckets[req.uploadType]).single('filename')(req, res, next);
+    const isVideo = videoTypes.has(req.params.type);
+    return uploadImageToBucket(buckets[req.uploadType], isVideo).single('filename')(req, res, next);
   },
   async (req, res, next) => {
     if (!req.file || !needThumbnail.includes(req.params.type)) {
