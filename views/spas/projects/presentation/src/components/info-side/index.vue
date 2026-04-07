@@ -27,7 +27,8 @@ export default {
       eventCode: (state) => state.user.eventCode,
       smsEnabled: (state) => state.poll.smsEnabled,
       WEBVotingEnabled: (state) => state.poll.WEBVotingEnabled,
-      qrCode: (state) => state.user.qrCode
+      qrCode: (state) => state.user.qrCode,
+      pollGroupId: (state) => state.poll.pollGroupId
     }),
     joinAt() {
       return this.smsEnabled ? 'or join at' : 'Join at';
@@ -39,6 +40,9 @@ export default {
   watch: {
     eventCode(value) {
       value && this.getQRCode();
+    },
+    pollGroupId() {
+      this.eventCode && this.getQRCode();
     }
   },
   methods: {
