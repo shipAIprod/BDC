@@ -295,6 +295,7 @@ export default {
   display: flex;
   height: 100vh;
   padding: $wrapper-padding;
+  overflow: hidden;
 }
 .ex-side {
   flex: 0 0 auto;
@@ -309,7 +310,19 @@ export default {
 }
 .ex-content {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+}
+.ex.ppt-host {
+  padding: 12px;
+}
+.ex.ppt-host .ex-side {
+  width: 190px;
+  padding-right: 12px;
+}
+.ex.ppt-host .ex-content {
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .darktheme {
   background-color: #2F323B;

@@ -4,7 +4,8 @@
       :class="{'ex-answer-overlay' : overlayMode,
        'ex-answer-instructions': instructionsView,
        'ex-answer-dense' : this.multiAnswer === 'dense',
-       'ex-answer-denser' : this.multiAnswer === 'denser'
+       'ex-answer-denser' : this.multiAnswer === 'denser',
+       'ppt-host': isPptView
       }"
       :style="{color: fontColor, 'font-family': fontFamily}">
         <div v-if="smsEnabled" class="ex-answer-no">
@@ -19,7 +20,8 @@
           <img :src="data.formattedImage">
         </div>
         <div class="ex-answer-result">
-          <h3 :style="{color: fontColor, 'font-family': fontFamily}">{{ data.text }}</h3>
+          <h3 :title="isPptView ? data.text : ''"
+              :style="{color: fontColor, 'font-family': fontFamily}">{{ data.text }}</h3>
           <div v-if="!hideResults" class="ex-bar-wrap">
             <div class="ex-barbg">
               <div class="ex-bar" :class="{'no-votes': !getVotes(), 'less-than-6': getBarWidth() < 6 }" :style="{width: `${getBarWidth()}%`, backgroundColor: barColor || chartThemeColorCode}">
@@ -57,6 +59,10 @@ export default {
     },
     pollType: {
       type: String
+    },
+    isPptView: {
+      type: Boolean,
+      default: false
     }
   },
   computed: {
@@ -117,6 +123,40 @@ export default {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+.ex-answer.ppt-host {
+  margin-bottom: 2px;
+  h3 {
+    font-size: clamp(0.8rem, 1.3vw, 1.05rem);
+    margin-bottom: 1px;
+    line-height: 1.15;
+  }
+  .ex-answer-img {
+    width: 80px;
+    padding-right: 10px;
+  }
+  .ex-answer-result {
+    gap: 0;
+  }
+  .ex-bar-wrap {
+    min-height: 14px;
+    flex: 0 0 auto;
+  }
+  .ex-barbg {
+    min-height: 8px;
+    max-height: 20px;
+  }
+  .ex-val {
+    padding: 1px 6px;
+    font-size: 0.8rem;
+  }
+  .ex-val-dense {
+    display: initial;
+    text-align: right;
+    min-width: 30px;
+    flex: 0 0 auto;
+    font-size: clamp(0.7rem, 1.1vw, 0.85rem);
   }
 }
 .ex-answer-dense,
