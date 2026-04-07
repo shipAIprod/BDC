@@ -187,8 +187,11 @@ export default {
       });
     },
     async loadPoll(pollId) {
+      const isWithinGroup = this.isPollGroupPresentation;
       this.resetPollStore();
-      this.resetPageSettingsStore();
+      if (!isWithinGroup) {
+        this.resetPageSettingsStore();
+      }
 
       this.setPollId(pollId);
       this.inPPT = await this.isPptAddIn();
@@ -220,7 +223,9 @@ export default {
           ]);
       }
       await this.loadPollGroupQuestions();
-      await this.loadPageSettings();
+      if (!isWithinGroup) {
+        await this.loadPageSettings();
+      }
     },
     async loadNextPoll() {
       try {
