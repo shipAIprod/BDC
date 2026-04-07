@@ -121,6 +121,7 @@ export const getPPTTemplateModel = () => ({
   pollList: '/poll/list',
   homePage: `${process.env.SERVER_ORIGIN}/`,
   pollListData: `${basePath}api/v1/poll/list`,
+  engagementListData: `${basePath}api/v1/engagement/list`,
   numPolls: `${basePath}api/v1/poll/total`,
   pageSettings: `${basePath}presentation/poll/page/settings`,
   authorizationPage: `${basePath}api/v1/ppt/authorization`,

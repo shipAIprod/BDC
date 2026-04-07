@@ -20,6 +20,23 @@
           <a href="#" class="btn btn-outline" :class="{'btn-disabled': !hasNextPoll || !pollId}" @click="loadNextPoll">
             <svg-icon icon="angle-right" :colorClass="hasNextPoll ? 'white' : 'disabled'"></svg-icon>
           </a>
+          <div v-if="isPollGroupPresentation" class="ex-question-selector" ref="questionSelector">
+            <a href="#" class="btn btn-outline btn-question-label" @click.prevent="toggleQuestionDropdown">
+              Q{{ currentQuestionNumber }} of {{ pollGroupQuestionCount }}
+              <span class="caret-icon">&#9650;</span>
+            </a>
+            <div v-if="questionDropdownOpen" class="question-dropdown">
+              <p class="question-dropdown-title">SELECT QUESTION</p>
+              <a
+                v-for="(q, idx) in pollGroupQuestions"
+                :key="q.id"
+                href="#"
+                class="question-dropdown-item"
+                :class="{'question-dropdown-item-active': idx === currentQuestionIndex}"
+                @click.prevent="selectQuestion(idx)"
+              >Q{{ idx + 1 }}</a>
+            </div>
+          </div>
           <a href="#" class="btn btn-outline btn-small" v-if="pollType === 'poll'" @click="togglePageSetting('showPercentages');">
             <svg-icon :icon="showPercentages ? 'number' : 'percent'"></svg-icon>
           </a>
@@ -77,7 +94,8 @@ export default {
       minimized: false,
       expandableWidth: 0,
       goToListInProgress: false,
-      activationInProgress: false
+      activationInProgress: false,
+      questionDropdownOpen: false
     };
   },
   computed: {
@@ -89,27 +107,37 @@ export default {
     ]),
     ...mapGetters('poll', [
       'pollType',
-      'pollId'
+      'pollId',
+      'isPollGroupPresentation',
+      'pollGroupQuestionCount',
+      'currentQuestionNumber',
+      'hasNextQuestion',
+      'hasPreviousQuestion'
     ]),
     ...mapState({
       isActive: (state) => state.poll.isActive,
       accountName: (state) => state.user.accountName,
       position: (state) => state.poll.position,
       hasNextPoll: (state) => state.poll.hasNextPoll,
-      canStartStopPolls: (state) => (state.poll.permissions || {}).canStartStopPolls || false
+      canStartStopPolls: (state) => (state.poll.permissions || {}).canStartStopPolls || false,
+      pollGroupQuestions: (state) => state.poll.pollGroupQuestions,
+      currentQuestionIndex: (state) => state.poll.currentQuestionIndex
     })
   },
   created() {
     window.addEventListener('resize', this.fixPosition);
     window.addEventListener('keydown', this.loadPage);
+    document.addEventListener('click', this.closeQuestionDropdown);
   },
   destroyed() {
     window.removeEventListener('resize', this.fixPosition);
     window.removeEventListener('keydown', this.loadPage);
+    document.removeEventListener('click', this.closeQuestionDropdown);
   },
   methods: {
     ...mapMutations('poll', [
-      'setPollId'
+      'setPollId',
+      'setCurrentQuestionIndex'
     ]),
     ...mapMutations([
       'setLoaded'
@@ -119,8 +147,10 @@ export default {
       'getPreviousPollId',
       'loadPollSettings',
       'loadPollResults',
+      'loadPollFeatures',
       'loadWordCloudResults',
       'loadQaResults',
+      'loadPollGroupQuestions',
       'toggleActive',
       'resetStateData',
       'checkNextPoll'
@@ -166,17 +196,30 @@ export default {
       await this.loadPollSettings();
       switch (this.pollType) {
         case 'wordCloud':
-          await this.loadWordCloudResults(this.accountName);
+          await Promise.all([
+            this.loadPollFeatures(),
+            this.loadWordCloudResults(this.accountName)
+          ]);
           break;
         case 'qa':
-          await this.loadQaResults(this.accountName);
+          await Promise.all([
+            this.loadPollFeatures(),
+            this.loadQaResults(this.accountName)
+          ]);
           break;
         case 'ranking':
-          await this.loadPollResults();
+          await Promise.all([
+            this.loadPollResults(),
+            this.loadPollFeatures()
+          ]);
           break;
         default:
-          await this.loadPollResults();
+          await Promise.all([
+            this.loadPollResults(),
+            this.loadPollFeatures()
+          ]);
       }
+      await this.loadPollGroupQuestions();
       await this.loadPageSettings();
     },
     async loadNextPoll() {
@@ -263,21 +306,58 @@ export default {
       if (event.defaultPrevented) return;
       let handled = false;
       if (event.key !== undefined) {
-        if (event.key === 'ArrowLeft') {
-          this.loadPreviousPoll()
-        } else if (event.key === 'ArrowRight') {
-          this.loadNextPoll();
+        switch (event.key) {
+          case 'ArrowLeft':
+            this.loadPreviousPoll();
+            handled = true;
+            break;
+          case 'ArrowRight':
+            this.loadNextPoll();
+            handled = true;
+            break;
+          case 'ArrowUp':
+            this.loadPreviousQuestion();
+            handled = true;
+            break;
+          case 'ArrowDown':
+            this.loadNextQuestion();
+            handled = true;
+            break;
         }
-        handled = true;
       } else if (event.keyCode !== undefined) {
-        if (event.keyCode === 37) {
-          this.loadPreviousPoll()
-        } else if (event.keyCode === 39) {
-          this.loadNextPoll();
+        switch (event.keyCode) {
+          case 37: this.loadPreviousPoll(); handled = true; break;
+          case 39: this.loadNextPoll(); handled = true; break;
+          case 38: this.loadPreviousQuestion(); handled = true; break;
+          case 40: this.loadNextQuestion(); handled = true; break;
         }
-        handled = true;
       }
       if (handled) event.preventDefault();
+    },
+    toggleQuestionDropdown() {
+      this.questionDropdownOpen = !this.questionDropdownOpen;
+    },
+    closeQuestionDropdown(event) {
+      if (this.$refs.questionSelector && !this.$refs.questionSelector.contains(event.target)) {
+        this.questionDropdownOpen = false;
+      }
+    },
+    async selectQuestion(index) {
+      this.questionDropdownOpen = false;
+      if (index === this.currentQuestionIndex) return;
+      const question = this.pollGroupQuestions[index];
+      if (!question) return;
+      this.setCurrentQuestionIndex(index);
+      await this.loadPoll(question.id);
+      this.setLoaded(true);
+    },
+    async loadNextQuestion() {
+      if (!this.isPollGroupPresentation || !this.hasNextQuestion) return;
+      await this.selectQuestion(this.currentQuestionIndex + 1);
+    },
+    async loadPreviousQuestion() {
+      if (!this.isPollGroupPresentation || !this.hasPreviousQuestion) return;
+      await this.selectQuestion(this.currentQuestionIndex - 1);
     },
     async loadPreviousPoll() {
       try {
@@ -451,6 +531,67 @@ export default {
   }
 }
 
+.ex-question-selector {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.btn-question-label {
+  padding: 10px 14px;
+  border-radius: $wrapper-padding;
+  min-width: inherit;
+  box-shadow: inset 0 0 0 1px rgba($color-white, .1);
+  color: $color-white;
+  font-size: .82rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  &:hover {
+    background-color: rgba($color-white, .1);
+  }
+  .caret-icon {
+    font-size: .6rem;
+    opacity: .7;
+  }
+}
+.question-dropdown {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: $color-white;
+  border-radius: 6px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.25);
+  min-width: 180px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 20;
+  padding: 6px 0;
+}
+.question-dropdown-title {
+  padding: 8px 14px 4px;
+  font-size: .65rem;
+  font-weight: 600;
+  color: #888;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.question-dropdown-item {
+  display: block;
+  padding: 8px 14px;
+  font-size: .85rem;
+  color: #333;
+  text-decoration: none;
+  &:hover {
+    background-color: #f0f0f0;
+  }
+  &.question-dropdown-item-active {
+    font-weight: 600;
+    color: $main;
+    background-color: rgba($main, .08);
+  }
+}
 @media only screen and (max-width: 1000px) {
   .btn-outline {
     padding: 0.8vw 1.2vw;

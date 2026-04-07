@@ -33,6 +33,7 @@ router.post('/poll/page/settings', controller.authenticate, controller.updatePre
 router.get('/user/data', controller.authenticate, controller.getUserData);
 router.get('/poll/next', controller.authenticate, controller.getNextPollId);
 router.get('/poll/prev', controller.authenticate, controller.getPreviousPollId);
+router.get('/poll/group-questions', controller.authenticate, controller.getPollGroupQuestions);
 router.get('/poll/feedback', controller.authenticate, feedback.getListByPollId);
 router.post('/poll/start', controller.authenticate, controller.getUserId, pollApi.update.start);
 router.post('/poll/stop', controller.authenticate, controller.getUserId, pollApi.update.stop);
