@@ -3,7 +3,7 @@
       class="ex-poll"
       :class="{
         'ex-poll-overlay': false,
-        'with-user-logo': logo && !isPowerPointView,
+        'with-user-logo': logo,
         'ppt-host': isPowerPointView
       }"
       :style="{
@@ -188,6 +188,9 @@ export default {
 .ex-poll.ppt-host {
   padding: 24px 32px;
   overflow: hidden;
+  &.with-user-logo {
+    padding-top: 55px;
+  }
 }
 .with-user-logo {
   position: relative;
@@ -236,31 +239,6 @@ export default {
 }
 .ex-poll-head.ppt-host {
   padding-bottom: 14px;
-  align-items: center;
-  h2 {
-    font-size: clamp(1rem, 1.8vw, 1.35rem);
-    line-height: 1.2;
-  }
-  .ex-poll-sponsor {
-    position: relative;
-    flex: 0 0 auto;
-    margin-left: 16px;
-    width: 100px;
-    max-width: 100px;
-    height: 44px;
-    border-radius: 8px;
-    img {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      max-width: 80%;
-      max-height: 80%;
-      width: auto !important;
-      height: auto !important;
-      object-fit: contain;
-    }
-  }
 }
 .ex-poll-head-withsponsor {
   padding-right: 140px;
