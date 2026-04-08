@@ -78,8 +78,9 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       $poll.data('type', type);
       $poll.find('.poll__picto').prop('src', getIconByType(type).url);
       $poll.find('.poll__picto').prop('alt', getIconByType(type).type);
-      $poll.find('h2').text(pollData.poll_questions && pollData.poll_questions[0]
-        ? pollData.poll_questions[0].question : item.label);
+      var engagementTitle = item.label || (pollData.poll_questions && pollData.poll_questions[0]
+        ? pollData.poll_questions[0].question : '');
+      $poll.find('h2').text(engagementTitle);
       $poll.find('.poll__sec').text(pollData.createdAt ? new Date(pollData.createdAt).toLocaleString() : '');
 
       if (type !== 'poll') {
