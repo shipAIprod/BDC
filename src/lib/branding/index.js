@@ -39,6 +39,11 @@ export const validateBrandingProperty = (key, value) => {
       if (isNaN(id) || id < 1) return { valid: false, error: 'logoAssetId must be a positive integer' };
       return { valid: true };
     }
+    case BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID: {
+      const id = parseInt(value, 10);
+      if (isNaN(id) || id < 1) return { valid: false, error: 'brandingImageAssetId must be a positive integer' };
+      return { valid: true };
+    }
     case BRANDING_KEYS.PRIMARY_COLOR:
     case BRANDING_KEYS.SECONDARY_COLOR:
     case BRANDING_KEYS.TERTIARY_COLOR:
@@ -57,18 +62,29 @@ export const validateBrandingProperty = (key, value) => {
 };
 
 /**
- * Gets userTemplateId for userId + templateId
+ * Resolves user_template for userId + templateId (branded template only) with Template.active.
  * @param {number} userId
  * @param {number} templateId
- * @returns {Promise<number|null>}
+ * @returns {Promise<{ userTemplateId: number, active: boolean, template: object }|null>}
  */
 const getUserTemplateId = async (userId, templateId) => {
   const row = await UserTemplate.findOne({
     where: { userId, templateId },
     attributes: ['id'],
-    raw: true
+    include: [{
+      model: Template,
+      where: { isBranded: true },
+      required: true,
+      attributes: ['active', 'templateId', 'isBranded']
+    }]
   });
-  return row ? row.id : null;
+  if (!row) return null;
+  const template = row.templates && row.templates[0];
+  return {
+    userTemplateId: row.id,
+    active: template ? !!template.active : true,
+    template
+  };
 };
 
 /**
@@ -84,7 +100,7 @@ export const getUserBrandingConfig = async (userId) => {
         model: Template,
         where: { isBranded: true },
         required: true,
-        attributes: []
+        attributes: ['active']
       }],
       attributes: ['id', 'templateId']
     });
@@ -92,6 +108,8 @@ export const getUserBrandingConfig = async (userId) => {
 
     const userTemplateId = userTemplate.id;
     const templateId = userTemplate.templateId;
+    const tplRow = userTemplate.templates && userTemplate.templates[0];
+    const active = tplRow ? !!tplRow.active : true;
     const props = await UserTemplateProperties.findAll({
       where: { userTemplateId },
       attributes: ['key', 'value'],
@@ -102,12 +120,13 @@ export const getUserBrandingConfig = async (userId) => {
 
     const config = { templateId };
     for (const { key, value } of brandingProps) {
-      if (key === BRANDING_KEYS.LOGO_ASSET_ID) {
+      if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {
         config[key] = parseInt(value, 10) || null;
       } else {
         config[key] = value;
       }
     }
+    config.active = active;
     return Object.keys(config).length > 1 ? config : null;
   } catch (err) {
     throw new BallotError({
@@ -130,7 +149,7 @@ export const getBrandingForPlayTemplate = async (userId) => {
       where: { userId },
       include: [{
         model: Template,
-        where: { isBranded: true, name: 'Branded' },
+        where: { isBranded: true, name: 'Branded', active: true },
         required: true,
         attributes: []
       }],
@@ -148,27 +167,40 @@ export const getBrandingForPlayTemplate = async (userId) => {
 
     const config = {};
     for (const { key, value } of brandingProps) {
-      if (key === BRANDING_KEYS.LOGO_ASSET_ID) {
+      if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {
         config[key] = parseInt(value, 10) || null;
       } else {
         config[key] = value;
       }
     }
-    let selectedHeaderImage = null;
-    let WEBHeaderImageURI = null;
+    let logo = null;
+    let brandingImage = null;
+    let WEBBannerImageURI = null;
     if (config.logoAssetId) {
       try {
         const asset = await assetLib.getById(config.logoAssetId);
         if (asset && asset.uri) {
           const base = process.env.UPLOADS_BASE_PATH || '';
-          selectedHeaderImage = asset.uri.startsWith('http')
+          logo = asset.uri.startsWith('http')
             ? asset.uri
             : base + asset.uri;
-          WEBHeaderImageURI = selectedHeaderImage;
         }
       } catch (err) {
         // ignore asset lookup errors
       }
+    }
+    if (config.brandingImageAssetId) {
+      try {
+        const asset = await assetLib.getById(config.brandingImageAssetId);
+        if (asset && asset.uri) {
+          const base = process.env.UPLOADS_BASE_PATH || '';
+          brandingImage = asset.uri.startsWith('http')
+            ? asset.uri
+            : base + asset.uri;
+          }
+        } catch (err) {
+          // ignore asset lookup errors
+        }
     }
     return {
       fontId: config.fontFamily || 'Open Sans',
@@ -177,8 +209,9 @@ export const getBrandingForPlayTemplate = async (userId) => {
       answerBackgroundColor: config.secondaryColor || '#ffffff4d',
       answerTextColor: config.tertiaryColor || '#FFFFFF',
       logoAssetId: config.logoAssetId || null,
-      selectedHeaderImage: selectedHeaderImage,
-      WEBHeaderImageURI: WEBHeaderImageURI,
+      brandingImageAssetId: config.brandingImageAssetId || null,
+      logo,
+      brandingImage,
       selectedBackground: config.selectedBackground || null,
       WEBBackgroundURI: config.selectedBackground || null,
       cornerStyle: config.cornerStyle || 'round'
@@ -192,12 +225,13 @@ export const getBrandingForPlayTemplate = async (userId) => {
  * Gets branding config from UserTemplateProperties for a template and user
  * @param {number} templateId
  * @param {number} userId
- * @returns {Promise<object|null>} { logoAssetId, primaryColor, secondaryColor, tertiaryColor, fontFamily, fontProvider } or null
+ * @returns {Promise<object|null>} Branding props + Template.active, or null
  */
 export const getTemplateBrandingConfig = async (templateId, userId) => {
   try {
-    const userTemplateId = await getUserTemplateId(userId, templateId);
-    if (!userTemplateId) return null;
+    const ut = await getUserTemplateId(userId, templateId);
+    if (!ut) return null;
+    const { userTemplateId, active } = ut;
 
     const props = await UserTemplateProperties.findAll({
       where: { userTemplateId },
@@ -210,14 +244,16 @@ export const getTemplateBrandingConfig = async (templateId, userId) => {
     const config = {};
     for (const { key, value } of props) {
       if (Object.values(BRANDING_KEYS).includes(key)) {
-        if (key === BRANDING_KEYS.LOGO_ASSET_ID) {
+        if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {
           config[key] = parseInt(value, 10) || null;
         } else {
           config[key] = value;
         }
       }
     }
-    return Object.keys(config).length ? config : null;
+    if (!Object.keys(config).length) return null;
+    config.active = active;
+    return config;
   } catch (err) {
     throw new BallotError({
       id: 'GET_TEMPLATE_BRANDING_CONFIG',
@@ -228,23 +264,103 @@ export const getTemplateBrandingConfig = async (templateId, userId) => {
 };
 
 /**
- * Creates a new branded template for the user (generates templateId)
- * @param {object} params - { userId, logoAssetId?, primaryColor?, secondaryColor?, tertiaryColor?, fontFamily?, fontProvider? }
- * @returns {Promise<{ templateId: number, ...config }>}
+ * Creates or updates the current user's branded template (no templateId required in the URL).
  */
-export const createBrandingTemplate = async ({
+export const upsertBrandingTemplateForUser = async ({
   userId,
   logoAssetId,
+  brandingImageAssetId,
   primaryColor,
   secondaryColor,
   tertiaryColor,
   fontFamily,
   fontProvider,
   selectedBackground,
-  cornerStyle
+  cornerStyle,
+  active
+}) => {
+  const row = await UserTemplate.findOne({
+    where: { userId },
+    include: [{
+      model: Template,
+      where: { isBranded: true },
+      required: true,
+      attributes: []
+    }],
+    attributes: ['templateId']
+  });
+  if (row) {
+    return setTemplateBrandingConfig({
+      templateId: row.templateId,
+      userId,
+      logoAssetId,
+      brandingImageAssetId,
+      primaryColor,
+      secondaryColor,
+      tertiaryColor,
+      fontFamily,
+      fontProvider,
+      selectedBackground,
+      cornerStyle,
+      active
+    });
+  }
+  const fields = [
+    logoAssetId,
+    brandingImageAssetId,
+    primaryColor,
+    secondaryColor,
+    tertiaryColor,
+    fontFamily,
+    fontProvider,
+    selectedBackground,
+    cornerStyle,
+    active
+  ];
+  const hasAnyField = fields.some((v) => v !== undefined && v !== null && v !== '');
+  if (!hasAnyField) {
+    throw new BallotError({
+      id: 'BRANDING_FIELDS_REQUIRED',
+      message: 'At least one branding field is required',
+      statusCode: 400
+    });
+  }
+  return createBrandingTemplate({
+    userId,
+    logoAssetId,
+    brandingImageAssetId,
+    primaryColor,
+    secondaryColor,
+    tertiaryColor,
+    fontFamily,
+    fontProvider,
+    selectedBackground,
+    cornerStyle,
+    active
+  });
+};
+
+/**
+ * Creates a new branded template for the user (generates templateId)
+ * @param {object} params - branding fields + optional active (Template row)
+ * @returns {Promise<{ templateId: number, ...config }>}
+ */
+export const createBrandingTemplate = async ({
+  userId,
+  logoAssetId,
+  brandingImageAssetId,
+  primaryColor,
+  secondaryColor,
+  tertiaryColor,
+  fontFamily,
+  fontProvider,
+  selectedBackground,
+  cornerStyle,
+  active
 }) => {
   const updates = [
     { key: BRANDING_KEYS.LOGO_ASSET_ID, value: logoAssetId },
+    { key: BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID, value: brandingImageAssetId },
     { key: BRANDING_KEYS.PRIMARY_COLOR, value: primaryColor },
     { key: BRANDING_KEYS.SECONDARY_COLOR, value: secondaryColor },
     { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
@@ -292,7 +408,8 @@ export const createBrandingTemplate = async ({
       type: 'play',
       class: 'list',
       isBranded: true,
-      hidden: false
+      hidden: false,
+      active: typeof active === 'boolean' ? active : true
     });
 
     const userTemplate = await UserTemplate.create({ userId, templateId });
@@ -306,9 +423,9 @@ export const createBrandingTemplate = async ({
       });
     }
 
-    const config = { templateId };
+    const config = { templateId, active: typeof active === 'boolean' ? active : true };
     for (const { key, value } of updates) {
-      if (key === BRANDING_KEYS.LOGO_ASSET_ID) {
+      if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {
         config[key] = parseInt(value, 10) || null;
       } else {
         config[key] = value;
@@ -327,32 +444,36 @@ export const createBrandingTemplate = async ({
 
 /**
  * Sets branding properties for a user-template
- * @param {object} params - { templateId, userId, logoAssetId?, primaryColor?, secondaryColor?, tertiaryColor?, fontFamily?, fontProvider? }
+ * @param {object} params - templateId, userId, branding fields, optional active
  * @returns {Promise<object>}
  */
 export const setTemplateBrandingConfig = async ({
   templateId,
   userId,
   logoAssetId,
+  brandingImageAssetId,
   primaryColor,
   secondaryColor,
   tertiaryColor,
   fontFamily,
   fontProvider,
   selectedBackground,
-  cornerStyle
+  cornerStyle,
+  active
 }) => {
-  const userTemplateId = await getUserTemplateId(userId, templateId);
-  if (!userTemplateId) {
+  const userTemplate = await getUserTemplateId(userId, templateId);
+  if (!userTemplate) {
     throw new BallotError({
       id: 'USER_TEMPLATE_NOT_FOUND',
       message: 'User does not have access to this template',
       statusCode: 404
     });
   }
+  const { userTemplateId, template } = userTemplate;
 
   const updates = [
     { key: BRANDING_KEYS.LOGO_ASSET_ID, value: logoAssetId },
+    { key: BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID, value: brandingImageAssetId },
     { key: BRANDING_KEYS.PRIMARY_COLOR, value: primaryColor },
     { key: BRANDING_KEYS.SECONDARY_COLOR, value: secondaryColor },
     { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
@@ -378,6 +499,16 @@ export const setTemplateBrandingConfig = async ({
         value: value == null ? '' : String(value)
       });
     }
+    if (typeof active === 'boolean') {
+      if (!template) {
+        throw new BallotError({
+          id: 'TEMPLATE_NOT_BRANDED',
+          message: 'Template is not a branded template',
+          statusCode: 400
+        });
+      }
+      await template.update({ active });
+    }
     return getTemplateBrandingConfig(templateId, userId);
   } catch (err) {
     if (err.name === 'BallotError') throw err;
@@ -396,25 +527,15 @@ export const setTemplateBrandingConfig = async ({
  * @returns {Promise<{ deleted: number }>}
  */
 export const deleteTemplateBrandingConfig = async (templateId, userId) => {
-  const userTemplateId = await getUserTemplateId(userId, templateId);
-  if (!userTemplateId) {
+  const userTemplate = await getUserTemplateId(userId, templateId);
+  if (!userTemplate || !userTemplate.template) {
     throw new BallotError({
       id: 'USER_TEMPLATE_NOT_FOUND',
       message: 'User does not have access to this template',
       statusCode: 404
     });
   }
-
-  const template = await Template.findOne({
-    where: { templateId, isBranded: true }
-  });
-  if (!template) {
-    throw new BallotError({
-      id: 'TEMPLATE_NOT_BRANDED',
-      message: 'Template is not a branded template',
-      statusCode: 400
-    });
-  }
+  const { userTemplateId } = userTemplate;
 
   try {
     const propsDeleted = await UserTemplateProperties.destroy({
@@ -445,6 +566,7 @@ export default {
   getUserBrandingConfig,
   getBrandingForPlayTemplate,
   getTemplateBrandingConfig,
+  upsertBrandingTemplateForUser,
   createBrandingTemplate,
   setTemplateBrandingConfig,
   deleteTemplateBrandingConfig,

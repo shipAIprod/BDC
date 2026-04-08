@@ -720,12 +720,9 @@ export default {
             poll_options: options
           }],
           poll_setting: settings,
-          position,
-          brandingName,
-          brandingImage,
-          brandingLink,
-          logo
+          position
         } = data;
+        debugger;
         const BRANDING_APPLY_KEYS = [
           'fontProvider',
           'questionTextColor',
@@ -733,8 +730,8 @@ export default {
           'answerTextColor',
           'cornerStyle',
           'fontId',
-          'selectedHeaderImage',
-          'WEBHeaderImageURI',
+          'logo',
+          'brandingImage',
           'selectedBackground',
           'WEBBackgroundURI'
         ];
@@ -745,8 +742,8 @@ export default {
           answerBackgroundColor: '#ffffff4d',
           answerTextColor: '#FFFFFF',
           cornerStyle: 'round',
-          selectedHeaderImage: null,
-          WEBHeaderImageURI: 'none',
+          logo: null,
+          brandingImage: 'none',
           selectedBackground: null,
           WEBBackgroundURI: 'none'
         };
@@ -756,16 +753,54 @@ export default {
           return val === def || (key.includes('Header') && val === 'none') ||
             (key.includes('Background') && (val === 'none' || val === ''));
         };
+        /** Prefer poll_setting; logo/brandingImage often live on data root, not poll_setting */
+        const pollBrandingValue = (key) => {
+          if (settings && Object.prototype.hasOwnProperty.call(settings, key)) {
+            return settings[key];
+          }
+          if (Object.prototype.hasOwnProperty.call(data, key)) {
+            return data[key];
+          }
+          return undefined;
+        };
+        const brandTemplateValue = (key) => {
+          const cfg = state.brandingTemplateConfig;
+          if (!cfg) return undefined;
+          if (Object.prototype.hasOwnProperty.call(cfg, key)) {
+            return cfg[key];
+          }
+          if (key === 'logo') {
+            return cfg.logo;
+          }
+          if (key === 'brandingImage') {
+            return cfg.brandingImage;
+          }
+          return undefined;
+        };
         const mergedSettings = { ...settings };
         if (state.brandingTemplateConfig) {
           for (const key of BRANDING_APPLY_KEYS) {
-            const pollVal = settings[key];
-            const brandVal = state.brandingTemplateConfig[key];
+            const pollVal = pollBrandingValue(key);
+            const brandVal = brandTemplateValue(key);
             if (isDefaultOrEmpty(key, pollVal) && brandVal !== undefined && brandVal !== null) {
               mergedSettings[key] = brandVal;
             } else if (pollVal !== undefined) {
               mergedSettings[key] = pollVal;
             }
+          }
+        } else {
+          for (const key of BRANDING_APPLY_KEYS) {
+            const pollVal = pollBrandingValue(key);
+            if (pollVal !== undefined) {
+              mergedSettings[key] = pollVal;
+            }
+          }
+        }
+        const DATA_ROOT_BRANDING_KEYS = ['brandingName', 'brandingLink'];
+        for (const key of DATA_ROOT_BRANDING_KEYS) {
+          const v = pollBrandingValue(key);
+          if (v !== undefined) {
+            mergedSettings[key] = v;
           }
         }
         commit('setPollId', pollId);
@@ -785,18 +820,18 @@ export default {
         });
         commit('updatePollSettings', mergedSettings);
 
-        // Set branding fields
-        if (brandingName !== undefined) {
-          commit('setBrandingName', brandingName);
-        }
-        if (brandingImage !== undefined) {
-          commit('setBrandingImage', brandingImage);
-        }
-        if (brandingLink !== undefined) {
-          commit('setBrandingLink', brandingLink);
-        }
-        if (logo !== undefined) {
-          commit('setLogo', logo);
+        const brandingFieldCommits = [
+          ['brandingName', 'setBrandingName'],
+          ['brandingImage', 'setBrandingImage'],
+          ['brandingLink', 'setBrandingLink'],
+          ['logo', 'setLogo']
+        ];
+        for (const [prop, mutation] of brandingFieldCommits) {
+          if (Object.prototype.hasOwnProperty.call(mergedSettings, prop)) {
+            commit(mutation, mergedSettings[prop]);
+          } else {
+            commit(mutation, state[prop]);
+          }
         }
 
         commit('loadFont', {

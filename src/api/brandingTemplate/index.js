@@ -9,13 +9,15 @@ const templateIdParam = param('templateId')
 
 const createEditBody = [
   body('logoAssetId').optional({ nullable: true }).isInt({ min: 1 }),
+  body('brandingImageAssetId').optional({ nullable: true }).isInt({ min: 1 }),
   body('primaryColor').optional().isString(),
   body('secondaryColor').optional().isString(),
   body('tertiaryColor').optional().isString(),
   body('fontFamily').optional().isString(),
   body('fontProvider').optional().isString(),
   body('selectedBackground').optional({ nullable: true }).isString(),
-  body('cornerStyle').optional().isIn(['round', 'square'])
+  body('cornerStyle').optional().isIn(['round', 'square']),
+  body('active').optional().isBoolean()
 ];
 
 const requireAuth = (req, res, next) => {
@@ -57,29 +59,43 @@ const createBrandingConfig = async (req, res, next) => {
     const userId = req.user.id;
     const {
       logoAssetId,
+      brandingImageAssetId,
       primaryColor,
       secondaryColor,
       tertiaryColor,
       fontFamily,
       fontProvider,
       selectedBackground,
-      cornerStyle
+      cornerStyle,
+      active
     } = req.body;
-    const hasAnyField = [logoAssetId, primaryColor, secondaryColor, tertiaryColor, fontFamily, fontProvider, selectedBackground, cornerStyle]
-      .some((v) => v !== undefined && v !== null && v !== '');
+    const hasAnyField = [
+      logoAssetId,
+      brandingImageAssetId,
+      primaryColor,
+      secondaryColor,
+      tertiaryColor,
+      fontFamily,
+      fontProvider,
+      selectedBackground,
+      cornerStyle,
+      active
+    ].some((v) => v !== undefined && v !== null && v !== '');
     if (!hasAnyField) {
       return res.status(400).json({ message: 'At least one branding field is required' });
     }
     const config = await brandingLib.createBrandingTemplate({
       userId,
       logoAssetId,
+      brandingImageAssetId,
       primaryColor,
       secondaryColor,
       tertiaryColor,
       fontFamily,
       fontProvider,
       selectedBackground,
-      cornerStyle
+      cornerStyle,
+      active
     });
     res.status(201).json(config);
   } catch (e) {
@@ -94,25 +110,29 @@ const editBrandingConfig = async (req, res, next) => {
     const userId = req.user.id;
     const {
       logoAssetId,
+      brandingImageAssetId,
       primaryColor,
       secondaryColor,
       tertiaryColor,
       fontFamily,
       fontProvider,
       selectedBackground,
-      cornerStyle
+      cornerStyle,
+      active
     } = req.body;
     const config = await brandingLib.setTemplateBrandingConfig({
       templateId,
       userId,
       logoAssetId,
+      brandingImageAssetId,
       primaryColor,
       secondaryColor,
       tertiaryColor,
       fontFamily,
       fontProvider,
       selectedBackground,
-      cornerStyle
+      cornerStyle,
+      active
     });
     res.json(config);
   } catch (e) {

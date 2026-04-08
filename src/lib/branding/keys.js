@@ -6,6 +6,7 @@
  */
 export const BRANDING_KEYS = Object.freeze({
   LOGO_ASSET_ID: 'logoAssetId',
+  BRANDING_IMAGE_ASSET_ID: 'brandingImageAssetId',
   PRIMARY_COLOR: 'primaryColor',
   SECONDARY_COLOR: 'secondaryColor',
   TERTIARY_COLOR: 'tertiaryColor',
