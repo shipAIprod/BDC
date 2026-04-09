@@ -8,9 +8,11 @@ import hashGen from 'hash.js';
 import BallotError from '../../lib/errors/BallotError';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as userLib from '../../lib/users';
+import * as userInfoLib from '../../lib/userInfo';
 import * as pollLib from '../../lib/poll';
 import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
+import clients from '../event/clients';
 
 export const getPresentationPage = async (req, res) => {
   if (!req.query.id && !req.query.eId) {
@@ -145,7 +147,8 @@ const getPresentationPageModel = ({ initPollId, options = {}, mergeProps = {} })
       createPoll: `${process.env.SERVER_ORIGIN}/poll/create`,
       serverOrigin: process.env.SERVER_ORIGIN,
       userBase: `${viewModel.basePath}api/user`,
-      pollBase: `${viewModel.basePath}api/poll/`
+      pollBase: `${viewModel.basePath}api/poll/`,
+      togglePollGroup: `${viewModel.basePath}presentation/poll/group/toggle`
     }),
     template: 'presentation',
     login: 'presentation/2.0/login',
@@ -378,7 +381,17 @@ export const getPollGroupQuestions = async (req, res, next) => {
       });
     }
 
-    res.json(questions);
+    let isAttached = false;
+    try {
+      const poll = await pollLib.get.byId(req.pollId);
+      if (poll && poll.userId) {
+        const userInfo = await userInfoLib.get(poll.userId);
+        const groups = (userInfo && userInfo.gamingPollGroups) || [];
+        isAttached = groups.includes(questions.pollGroupId);
+      }
+    } catch (_) { /* non-critical */ }
+
+    res.json({ ...questions, isAttached });
   } catch (err) {
     next(err);
   }
@@ -518,4 +531,41 @@ export const setGetPresentationLink = (req, res) => {
       res.json(data);
     });
   });
+};
+
+export const togglePollGroupAttachment = async (req, res, next) => {
+  try {
+    const { pollGroupId, attach } = req.body;
+    const userId = req.user.id;
+    const accountName = req.user.accountName;
+
+    if (!pollGroupId || typeof attach !== 'boolean') {
+      throw new BallotError({
+        id: 'TOGGLE_POLL_GROUP',
+        message: 'pollGroupId and attach (boolean) are required',
+        statusCode: 400,
+      });
+    }
+
+    const userInfo = await userInfoLib.get(userId);
+    const currentGroups = (userInfo && userInfo.gamingPollGroups) || [];
+
+    let updatedGroups;
+    if (attach) {
+      updatedGroups = [...new Set([...currentGroups, pollGroupId])];
+    } else {
+      updatedGroups = currentGroups.filter((id) => id !== pollGroupId);
+    }
+
+    await userInfoLib.update({ userId, gamingPollGroups: updatedGroups });
+
+    clients.broadcast('/user', accountName, 'pollGroup', {
+      delta: true,
+      set: { pollGroups: updatedGroups },
+    });
+
+    res.json({ pollGroups: updatedGroups });
+  } catch (err) {
+    next(err);
+  }
 };
