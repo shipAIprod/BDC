@@ -149,20 +149,7 @@ export const getResults = async (pollId) => {
       }
     }
 
-    // Get poll type to determine if we should return percentages or raw scores
-    const poll = await Poll.findOne({
-      where: { id: pid },
-      attributes: ['type']
-    });
-
-    if (poll && poll.type === 'ranking') {
-      const out = { percentages: counts, counts: { ...counts }, total: totalVotes };
-      if (totalVotes > 0) {
-        console.log('[PollResults] pollId=%s type=ranking total=%d options=%d', pid, totalVotes, Object.keys(counts).length);
-      }
-      return out;
-    }
-
+    // Normalize percentages (0-100) for all poll types - consistent with WebSocket broadcast
     const percentages = {};
     for (const optionId in counts) {
       percentages[optionId] = totalVotes
@@ -170,9 +157,16 @@ export const getResults = async (pollId) => {
         : 0;
     }
 
+    const poll = await Poll.findOne({
+      where: { id: pid },
+      attributes: ['type']
+    });
+    const typeLabel = poll && poll.type === 'ranking' ? 'ranking' : 'poll';
+
     const out = { percentages, counts: { ...counts }, total: totalVotes };
     if (totalVotes > 0) {
-      console.log('[PollResults] pollId=%s type=poll total=%d options=%d', pid, totalVotes, Object.keys(counts).length);
+      const optsCount = Object.keys(counts).length;
+      console.log('[PollResults] pollId=%s type=%s total=%d options=%d', pid, typeLabel, totalVotes, optsCount);
     }
     return out;
   } catch (e) {
