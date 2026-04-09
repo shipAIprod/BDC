@@ -861,8 +861,22 @@ export default {
         await dispatch('loadPollSettings');
       }
     },
-    async toggleActive({ state }) {
+    async toggleActive({ state, commit }) {
       if (!state.permissions.canStartStopPolls) return;
+
+      if (state.pollGroupId && state.templateLinks.togglePollGroup) {
+        const headers = utils.embedCode()
+          ? {}
+          : { Authorization: `Bearer ${utils.token()}` };
+        await axios.post(
+          `${state.templateLinks.togglePollGroup}?id=${state.pollId}${utils.embedCode() ? `&eId=${utils.embedCode()}` : ''}`,
+          { pollGroupId: state.pollGroupId, attach: !state.isActive },
+          { headers }
+        );
+        commit('setActive', !state.isActive);
+        return;
+      }
+
       utils.embedCode() ?
       await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}&eId=${utils.embedCode()}`, {}) :
       await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}`, {}, {
@@ -1441,7 +1455,7 @@ export default {
         stale ? ' STALE' : ''
       );
     },
-    updatePollSettings({dispatch, commit}, data) {
+    updatePollSettings({ dispatch, commit, state }, data) {
       try {
         console.log('Poll settings updated:', data);
         const {
@@ -1456,9 +1470,15 @@ export default {
         } else {
           if (state.viewType === 'presentation') {
             console.log('Presentation view - updating poll settings:', set);
-            commit('setActive', set.id === state.pollId);
-            dispatch('savePollSettings', set);
-            dispatch('loadPollResults');
+            if (state.pollGroupId) {
+              dispatch('savePollSettings', set);
+              dispatch('loadPollResults');
+              dispatch('loadPollGroupQuestions');
+            } else {
+              commit('setActive', set.id === state.pollId);
+              dispatch('savePollSettings', set);
+              dispatch('loadPollResults');
+            }
           } else {
             console.log('Dynamic view - updating poll settings:', set);
             dispatch('savePollSettings', set);
@@ -1479,13 +1499,20 @@ export default {
       if (state.pollId === (data.payload || {}).removedPollId) {
         commit('setPollId', null);
         commit('setNextPoll', false);
+        commit('setActive', false);
+        return;
       }
+
+      if (state.viewType === 'presentation' && state.pollGroupId && state.pollId) {
+        dispatch('loadPollGroupQuestions');
+        return;
+      }
+
       if (!data.payload || !data.payload.id) {
         commit('setActive', false);
       } else {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
-          // TODO
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
@@ -1521,6 +1548,9 @@ export default {
           commit('setPollGroupQuestions', data.questions);
           const idx = data.questions.findIndex(q => q.id === state.pollId);
           commit('setCurrentQuestionIndex', idx !== -1 ? idx : 0);
+          if (state.viewType === 'presentation' && typeof data.isAttached === 'boolean') {
+            commit('setActive', data.isAttached);
+          }
         }
       } catch (e) {
         if ((e.response || {}).status === 404) return;
