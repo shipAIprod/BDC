@@ -246,6 +246,11 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       stayTunedTemplate: webPoll.stayTunedTemplate,
       isOptInEnabled: poll && poll.poll_setting ? poll.poll_setting.isOptInEnabled : false,
       optInText: poll && poll.poll_setting ? poll.poll_setting.optInText : '',
+      WEBAnswerFeedbackEnabled: poll && poll.poll_setting ? poll.poll_setting.WEBAnswerFeedbackEnabled : false,
+      WEBCorrectAnswerFeedback: poll && poll.poll_setting ? poll.poll_setting.WEBCorrectAnswerFeedback : null,
+      WEBIncorrectAnswerFeedback: poll && poll.poll_setting ? poll.poll_setting.WEBIncorrectAnswerFeedback : null,
+      WEBAnswerFeedbackURL: poll && poll.poll_setting ? poll.poll_setting.WEBAnswerFeedbackURL : null,
+      WEBAnswerFeedbackURLLabel: poll && poll.poll_setting ? poll.poll_setting.WEBAnswerFeedbackURLLabel : null,
     },
     poll_questions: [
       {
@@ -311,6 +316,10 @@ export const getViewModel = async ({ poll, webPoll, keywords, viewType }) => {
   templateDescriptor.initPollId = (webPoll || {}).pollId;
   templateDescriptor.pollLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}/play/${webPoll.pollId}`;
   templateDescriptor.pollInfo = await formatPollInfo({ poll, webPoll, keywords });
+  templateDescriptor.brandingName = poll && poll.brandingName;
+  templateDescriptor.brandingImage = poll && poll.brandingImage;
+  templateDescriptor.brandingLink = poll && poll.brandingLink;
+  templateDescriptor.logo = poll && poll.logo;
   return templateDescriptor;
 };
 

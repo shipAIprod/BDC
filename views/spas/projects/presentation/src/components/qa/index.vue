@@ -1,7 +1,10 @@
 <template>
   <div
     class="ex-qa">
-    <transition-group name="slidein">
+    <div v-if="!qaData || !qaData.length" class="ex-qa-empty">
+      <p>No responses yet</p>
+    </div>
+    <transition-group v-else name="slidein">
       <template v-for="(answer, index) in qaData">
         <ex-comment
           v-bind:key="index"
@@ -40,8 +43,19 @@ export default {
   display: flex;
   flex-direction: column;
   position: relative;
-  z-index: 2
-;
+  z-index: 2;
+}
+.ex-qa-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 120px;
+  p {
+    font-size: 1.1rem;
+    color: #999;
+    font-style: italic;
+  }
 }
 .slidein-enter-active {
   transition: .5s cubic-bezier(0.230, 1.000, 0.320, 1.000);

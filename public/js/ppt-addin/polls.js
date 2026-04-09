@@ -3,7 +3,7 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
 
   var polls = [];
   var numPolls = 0;
-  var pollsPerPage = 4;
+  var pollsPerPage = 10;
   var currentPage = 1;
   var name;
   var containerClass = '.polls__list .polls';
@@ -37,6 +37,67 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
     $(containerClass).append($poll);
   }
 
+  function renderEngagement(item) {
+    var $poll = $('.template .poll').clone();
+    var id, type, question, createdAt, voteCount, isActive;
+
+    if (item.type === 'pollgroup') {
+      var group = item.data || {};
+      var firstPoll = (group.polls && group.polls.length) ? group.polls[0] : null;
+      id = firstPoll ? firstPoll.id : null;
+      type = 'pollgroup';
+      question = item.label || (firstPoll && firstPoll.poll_questions && firstPoll.poll_questions[0]
+        ? firstPoll.poll_questions[0].question : 'Poll Group');
+      createdAt = item.dateModified;
+      voteCount = group.voteCount || 0;
+      isActive = false;
+      var questionCount = (group.pollIds && group.pollIds.length) || (group.polls ? group.polls.length : 0);
+      if (questionCount > 1) {
+        question = question + ' (' + questionCount + ' questions)';
+      }
+
+      $poll.data('pollid', id);
+      $poll.data('type', type);
+      $poll.find('.poll__picto').prop('src', getIconByType('pollgroup').url);
+      $poll.find('.poll__picto').prop('alt', 'Poll Group');
+      $poll.find('h2').text(question);
+      $poll.find('.poll__sec').text(createdAt ? new Date(createdAt).toLocaleString() : '');
+      // Keep the reset block space so responses stay aligned with single polls.
+      $poll.find('.btn-resetpoll').css({
+        visibility: 'hidden',
+        pointerEvents: 'none'
+      });
+      $poll.find('.responses__no').text(voteCount);
+    } else {
+      var pollData = item.data || {};
+      id = pollData.id;
+      type = pollData.type;
+      isActive = pollData.isActive;
+
+      $poll.data('pollid', id);
+      $poll.data('type', type);
+      $poll.find('.poll__picto').prop('src', getIconByType(type).url);
+      $poll.find('.poll__picto').prop('alt', getIconByType(type).type);
+      var engagementTitle = item.label || (pollData.poll_questions && pollData.poll_questions[0]
+        ? pollData.poll_questions[0].question : '');
+      $poll.find('h2').text(engagementTitle);
+      $poll.find('.poll__sec').text(pollData.createdAt ? new Date(pollData.createdAt).toLocaleString() : '');
+
+      if (type !== 'poll') {
+        $poll.find('.btn-resetpoll').remove();
+        $poll.find('.poll__responses').hide();
+      } else {
+        $poll.find('.responses__no').text(pollData.voteCount || 0);
+      }
+    }
+
+    if (isActive) {
+      $poll.addClass('poll-active');
+    }
+
+    $(containerClass).append($poll);
+  }
+
   function initPollsEvents() {
     $('.btn-resetpoll').on('click', function(e) {
       e.preventDefault();
@@ -51,9 +112,9 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       if (!currentPollId) return;
       storage.set('currentPollId', currentPollId, true);
       if (googleSlidesReady()) {
-        PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + currentPollId}, 'https://docs.google.com');
+        PostMessage.send({'insert': true, href: urls.serverOrigin + urls.presentation + '?id=' + currentPollId + '&ppt=1'}, 'https://docs.google.com');
       } else {
-        addIn.next(urls.presentation + '?id=' + currentPollId);
+        addIn.next(urls.presentation + '?id=' + currentPollId + '&ppt=1');
       }
     });
 
@@ -93,7 +154,9 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       });
     }
     $(containerClass + ' .poll').remove();
-    if(!data.length) {
+
+    var items = data.data || data;
+    if (!items || !items.length) {
       $('.no-polls').show();
       return UiNotification.new('You do not have any polls', {
         type: 'success',
@@ -106,14 +169,20 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
       timeout: 'short',
       notificationType: 'transactional'
     });
-    polls = data;
-    polls.forEach(renderPoll);
+    polls = items;
+    polls.forEach(function(item) {
+      if (item.type === 'pollgroup' || item.type === 'poll') {
+        renderEngagement(item);
+      } else {
+        renderPoll(item);
+      }
+    });
     initPollsEvents();
   }
 
   function renderPagination(err, data) {
     if(err || !data) return;
-    numPolls = data.count || 0;
+    numPolls = (data.itemTotal !== undefined) ? data.itemTotal : (data.count || 0);
     if(!numPolls) {
       return $('.polls__pagination').hide();
     }
@@ -138,14 +207,22 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
 
   function getPolls(cb) {
     request.get({
-      url: urls.pollListData + '?page=' + currentPage + '&limit=4'
+      url: urls.engagementListData
+        ? urls.engagementListData + '?pageNumber=' + currentPage + '&limit=10'
+        : urls.pollListData + '?page=' + currentPage + '&limit=4'
     }, cb);
   }
 
   function getNumPolls(cb) {
-    request.get({
-      url: urls.numPolls
-    }, cb);
+    if (urls.engagementListData) {
+      request.get({
+        url: urls.engagementListData + '?pageNumber=1&limit=10'
+      }, cb);
+    } else {
+      request.get({
+        url: urls.numPolls
+      }, cb);
+    }
   }
 
   function initializeActionHandlers() {
@@ -225,6 +302,12 @@ var Poll = function(Config, request, storage, Auth, UiNotification, PageHandler,
         iconInfo = {
           type: 'Q&A',
           url: urls.qaIcon,
+        };
+        break;
+      case 'pollgroup':
+        iconInfo = {
+          type: 'Poll Group',
+          url: urls.pollIcon,
         };
         break;
     }

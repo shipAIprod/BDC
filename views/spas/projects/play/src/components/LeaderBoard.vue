@@ -1,6 +1,9 @@
 <template>
-  <section>
-      <div class="v-align">
+  <section class="swpoll-lboard">
+    <div class="swpoll-lboard-bg">
+      <Background />
+    </div>
+    <div class="v-align">
       <div class="inner">
         <div class="swpoll-lboard-head">
           <h5>Leaderboard</h5>
@@ -126,9 +129,13 @@ import {
   mapState,
   mapGetters
 } from 'vuex';
+import Background from './Background';
 
 export default {
   name: 'Leaderboard',
+  components: {
+    Background
+  },
   data() {
     return {
       activeTab: 'topScorers',
@@ -236,26 +243,41 @@ export default {
 </script>
 
 <style scoped lang="scss">
-section {
-  position: static;
-  top: 40px;
-  left: 40px;
-  right: 40px;
-  bottom: 40px;
-  margin: 0 auto;
-  min-width: 140px;
+.swpoll-lboard {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   z-index: 100;
   text-align: center;
+  padding: 10rem 2rem 2rem 2rem !important;
+}
+
+.swpoll-lboard-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.swpoll-lboard > .v-align {
+  display: table;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
   padding-bottom: 30px;
 
-  > .v-align {
-    display: table;
-    margin: 0 auto;
-    height: 100%;
-
-    > .inner {
-      display: table-cell;
-    }
+  > .inner {
+    display: table-cell;
+    vertical-align: middle;
   }
 }
 

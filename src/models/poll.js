@@ -38,6 +38,7 @@ const Poll = database.define('poll', {
   brandingName: Sequelize.STRING,
   brandingImage: Sequelize.STRING,
   brandingLink: Sequelize.STRING,
+  logo: Sequelize.STRING,
 });
 
 Poll.beforeUpdate((poll, options) => {

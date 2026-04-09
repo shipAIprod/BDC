@@ -116,7 +116,7 @@ export const pollWhitelistId = async (pollId, userId, whitelistId) =>
   updateByKeyValues(pollId, userId, ['whitelistId'], [whitelistId]);
 
 export const pollBranding = async (pollId, userId, brandingData) => {
-  const { brandingName, brandingImage, brandingLink } = brandingData;
+  const { brandingName, brandingImage, brandingLink, logo } = brandingData;
   const keys = [];
   const values = [];
 
@@ -131,6 +131,10 @@ export const pollBranding = async (pollId, userId, brandingData) => {
   if (brandingLink !== undefined) {
     keys.push('brandingLink');
     values.push(brandingLink);
+  }
+  if (logo !== undefined) {
+    keys.push('logo');
+    values.push(logo);
   }
 
   if (keys.length > 0) {
@@ -194,6 +198,11 @@ export const pollSettings = async (pollId, data, userId) => {
         WEBStoryLinkURL: WEB.storyLinkURL,
         WEBStoryLinkText,
         WEBStoryLinkImage: WEB.storyLinkImage,
+        WEBAnswerFeedbackEnabled: WEB.answerFeedbackEnabled || false,
+        WEBCorrectAnswerFeedback: WEB.correctAnswerFeedback || null,
+        WEBIncorrectAnswerFeedback: WEB.incorrectAnswerFeedback || null,
+        WEBAnswerFeedbackURL: WEB.answerFeedbackURL || null,
+        WEBAnswerFeedbackURLLabel: WEB.answerFeedbackURLLabel || null,
         WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
         WEBHeaderImageURI: WEB.selectedHeaderImage,
         WEBNextPollId: WEB.nextPollId,
@@ -441,7 +450,7 @@ export const setProperty = async ({ propertyName, value, pollId }) => {
   }
 };
 
-export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions }) => {
+export const updateOptions = async ({ questionId, options: dataOptions, deletedOptions = [] }) => {
   const replaceOptions = async (dataOptions) => {
     const options = await PollOption.findAll({
       where: {
