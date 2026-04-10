@@ -3,7 +3,7 @@
   <div class="ex-info" :class="{ 'ppt-host': isPowerPointView }">
     <h3 v-if="smsEnabled">Text your <br/>vote to <br/><strong>{{formattedPhoneNumber}}</strong></h3>
     <h5 v-if="smsEnabled">Participating in our SMS voting opts you into receiving SMS messages, allowing us to communicate via texts.</h5>
-    <h5 v-if="pollGroupId">Join at</h5>
+    <h3 v-if="pollGroupId">Join at</h3>
     <div class="ex-code" v-if="WEBVotingEnabled">
       <img v-if="qrCode" :src="qrCode" alt="QR">
     </div>
