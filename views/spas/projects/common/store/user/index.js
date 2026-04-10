@@ -142,6 +142,7 @@ export default {
     },
     async getQRCode({ state, commit, rootState }) {
       try {
+        commit('setQRCode', null);
         const baseUrl = `${state.urls.QRCodePresentationLink}${state.eventCode}`;
         const params = new URLSearchParams();
         if (rootState.poll.pollGroupId) {
