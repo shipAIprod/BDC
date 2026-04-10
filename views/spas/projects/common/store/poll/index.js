@@ -983,6 +983,9 @@ export default {
           } else {
             const headers = {};
             const token = state.viewType === 'presentation' ? utils.token() : null;
+            if (state.viewType === 'presentation') {
+              commit('setQRCode', null);
+            }
             headers.Authorization = `Bearer ${token || 'null'}`;
             response = await axios.get(pollSettingsUrl, {
               params: {
@@ -1507,12 +1510,16 @@ export default {
       const group = params.get('group') || '';
       commit('setGroup', group);
     },
-    resetStateData({ state }) {
-      state = Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
+    resetStateData({ state }, payload = {}) {
+      const { keepPollGroupId = false } = payload;
+      const prevPollGroupId = state.pollGroupId;
+      Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
+      if (keepPollGroupId && prevPollGroupId != null) {
+        state.pollGroupId = prevPollGroupId;
+      }
     },
     async loadPollGroupQuestions({ state, commit }) {
       try {
-        commit('setPollGroupId', null);
         commit('setPollGroupQuestions', []);
         commit('setCurrentQuestionIndex', 0);
         if (!state.pollId) return;
@@ -1530,6 +1537,8 @@ export default {
           if (state.viewType === 'presentation' && typeof data.isAttached === 'boolean') {
             commit('setActive', data.isAttached);
           }
+        } else {
+          commit('setPollGroupId', null);
         }
       } catch (e) {
         if ((e.response || {}).status === 404) return;

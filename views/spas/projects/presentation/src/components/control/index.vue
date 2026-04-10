@@ -186,9 +186,9 @@ export default {
         );
       });
     },
-    async loadPoll(pollId) {
+    async loadPoll(pollId, { keepPollGroupId = false } = {}) {
       const isWithinGroup = this.isPollGroupPresentation;
-      this.resetPollStore();
+      this.resetPollStore({ keepPollGroupId });
       if (!isWithinGroup) {
         this.resetPageSettingsStore();
       }
@@ -353,7 +353,7 @@ export default {
       const question = this.pollGroupQuestions[index];
       if (!question) return;
       this.setCurrentQuestionIndex(index);
-      await this.loadPoll(question.id);
+      await this.loadPoll(question.id, { keepPollGroupId: true });
       this.setLoaded(true);
     },
     async loadNextQuestion() {
