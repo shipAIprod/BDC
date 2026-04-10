@@ -7,7 +7,7 @@
     <button :style="{ fontFamily: fontFamilyCSS }" 
       @click="followNextLink"
       :disabled="isVoting && !this.hasNextPoll"
-      v-if="!(pollType === 'qa')"
+      v-if="pollType !== 'qa' || votingComplete || WEBCanSkip || isTimerEnded"
     >
       <span v-if="isVoting && !this.hasNextPoll" class="icon">  
         <fa-icon
@@ -35,15 +35,18 @@ export default {
   computed: {
     ...mapState('poll', [
       'WEBNextLinkButtonTitle',
+      'WEBCanSkip',
       'cornerStyle',
       'fontLoaded',
       'votingEnabled',
-      'next'
+      'next',
+      'votingComplete'
     ]),
     ...mapGetters('poll', [
       'fontFamilyCSS',
       'nextLink',
-      'pollType'
+      'pollType',
+      'isTimerEnded'
     ]),
     ...mapGetters('pollGroup', [
       'hasNextPoll',
