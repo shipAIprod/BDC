@@ -188,7 +188,8 @@ export default {
     },
     async loadPoll(pollId) {
       const isWithinGroup = this.isPollGroupPresentation;
-      this.resetPollStore();
+      const keepPollGroupId = this.$store.state.poll.pollGroupId != null;
+      this.resetPollStore({ keepPollGroupId });
       if (!isWithinGroup) {
         this.resetPageSettingsStore();
       }
