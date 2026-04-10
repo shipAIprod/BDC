@@ -113,6 +113,8 @@ const state = {
   optionActionText: '',
   voteLimitReached: false,
   pollGroupId: null,
+  pollGroupQuestions: [],
+  currentQuestionIndex: 0,
   voteExists: false,
   resultsBaselineLoaded: false,
   pendingResultsDeltas: [],
@@ -126,6 +128,25 @@ const state = {
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
+
+const resolveFeedbackAccountName = async ({ accountName, state, rootState }) => {
+  const resolvedFromStore = accountName || ((rootState.user || {}).accountName) || state.accountName;
+  if (resolvedFromStore) return resolvedFromStore;
+  if (!(state.templateLinks || {}).userData) return '';
+
+  try {
+    const { data } = utils.embedCode()
+      ? await axios.get(`${state.templateLinks.userData}?eId=${utils.embedCode()}`)
+      : await axios.get(state.templateLinks.userData, {
+          headers: {
+            Authorization: `Bearer ${utils.token()}`
+          }
+        });
+    return (data || {}).accountName || '';
+  } catch (e) {
+    return '';
+  }
+};
 
 export default {
   namespaced: true,
@@ -144,6 +165,21 @@ export default {
     },
     isPollGroupMode(state) {
       return !!state.accountName;
+    },
+    isPollGroupPresentation(state) {
+      return state.pollGroupQuestions.length > 1;
+    },
+    pollGroupQuestionCount(state) {
+      return state.pollGroupQuestions.length;
+    },
+    currentQuestionNumber(state) {
+      return state.currentQuestionIndex + 1;
+    },
+    hasNextQuestion(state) {
+      return state.currentQuestionIndex < state.pollGroupQuestions.length - 1;
+    },
+    hasPreviousQuestion(state) {
+      return state.currentQuestionIndex > 0;
     },
     showMultiVote(state) {
       return state.WEBMultiSelect;
@@ -301,6 +337,12 @@ export default {
     },
     setPollGroupId(state, pollGroupId) {
       state.pollGroupId = pollGroupId;
+    },
+    setPollGroupQuestions(state, questions) {
+      state.pollGroupQuestions = questions;
+    },
+    setCurrentQuestionIndex(state, index) {
+      state.currentQuestionIndex = index;
     },
     setEJSVariables(state, {
       templateName,
@@ -600,11 +642,13 @@ export default {
       });
     },
     updateRankingOptionsResult(state, options) {
-      // Update options with ranking scores
       state.options = state.options.map((option) => {
         const rankingOption = options.find(opt => opt.id === option.id);
         if (rankingOption) {
-          option.percent = rankingOption.percentage || 0; // Use score for bar width calculation
+          option.percent = rankingOption.percentage != null ? rankingOption.percentage : 0;
+          if (typeof rankingOption.count === 'number') {
+            Vue.set(option, 'count', rankingOption.count);
+          }
         }
         return option;
       });
@@ -819,8 +863,22 @@ export default {
         await dispatch('loadPollSettings');
       }
     },
-    async toggleActive({ state }) {
+    async toggleActive({ state, commit }) {
       if (!state.permissions.canStartStopPolls) return;
+
+      if (state.pollGroupId && state.templateLinks.togglePollGroup) {
+        const headers = utils.embedCode()
+          ? {}
+          : { Authorization: `Bearer ${utils.token()}` };
+        await axios.post(
+          `${state.templateLinks.togglePollGroup}?id=${state.pollId}${utils.embedCode() ? `&eId=${utils.embedCode()}` : ''}`,
+          { pollGroupId: state.pollGroupId, attach: !state.isActive },
+          { headers }
+        );
+        commit('setActive', !state.isActive);
+        return;
+      }
+
       utils.embedCode() ?
       await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}&eId=${utils.embedCode()}`, {}) :
       await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}`, {}, {
@@ -1013,65 +1071,42 @@ export default {
         if (state.viewType === 'presentation') {
           commit('setResultsBaselineLoaded', true);
         }
-        if (state.pollType === 'ranking') {
-          const { percentages, counts, total } = data;
-          if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
-            console.warn(
-              '[PollResults] SKIP ranking stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
-              state.pollId,
-              total,
-              state.totalVotes,
-              forceRefresh
-            );
-            return;
-          }
-          if (percentages) {
-            const optionsWithScores = state.options.map(option => ({
-              id: option.id,
-              percentage: percentages[option.id] || 0
-            }));
-            commit('updateRankingOptionsResult', optionsWithScores);
-            commit('updateOptionsResultFromVotes', percentages);
-            commit('updateTotalVotes', total);
-            console.log('[PollResults] API applied ranking pollId=%s total=%d', state.pollId, total);
-          }
+        const { percentages, counts, total } = data;
+        const countsSum = Object.values(counts || {}).reduce((sum, n) => sum + (+n || 0), 0);
+        if (state.viewType === 'presentation' && counts && Object.keys(counts || {}).length > 0 && countsSum !== total) {
+          console.warn(
+            '[PollResults] API counts mismatch pollId=%s countsSum=%d total=%d forceRefresh=%s',
+            state.pollId,
+            countsSum,
+            total,
+            forceRefresh
+          );
+        }
+        if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
+          console.warn(
+            '[PollResults] SKIP stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
+            state.pollId,
+            total,
+            state.totalVotes,
+            forceRefresh
+          );
+          return;
+        }
+        commit('updateOptionsResult', { ...percentages, counts: counts || {} });
+        commit('updateTotalVotes', total);
+        commit('computeDisplayPercentages');
+        if (state.viewType === 'presentation') {
+          console.log(
+            '[PollResults] API applied pollId=%s type=%s total=%d (was %d) forceRefresh=%s countsKeys=%d',
+            state.pollId,
+            state.pollType,
+            total,
+            beforeTotal,
+            forceRefresh,
+            Object.keys(counts || {}).length
+          );
         } else {
-          const { percentages, counts, total } = data;
-          const countsSum = Object.values(counts || {}).reduce((sum, n) => sum + (+n || 0), 0);
-          if (state.viewType === 'presentation' && counts && Object.keys(counts).length > 0 && countsSum !== total) {
-            console.warn(
-              '[PollResults] API counts mismatch pollId=%s countsSum=%d total=%d forceRefresh=%s',
-              state.pollId,
-              countsSum,
-              total,
-              forceRefresh
-            );
-          }
-          if (state.viewType === 'presentation' && !forceRefresh && total < state.totalVotes) {
-            console.warn(
-              '[PollResults] SKIP stale guard pollId=%s apiTotal=%d currentTotal=%d forceRefresh=%s',
-              state.pollId,
-              total,
-              state.totalVotes,
-              forceRefresh
-            );
-            return;
-          }
-          commit('updateOptionsResult', { ...percentages, counts: counts || {} });
-          commit('updateTotalVotes', total);
-          commit('computeDisplayPercentages');
-          if (state.viewType === 'presentation') {
-            console.log(
-              '[PollResults] API applied pollId=%s total=%d (was %d) forceRefresh=%s countsKeys=%d',
-              state.pollId,
-              total,
-              beforeTotal,
-              forceRefresh,
-              Object.keys(counts || {}).length
-            );
-          } else {
-            console.log('[PollResults] API applied pollId=%s total=%d hasCounts=%s', state.pollId, total, !!(counts && Object.keys(counts || {}).length));
-          }
+          console.log('[PollResults] API applied pollId=%s type=%s total=%d hasCounts=%s', state.pollId, state.pollType, total, !!(counts && Object.keys(counts || {}).length));
         }
       } catch (e) {
         const baseUrl = getters.getPollResultsByIdLink;
@@ -1094,7 +1129,14 @@ export default {
     },
     async loadWordCloudResults({ state, commit, rootState }, accountName) {
       try {
-        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        const resolvedAccountName = await resolveFeedbackAccountName({
+          accountName,
+          state,
+          rootState
+        });
+        if (resolvedAccountName) {
+          commit('setAccountName', resolvedAccountName);
+        }
         resolvedAccountName && commit('setWordCloudListURL', resolvedAccountName);
         if (!state.wordCloudListURL) {
           console.warn('loadWordCloudResults skipped: missing accountName for pollId=%s', state.pollId);
@@ -1116,7 +1158,14 @@ export default {
     },
     async loadQaResults({ state, commit, rootState }, accountName) {
       try {
-        const resolvedAccountName = accountName || ((rootState.user || {}).accountName);
+        const resolvedAccountName = await resolveFeedbackAccountName({
+          accountName,
+          state,
+          rootState
+        });
+        if (resolvedAccountName) {
+          commit('setAccountName', resolvedAccountName);
+        }
         resolvedAccountName && commit('setQaListURL', resolvedAccountName);
         if (!state.qaListURL) {
           console.warn('loadQaResults skipped: missing accountName for pollId=%s', state.pollId);
@@ -1385,7 +1434,7 @@ export default {
         stale ? ' STALE' : ''
       );
     },
-    updatePollSettings({dispatch, commit}, data) {
+    updatePollSettings({ dispatch, commit, state }, data) {
       try {
         console.log('Poll settings updated:', data);
         const {
@@ -1400,9 +1449,15 @@ export default {
         } else {
           if (state.viewType === 'presentation') {
             console.log('Presentation view - updating poll settings:', set);
-            commit('setActive', set.id === state.pollId);
-            dispatch('savePollSettings', set);
-            dispatch('loadPollResults');
+            if (state.pollGroupId) {
+              dispatch('savePollSettings', set);
+              dispatch('loadPollResults');
+              dispatch('loadPollGroupQuestions');
+            } else {
+              commit('setActive', set.id === state.pollId);
+              dispatch('savePollSettings', set);
+              dispatch('loadPollResults');
+            }
           } else {
             console.log('Dynamic view - updating poll settings:', set);
             dispatch('savePollSettings', set);
@@ -1423,13 +1478,20 @@ export default {
       if (state.pollId === (data.payload || {}).removedPollId) {
         commit('setPollId', null);
         commit('setNextPoll', false);
+        commit('setActive', false);
+        return;
       }
+
+      if (state.viewType === 'presentation' && state.pollGroupId && state.pollId) {
+        dispatch('loadPollGroupQuestions');
+        return;
+      }
+
       if (!data.payload || !data.payload.id) {
         commit('setActive', false);
       } else {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
-          // TODO
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
@@ -1447,6 +1509,32 @@ export default {
     },
     resetStateData({ state }) {
       state = Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
+    },
+    async loadPollGroupQuestions({ state, commit }) {
+      try {
+        commit('setPollGroupId', null);
+        commit('setPollGroupQuestions', []);
+        commit('setCurrentQuestionIndex', 0);
+        if (!state.pollId) return;
+        const url = `${state.templateLinks.groupQuestions}?id=${state.pollId}`;
+        const { data } = utils.embedCode()
+          ? await axios.get(`${url}&eId=${utils.embedCode()}`)
+          : await axios.get(url, {
+              headers: { Authorization: `Bearer ${utils.token()}` }
+            });
+        if (data && data.questions && data.questions.length > 1) {
+          commit('setPollGroupId', data.pollGroupId);
+          commit('setPollGroupQuestions', data.questions);
+          const idx = data.questions.findIndex(q => q.id === state.pollId);
+          commit('setCurrentQuestionIndex', idx !== -1 ? idx : 0);
+          if (state.viewType === 'presentation' && typeof data.isAttached === 'boolean') {
+            commit('setActive', data.isAttached);
+          }
+        }
+      } catch (e) {
+        if ((e.response || {}).status === 404) return;
+        console.warn('[PollGroup] Failed to load group questions:', e);
+      }
     },
     async checkNextPoll({ commit, dispatch }) {
       try {

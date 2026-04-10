@@ -42,6 +42,7 @@ export default {
       connectionQueue: [],
       refreshIntervalId: null,
       diagnosticsIntervalId: null,
+      feedbackRefreshIntervalId: null,
       lastStaleSyncAt: 0,
       mountedAt: 0
     }
@@ -53,7 +54,8 @@ export default {
       'loadWordCloudResults',
       'loadQaResults',
       'loadPollFeatures',
-      'checkNextPoll'
+      'checkNextPoll',
+      'loadPollGroupQuestions'
     ]),
     ...mapActions([
       'getUserInfo',
@@ -145,6 +147,25 @@ export default {
         clearInterval(this.diagnosticsIntervalId);
         this.diagnosticsIntervalId = null;
       }
+    },
+    startFeedbackRefresh() {
+      this.stopFeedbackRefresh();
+      if (!['wordCloud', 'qa'].includes(this.pollType)) return;
+      const REFRESH_MS = 10000;
+      this.feedbackRefreshIntervalId = setInterval(() => {
+        if (!this.pollId) return;
+        if (this.pollType === 'qa') {
+          this.loadQaResults(this.accountName);
+        } else if (this.pollType === 'wordCloud') {
+          this.loadWordCloudResults(this.accountName);
+        }
+      }, REFRESH_MS);
+    },
+    stopFeedbackRefresh() {
+      if (this.feedbackRefreshIntervalId) {
+        clearInterval(this.feedbackRefreshIntervalId);
+        this.feedbackRefreshIntervalId = null;
+      }
     }
   },
   computed: {
@@ -207,6 +228,9 @@ export default {
           this.$socket.sendObj(request);
         }
       }
+    },
+    pollType() {
+      this.startFeedbackRefresh();
     }
   },
   async mounted() {
@@ -216,6 +240,7 @@ export default {
       await utils.wait();
       await this.checkNextPoll();
       await this.loadPollSettings();
+      await this.loadPollGroupQuestions();
       const type = this.pollType;
       if (type === 'wordCloud') {
         await this.getUserInfo();
@@ -245,6 +270,7 @@ export default {
       this.setLoaded(true);
       // this.startPeriodicResultsRefresh(); // Disabled: rely on WebSocket for real-time updates
       this.startResultsDiagnostics();
+      this.startFeedbackRefresh();
     } catch (e) {
       this.setLoaded(true);
       this.$notify({
@@ -259,6 +285,7 @@ export default {
   beforeDestroy() {
     // this.stopPeriodicResultsRefresh(); // Disabled with startPeriodicResultsRefresh
     this.stopResultsDiagnostics();
+    this.stopFeedbackRefresh();
   }
 }
 </script>
@@ -268,6 +295,7 @@ export default {
   display: flex;
   height: 100vh;
   padding: $wrapper-padding;
+  overflow: hidden;
 }
 .ex-side {
   flex: 0 0 auto;
@@ -282,7 +310,19 @@ export default {
 }
 .ex-content {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+}
+.ex.ppt-host {
+  padding: 12px;
+}
+.ex.ppt-host .ex-side {
+  width: 190px;
+  padding-right: 12px;
+}
+.ex.ppt-host .ex-content {
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .darktheme {
   background-color: #2F323B;
