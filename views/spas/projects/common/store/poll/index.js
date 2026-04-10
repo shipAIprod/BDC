@@ -983,6 +983,9 @@ export default {
           } else {
             const headers = {};
             const token = state.viewType === 'presentation' ? utils.token() : null;
+            if (state.viewType === 'presentation') {
+              commit('setQRCode', null);
+            }
             headers.Authorization = `Bearer ${token || 'null'}`;
             response = await axios.get(pollSettingsUrl, {
               params: {
