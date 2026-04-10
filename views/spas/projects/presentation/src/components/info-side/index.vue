@@ -7,7 +7,7 @@
       <img v-if="qrCode" :src="qrCode" alt="QR">
     </div>
     
-    <div v-if="WEBVotingEnabled" class="join-at-container" :class="{ 'ppt-host': isPowerPointView }">
+    <div v-if="WEBVotingEnabled && !pollGroupId" class="join-at-container" :class="{ 'ppt-host': isPowerPointView }">
       <div class="join-at-text">{{joinAt}}</div>
       <div class="join-at-url"><strong>enterengage.digitaljoy.media</strong></div>
       <div><span class="badge">#{{eventCode}}</span></div>
