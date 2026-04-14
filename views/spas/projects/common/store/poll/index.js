@@ -52,6 +52,12 @@ const state = {
   WEBStoryLinkImage: null,
   WEBStoryLinkText: null,
   WEBStoryLinkURL: null,
+  WEBAnswerFeedbackEnabled: false,
+  WEBCorrectAnswerFeedback: null,
+  WEBIncorrectAnswerFeedback: null,
+  WEBAnswerFeedbackURL: null,
+  WEBAnswerFeedbackURLLabel: null,
+  lastAnswerCorrect: false,
   twitterEnabled: false,
   facebookEnabled: false,
   smsEnabled: false,
@@ -109,6 +115,8 @@ const state = {
   optionActionText: '',
   voteLimitReached: false,
   pollGroupId: null,
+  pollGroupQuestions: [],
+  currentQuestionIndex: 0,
   voteExists: false,
   resultsBaselineLoaded: false,
   pendingResultsDeltas: [],
@@ -122,6 +130,25 @@ const state = {
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
+
+const resolveFeedbackAccountName = async ({ accountName, state, rootState }) => {
+  const resolvedFromStore = accountName || ((rootState.user || {}).accountName) || state.accountName;
+  if (resolvedFromStore) return resolvedFromStore;
+  if (!(state.templateLinks || {}).userData) return '';
+
+  try {
+    const { data } = utils.embedCode()
+      ? await axios.get(`${state.templateLinks.userData}?eId=${utils.embedCode()}`)
+      : await axios.get(state.templateLinks.userData, {
+          headers: {
+            Authorization: `Bearer ${utils.token()}`
+          }
+        });
+    return (data || {}).accountName || '';
+  } catch (e) {
+    return '';
+  }
+};
 
 export default {
   namespaced: true,
@@ -140,6 +167,21 @@ export default {
     },
     isPollGroupMode(state) {
       return !!state.accountName;
+    },
+    isPollGroupPresentation(state) {
+      return state.pollGroupQuestions.length > 1;
+    },
+    pollGroupQuestionCount(state) {
+      return state.pollGroupQuestions.length;
+    },
+    currentQuestionNumber(state) {
+      return state.currentQuestionIndex + 1;
+    },
+    hasNextQuestion(state) {
+      return state.currentQuestionIndex < state.pollGroupQuestions.length - 1;
+    },
+    hasPreviousQuestion(state) {
+      return state.currentQuestionIndex > 0;
     },
     showMultiVote(state) {
       return state.WEBMultiSelect;
@@ -254,6 +296,9 @@ export default {
         'http://' + state.WEBStoryLinkURL :
         state.WEBStoryLinkURL;
     },
+    isLastAnswerCorrect(state) {
+      return state.lastAnswerCorrect;
+    },
     submitButtonText(state) {
       return state.submitButtonText;
     },
@@ -294,6 +339,12 @@ export default {
     },
     setPollGroupId(state, pollGroupId) {
       state.pollGroupId = pollGroupId;
+    },
+    setPollGroupQuestions(state, questions) {
+      state.pollGroupQuestions = questions;
+    },
+    setCurrentQuestionIndex(state, index) {
+      state.currentQuestionIndex = index;
     },
     setEJSVariables(state, {
       templateName,
@@ -356,6 +407,9 @@ export default {
     },
     completeVoting(state) {
       state.votingComplete = true;
+    },
+    setLastAnswerCorrect(state, value) {
+      state.lastAnswerCorrect = value;
     },
     toggleSelection(state, optionId) {
       const selectedOption = state.options.find(({id}) => id === optionId);
@@ -565,6 +619,7 @@ export default {
       state.next = false;
       state.votingEnabled = !isFeedbackType;
       state.votingComplete = false;
+      state.lastAnswerCorrect = false;
       state.resetEnabled = false;
       state.feedback = '';
     },
@@ -810,8 +865,22 @@ export default {
         await dispatch('loadPollSettings');
       }
     },
-    async toggleActive({ state }) {
+    async toggleActive({ state, commit }) {
       if (!state.permissions.canStartStopPolls) return;
+
+      if (state.pollGroupId && state.templateLinks.togglePollGroup) {
+        const headers = utils.embedCode()
+          ? {}
+          : { Authorization: `Bearer ${utils.token()}` };
+        await axios.post(
+          `${state.templateLinks.togglePollGroup}?id=${state.pollId}${utils.embedCode() ? `&eId=${utils.embedCode()}` : ''}`,
+          { pollGroupId: state.pollGroupId, attach: !state.isActive },
+          { headers }
+        );
+        commit('setActive', !state.isActive);
+        return;
+      }
+
       utils.embedCode() ?
       await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}&eId=${utils.embedCode()}`, {}) :
       await axios.post(`${state.isActive ? state.templateLinks.stopPoll : state.templateLinks.startPoll}?id=${state.pollId}`, {}, {
@@ -918,6 +987,9 @@ export default {
           } else {
             const headers = {};
             const token = state.viewType === 'presentation' ? utils.token() : null;
+            if (state.viewType === 'presentation') {
+              commit('setQRCode', null);
+            }
             headers.Authorization = `Bearer ${token || 'null'}`;
             response = await axios.get(pollSettingsUrl, {
               params: {
@@ -1062,9 +1134,21 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async loadWordCloudResults({ state, commit, getter }, accountName) {
+    async loadWordCloudResults({ state, commit, rootState }, accountName) {
       try {
-        accountName && commit('setWordCloudListURL', accountName);
+        const resolvedAccountName = await resolveFeedbackAccountName({
+          accountName,
+          state,
+          rootState
+        });
+        if (resolvedAccountName) {
+          commit('setAccountName', resolvedAccountName);
+        }
+        resolvedAccountName && commit('setWordCloudListURL', resolvedAccountName);
+        if (!state.wordCloudListURL) {
+          console.warn('loadWordCloudResults skipped: missing accountName for pollId=%s', state.pollId);
+          return;
+        }
         const {
           data: body
         } = await axios.get(state.wordCloudListURL, {
@@ -1079,9 +1163,21 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async loadQaResults({ state, commit, getter }, accountName) {
+    async loadQaResults({ state, commit, rootState }, accountName) {
       try {
-        accountName && commit('setQaListURL', accountName);
+        const resolvedAccountName = await resolveFeedbackAccountName({
+          accountName,
+          state,
+          rootState
+        });
+        if (resolvedAccountName) {
+          commit('setAccountName', resolvedAccountName);
+        }
+        resolvedAccountName && commit('setQaListURL', resolvedAccountName);
+        if (!state.qaListURL) {
+          console.warn('loadQaResults skipped: missing accountName for pollId=%s', state.pollId);
+          return;
+        }
         const {
           data: body
         } = await axios.get(state.qaListURL, {
@@ -1133,8 +1229,10 @@ export default {
     },
     async vote({dispatch, getters, state, commit}, {recaptchaToken, registerVote}) {
       console.log('vote!');
-      dispatch('completeVoting');
       const options = getters.selectedOptions;
+      const selectedCorrect = options.some(o => o.correct);
+      commit('setLastAnswerCorrect', selectedCorrect);
+      dispatch('completeVoting');
       !getters.showMultiVote && options.length === 1 && commit('toggleSelection', options[0].id);
 
       try {
@@ -1343,7 +1441,7 @@ export default {
         stale ? ' STALE' : ''
       );
     },
-    updatePollSettings({dispatch, commit}, data) {
+    updatePollSettings({ dispatch, commit, state }, data) {
       try {
         console.log('Poll settings updated:', data);
         const {
@@ -1358,9 +1456,15 @@ export default {
         } else {
           if (state.viewType === 'presentation') {
             console.log('Presentation view - updating poll settings:', set);
-            commit('setActive', set.id === state.pollId);
-            dispatch('savePollSettings', set);
-            dispatch('loadPollResults');
+            if (state.pollGroupId) {
+              dispatch('savePollSettings', set);
+              dispatch('loadPollResults');
+              dispatch('loadPollGroupQuestions');
+            } else {
+              commit('setActive', set.id === state.pollId);
+              dispatch('savePollSettings', set);
+              dispatch('loadPollResults');
+            }
           } else {
             console.log('Dynamic view - updating poll settings:', set);
             dispatch('savePollSettings', set);
@@ -1381,13 +1485,20 @@ export default {
       if (state.pollId === (data.payload || {}).removedPollId) {
         commit('setPollId', null);
         commit('setNextPoll', false);
+        commit('setActive', false);
+        return;
       }
+
+      if (state.viewType === 'presentation' && state.pollGroupId && state.pollId) {
+        dispatch('loadPollGroupQuestions');
+        return;
+      }
+
       if (!data.payload || !data.payload.id) {
         commit('setActive', false);
       } else {
         if (state.viewType === 'presentation') {
           commit('setActive', data.payload.id === state.pollId);
-          // TODO
         } else {
           dispatch('savePollSettings', data.payload);
           dispatch('loadPollResults');
@@ -1403,8 +1514,40 @@ export default {
       const group = params.get('group') || '';
       commit('setGroup', group);
     },
-    resetStateData({ state }) {
-      state = Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
+    resetStateData({ state }, payload = {}) {
+      const { keepPollGroupId = false } = payload;
+      const prevPollGroupId = state.pollGroupId;
+      Object.assign(state, JSON.parse(JSON.stringify(initialStateCopy)));
+      if (keepPollGroupId && prevPollGroupId != null) {
+        state.pollGroupId = prevPollGroupId;
+      }
+    },
+    async loadPollGroupQuestions({ state, commit }) {
+      try {
+        commit('setPollGroupQuestions', []);
+        commit('setCurrentQuestionIndex', 0);
+        if (!state.pollId) return;
+        const url = `${state.templateLinks.groupQuestions}?id=${state.pollId}`;
+        const { data } = utils.embedCode()
+          ? await axios.get(`${url}&eId=${utils.embedCode()}`)
+          : await axios.get(url, {
+              headers: { Authorization: `Bearer ${utils.token()}` }
+            });
+        if (data && data.questions && data.questions.length > 1) {
+          commit('setPollGroupId', data.pollGroupId);
+          commit('setPollGroupQuestions', data.questions);
+          const idx = data.questions.findIndex(q => q.id === state.pollId);
+          commit('setCurrentQuestionIndex', idx !== -1 ? idx : 0);
+          if (state.viewType === 'presentation' && typeof data.isAttached === 'boolean') {
+            commit('setActive', data.isAttached);
+          }
+        } else {
+          commit('setPollGroupId', null);
+        }
+      } catch (e) {
+        if ((e.response || {}).status === 404) return;
+        console.warn('[PollGroup] Failed to load group questions:', e);
+      }
     },
     async checkNextPoll({ commit, dispatch }) {
       try {

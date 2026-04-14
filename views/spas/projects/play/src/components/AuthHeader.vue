@@ -1,7 +1,7 @@
 <template>
   <div class="swpoll-auth-header">
     <div v-if="isAuthenticated" class="swpoll-userbar">
-      <p>Hi, {{ this.authenticationMethods.passwordFree ? email : (name || 'Anonymous') }}</p>
+      <p>Hi, {{ displayName }}</p>
       <a href="#" @click.prevent="logout()">Logout</a>
     </div>
     <div v-if="logo" class="swpoll-userbar-right">
@@ -31,6 +31,9 @@ export default {
     ...mapState('pollGroup', [
       'leaderboardEnabled',
     ]),
+    displayName() {
+      return this.name || this.email || 'Anonymous';
+    },
     logo() {
       return this.$store.state.poll.logo || this.$store.state.pollGroup.logo;
     }

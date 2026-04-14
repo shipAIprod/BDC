@@ -3,14 +3,15 @@
       class="ex-poll"
       :class="{
         'ex-poll-overlay': false,
-        'with-user-logo': logo
+        'with-user-logo': logo,
+        'ppt-host': isPowerPointView
       }"
       :style="{
         color: '#102037',
         backgroundColor: presentationBackground ? '' : backgroundColor || '#e2e3e7',
         backgroundImage: presentationBackground ? `url(${presentationBackground})` : undefined
       }"
-    >  <!-- @todo: Replace all constants with vars in page settings store, poll store, etc -->
+    >
       <div v-if="!pollId" class="not-found-warning">
         The poll you are looking for might have been removed or is unavailable.
       </div>
@@ -18,8 +19,8 @@
         class="ex-poll-head"
         :class="{
         'ex-poll-head-dense' : this.multiAnswer === 'dense',
-        'ex-poll-head-denser' : this.multiAnswer === 'denser'
-        // 'ex-poll-head-withsponsor': pollOptions.sponsorLogoImage
+        'ex-poll-head-denser' : this.multiAnswer === 'denser',
+        'ppt-host': isPowerPointView
       }">
         <div v-if="false" class="ex-poll-headimg">
           <img :src="require(`@/assets/img/answerimg2.jpg`)" alt="Poll title image">
@@ -46,7 +47,8 @@
       <div v-if="pollId && type === 'poll' && vizualizationType === 'bar'" class="ex-poll-answers"
        :class="{
         'ex-poll-answers-dense': multiAnswer === 'dense',
-        'ex-poll-answers-denser': multiAnswer === 'denser'
+        'ex-poll-answers-denser': multiAnswer === 'denser',
+        'ppt-two-col': isPowerPointView && options.length > 8
         }">
         <poll-answer
           v-for="(option, index) in options"
@@ -54,6 +56,7 @@
           :overlayMode="!!presentationBackground"
           :multiAnswer="multiAnswer"
           :index="index + 1" :data="option"
+          :isPptView="isPowerPointView"
         />
       </div>
       <pie-chart
@@ -81,6 +84,7 @@
 
 <script>
 import { mapState, mapGetters } from 'vuex';
+import utils from '../../../../common/utils';
 import SvgIcon from '../svg-icon';
 import PollAnswer from '../poll-answer';
 import WordCloud from '../word-cloud';
@@ -100,8 +104,8 @@ export default {
   },
   data() {
     return {
-      sortedOptionsData: [], // Array of options sorted by percentage
-      updateKey: 0 // Key to force re-rendering when options change
+      sortedOptionsData: [],
+      updateKey: 0
     }
   },
   computed: {
@@ -125,7 +129,6 @@ export default {
       wordCloudData: (state) => state.poll.wordCloudData,
       totalVotes: (state) => state.poll.totalVotes
     }),
-    // Determine layout density based on number of options
     multiAnswer: function(){
       const optionCount = this.options.length;
       const medium = 6;
@@ -137,6 +140,9 @@ export default {
       } else {
         return 'none';
       }
+    },
+    isPowerPointView() {
+      return utils.getQueryParam('ppt') === '1';
     }
   }
 }
@@ -159,6 +165,15 @@ export default {
     grid-auto-rows: 1fr;
     grid-gap: 0 50px;
   }
+  &.ppt-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    grid-gap: 0 24px;
+    height: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
 }
 .ex-poll {
   padding: $poll-padding;
@@ -169,6 +184,13 @@ export default {
   background-size: cover;
   display: flex;
   flex-direction: column;
+}
+.ex-poll.ppt-host {
+  padding: 24px 32px;
+  overflow: hidden;
+  &.with-user-logo {
+    padding-top: 55px;
+  }
 }
 .with-user-logo {
   position: relative;
@@ -215,6 +237,9 @@ export default {
     }
   }
 }
+.ex-poll-head.ppt-host {
+  padding-bottom: 14px;
+}
 .ex-poll-head-withsponsor {
   padding-right: 140px;
 }
@@ -232,6 +257,7 @@ export default {
 }
 .ex-poll-headcopy {
   flex: 1 1 auto;
+  min-width: 0;
   .total-votes {
     position: relative;
     float: right;

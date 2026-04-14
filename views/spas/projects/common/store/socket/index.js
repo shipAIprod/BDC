@@ -40,8 +40,11 @@ export default {
     setNewActivePoll({ dispatch }, data) {
       dispatch('poll/setNewActivePoll', data);
     },
-    pollGroup({ dispatch }, data) {
+    pollGroup({ dispatch, rootState }, data) {
       dispatch('voter/getGameSettings');
+      if (rootState.poll.viewType === 'presentation' && rootState.poll.pollId) {
+        dispatch('poll/loadPollGroupQuestions');
+      }
     }
   }
 };

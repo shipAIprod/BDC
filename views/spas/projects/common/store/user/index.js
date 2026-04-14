@@ -140,19 +140,24 @@ export default {
         });
       }
     },
-    async getQRCode({ state, commit }) {
+    async getQRCode({ state, commit, rootState }) {
       try {
-        const {
-          data: {
-            img
-          }
-        } = utils.embedCode() ?
-          await axios.get(`${state.urls.QRCodePresentationLink}${state.eventCode}?eId=${utils.embedCode()}`) :
-          await axios.get(`${state.urls.QRCodePresentationLink}${state.eventCode}`, {
-            headers: {
-              Authorization: `Bearer ${utils.token()}`
-            }
-          });
+        commit('setQRCode', null);
+        const baseUrl = `${state.urls.QRCodePresentationLink}${state.eventCode}`;
+        const params = new URLSearchParams();
+        if (rootState.poll.pollGroupId) {
+          params.set('pollGroupId', rootState.poll.pollGroupId);
+          params.set('accountName', state.accountName);
+        }
+        if (utils.embedCode()) {
+          params.set('eId', utils.embedCode());
+        }
+        const queryString = params.toString();
+        const url = queryString ? `${baseUrl}?${queryString}` : baseUrl;
+        const options = utils.embedCode() ? {} : {
+          headers: { Authorization: `Bearer ${utils.token()}` }
+        };
+        const { data: { img } } = await axios.get(url, options);
         commit('setQRCode', img);
       } catch (e) {
         throw new BallotError({
