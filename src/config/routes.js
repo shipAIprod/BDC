@@ -29,6 +29,7 @@ import inviteApi from '../api/invite';
 import appsumoRouter from '../routes/appsumo';
 import csvRouter from '../routes/csv';
 import pollGroupRouter from '../routes/pollGroup';
+import brandingTemplateRouter from '../routes/brandingTemplate';
 import whitelistRouter from '../routes/whitelist';
 import engagementRouter from '../routes/engagement';
 import engagementTemplatesRouter from '../api/engagementTemplates/routes';
@@ -71,6 +72,7 @@ export default function (app) {
   router.use('/appsumo', appsumoRouter);
   router.use('/csv', csvRouter);
   router.use('/pollGroup', pollGroupRouter);
+  router.use('/brandingTemplate', brandingTemplateRouter);
   router.use('/whitelist', whitelistRouter);
   router.use('/engagement', engagementRouter);
   router.use('/engagement/templates', engagementTemplatesRouter);

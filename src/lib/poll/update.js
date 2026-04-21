@@ -229,6 +229,8 @@ export const pollSettings = async (pollId, data, userId) => {
         questionTextColor: WEB.questionTextColor,
         answerBackgroundColor: WEB.answerBackgroundColor,
         answerTextColor: WEB.answerTextColor,
+        hoverAnswerBackgroundColor: WEB.hoverAnswerBackgroundColor,
+        hoverAnswerTextColor: WEB.hoverAnswerTextColor,
         scheduled,
         scheduledStart: scheduledStart ? new Date(scheduledStart).getTime() : null,
         scheduledStop: scheduledStop ? new Date(scheduledStop).getTime() : null,

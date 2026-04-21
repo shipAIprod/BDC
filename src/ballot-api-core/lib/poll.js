@@ -242,6 +242,8 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       questionTextColor: webPoll.questionTextColor,
       answerBackgroundColor: webPoll.answerBackgroundColor,
       answerTextColor: webPoll.answerTextColor,
+      hoverAnswerBackgroundColor: webPoll.hoverAnswerBackgroundColor,
+      hoverAnswerTextColor: webPoll.hoverAnswerTextColor,
       cornerStyle: webPoll.cornerStyle,
       fontProvider: webPoll.fontProvider,
       stayTunedBackground: webPoll.stayTunedBackground,

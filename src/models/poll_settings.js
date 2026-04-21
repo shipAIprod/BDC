@@ -110,6 +110,14 @@ let PollSetting = database.define('poll_setting', {
     allowNull: false,
     defaultValue: '#FFFFFF'
   },
+  hoverAnswerBackgroundColor: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  hoverAnswerTextColor: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
   cornerStyle: {
     type: Sequelize.STRING,
     allowNull: false,
