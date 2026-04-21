@@ -17,6 +17,21 @@ export const getVoterByEmail = async (email) => {
   }
 };
 
+export const getVoterByEmailAndAccount = async (email, accountName) => {
+  try {
+    const user = await AuthenticationUser.findOne({
+      where: { email, accountName },
+    });
+    return user ? user.get({ plain: true }) : null;
+  } catch (e) {
+    throw new BallotError({
+      message: e,
+      id: 'GET_VOTER_BY_EMAIL_AND_ACCOUNT',
+      statusCode: 400,
+    });
+  }
+};
+
 export const getVoterById = async (voterId) => {
   try {
     const user = await AuthenticationUser.findByPk(voterId);

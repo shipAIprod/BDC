@@ -390,8 +390,8 @@ module.exports = {
         FACEBOOK_CLIENT_SECRET: '48fc5825ae71d8c7ec765bd36071b46c',
         FACEBOOK_CALLBACK_URL: 'https://engage.digitaljoy.media/s/api/v1/auth/facebook/callback',
         GOOGLE_CLIENT_ID:
-          '156211527401-fv05qccg8dm74b5c7n8eudol633ft4a9.apps.googleusercontent.com',
-        GOOGLE_CLIENT_SECRET: 'cJtzXfrwbCoKxW7YXaii2PCR',
+          '757772629168-nmheurr3qd7ema1cjo0jdvk6b4r2p45p.apps.googleusercontent.com',
+        GOOGLE_CLIENT_SECRET: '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',
         GOOGLE_CALLBACK_URL: 'https://engage.digitaljoy.media/s/api/v1/auth/google/callback',
         MICROSOFT_CLIENT_ID: '0e559bc7-90f3-4043-b224-f78e56ee5ee8',
         MICROSOFT_CLIENT_SECRET: '0sD8Q~AB5tNSdasevAAa6VIL-0asb.fM0SJR1cru',

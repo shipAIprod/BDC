@@ -3,7 +3,7 @@
     :style="answerSurfaceCssVars"
     v-bind:class="[{
     fontLoaded,
-    'voting-disabled': !votingEnabled || !isVoteable || voteLimitReached || isTimerEnded,
+    'voting-disabled': !votingEnabled || !isVoteable || voteLimitReached || isTimerEnded || votingComplete,
     'has-voted': votingComplete || view === 'correctAnswer',
     'show-results': (view === 'correctAnswer' && WEBResultsEnabled === true) || (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
@@ -123,9 +123,9 @@
           active: option.selected,
           selected: option.selected,
           correct: option.correct,
-          disabled: !option.selected && selectedMaxOptions
+          disabled: (!option.selected && selectedMaxOptions) || votingComplete
         }]"
-        :disabled="(!option.selected && selectedMaxOptions) || view === 'correctAnswer'"
+        :disabled="(!option.selected && selectedMaxOptions) || view === 'correctAnswer' || votingComplete"
         :style="{ borderColor: answerBorderColor }"
         :data-index="index"
         v-for="(option, index) in options" :key="option.id"
@@ -351,7 +351,7 @@ export default {
     },
     async _submitVote(option, event) {
       event.preventDefault();
-      if (this.view === 'correctAnswer') return;
+      if (this.votingComplete || this.view === 'correctAnswer') return;
       let recaptchaToken = null;
 
       if (this.captchaEnabled) {
