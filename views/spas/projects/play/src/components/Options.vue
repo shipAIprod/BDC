@@ -1,5 +1,7 @@
 <template>
-  <section v-bind:class="[{
+  <section
+    :style="answerSurfaceCssVars"
+    v-bind:class="[{
     fontLoaded,
     'voting-disabled': !votingEnabled || !isVoteable || voteLimitReached || isTimerEnded,
     'has-voted': votingComplete || view === 'correctAnswer',
@@ -7,7 +9,9 @@
     'style-round': cornerStyle === 'round',
     'style-square': cornerStyle === 'square',
     'has-multi-select': showMultiVote,
-    'is-ranking-poll': isRankingPoll
+    'is-ranking-poll': isRankingPoll,
+    'has-hover-answer-bg': hasHoverAnswerBg,
+    'has-hover-answer-text': hasHoverAnswerText
   }]">
     <!-- Ranking Poll Interface -->
     <div v-if="isRankingPoll" class="ranking-poll-container" :class="{ 'voting-disabled': votingComplete }">
@@ -33,7 +37,7 @@
               v-for="(option, index) in safeRankedOptions"
               :key="option.id"
               class="ranking-option ranked"
-              :style="{ borderColor: answerBackgroundColor }"
+              :style="{ borderColor: answerBorderColor }"
             >
               <div class="drag-handle">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
@@ -83,7 +87,7 @@
               v-for="option in safeAvailableOptions"
               :key="option.id"
               class="ranking-option available"
-              :style="{ borderColor: answerBackgroundColor }"
+              :style="{ borderColor: answerBorderColor }"
               @click="onAvailableOptionClick(option)"
             >
               <div class="drag-handle">
@@ -122,7 +126,7 @@
           disabled: !option.selected && selectedMaxOptions
         }]"
         :disabled="(!option.selected && selectedMaxOptions) || view === 'correctAnswer'"
-        :style="{ borderColor: answerBackgroundColor }"
+        :style="{ borderColor: answerBorderColor }"
         :data-index="index"
         v-for="(option, index) in options" :key="option.id"
       >
@@ -203,7 +207,10 @@ export default {
       'WEBResultsEnabled',
       'isActive',
       'answerTextColor',
+      'answerBorderColor',
       'answerBackgroundColor',
+      'hoverAnswerBackgroundColor',
+      'hoverAnswerTextColor',
       'WEBStoryLinkURL',
       'voteLimitReached',
       'WEBCanSkip',
@@ -255,6 +262,24 @@ export default {
         || this.WEBShowCorrectOption
         || this.WEBResultsEnabled
       );
+    },
+    hasHoverAnswerBg() {
+      const v = this.hoverAnswerBackgroundColor;
+      return v != null && String(v).trim() !== '';
+    },
+    hasHoverAnswerText() {
+      const v = this.hoverAnswerTextColor;
+      return v != null && String(v).trim() !== '';
+    },
+    answerSurfaceCssVars() {
+      const o = { '--answer-bg': this.answerBackgroundColor };
+      if (this.hasHoverAnswerBg) {
+        o['--hover-answer-bg'] = this.hoverAnswerBackgroundColor;
+      }
+      if (this.hasHoverAnswerText) {
+        o['--hover-answer-text'] = this.hoverAnswerTextColor;
+      }
+      return o;
     }
   },
   watch: {
@@ -495,14 +520,14 @@ ul {
   position: relative;
   color: var(--answer-color);
   border: 1px solid #fff;
-  transition: transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
-              box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   border-radius: var(--answer-radius);
   padding: var(--answer-padding-ver) var(--answer-padding-hor);
   text-decoration: none !important;
   margin-bottom: var(--answer-bottommargin);
   margin-right: 1px;
-  transition: .3s ease-out;
+  transition: background-color 0.3s ease-out, color 0.3s ease-out,
+    transform 900ms cubic-bezier(0.230, 1.000, 0.320, 1.000),
+    box-shadow 350ms cubic-bezier(0.230, 1.000, 0.320, 1.000);
   transform: scale(1) translate3d(0,0,0);
   opacity: 1;
   backdrop-filter: blur(4px);
@@ -510,7 +535,7 @@ ul {
   cursor: pointer;
   background-color: var(--answer-bg);
 
-  &:hover {
+  &:hover:not(.disabled) {
     .swimg {
       transform: scale(1.1);
       transition-delay: 0s;
@@ -639,11 +664,6 @@ ul {
     }
   }
 
-  &:hover,
-  &:active {
-    color: var(--answer-color);
-    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
-  }
   &.selected {
     color: var(--answer-active);
     box-shadow: none;
@@ -685,6 +705,24 @@ ul {
       opacity: 1;
       -webkit-transform: scale(1);
               transform: scale(1);
+    }
+  }
+}
+
+.has-hover-answer-bg {
+  .swpoll-vote:hover:not(.disabled):not(.selected):not(.active),
+  .swpoll-vote:active:not(.disabled):not(.selected):not(.active) {
+    background-color: var(--hover-answer-bg);
+    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
+  }
+}
+
+.has-hover-answer-text {
+  .swpoll-vote:hover:not(.disabled):not(.selected):not(.active),
+  .swpoll-vote:active:not(.disabled):not(.selected):not(.active) {
+    color: var(--hover-answer-text);
+    .text p {
+      color: var(--hover-answer-text) !important;
     }
   }
 }
@@ -1204,20 +1242,14 @@ ul {
     display: flex;
     align-items: center;
     padding: 16px;
-    background: rgba(255, 255, 255, 0.1);
+    background-color: var(--answer-bg);
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-radius: 8px;
     cursor: move;
     position: relative;
-
-    &:hover {
-      background: rgba(255, 255, 255, 0.15);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
+    transition: background-color 0.3s ease-out, color 0.3s ease-out, transform 0.3s ease;
 
     &.ranked {
-      background: rgba(255, 255, 255, 0.15);
       border-color: rgba(255, 255, 255, 0.5);
     }
 
@@ -1301,6 +1333,20 @@ ul {
           text-overflow: ellipsis;
         }
       }
+    }
+  }
+
+  &.has-hover-answer-bg {
+    .ranking-option:hover {
+      background-color: var(--hover-answer-bg);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  &.has-hover-answer-text {
+    .ranking-option:hover .option-text p {
+      color: var(--hover-answer-text) !important;
     }
   }
 }

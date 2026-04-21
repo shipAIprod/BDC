@@ -112,6 +112,8 @@ export const pollSettings = async (data, userId) => {
       questionTextColor: WEB.questionTextColor,
       answerBackgroundColor: WEB.answerBackgroundColor,
       answerTextColor: WEB.answerTextColor,
+      hoverAnswerBackgroundColor: WEB.hoverAnswerBackgroundColor,
+      hoverAnswerTextColor: WEB.hoverAnswerTextColor,
       cornerStyle: WEB.cornerStyle,
       WEBIsHorizontal: WEB.isHorizontal,
       WEBMultiSelect: WEB.multiSelect,

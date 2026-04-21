@@ -65,6 +65,8 @@ export const insertWebPollIntoDDB = async ({
     questionTextColor: poll.poll_setting.questionTextColor || '#FFFFFF',
     answerBackgroundColor: poll.poll_setting.answerBackgroundColor || '#FFFFFF',
     answerTextColor: poll.poll_setting.answerTextColor || '#FFFFFF',
+    hoverAnswerBackgroundColor: poll.poll_setting.hoverAnswerBackgroundColor || '#FFFFFF00',
+    hoverAnswerTextColor: poll.poll_setting.hoverAnswerTextColor || '#FFFFFF',
     cornerStyle: poll.poll_setting.cornerStyle || 'round',
     isHorizontal: poll.poll_setting.WEBIsHorizontal || null,
     multiSelect: poll.poll_setting.WEBMultiSelect || null,

@@ -24,8 +24,11 @@ const state = {
   generalLimit: 1,
   fontId: 'Open Sans',
   questionTextColor: '#FFFFFF',
-  answerBackgroundColor: '#ffffff4d',
+  answerBorderColor: '#ffffff4d',
+  answerBackgroundColor: 'transparent',
   answerTextColor: '#FFFFFF',
+  hoverAnswerBackgroundColor: null,
+  hoverAnswerTextColor: null,
   WEBIsHorizontal: false,
   WEBMultiSelect: false,
   stayTunedBackground: null,
@@ -722,12 +725,14 @@ export default {
           poll_setting: settings,
           position
         } = data;
-        debugger;
         const BRANDING_APPLY_KEYS = [
           'fontProvider',
           'questionTextColor',
+          'answerBorderColor',
           'answerBackgroundColor',
           'answerTextColor',
+          'hoverAnswerBackgroundColor',
+          'hoverAnswerTextColor',
           'cornerStyle',
           'fontId',
           'logo',
@@ -739,7 +744,8 @@ export default {
           fontId: 'Open Sans',
           fontProvider: 'google',
           questionTextColor: '#FFFFFF',
-          answerBackgroundColor: '#ffffff4d',
+          answerBorderColor: '#ffffff4d',
+          answerBackgroundColor: 'transparent',
           answerTextColor: '#FFFFFF',
           cornerStyle: 'round',
           logo: null,
@@ -949,8 +955,11 @@ export default {
               WEBIsHorizontal: state.previewData.poll_setting.WEBIsHorizontal,
               WEBMultiSelect: state.previewData.poll_setting.WEBMultiSelect,
               questionTextColor: state.previewData.poll_setting.questionTextColor,
+              answerBorderColor: state.previewData.poll_setting.answerBorderColor,
               answerBackgroundColor: state.previewData.poll_setting.answerBackgroundColor,
               answerTextColor: state.previewData.poll_setting.answerTextColor,
+              hoverAnswerBackgroundColor: state.previewData.poll_setting.hoverAnswerBackgroundColor,
+              hoverAnswerTextColor: state.previewData.poll_setting.hoverAnswerTextColor,
               cornerStyle: state.previewData.poll_setting.cornerStyle
             },
             poll_questions: [{
@@ -1037,8 +1046,14 @@ export default {
           // @todo find a better way for all the group styles
           if (state.group === 'veev') {
             pollInfo.poll_setting.answerBackgroundColor = '#a28452';
+            pollInfo.poll_setting.answerBorderColor = '#a28452';
+            pollInfo.poll_setting.hoverAnswerBackgroundColor = '#a28452';
+            pollInfo.poll_setting.hoverAnswerTextColor = '#FFFFFF';
           } else if (state.group === 'bbl') {
             pollInfo.poll_setting.answerBackgroundColor = '#ffffff4d';
+            pollInfo.poll_setting.answerBorderColor = '#ffffff4d';
+            pollInfo.poll_setting.hoverAnswerBackgroundColor = '#ffffff4d';
+            pollInfo.poll_setting.hoverAnswerTextColor = '#FFFFFF';
           }
           dispatch('savePollSettings', {
             ...pollInfo,

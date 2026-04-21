@@ -8,6 +8,8 @@ import * as assetLib from '../assets/index';
 import BallotError from '../errors/BallotError.js';
 import { BRANDING_KEYS, ALL_KEYS } from './keys.js';
 
+const BRANDING_KEY_SET = new Set(ALL_KEYS);
+
 const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
 const ALLOWED_FONT_PROVIDERS = ['google', 'system', 'custom'];
 
@@ -44,18 +46,36 @@ export const validateBrandingProperty = (key, value) => {
       if (isNaN(id) || id < 1) return { valid: false, error: 'brandingImageAssetId must be a positive integer' };
       return { valid: true };
     }
-    case BRANDING_KEYS.PRIMARY_COLOR:
-    case BRANDING_KEYS.SECONDARY_COLOR:
-    case BRANDING_KEYS.TERTIARY_COLOR:
-      return isValidHexColor(value) ? { valid: true } : { valid: false, error: `${key} must be a valid hex color` };
+    case BRANDING_KEYS.questionTextColor:
+    case BRANDING_KEYS.answerBorderColor:
+    case BRANDING_KEYS.answerTextColor:
+    case BRANDING_KEYS.answerBackgroundColor:
+    case BRANDING_KEYS.hoverAnswerBackgroundColor:
+    case BRANDING_KEYS.hoverAnswerTextColor:
+      return isValidHexColor(value)
+        ? { valid: true }
+        : { valid: false, error: `${key} must be a valid hex color` };
     case BRANDING_KEYS.FONT_FAMILY:
-      return typeof value === 'string' && value.trim().length > 0 ? { valid: true } : { valid: false, error: 'fontFamily must be a non-empty string' };
-    case BRANDING_KEYS.FONT_PROVIDER:
-      return ALLOWED_FONT_PROVIDERS.includes(value) ? { valid: true } : { valid: false, error: `fontProvider must be one of: ${ALLOWED_FONT_PROVIDERS.join(', ')}` };
+      return typeof value === 'string' && value.trim().length > 0
+        ? { valid: true }
+        : { valid: false, error: 'fontFamily must be a non-empty string' };
+    case BRANDING_KEYS.FONT_PROVIDER: {
+      const ok = ALLOWED_FONT_PROVIDERS.includes(value);
+      return ok
+        ? { valid: true }
+        : { valid: false, error: `fontProvider must be one of: ${ALLOWED_FONT_PROVIDERS.join(', ')}` };
+    }
     case BRANDING_KEYS.SELECTED_BACKGROUND:
-      return isValidBackground(value) ? { valid: true } : { valid: false, error: 'selectedBackground must be a hex color (#xxx or #xxxxxx) or an image' };
+      return isValidBackground(value)
+        ? { valid: true }
+        : {
+          valid: false,
+          error: 'selectedBackground must be a hex color (#xxx or #xxxxxx) or an image'
+        };
     case BRANDING_KEYS.CORNER_STYLE:
-      return ['round', 'square'].includes(value) ? { valid: true } : { valid: false, error: 'cornerStyle must be round or square' };
+      return ['round', 'square'].includes(value)
+        ? { valid: true }
+        : { valid: false, error: 'cornerStyle must be round or square' };
     default:
       return { valid: true };
   }
@@ -90,7 +110,7 @@ const getUserTemplateId = async (userId, templateId) => {
 /**
  * Gets the user's branding config (one per user, template with isBranded=true)
  * @param {number} userId
- * @returns {Promise<{ templateId: number, ...config }|null>} { templateId, logoAssetId, primaryColor, ... } or null
+ * @returns {Promise<object|null>}
  */
 export const getUserBrandingConfig = async (userId) => {
   try {
@@ -115,7 +135,7 @@ export const getUserBrandingConfig = async (userId) => {
       attributes: ['key', 'value'],
       raw: true
     });
-    const brandingProps = props.filter(({ key }) => Object.values(BRANDING_KEYS).includes(key));
+    const brandingProps = props.filter(({ key }) => BRANDING_KEY_SET.has(key));
     if (!brandingProps.length) return null;
 
     const config = { templateId };
@@ -162,7 +182,7 @@ export const getBrandingForPlayTemplate = async (userId) => {
       attributes: ['key', 'value'],
       raw: true
     });
-    const brandingProps = props.filter(({ key }) => Object.values(BRANDING_KEYS).includes(key));
+    const brandingProps = props.filter(({ key }) => BRANDING_KEY_SET.has(key));
     if (!brandingProps.length) return null;
 
     const config = {};
@@ -202,12 +222,13 @@ export const getBrandingForPlayTemplate = async (userId) => {
           // ignore asset lookup errors
         }
     }
-    return {
+    const play = {
       fontId: config.fontFamily || 'Open Sans',
       fontProvider: config.fontProvider || 'google',
-      questionTextColor: config.primaryColor || '#FFFFFF',
-      answerBackgroundColor: config.secondaryColor || '#ffffff4d',
-      answerTextColor: config.tertiaryColor || '#FFFFFF',
+      questionTextColor: config.questionTextColor || '#FFFFFF',
+      answerBorderColor: config.answerBorderColor || '#ffffff4d',
+      answerTextColor: config.answerTextColor || '#FFFFFF',
+      answerBackgroundColor: config.answerBackgroundColor || 'transparent',
       logoAssetId: config.logoAssetId || null,
       brandingImageAssetId: config.brandingImageAssetId || null,
       logo,
@@ -216,11 +237,15 @@ export const getBrandingForPlayTemplate = async (userId) => {
       WEBBackgroundURI: config.selectedBackground || null,
       cornerStyle: config.cornerStyle || 'round'
     };
-  } catch (err) {
-    return null;
-  }
+    if (config.hoverAnswerBackgroundColor) {
+      play.hoverAnswerBackgroundColor = config.hoverAnswerBackgroundColor;
+    }
+    if (config.hoverAnswerTextColor) {
+      play.hoverAnswerTextColor = config.hoverAnswerTextColor;
+    }
+    return play;
+  } catch (err) { return null; }
 };
-
 /**
  * Gets branding config from UserTemplateProperties for a template and user
  * @param {number} templateId
@@ -243,7 +268,7 @@ export const getTemplateBrandingConfig = async (templateId, userId) => {
 
     const config = {};
     for (const { key, value } of props) {
-      if (Object.values(BRANDING_KEYS).includes(key)) {
+      if (BRANDING_KEY_SET.has(key)) {
         if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {
           config[key] = parseInt(value, 10) || null;
         } else {
@@ -270,9 +295,12 @@ export const upsertBrandingTemplateForUser = async ({
   userId,
   logoAssetId,
   brandingImageAssetId,
-  primaryColor,
-  secondaryColor,
-  tertiaryColor,
+  questionTextColor,
+  answerBorderColor,
+  answerTextColor,
+  answerBackgroundColor,
+  hoverAnswerBackgroundColor,
+  hoverAnswerTextColor,
   fontFamily,
   fontProvider,
   selectedBackground,
@@ -295,9 +323,12 @@ export const upsertBrandingTemplateForUser = async ({
       userId,
       logoAssetId,
       brandingImageAssetId,
-      primaryColor,
-      secondaryColor,
-      tertiaryColor,
+      questionTextColor,
+      answerBorderColor,
+      answerTextColor,
+      answerBackgroundColor,
+      hoverAnswerBackgroundColor,
+      hoverAnswerTextColor,
       fontFamily,
       fontProvider,
       selectedBackground,
@@ -308,9 +339,12 @@ export const upsertBrandingTemplateForUser = async ({
   const fields = [
     logoAssetId,
     brandingImageAssetId,
-    primaryColor,
-    secondaryColor,
-    tertiaryColor,
+    questionTextColor,
+    answerBorderColor,
+    answerTextColor,
+    answerBackgroundColor,
+    hoverAnswerBackgroundColor,
+    hoverAnswerTextColor,
     fontFamily,
     fontProvider,
     selectedBackground,
@@ -329,9 +363,12 @@ export const upsertBrandingTemplateForUser = async ({
     userId,
     logoAssetId,
     brandingImageAssetId,
-    primaryColor,
-    secondaryColor,
-    tertiaryColor,
+    questionTextColor,
+    answerBorderColor,
+    answerTextColor,
+    answerBackgroundColor,
+    hoverAnswerBackgroundColor,
+    hoverAnswerTextColor,
     fontFamily,
     fontProvider,
     selectedBackground,
@@ -349,9 +386,12 @@ export const createBrandingTemplate = async ({
   userId,
   logoAssetId,
   brandingImageAssetId,
-  primaryColor,
-  secondaryColor,
-  tertiaryColor,
+  questionTextColor,
+  answerBorderColor,
+  answerTextColor,
+  answerBackgroundColor,
+  hoverAnswerBackgroundColor,
+  hoverAnswerTextColor,
   fontFamily,
   fontProvider,
   selectedBackground,
@@ -361,9 +401,12 @@ export const createBrandingTemplate = async ({
   const updates = [
     { key: BRANDING_KEYS.LOGO_ASSET_ID, value: logoAssetId },
     { key: BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID, value: brandingImageAssetId },
-    { key: BRANDING_KEYS.PRIMARY_COLOR, value: primaryColor },
-    { key: BRANDING_KEYS.SECONDARY_COLOR, value: secondaryColor },
-    { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
+    { key: BRANDING_KEYS.questionTextColor, value: questionTextColor },
+    { key: BRANDING_KEYS.answerBorderColor, value: answerBorderColor },
+    { key: BRANDING_KEYS.answerTextColor, value: answerTextColor },
+    { key: BRANDING_KEYS.answerBackgroundColor, value: answerBackgroundColor },
+    { key: BRANDING_KEYS.hoverAnswerBackgroundColor, value: hoverAnswerBackgroundColor },
+    { key: BRANDING_KEYS.hoverAnswerTextColor, value: hoverAnswerTextColor },
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
     { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
     { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground },
@@ -423,7 +466,10 @@ export const createBrandingTemplate = async ({
       });
     }
 
-    const config = { templateId, active: typeof active === 'boolean' ? active : true };
+    const config = {
+      templateId,
+      active: typeof active === 'boolean' ? active : true
+    };
     for (const { key, value } of updates) {
       if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {
         config[key] = parseInt(value, 10) || null;
@@ -452,9 +498,12 @@ export const setTemplateBrandingConfig = async ({
   userId,
   logoAssetId,
   brandingImageAssetId,
-  primaryColor,
-  secondaryColor,
-  tertiaryColor,
+  questionTextColor,
+  answerBorderColor,
+  answerTextColor,
+  answerBackgroundColor,
+  hoverAnswerBackgroundColor,
+  hoverAnswerTextColor,
   fontFamily,
   fontProvider,
   selectedBackground,
@@ -474,9 +523,12 @@ export const setTemplateBrandingConfig = async ({
   const updates = [
     { key: BRANDING_KEYS.LOGO_ASSET_ID, value: logoAssetId },
     { key: BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID, value: brandingImageAssetId },
-    { key: BRANDING_KEYS.PRIMARY_COLOR, value: primaryColor },
-    { key: BRANDING_KEYS.SECONDARY_COLOR, value: secondaryColor },
-    { key: BRANDING_KEYS.TERTIARY_COLOR, value: tertiaryColor },
+    { key: BRANDING_KEYS.questionTextColor, value: questionTextColor },
+    { key: BRANDING_KEYS.answerBorderColor, value: answerBorderColor },
+    { key: BRANDING_KEYS.answerTextColor, value: answerTextColor },
+    { key: BRANDING_KEYS.answerBackgroundColor, value: answerBackgroundColor },
+    { key: BRANDING_KEYS.hoverAnswerBackgroundColor, value: hoverAnswerBackgroundColor },
+    { key: BRANDING_KEYS.hoverAnswerTextColor, value: hoverAnswerTextColor },
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
     { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
     { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground },

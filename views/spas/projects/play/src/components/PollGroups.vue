@@ -1,7 +1,11 @@
 <template>
-  <section :class="[{
+  <section
+    :style="brandingHoverCssVars"
+    :class="[{
     fontLoaded: true,
-    loading
+    loading,
+    'has-hover-answer-bg': hasHoverAnswerBg,
+    'has-hover-answer-text': hasHoverAnswerText
   }]">
     <div class="v-align">
       <div class="inner">
@@ -11,7 +15,7 @@
           <li
             @click="startPollGroup(pollGroup, $event)"
             :class="[`option-list swpoll-vote item${index + 1} showanswer`]"
-            :style="{ borderColor: answerBackgroundColor }"
+            :style="{ borderColor: answerBorderColor }"
             v-for="(pollGroup, index) in gamePollGroups" :key="pollGroup.pollGroupId"
           >
             <div v-if="pollGroup.badgeImage" class="swimg">
@@ -60,7 +64,10 @@ export default {
     ...mapState('poll', [
       'fontLoaded',
       'answerTextColor',
+      'answerBorderColor',
       'answerBackgroundColor',
+      'hoverAnswerBackgroundColor',
+      'hoverAnswerTextColor',
     ]),
     ...mapState('voter', [
       'gamePollGroups',
@@ -69,6 +76,24 @@ export default {
     ...mapGetters('voter', [
       'isAuthenticationEnabled'
     ]),
+    hasHoverAnswerBg() {
+      const v = this.hoverAnswerBackgroundColor;
+      return v != null && String(v).trim() !== '';
+    },
+    hasHoverAnswerText() {
+      const v = this.hoverAnswerTextColor;
+      return v != null && String(v).trim() !== '';
+    },
+    brandingHoverCssVars() {
+      const o = { '--answer-bg': this.answerBackgroundColor };
+      if (this.hasHoverAnswerBg) {
+        o['--hover-answer-bg'] = this.hoverAnswerBackgroundColor;
+      }
+      if (this.hasHoverAnswerText) {
+        o['--hover-answer-text'] = this.hoverAnswerTextColor;
+      }
+      return o;
+    }
   },
   methods: {
     ...mapActions('voter', ['switchView']),
@@ -216,13 +241,22 @@ ul {
     }
   }
 
-  &:hover {
-    color: var(--answer-color);
-    box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
-  }
-
   &:focus {
     color: var(--answer-color);
+  }
+}
+
+section.has-hover-answer-bg .swpoll-vote:hover,
+section.has-hover-answer-bg .swpoll-vote:active {
+  background-color: var(--hover-answer-bg);
+  box-shadow: inset 0 0 0 var(--answer-borderwidth) transparent, 0 0 0 3px var(--answer-bordercolor);
+}
+
+section.has-hover-answer-text .swpoll-vote:hover,
+section.has-hover-answer-text .swpoll-vote:active {
+  color: var(--hover-answer-text);
+  .text p {
+    color: var(--hover-answer-text) !important;
   }
 }
 
