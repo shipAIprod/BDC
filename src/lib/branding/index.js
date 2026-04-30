@@ -10,7 +10,7 @@ import { BRANDING_KEYS, ALL_KEYS } from './keys.js';
 
 const BRANDING_KEY_SET = new Set(ALL_KEYS);
 
-const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
 const ALLOWED_FONT_PROVIDERS = ['google', 'system', 'custom'];
 
 const isValidBackground = (value) =>
@@ -443,32 +443,48 @@ export const createBrandingTemplate = async ({
       { type: Sequelize.QueryTypes.SELECT }
     );
     const templateId = rows[0].nextId;
+    const activeValue = typeof active === 'boolean' ? active : true;
+    const templatesToCreate = [
+      {
+        templateId,
+        title: 'branded',
+        name: 'Branding Template',
+        type: 'play',
+        active: activeValue
+      },
+      {
+        templateId: templateId + 1,
+        title: 'brandedPresentation',
+        name: 'Branding Template',
+        type: 'presentation',
+        active: true
+      }
+    ];
 
-    await Template.create({
-      templateId,
-      title: 'branded',
-      name: 'Branded',
-      type: 'play',
-      class: 'list',
-      isBranded: true,
-      hidden: false,
-      active: typeof active === 'boolean' ? active : true
-    });
-
-    const userTemplate = await UserTemplate.create({ userId, templateId });
-    const userTemplateId = userTemplate.id;
-
-    for (const { key, value } of updates) {
-      await UserTemplateProperties.upsert({
-        userTemplateId,
-        key,
-        value: String(value)
+    for (const templateData of templatesToCreate) {
+      await Template.create({
+        ...templateData,
+        class: 'list',
+        isBranded: true,
+        hidden: false,
+        active: templateData.active
       });
+
+      const userTemplate = await UserTemplate.create({ userId, templateId: templateData.templateId });
+      const userTemplateId = userTemplate.id;
+
+      for (const { key, value } of updates) {
+        await UserTemplateProperties.upsert({
+          userTemplateId,
+          key,
+          value: String(value)
+        });
+      }
     }
 
     const config = {
       templateId,
-      active: typeof active === 'boolean' ? active : true
+      active: activeValue
     };
     for (const { key, value } of updates) {
       if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {

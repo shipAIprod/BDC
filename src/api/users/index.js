@@ -4,6 +4,7 @@ import { Op } from 'sequelize';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import User from '../../models/user';
 import UserTemplate from '../../models/user_template';
+import UserTemplateProperties from '../../models/user_template_properties';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
 import Asset from '../../models/asset';
@@ -43,6 +44,9 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
 ]);
 const HAS_SPECIAL_CHARACTER_PATTERN = /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/;
 const hasSpecialCharacter = (str) => HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
+
+/** Template IDs for which we load `user_template_properties` (Vue store / client config). */
+const TEMPLATE_IDS_WITH_USER_PROPERTIES = new Set([0, 1, 2, 3, 28, 82]);
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
@@ -399,10 +403,15 @@ export const getUserTemplates = async (req, res, next) => {
         user: { id: userId },
       },
     } = req;
-    const templates = await UserTemplate.findAll({
+    const userTemplates = await UserTemplate.findAll({
       where: {
         userId,
       },
+      attributes: ['id', 'templateId'],
+      include: [{
+        model: UserTemplateProperties,
+        attributes: ['key', 'value'],
+      }],
     });
     const pollTypeToTemplateType = {
       poll: {
@@ -422,7 +431,7 @@ export const getUserTemplates = async (req, res, next) => {
         [Op.in]: [],
       },
       type: 'play',
-      isBranded: false,
+      active: true
     };
     if (type && pollTypeToTemplateType[type]) {
       if (pollTypeToTemplateType[type].type) {
@@ -433,7 +442,7 @@ export const getUserTemplates = async (req, res, next) => {
       }
     }
     templateCriteria.templateId = {
-      [Op.in]: templates.map(({ templateId }) => templateId),
+      [Op.in]: userTemplates.map(({ templateId }) => templateId),
     };
     const templatesData = await Template.findAll({
       where: templateCriteria,
@@ -456,7 +465,39 @@ export const getUserTemplates = async (req, res, next) => {
       }
       count++;
     }
-    res.json(templatesData);
+
+    const templateIdsWithProperties = new Set(TEMPLATE_IDS_WITH_USER_PROPERTIES);
+    for (const templateData of templatesData) {
+      if (templateData.isBranded === true && templateData.active === true) {
+        templateIdsWithProperties.add(Number(templateData.templateId));
+      }
+    }
+
+    const templatePropertiesByTemplateId = {};
+    for (const templateId of templateIdsWithProperties) {
+      const userTemplate = userTemplates.find((ut) => Number(ut.templateId) === Number(templateId));
+      const properties = {};
+      if (userTemplate && userTemplate.user_template_properties) {
+        for (const property of userTemplate.user_template_properties) {
+          properties[property.key] = property.value;
+        }
+      }
+      templatePropertiesByTemplateId[templateId] = properties;
+    }
+
+    const templatesPayload = templatesData.map((templateData) => {
+      const row = templateData.toJSON ? templateData.toJSON() : { ...templateData };
+      row.image = templateData.dataValues.image;
+      const tid = Number(row.templateId);
+      if (templateIdsWithProperties.has(tid)) {
+        row.userTemplateProperties = templatePropertiesByTemplateId[tid] || {};
+      }
+      return row;
+    });
+
+    res.json({
+      templates: templatesPayload
+    });
   } catch (e) {
     next(e);
   }
