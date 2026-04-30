@@ -61,7 +61,7 @@
             :position="'bottom'"
           ></color-picker>
 
-          <div v-if="!isEmbedded">
+          <div v-if="true">
             <p class="form-label color-box-label">Background Color</p>
             <color-picker :colorsData="colorsData" :colorId="'backgroundColor'" :position="'bottom'"></color-picker>
 
@@ -74,12 +74,9 @@
 
           <p class="form-label">Font Family</p>
           <select class="form-control" v-model="fontFamilySelection">
-            <option value="auto">Default</option>
-            <option value="Poppins">Poppins</option>
-            <option value="Open Sans">Open Sans</option>
-            <option value="Helvetica">Helvetica</option>
-            <option value="Muli">Muli</option>
-            <option value="Oswald">Oswald</option>
+            <option v-for="font in fontOptions" :key="font.id" :value="font.id">
+              {{ font.id }}
+            </option>
           </select>
 
           <p class="form-label color-box-label">Text Color</p>
@@ -126,6 +123,11 @@
         </div>
       </div>
     </div>
+    <div class="ex-settings-foot">
+      <button class="btn btn-primary" type="button" :disabled="isSavingBranding" @click="savePresentationBrandingTemplate">
+        {{ isSavingBranding ? 'Saving...' : 'Save Branding Template' }}
+      </button>
+    </div>
   </div>
 </template>
 
@@ -135,7 +137,9 @@ import {
   mapGetters,
   mapState
 } from 'vuex';
+import axios from 'axios';
 import WebFont from 'webfontloader';
+import utils from '../../../../common/utils';
 
 import ColorPicker from '../color-picker';
 import FileUpload from '../file-upload';
@@ -154,18 +158,23 @@ export default {
     ...mapGetters([
       'showSettings',
       'fontFamily',
+      'fontColor',
+      'barColor',
+      'backgroundColor',
       'darkMode',
       'showAudience',
       'isEmbedded',
       'vizualizationType'
     ]),
     ...mapState('poll', [
+      'pollId',
       'pollType',
-      'permissions'
+      'permissions',
+      'presentationBackground'
     ]),
     fontFamilySelection: {
       get() {
-        return this.fontFamily || 'auto';
+        return this.fontFamily || 'Open Sans';
       },
       set(newValue) {
         this.setPageSetting({
@@ -185,12 +194,75 @@ export default {
       'togglePageSetting',
       'setPageSetting'
     ]),
+    getBrandingSaveUrl() {
+      const baseUrl = process.env.VUE_APP_API_URL || '';
+      const suffix = process.env.VUE_APP_ENVIRONMENT !== 'local' ? '/s' : '';
+      return `${baseUrl}${suffix}/api/v1/brandingTemplate/user/presentation`;
+    },
+    async savePresentationBrandingTemplate() {
+      this.isSavingBranding = true;
+      try {
+        const payload = {
+          fontColor: this.fontColor || '#FFFFFF',
+          barColor: this.barColor || '#FFFFFF00',
+          chartType: this.vizualizationType || 'bar',
+          darkMode: !!this.darkMode,
+          showAudience: !!this.showAudience,
+          fontFamily: this.fontFamilySelection || 'Open Sans',
+          fontProvider: 'google',
+          backgroundColor: this.presentationBackground ? null : (this.backgroundColor || null),
+          backgroundImage: this.presentationBackground || null
+        };
+
+        if (utils.embedCode()) {
+          await axios.put(`${this.getBrandingSaveUrl()}?eId=${utils.embedCode()}&id=${this.pollId}`, payload);
+        } else {
+          await axios.put(this.getBrandingSaveUrl(), payload, {
+            headers: {
+              Authorization: `Bearer ${utils.token()}`
+            }
+          });
+        }
+
+        this.$notify({
+          group: 'general',
+          title: 'Saved',
+          text: 'Presentation branding template updated successfully',
+          type: 'success',
+          duration: 3000
+        });
+      } catch (e) {
+        this.$notify({
+          group: 'general',
+          title: 'Failed to save',
+          text: 'Could not update presentation branding template',
+          type: 'warning',
+          duration: 5000
+        });
+      } finally {
+        this.isSavingBranding = false;
+      }
+    },
     closeSettings() {
       this.isVisible = false;
     }
   },
   data() {
     return {
+      isSavingBranding: false,
+      fontOptions: [
+        { provider: 'google', id: 'Roboto' },
+        { provider: 'google', id: 'Lexend Peta' },
+        { provider: 'google', id: 'Open Sans' },
+        { provider: 'google', id: 'Alata' },
+        { provider: 'google', id: 'Noto Sans JP' },
+        { provider: 'google', id: 'Montserrat' },
+        { provider: 'google', id: 'Gayathri' },
+        { provider: 'google', id: 'Roboto Condensed' },
+        { provider: 'google', id: 'Lato' },
+        { provider: 'google', id: 'Oswald' },
+        { provider: 'google', id: 'Krona One' }
+      ],
       buttonsData: [
         {
           label: 'Bar',

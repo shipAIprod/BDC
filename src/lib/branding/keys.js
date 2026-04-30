@@ -16,7 +16,10 @@ export const BRANDING_KEYS = Object.freeze({
   FONT_FAMILY: 'fontFamily',
   FONT_PROVIDER: 'fontProvider',
   SELECTED_BACKGROUND: 'selectedBackground',
-  CORNER_STYLE: 'cornerStyle'
+  CORNER_STYLE: 'cornerStyle',
+  CHART_TYPE: 'chartType',
+  DARK_MODE: 'darkMode',
+  SHOW_AUDIENCE: 'showAudience'
 });
 
 export const ALL_KEYS = Object.values(BRANDING_KEYS);

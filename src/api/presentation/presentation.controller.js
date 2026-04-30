@@ -10,6 +10,7 @@ import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as userLib from '../../lib/users';
 import * as userInfoLib from '../../lib/userInfo';
 import * as pollLib from '../../lib/poll';
+import * as brandingLib from '../../lib/branding';
 import * as templateLib from '../../lib/template';
 import track from '../../lib/providers/tracking';
 import clients from '../event/clients';
@@ -61,24 +62,96 @@ export const getPresentationPageSettings = (req, res) => {
   settings.get({
     id: req.pollId || req.userId,
     idType,
-  }, (err, data) => {
+  }, async (err, data) => {
     if (err) {
       return res.status(400).end();
     }
+    const brandingUserId = await resolveBrandingUserId(req);
     if (!data && idType === 'poll' && req.userId) {
       settings.get({
         id: req.userId,
         idType: 'user'
-      }, (err, data) => {
+      }, async (err, data) => {
         if (err) {
           return res.status(400).end();
         }
-        res.json(data);
+        const merged = await mergePresentationBrandingIntoPageSettings(data, brandingUserId);
+        res.json(merged);
       });
     } else {
-      res.json(data);
+      const merged = await mergePresentationBrandingIntoPageSettings(data, brandingUserId);
+      res.json(merged);
     }
   });
+};
+
+const resolveBrandingUserId = async (req) => {
+  if (req.userId) return req.userId;
+  if (req.pollId) {
+    try {
+      return await pollLib.get.pollOwner(req.pollId);
+    } catch (e) {
+      return null;
+    }
+  }
+  return null;
+};
+
+const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+
+const mergePresentationBrandingIntoPageSettings = async (settingsRaw, userId) => {
+  if (!userId) return settingsRaw;
+  let parsedSettings = {};
+  try {
+    parsedSettings = settingsRaw ? JSON.parse(settingsRaw) : {};
+  } catch (e) {
+    parsedSettings = {};
+  }
+
+  try {
+    const branding = await brandingLib.getUserBrandingConfigByType(userId, 'presentation');
+    if (!branding) return JSON.stringify(parsedSettings);
+
+    if (branding.questionTextColor) {
+      parsedSettings.fontColor = branding.questionTextColor;
+    }
+    if (branding.answerBackgroundColor) {
+      parsedSettings.barColor = branding.answerBackgroundColor;
+    }
+    if (branding.fontFamily) {
+      parsedSettings.fontFamily = branding.fontFamily;
+    }
+    if (branding.chartType) {
+      parsedSettings.chartType = branding.chartType;
+    }
+    if (branding.darkMode !== undefined) {
+      parsedSettings.darkMode = String(branding.darkMode) === 'true';
+    }
+    if (branding.showAudience !== undefined) {
+      parsedSettings.showAudience = String(branding.showAudience) === 'true';
+    }
+    if (branding.logo) {
+      parsedSettings.logo = branding.logo;
+    }
+    if (
+      branding.selectedBackground &&
+      HEX_COLOR_REGEX.test(branding.selectedBackground)
+    ) {
+      parsedSettings.backgroundColor = branding.selectedBackground;
+      delete parsedSettings.backgroundImage;
+    }
+    if (
+      branding.selectedBackground &&
+      !HEX_COLOR_REGEX.test(branding.selectedBackground)
+    ) {
+      parsedSettings.backgroundImage = branding.selectedBackground;
+      delete parsedSettings.backgroundColor;
+    }
+  } catch (e) {
+    // ignore branding merge errors and return current settings
+  }
+
+  return JSON.stringify(parsedSettings);
 };
 
 export const updatePresentationPageSettings = (req, res) => {
