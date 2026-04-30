@@ -76,6 +76,7 @@ export default {
       'fontLoaded',
       'WEBNextType',
       'WEBCanSkip',
+      'WEBAnswerFeedbackEnabled',
       'resetEnabled',
       'pollType'
     ]),
@@ -109,6 +110,11 @@ export default {
     },
     displayNext() {
       return (this.votingComplete || this.isTimerEnded) && this.showTimer;
+    },
+    shouldPauseForAnswerFeedback() {
+      return this.pollGroupModeActive
+        && this.pollType === 'qa'
+        && this.WEBAnswerFeedbackEnabled;
     }
   },
   methods: {
@@ -133,6 +139,10 @@ export default {
     },
     onVote() {
       if (this.displayNext) {
+        return;
+      }
+
+      if (this.shouldPauseForAnswerFeedback) {
         return;
       }
 
