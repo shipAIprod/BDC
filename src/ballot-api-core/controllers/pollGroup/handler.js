@@ -64,6 +64,8 @@ export const getPollGroupSettings = async (req, res) => {
       leaderboardEnabled,
       scoring,
       authenticationMethods,
+      engagementTemplateId,
+      engagementTypeId,
     } = await pollGroupLib.getPollGroupById(pollGroupId);
 
     return res.send({
@@ -82,6 +84,8 @@ export const getPollGroupSettings = async (req, res) => {
       leaderboardEnabled,
       scoring,
       authenticationMethods,
+      engagementTemplateId,
+      engagementTypeId,
     });
   } catch (e) {
     await errorHandler(e);
@@ -116,6 +120,8 @@ export const getActivePollGroupSettings = async (req, res) => {
               timingContext,
               showCongrats,
               authenticationMethods,
+              engagementTemplateId,
+              engagementTypeId,
             } = await pollGroupLib.getPollGroupById(id);
             return {
               pollGroupId: id,
@@ -128,6 +134,8 @@ export const getActivePollGroupSettings = async (req, res) => {
               timingContext,
               showCongrats,
               authenticationMethods,
+              engagementTemplateId,
+              engagementTypeId,
             };
           }),
         ),
