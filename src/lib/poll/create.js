@@ -116,6 +116,7 @@ export const pollSettings = async (data, userId) => {
       fontProvider: WEB.fontProvider,
       questionTextColor: WEB.questionTextColor,
       answerBackgroundColor: WEB.answerBackgroundColor,
+      answerBorderColor: WEB.answerBorderColor,
       answerTextColor: WEB.answerTextColor,
       hoverAnswerBackgroundColor: WEB.hoverAnswerBackgroundColor,
       hoverAnswerTextColor: WEB.hoverAnswerTextColor,

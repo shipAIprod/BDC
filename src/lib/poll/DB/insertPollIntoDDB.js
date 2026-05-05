@@ -64,6 +64,7 @@ export const insertWebPollIntoDDB = async ({
     fontId: poll.poll_setting.fontId || 'Open Sans',
     questionTextColor: poll.poll_setting.questionTextColor || '#FFFFFF',
     answerBackgroundColor: poll.poll_setting.answerBackgroundColor || '#FFFFFF',
+    answerBorderColor: poll.poll_setting.answerBorderColor || '#FFFFFF',
     answerTextColor: poll.poll_setting.answerTextColor || '#FFFFFF',
     hoverAnswerBackgroundColor: poll.poll_setting.hoverAnswerBackgroundColor || '#FFFFFF00',
     hoverAnswerTextColor: poll.poll_setting.hoverAnswerTextColor || '#FFFFFF',
