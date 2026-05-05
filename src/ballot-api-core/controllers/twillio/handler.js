@@ -252,12 +252,7 @@ export const receiveTwilioCall = async (req, res) => {
       if (error) {
         console.error('processTwilioCall error:', error);
         responseSent = true;
-        return res.json(
-          response.failure({
-            status: 500,
-            message: 'Internal server error processing call',
-          }),
-        );
+        return res.status(200).send('');
       }
       if (result) {
         responseSent = true;
@@ -267,16 +262,11 @@ export const receiveTwilioCall = async (req, res) => {
     });
 
     if (!responseSent) {
-      res.json(response.success({ message: 'Call received' }));
+      return res.status(200).send('');
     }
   } catch (error) {
     console.error(`Failed to receive call: [${error.message}]`, error);
-    res.json(
-      response.failure({
-        status: 400,
-        message: error.message,
-      }),
-    );
+    return res.status(200).send('');
   }
 };
 
@@ -304,12 +294,7 @@ export const receiveTwilioCallGatedAccess = async (req, res) => {
       if (error) {
         console.error('processTwilioCall error:', error);
         responseSent = true;
-        return res.json(
-          response.failure({
-            status: 500,
-            message: 'Internal server error processing gated call',
-          }),
-        );
+        return res.status(200).send('');
       }
       if (result) {
         responseSent = true;
@@ -319,16 +304,11 @@ export const receiveTwilioCallGatedAccess = async (req, res) => {
     });
 
     if (!responseSent) {
-      res.json(response.success({ message: 'Gated call received' }));
+      return res.status(200).send('');
     }
   } catch (error) {
     console.error(`Failed to receive gated call: [${error.message}]`, error);
-    res.json(
-      response.failure({
-        status: 400,
-        message: error.message,
-      }),
-    );
+    return res.status(200).send('');
   }
 };
 
@@ -506,12 +486,7 @@ export const receiveTwilioSMS = async (req, res) => {
       if (error) {
         console.error('processTwilioSMS error:', error);
         responseSent = true;
-        return res.json(
-          response.failure({
-            status: 500,
-            message: 'Internal server error processing SMS',
-          }),
-        );
+        return res.status(200).send('');
       }
       if (result) {
         responseSent = true;
@@ -521,16 +496,11 @@ export const receiveTwilioSMS = async (req, res) => {
     });
 
     if (!responseSent) {
-      res.json(response.success({ message: 'SMS received' }));
+      return res.status(200).send('');
     }
   } catch (error) {
     console.error(`Failed to receive SMS: [${error.message}]`, error);
-    res.json(
-      response.failure({
-        status: 400,
-        message: error.message,
-      }),
-    );
+    return res.status(200).send('');
   }
 };
 
@@ -546,12 +516,7 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
 
     if (!(await isClearedPhoneNumber({ recipientNumber, senderNumber, serviceSid }))) {
       await twilioService.sendSMS(recipientNumber, senderNumber, defaultGatingText);
-      return res.json(
-        response.failure({
-          status: 403,
-          message: 'Gated access denied',
-        }),
-      );
+      return res.status(200).send('');
     }
 
     let responseSent = false;
@@ -561,12 +526,7 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
       if (error) {
         console.error('processTwilioSMS error:', error);
         responseSent = true;
-        return res.json(
-          response.failure({
-            status: 500,
-            message: 'Internal server error processing gated SMS',
-          }),
-        );
+        return res.status(200).send('');
       }
       if (result) {
         responseSent = true;
@@ -576,15 +536,10 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
     });
 
     if (!responseSent) {
-      res.json(response.success({ message: 'Gated SMS received' }));
+      return res.status(200).send('');
     }
   } catch (error) {
     console.error(`Failed to receive gated SMS: [${error.message}]`, error);
-    res.json(
-      response.failure({
-        status: 400,
-        message: error.message,
-      }),
-    );
+    return res.status(200).send('');
   }
 };
