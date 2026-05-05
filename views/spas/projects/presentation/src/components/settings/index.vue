@@ -61,7 +61,7 @@
             :position="'bottom'"
           ></color-picker>
 
-          <div v-if="true">
+          <div v-if="!isEmbedded">
             <p class="form-label color-box-label">Background Color</p>
             <color-picker :colorsData="colorsData" :colorId="'backgroundColor'" :position="'bottom'"></color-picker>
 
