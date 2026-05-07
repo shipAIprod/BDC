@@ -1,7 +1,7 @@
 <template>
   <section class="swpoll-footer">
     <div class="swpoll-powered">
-      <p>Powered by</p>
+      <p :style="{ color: textColor }">Powered by</p>
       <a href="https://digitaljoy.media" target="_blank">
         <img alt="Digital Joy" :src="logoSrc" />
       </a>
@@ -23,6 +23,9 @@ export default {
   computed: {
     logoSrc () {
       return this.isDarkBackground ? lightThemeLogo : darkThemeLogo
+    },
+    textColor () {
+      return this.isDarkBackground ? '#FFFFFF' : '#1F2937'
     }
   },
   mounted () {
