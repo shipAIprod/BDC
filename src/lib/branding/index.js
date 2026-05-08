@@ -9,6 +9,8 @@ import BallotError from '../errors/BallotError.js';
 import { BRANDING_KEYS, ALL_KEYS } from './keys.js';
 
 const BRANDING_KEY_SET = new Set(ALL_KEYS);
+// Product rule: branding templates must always use this asset.
+const DEFAULT_BRANDING_TEMPLATE_ASSET_ID = 10;
 
 const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
 const ALLOWED_FONT_PROVIDERS = ['google', 'system', 'custom'];
@@ -643,7 +645,8 @@ export const createBrandingTemplate = async ({
         title: 'branded',
         name: 'Branding Template',
         type: 'play',
-        active: activeValue
+        active: activeValue,
+        assetId: DEFAULT_BRANDING_TEMPLATE_ASSET_ID
       },
       {
         templateId: templateId + 1,
