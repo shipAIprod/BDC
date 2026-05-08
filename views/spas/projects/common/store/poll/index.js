@@ -196,7 +196,7 @@ export default {
     backgroundStyle(state) {
       const uri = (state.WEBBackgroundURI || '').trim();
       if (!uri || uri === 'none') return null;
-      if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(uri)) {
+      if (/^#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(uri)) {
         return { backgroundColor: uri };
       }
       const url = uri.includes('http') ? uri : `${state.templateLinks.staticContent}${uri}`;
