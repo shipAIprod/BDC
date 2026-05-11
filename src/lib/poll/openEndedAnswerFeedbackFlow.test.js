@@ -31,6 +31,14 @@ function shouldShowNextButton({
   return votingComplete || WEBCanSkip || isTimerEnded;
 }
 
+function isOpenEndedAnswerCorrect({ pollType = 'qa', answer = '', correctAnswer = '' } = {}) {
+  const normalizedAnswer = String(answer || '').trim().toLowerCase();
+  const normalizedCorrectAnswer = String(correctAnswer || '').trim().toLowerCase();
+  return pollType === 'qa'
+    && !!normalizedCorrectAnswer
+    && normalizedAnswer === normalizedCorrectAnswer;
+}
+
 describe('Open Ended Answer Feedback Flow', () => {
   it('does not show Next before submit for OE with answer feedback enabled', () => {
     expect(shouldShowNextButton({
@@ -98,6 +106,27 @@ describe('Open Ended Answer Feedback Flow', () => {
     expect(shouldPauseForAnswerFeedback({
       pollType: 'wordCloud',
       WEBAnswerFeedbackEnabled: true
+    })).to.equal(false);
+  });
+
+  it('marks matching OE answers as correct for immediate answer feedback', () => {
+    expect(isOpenEndedAnswerCorrect({
+      answer: 'correct',
+      correctAnswer: 'correct'
+    })).to.equal(true);
+  });
+
+  it('normalizes OE answer casing and surrounding spaces', () => {
+    expect(isOpenEndedAnswerCorrect({
+      answer: ' Correct ',
+      correctAnswer: 'correct'
+    })).to.equal(true);
+  });
+
+  it('marks non-matching OE answers as incorrect for immediate answer feedback', () => {
+    expect(isOpenEndedAnswerCorrect({
+      answer: 'incorrect',
+      correctAnswer: 'correct'
     })).to.equal(false);
   });
 });
