@@ -17,6 +17,7 @@ const WebPoll = database.define(
       },
     },
     answerBackgroundColor: Sequelize.STRING,
+    answerBorderColor: Sequelize.STRING,
     answerTextColor: Sequelize.STRING,
     hoverAnswerBackgroundColor: Sequelize.STRING,
     hoverAnswerTextColor: Sequelize.STRING,

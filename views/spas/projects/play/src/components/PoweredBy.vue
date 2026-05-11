@@ -1,18 +1,57 @@
 <template>
   <section class="swpoll-footer">
     <div class="swpoll-powered">
-      <p>Powered by</p>
+      <p :style="{ color: textColor }">Powered by</p>
       <a href="https://digitaljoy.media" target="_blank">
-        <img alt="Digital Joy" src="./../assets/digitaljoy-dark-theme.svg" />
+        <img alt="Digital Joy" :src="logoSrc" />
       </a>
     </div>
   </section>
 </template>
 
 <script>
+import darkThemeLogo from './../assets/digitaljoy-dark-theme.svg'
+import lightThemeLogo from './../assets/digitaljoy.svg'
+
 export default {
   name: 'PoweredBy',
   props: {
+  },
+  data: () => ({
+    isDarkBackground: false
+  }),
+  computed: {
+    logoSrc () {
+      return this.isDarkBackground ? lightThemeLogo : darkThemeLogo
+    },
+    textColor () {
+      return this.isDarkBackground ? '#FFFFFF' : '#1F2937'
+    }
+  },
+  mounted () {
+    const backgroundColor = this.getBackgroundColor()
+    this.isDarkBackground = this.isDarkColor(backgroundColor)
+  },
+  methods: {
+    getBackgroundColor () {
+      let element = this.$el
+      while (element) {
+        const color = window.getComputedStyle(element).backgroundColor
+        if (color && color !== 'transparent' && color !== 'rgba(0, 0, 0, 0)') {
+          return color
+        }
+        element = element.parentElement
+      }
+      return 'rgb(255, 255, 255)'
+    },
+    isDarkColor (color) {
+      const rgb = (color || '').match(/\d+/g)
+      if (!rgb || rgb.length < 3) return false
+
+      const [r, g, b] = rgb.map(Number)
+      const luminance = (0.299 * r) + (0.587 * g) + (0.114 * b)
+      return luminance < 160
+    }
   }
 }
 </script>

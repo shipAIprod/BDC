@@ -89,6 +89,7 @@ import * as PollGroup from './pollGroup';
  * @property {Boolean} canSkip
  * @property {Number} timeLimit
  * @property {String} answerBackgroundColor
+ * @property {String} answerBorderColor
  * @property {String} backgroundName
  * @property {String} templateName
  * @property {String|null} correctAnswerText
@@ -241,6 +242,7 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       WEBMultiSelect: webPoll.multiSelect,
       questionTextColor: webPoll.questionTextColor,
       answerBackgroundColor: webPoll.answerBackgroundColor,
+      answerBorderColor: webPoll.answerBorderColor,
       answerTextColor: webPoll.answerTextColor,
       hoverAnswerBackgroundColor: webPoll.hoverAnswerBackgroundColor,
       hoverAnswerTextColor: webPoll.hoverAnswerTextColor,

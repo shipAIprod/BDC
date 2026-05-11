@@ -64,6 +64,8 @@ export const getAll = [
         })
         .filter((id) => id != null);
 
+      const pollIdsInPollGroups = new Set(allPollGroupPollIds);
+
       // Get vote counts for all polls in poll groups
       const pollGroupVoteCounts = {};
       if (allPollGroupPollIds.length > 0) {
@@ -88,6 +90,8 @@ export const getAll = [
         });
       }
 
+      const standalonePolls = polls.filter((item) => !pollIdsInPollGroups.has(item.id));
+
       // Transform data
       let result = [
         ...pollGroups.map((item) => ({
@@ -101,13 +105,13 @@ export const getAll = [
           },
           position: item.polls && item.polls.length ? item.polls[0].position : null
         })),
-        ...polls.map((item) => ({
+        ...standalonePolls.map((item) => ({
           label: item.label || item.poll_questions[0].question,
           id: item.id,
           dateModified: item.updatedAt,
           position: item.position,
           type: 'poll',
-          data: item,
+          data: item
         }))
       ];
 

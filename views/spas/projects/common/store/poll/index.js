@@ -24,11 +24,11 @@ const state = {
   generalLimit: 1,
   fontId: 'Open Sans',
   questionTextColor: '#FFFFFF',
-  answerBorderColor: '#ffffff4d',
-  answerBackgroundColor: 'transparent',
+  answerBorderColor: '#FFFFFF',
+  answerBackgroundColor: 'FFFFFF00',
   answerTextColor: '#FFFFFF',
-  hoverAnswerBackgroundColor: null,
-  hoverAnswerTextColor: null,
+  hoverAnswerBackgroundColor: '#FFFFFF00',
+  hoverAnswerTextColor: '#FFFFFF',
   WEBIsHorizontal: false,
   WEBMultiSelect: false,
   stayTunedBackground: null,
@@ -198,7 +198,7 @@ export default {
     backgroundStyle(state) {
       const uri = (state.WEBBackgroundURI || '').trim();
       if (!uri || uri === 'none') return null;
-      if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(uri)) {
+      if (/^#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(uri)) {
         return { backgroundColor: uri };
       }
       const url = uri.includes('http') ? uri : `${state.templateLinks.staticContent}${uri}`;
@@ -801,9 +801,11 @@ export default {
           fontId: 'Open Sans',
           fontProvider: 'google',
           questionTextColor: '#FFFFFF',
-          answerBorderColor: '#ffffff4d',
-          answerBackgroundColor: 'transparent',
+          answerBorderColor: '#FFFFFF',
+          answerBackgroundColor: 'FFFFFF00',
           answerTextColor: '#FFFFFF',
+          hoverAnswerBackgroundColor: '#FFFFFF00',
+          hoverAnswerTextColor: '#FFFFFF',
           cornerStyle: 'round',
           logo: null,
           brandingImage: 'none',

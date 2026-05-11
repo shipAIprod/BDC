@@ -9,12 +9,28 @@ import BallotError from '../errors/BallotError.js';
 import { BRANDING_KEYS, ALL_KEYS } from './keys.js';
 
 const BRANDING_KEY_SET = new Set(ALL_KEYS);
+// Product rule: branding templates must always use this asset.
+const DEFAULT_BRANDING_TEMPLATE_ASSET_ID = 10;
 
-const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+const HEX_COLOR_REGEX = /^#([A-Fa-f0-9]{8}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
 const ALLOWED_FONT_PROVIDERS = ['google', 'system', 'custom'];
 
 const isValidBackground = (value) =>
   isValidHexColor(value) || typeof value === 'string';
+
+const resolveAssetUri = async (assetId) => {
+  if (!assetId) return null;
+  try {
+    const asset = await assetLib.getById(assetId);
+    if (asset && asset.uri) {
+      const base = process.env.UPLOADS_BASE_PATH || '';
+      return asset.uri.startsWith('http') ? asset.uri : base + asset.uri;
+    }
+  } catch (err) {
+    // ignore asset lookup errors
+  }
+  return null;
+};
 
 /**
  * Validates a hex color string
@@ -76,6 +92,15 @@ export const validateBrandingProperty = (key, value) => {
       return ['round', 'square'].includes(value)
         ? { valid: true }
         : { valid: false, error: 'cornerStyle must be round or square' };
+    case BRANDING_KEYS.CHART_TYPE:
+      return ['bar', 'donut', 'column'].includes(value)
+        ? { valid: true }
+        : { valid: false, error: 'chartType must be bar or donut' };
+    case BRANDING_KEYS.DARK_MODE:
+    case BRANDING_KEYS.SHOW_AUDIENCE:
+      return ['true', 'false'].includes(String(value))
+        ? { valid: true }
+        : { valid: false, error: `${key} must be true or false` };
     default:
       return { valid: true };
   }
@@ -113,12 +138,22 @@ const getUserTemplateId = async (userId, templateId) => {
  * @returns {Promise<object|null>}
  */
 export const getUserBrandingConfig = async (userId) => {
+  return getUserBrandingConfigByType(userId, 'play');
+};
+
+/**
+ * Gets the user's branding config for a branded template type.
+ * @param {number} userId
+ * @param {string} type - template.type (e.g. play, presentation)
+ * @returns {Promise<object|null>}
+ */
+export const getUserBrandingConfigByType = async (userId, type = 'play') => {
   try {
     const userTemplate = await UserTemplate.findOne({
       where: { userId },
       include: [{
         model: Template,
-        where: { isBranded: true },
+        where: { isBranded: true, type },
         required: true,
         attributes: ['active']
       }],
@@ -146,11 +181,17 @@ export const getUserBrandingConfig = async (userId) => {
         config[key] = value;
       }
     }
+    if (config.logoAssetId) {
+      config.logo = await resolveAssetUri(config.logoAssetId);
+    }
+    if (config.brandingImageAssetId) {
+      config.brandingImage = await resolveAssetUri(config.brandingImageAssetId);
+    }
     config.active = active;
     return Object.keys(config).length > 1 ? config : null;
   } catch (err) {
     throw new BallotError({
-      id: 'GET_USER_BRANDING_CONFIG',
+      id: 'GET_USER_BRANDING_CONFIG_BY_TYPE',
       message: err,
       statusCode: 500
     });
@@ -305,6 +346,9 @@ export const upsertBrandingTemplateForUser = async ({
   fontProvider,
   selectedBackground,
   cornerStyle,
+  chartType,
+  darkMode,
+  showAudience,
   active
 }) => {
   const row = await UserTemplate.findOne({
@@ -333,6 +377,9 @@ export const upsertBrandingTemplateForUser = async ({
       fontProvider,
       selectedBackground,
       cornerStyle,
+      chartType,
+      darkMode,
+      showAudience,
       active
     });
   }
@@ -349,6 +396,9 @@ export const upsertBrandingTemplateForUser = async ({
     fontProvider,
     selectedBackground,
     cornerStyle,
+    chartType,
+    darkMode,
+    showAudience,
     active
   ];
   const hasAnyField = fields.some((v) => v !== undefined && v !== null && v !== '');
@@ -373,8 +423,147 @@ export const upsertBrandingTemplateForUser = async ({
     fontProvider,
     selectedBackground,
     cornerStyle,
+    chartType,
+    darkMode,
+    showAudience,
     active
   });
+};
+
+/**
+ * Creates or updates branded template settings for a specific template type.
+ * @param {object} params
+ * @param {number} params.userId
+ * @param {string} params.type - Template.type (play|presentation)
+ */
+export const upsertBrandingTemplateForUserByType = async ({
+  userId,
+  type = 'play',
+  logoAssetId,
+  brandingImageAssetId,
+  questionTextColor,
+  answerBorderColor,
+  answerTextColor,
+  answerBackgroundColor,
+  hoverAnswerBackgroundColor,
+  hoverAnswerTextColor,
+  fontFamily,
+  fontProvider,
+  selectedBackground,
+  cornerStyle,
+  chartType,
+  darkMode,
+  showAudience,
+  active
+}) => {
+  const updates = [
+    { key: BRANDING_KEYS.LOGO_ASSET_ID, value: logoAssetId },
+    { key: BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID, value: brandingImageAssetId },
+    { key: BRANDING_KEYS.questionTextColor, value: questionTextColor },
+    { key: BRANDING_KEYS.answerBorderColor, value: answerBorderColor },
+    { key: BRANDING_KEYS.answerTextColor, value: answerTextColor },
+    { key: BRANDING_KEYS.answerBackgroundColor, value: answerBackgroundColor },
+    { key: BRANDING_KEYS.hoverAnswerBackgroundColor, value: hoverAnswerBackgroundColor },
+    { key: BRANDING_KEYS.hoverAnswerTextColor, value: hoverAnswerTextColor },
+    { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
+    { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
+    { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground },
+    { key: BRANDING_KEYS.CORNER_STYLE, value: cornerStyle },
+    { key: BRANDING_KEYS.CHART_TYPE, value: chartType },
+    { key: BRANDING_KEYS.DARK_MODE, value: darkMode },
+    { key: BRANDING_KEYS.SHOW_AUDIENCE, value: showAudience }
+  ].filter(({ value }) => value !== undefined && value !== null && value !== '');
+
+  for (const { key, value } of updates) {
+    const { valid, error } = validateBrandingProperty(key, String(value));
+    if (!valid) {
+      throw new BallotError({ id: 'INVALID_BRANDING_PROPERTY', message: error, statusCode: 400 });
+    }
+  }
+
+  const row = await UserTemplate.findOne({
+    where: { userId },
+    include: [{
+      model: Template,
+      where: { isBranded: true, type },
+      required: true,
+      attributes: []
+    }],
+    attributes: ['templateId']
+  });
+
+  if (row) {
+    return setTemplateBrandingConfig({
+      templateId: row.templateId,
+      userId,
+      logoAssetId,
+      brandingImageAssetId,
+      questionTextColor,
+      answerBorderColor,
+      answerTextColor,
+      answerBackgroundColor,
+      hoverAnswerBackgroundColor,
+      hoverAnswerTextColor,
+      fontFamily,
+      fontProvider,
+      selectedBackground,
+      cornerStyle,
+      chartType,
+      darkMode,
+      showAudience,
+      active
+    });
+  }
+
+  const rows = await database.query(
+    'SELECT COALESCE(MAX(templateId), 0) + 1 AS nextId FROM templates',
+    { type: Sequelize.QueryTypes.SELECT }
+  );
+  const templateId = rows[0].nextId;
+  const activeValue = type === 'presentation' ? true : (typeof active === 'boolean' ? active : true);
+  const titleByType = {
+    play: 'branded',
+    presentation: 'brandedPresentation'
+  };
+
+  await Template.create({
+    templateId,
+    title: titleByType[type] || `branded${type}`,
+    name: 'Branding Template',
+    type,
+    class: 'list',
+    isBranded: true,
+    hidden: false,
+    active: activeValue
+  });
+
+  const userTemplate = await UserTemplate.create({ userId, templateId });
+  const userTemplateId = userTemplate.id;
+  for (const { key, value } of updates) {
+    await UserTemplateProperties.upsert({
+      userTemplateId,
+      key,
+      value: String(value)
+    });
+  }
+  if (type === 'presentation') {
+    const existingUpdateKeys = new Set(updates.map(({ key }) => key));
+    const presentationDefaults = [
+      { key: BRANDING_KEYS.CHART_TYPE, value: 'bar' },
+      { key: BRANDING_KEYS.DARK_MODE, value: 'false' },
+      { key: BRANDING_KEYS.SHOW_AUDIENCE, value: 'false' }
+    ];
+    for (const { key, value } of presentationDefaults) {
+      if (existingUpdateKeys.has(key)) continue;
+      await UserTemplateProperties.upsert({
+        userTemplateId,
+        key,
+        value
+      });
+    }
+  }
+
+  return getUserBrandingConfigByType(userId, type);
 };
 
 /**
@@ -396,6 +585,9 @@ export const createBrandingTemplate = async ({
   fontProvider,
   selectedBackground,
   cornerStyle,
+  chartType,
+  darkMode,
+  showAudience,
   active
 }) => {
   const updates = [
@@ -410,7 +602,10 @@ export const createBrandingTemplate = async ({
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
     { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
     { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground },
-    { key: BRANDING_KEYS.CORNER_STYLE, value: cornerStyle }
+    { key: BRANDING_KEYS.CORNER_STYLE, value: cornerStyle },
+    { key: BRANDING_KEYS.CHART_TYPE, value: chartType },
+    { key: BRANDING_KEYS.DARK_MODE, value: darkMode },
+    { key: BRANDING_KEYS.SHOW_AUDIENCE, value: showAudience }
   ].filter(({ value }) => value !== undefined && value !== null && value !== '');
 
   for (const { key, value } of updates) {
@@ -443,32 +638,66 @@ export const createBrandingTemplate = async ({
       { type: Sequelize.QueryTypes.SELECT }
     );
     const templateId = rows[0].nextId;
+    const activeValue = typeof active === 'boolean' ? active : true;
+    const templatesToCreate = [
+      {
+        templateId,
+        title: 'branded',
+        name: 'Branding Template',
+        type: 'play',
+        active: activeValue,
+        assetId: DEFAULT_BRANDING_TEMPLATE_ASSET_ID
+      },
+      {
+        templateId: templateId + 1,
+        title: 'brandedPresentation',
+        name: 'Branding Template',
+        type: 'presentation',
+        active: true
+      }
+    ];
 
-    await Template.create({
-      templateId,
-      title: 'branded',
-      name: 'Branded',
-      type: 'play',
-      class: 'list',
-      isBranded: true,
-      hidden: false,
-      active: typeof active === 'boolean' ? active : true
-    });
-
-    const userTemplate = await UserTemplate.create({ userId, templateId });
-    const userTemplateId = userTemplate.id;
-
-    for (const { key, value } of updates) {
-      await UserTemplateProperties.upsert({
-        userTemplateId,
-        key,
-        value: String(value)
+    for (const templateData of templatesToCreate) {
+      await Template.create({
+        ...templateData,
+        class: 'list',
+        isBranded: true,
+        hidden: false,
+        active: templateData.active
       });
+
+      const userTemplate = await UserTemplate.create({ userId, templateId: templateData.templateId });
+      const userTemplateId = userTemplate.id;
+
+      for (const { key, value } of updates) {
+        await UserTemplateProperties.upsert({
+          userTemplateId,
+          key,
+          value: String(value)
+        });
+      }
+
+      if (templateData.type === 'presentation') {
+        const existingUpdateKeys = new Set(updates.map(({ key }) => key));
+        const presentationDefaults = [
+          { key: BRANDING_KEYS.CHART_TYPE, value: 'bar' },
+          { key: BRANDING_KEYS.DARK_MODE, value: 'false' },
+          { key: BRANDING_KEYS.SHOW_AUDIENCE, value: 'false' }
+        ];
+        for (const { key, value } of presentationDefaults) {
+          if (existingUpdateKeys.has(key)) continue;
+          await UserTemplateProperties.upsert({
+            userTemplateId,
+            key,
+            value
+          });
+        }
+      }
     }
 
     const config = {
       templateId,
-      active: typeof active === 'boolean' ? active : true
+      active: activeValue
     };
     for (const { key, value } of updates) {
       if (key === BRANDING_KEYS.LOGO_ASSET_ID || key === BRANDING_KEYS.BRANDING_IMAGE_ASSET_ID) {
@@ -508,6 +737,9 @@ export const setTemplateBrandingConfig = async ({
   fontProvider,
   selectedBackground,
   cornerStyle,
+  chartType,
+  darkMode,
+  showAudience,
   active
 }) => {
   const userTemplate = await getUserTemplateId(userId, templateId);
@@ -532,7 +764,10 @@ export const setTemplateBrandingConfig = async ({
     { key: BRANDING_KEYS.FONT_FAMILY, value: fontFamily },
     { key: BRANDING_KEYS.FONT_PROVIDER, value: fontProvider },
     { key: BRANDING_KEYS.SELECTED_BACKGROUND, value: selectedBackground },
-    { key: BRANDING_KEYS.CORNER_STYLE, value: cornerStyle }
+    { key: BRANDING_KEYS.CORNER_STYLE, value: cornerStyle },
+    { key: BRANDING_KEYS.CHART_TYPE, value: chartType },
+    { key: BRANDING_KEYS.DARK_MODE, value: darkMode },
+    { key: BRANDING_KEYS.SHOW_AUDIENCE, value: showAudience }
   ].filter(({ value }) => value !== undefined);
 
   for (const { key, value } of updates) {
@@ -616,9 +851,11 @@ export { BRANDING_KEYS };
 
 export default {
   getUserBrandingConfig,
+  getUserBrandingConfigByType,
   getBrandingForPlayTemplate,
   getTemplateBrandingConfig,
   upsertBrandingTemplateForUser,
+  upsertBrandingTemplateForUserByType,
   createBrandingTemplate,
   setTemplateBrandingConfig,
   deleteTemplateBrandingConfig,

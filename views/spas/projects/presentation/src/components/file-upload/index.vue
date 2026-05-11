@@ -1,5 +1,5 @@
 <template>
-  <div :class="['file-upload', assetUploadStatus, {[`p${parseInt(assetUploadProgress / 10) * 10}`]: assetUploadProgress > 0}]">
+  <div :class="['file-upload', assetUploadStatus, { 'has-delete': hasImage, [`p${parseInt(assetUploadProgress / 10) * 10}`]: assetUploadProgress > 0 }]">
     <input
       type="file"
       ref="image"
@@ -8,9 +8,9 @@
       @change="onFileChange"
       :title="hasImage ? 'Upload new image' : 'Upload image'"
     >
-    <a href="#" v-if="hasImage" class="btn btn-outline remove-image" @click="resetImage">
+    <button v-if="hasImage" type="button" class="btn btn-outline remove-image" @click="resetImage">
       <fa-icon icon="trash" />
-    </a>
+    </button>
     <div class="file-upload-content" :class="{'has-image': thumbnail}">
       <div class="file-upload-picto">
         <img v-if="thumbnail" :src="thumbnail" @error="imageLoadError">
@@ -30,6 +30,7 @@
 
 <script>
 import { mapMutations, mapActions, mapState, mapGetters } from 'vuex';
+import utils from '../../../../common/utils';
 
 import SvgIcon from '../svg-icon/';
 
@@ -86,7 +87,8 @@ export default {
   methods: {
     ...mapActions([
       'assignAsset',
-      'uploadAsset'
+      'uploadAsset',
+      'setPageSetting'
     ]),
     ...mapMutations([
       'setLogo'
@@ -120,6 +122,7 @@ export default {
           type: this.type,
           pollId: this.pollId
         });
+        await this.syncPageSettingsAsset(assetPath);
         this.assetUploadStatus = 'uploaded';
       } catch(e) {
         this.assetUploadStatus = 'failed';
@@ -136,12 +139,30 @@ export default {
       }
     },
     async resetImage() {
-      await this.assignAsset({
-        assetPath: null,
-        type: this.type,
-        pollId: this.pollId
-      });
+      if (!utils.embedCode()) {
+        await this.assignAsset({
+          assetPath: null,
+          type: this.type,
+          pollId: this.pollId
+        });
+      }
       this[this.type === 'logo' ? 'setLogo' : 'setPresentationBackground'](null);
+      await this.syncPageSettingsAsset('');
+    },
+    async syncPageSettingsAsset(assetPath) {
+      if (this.type === 'presentationBackground') {
+        await this.setPageSetting({
+          key: 'backgroundImage',
+          value: assetPath || ''
+        });
+        return;
+      }
+      if (this.type === 'logo') {
+        await this.setPageSetting({
+          key: 'logo',
+          value: assetPath || ''
+        });
+      }
     },
     imageLoadError(event) {
       event.target.src = this.originalImg;
@@ -172,6 +193,11 @@ export default {
     z-index: 1;
     cursor: pointer;
   }
+  &.has-delete {
+    input {
+      width: calc(100% - 44px);
+    }
+  }
   .remove-image {
     position: absolute;
     right: 5px;
@@ -181,6 +207,8 @@ export default {
     color: rgb(53 80 110 / 90%);
     z-index: 1;
     padding: 5px;
+    border: none;
+    background: transparent;
   }
 }
 .file-upload-content {
