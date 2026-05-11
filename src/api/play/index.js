@@ -14,6 +14,22 @@ import FeaturesController from '../../controllers/user/feature';
 import BallotError from '../../lib/errors/BallotError';
 
 /**
+ * Must stay in sync with NEXTGEN_PORTAL_PLAY_TEMPLATE_NAMES in
+ * views/spas/projects/common/store/poll/index.js (Express cannot import that module).
+ */
+const NEXTGEN_PORTAL_PLAY_TEMPLATE_NAMES = new Set([
+  'nextGen',
+  'branded',
+  'general',
+  'generalOrange',
+  'generalWithImages',
+  'multipleNBC',
+  'generalActionnews',
+]);
+const usesNextGenPlayPortal = (templateName) =>
+  Boolean(templateName && NEXTGEN_PORTAL_PLAY_TEMPLATE_NAMES.has(templateName));
+
+/**
  * Supported Routes:
  * /:pollId
  * /:accountName
@@ -455,10 +471,7 @@ const loadPlayTemplate = async (req, res, next) => {
       scope.setTag('origin', req.get('origin'));
       scope.setTag('cdn_origin', process.env.CDN_ORIGIN);
     });
-    if (
-      templateName === 'nextGen'
-      // && process.env.CDN_ORIGIN.includes(req.get('host'))
-    ) {
+    if (usesNextGenPlayPortal(templateName)) {
       const queryIndex = req.originalUrl.indexOf('?');
       const query =
         queryIndex >= 0 ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
@@ -530,15 +543,27 @@ const getTemplatePreviewView = (req, res, next) => {
       option.optionText = option.optionText.replace(/\'/g, '’');
     });
 
+    const previewSelectedTemplate =
+      req.templateInfo.pollInfo.poll_setting.selectedTemplate;
+
     Object.assign(req.viewModel, {
       previewData: JSON.stringify(previewData),
       demoMode: true,
       pollSettingsLink: `${process.env.AWS_API_GW_CTRL_API_URL}/api/user/${req.templateInfo.pollInfo.poll_setting.accountName}/poll/active/settings?viewType=${req.playState}`,
       accountName: req.templateInfo.pollInfo.poll_setting.accountName,
-      templateName: req.templateInfo.pollInfo.poll_setting.selectedTemplate,
+      templateName: previewSelectedTemplate,
       audienceQaEnabled: false,
       audienceQaLink: false,
     });
+
+    if (usesNextGenPlayPortal(previewSelectedTemplate)) {
+      const queryIndex = req.originalUrl.indexOf('?');
+      const query =
+        queryIndex >= 0 ? `?${req.originalUrl.slice(queryIndex + 1)}` : '';
+      return res.redirect(
+        `${process.env.NEXTGEN_CDN_ORIGIN}/poll/preview${query}`
+      );
+    }
 
     res.render(req.viewModel.templateName, req.viewModel);
   } catch (err) {

@@ -91,6 +91,7 @@ import Vue from 'vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
 import Congratulations from './components/Congratulations';
 import PoweredBy from './components/PoweredBy.vue';
+import { usesNextGenPlayPortal } from '../../common/store/poll';
 
 export default {
   name: 'App',
@@ -326,7 +327,7 @@ export default {
       }
     },
     templateName(name) {
-      if (name !== 'nextGen') {
+      if (!usesNextGenPlayPortal(name)) {
         let searchParams = window.location.search;
         if (!this.stayTunedVisible) {
           // Force reload the page and cloudfront cache
