@@ -1251,6 +1251,44 @@ export const getAdjacentPollByPollId = async (pollId, next = true) => {
   }
 };
 
+export const getAdjacentPollByPollGroupId = async ({ pollId, pollGroupId, next = true }) => {
+  const ERROR_ID = 'GET_ADJACENT_POLL_BY_POLL_GROUP_ID';
+  try {
+    const currentPoll = await Poll.findOne({
+      where: {
+        id: +pollId,
+        pollGroupId,
+        isDeleted: 0,
+      },
+      attributes: ['id', 'userId', 'pollGroupId'],
+      raw: true,
+    });
+
+    if (!currentPoll || !currentPoll.userId) return null;
+
+    const groupPolls = await Poll.findAll({
+      where: {
+        userId: currentPoll.userId,
+        pollGroupId,
+        isDeleted: 0,
+      },
+      attributes: ['id', 'position'],
+      order: [['position', 'ASC'], ['id', 'ASC']],
+      raw: true,
+    });
+
+    const currentIndex = groupPolls.findIndex((item) => item.id === currentPoll.id);
+    if (currentIndex === -1) return null;
+
+    const targetIndex = next ? currentIndex + 1 : currentIndex - 1;
+    if (targetIndex < 0 || targetIndex >= groupPolls.length) return null;
+
+    return groupPolls[targetIndex].id;
+  } catch (err) {
+    throw new BallotError({ id: ERROR_ID, message: err });
+  }
+};
+
 export const getPollGroupQuestionsByPollId = async (pollId) => {
   try {
     const poll = await Poll.findOne({

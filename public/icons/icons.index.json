@@ -9508,16 +9508,6 @@
     "sort": 8,
     "icons": [
       {
-        "id": "001-thief",
-        "name": "Thief",
-        "keywords": [
-          "thief"
-        ],
-        "icon": {
-          "svg": "/icons/8-people/001-thief.svg?v=1774532582704"
-        }
-      },
-      {
         "id": "002-lab technician",
         "name": "Lab Technician",
         "keywords": [
@@ -9558,16 +9548,6 @@
         }
       },
       {
-        "id": "006-priest",
-        "name": "Priest",
-        "keywords": [
-          "priest"
-        ],
-        "icon": {
-          "svg": "/icons/8-people/006-priest.svg?v=1774532582704"
-        }
-      },
-      {
         "id": "007-soldier",
         "name": "Soldier",
         "keywords": [
@@ -9595,16 +9575,6 @@
         ],
         "icon": {
           "svg": "/icons/8-people/009-welder.svg?v=1774532582704"
-        }
-      },
-      {
-        "id": "010-swat",
-        "name": "Swat",
-        "keywords": [
-          "swat"
-        ],
-        "icon": {
-          "svg": "/icons/8-people/010-swat.svg?v=1774532582704"
         }
       },
       {
@@ -9695,16 +9665,6 @@
         ],
         "icon": {
           "svg": "/icons/8-people/019-diver.svg?v=1774532582704"
-        }
-      },
-      {
-        "id": "020-nun",
-        "name": "Nun",
-        "keywords": [
-          "nun"
-        ],
-        "icon": {
-          "svg": "/icons/8-people/020-nun.svg?v=1774532582704"
         }
       },
       {

@@ -154,6 +154,8 @@ const resolveFeedbackAccountName = async ({ accountName, state, rootState }) => 
   }
 };
 
+const normalizeFeedbackAnswer = (value) => String(value || '').trim().toLowerCase();
+
 /** WEB `selectedTemplate` values that load the NextGen play portal (same UX as `nextGen`). */
 const NEXTGEN_PORTAL_PLAY_TEMPLATE_NAMES = new Set([
   'nextGen',
@@ -1378,7 +1380,7 @@ export default {
         Sentry.captureException(e);
       }
     },
-    async submitFeedback({dispatch, state, rootState}, recaptchaToken) {
+    async submitFeedback({dispatch, state, rootState, commit}, recaptchaToken) {
       // dispatch('completeVoting');
       const authorName = rootState.voter && rootState.voter.name ? rootState.voter.name : '';
       const authorEmail = rootState.voter && rootState.voter.email ? rootState.voter.email : '';
@@ -1391,6 +1393,11 @@ export default {
         authorName,
         authorEmail
       });
+      const feedbackAnswer = normalizeFeedbackAnswer(state.feedback);
+      const correctAnswer = normalizeFeedbackAnswer(state.WEBCorrectAnswerText);
+      commit('setLastAnswerCorrect',
+        state.pollType === 'qa' && !!correctAnswer && feedbackAnswer === correctAnswer
+      );
       dispatch('completeVoting');
     },
     completeVoting({commit, state}) {
