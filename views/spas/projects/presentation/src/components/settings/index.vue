@@ -125,7 +125,7 @@
     </div>
     <div class="ex-settings-foot">
       <button class="btn btn-primary" type="button" :disabled="isSavingBranding" @click="savePresentationBrandingTemplate">
-        {{ isSavingBranding ? 'Saving...' : 'Save Branding Template' }}
+        {{ isSavingBranding ? 'Saving...' : 'Save Presentation Template' }}
       </button>
     </div>
   </div>

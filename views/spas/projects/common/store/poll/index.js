@@ -156,6 +156,23 @@ const resolveFeedbackAccountName = async ({ accountName, state, rootState }) => 
 
 const normalizeFeedbackAnswer = (value) => String(value || '').trim().toLowerCase();
 
+/** WEB `selectedTemplate` values that load the NextGen play portal (same UX as `nextGen`). */
+const NEXTGEN_PORTAL_PLAY_TEMPLATE_NAMES = new Set([
+  'nextGen',
+  'branded',
+  'general',
+  'generalOrange',
+  'generalWithImages',
+  'multipleNBC',
+  'generalActionnews',
+]);
+
+export function usesNextGenPlayPortal(templateName) {
+  return Boolean(
+    templateName && NEXTGEN_PORTAL_PLAY_TEMPLATE_NAMES.has(templateName)
+  );
+}
+
 export default {
   namespaced: true,
   state,

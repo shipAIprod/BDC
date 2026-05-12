@@ -22,10 +22,10 @@ export default {
   }),
   computed: {
     logoSrc () {
-      return this.isDarkBackground ? lightThemeLogo : darkThemeLogo
+      return this.isDarkBackground ? darkThemeLogo : lightThemeLogo
     },
     textColor () {
-      return this.isDarkBackground ? '#FFFFFF' : '#1F2937'
+      return this.isDarkBackground ? '#FFFFFF' : '#000000'
     }
   },
   mounted () {
@@ -34,6 +34,16 @@ export default {
   },
   methods: {
     getBackgroundColor () {
+      const content = this.$el.closest('.swpoll-content')
+      if (content) {
+        const swbg = content.querySelector('.swbg')
+        if (swbg) {
+          const color = window.getComputedStyle(swbg).backgroundColor
+          if (color && color !== 'transparent' && color !== 'rgba(0, 0, 0, 0)') {
+            return color
+          }
+        }
+      }
       let element = this.$el
       while (element) {
         const color = window.getComputedStyle(element).backgroundColor
@@ -44,11 +54,39 @@ export default {
       }
       return 'rgb(255, 255, 255)'
     },
+    /**
+     * Parse rgb()/rgba() as returned by getComputedStyle (not hex — browsers normalize to rgb).
+     * Handles alpha and % channels; avoids /\d+/g on decimals (e.g. 0.65 → wrong RGB).
+     */
+    parseRgbColor (color) {
+      if (!color || typeof color !== 'string') return null
+      const m = color.trim().match(/^rgba?\(\s*([^)]+)\s*\)$/i)
+      if (!m) return null
+      const parts = m[1].split(',').map((p) => p.trim())
+      if (parts.length < 3) return null
+      const toCh = (p) => {
+        if (p.endsWith('%')) {
+          return Math.round((parseFloat(p) / 100) * 255)
+        }
+        return parseFloat(p)
+      }
+      const r = toCh(parts[0])
+      const g = toCh(parts[1])
+      const b = toCh(parts[2])
+      const a = parts.length >= 4 ? parseFloat(parts[3]) : 1
+      if (![r, g, b].every((n) => Number.isFinite(n))) return null
+      return {
+        r: Math.max(0, Math.min(255, r)),
+        g: Math.max(0, Math.min(255, g)),
+        b: Math.max(0, Math.min(255, b)),
+        a: Number.isFinite(a) ? Math.max(0, Math.min(1, a)) : 1
+      }
+    },
     isDarkColor (color) {
-      const rgb = (color || '').match(/\d+/g)
-      if (!rgb || rgb.length < 3) return false
-
-      const [r, g, b] = rgb.map(Number)
+      const parsed = this.parseRgbColor(color)
+      if (!parsed) return false
+      if (parsed.a < 0.08) return false
+      const { r, g, b } = parsed
       const luminance = (0.299 * r) + (0.587 * g) + (0.114 * b)
       return luminance < 160
     }
