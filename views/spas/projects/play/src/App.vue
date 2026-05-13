@@ -251,16 +251,14 @@ export default {
       return !this.stayTunedVisible && (pollBranding || pollGroupBranding);
     },
     showThankYou() {
+      // Timer hosts ThankYou; in poll group mode it must mount after a vote even without timer / multi-select / correct-answer UI.
       return !this.pollGroupModeActive || (
-        (
-          this.votingComplete
-          || this.isTimerEnded
-        ) && (
-          this.showMultiVote
-          || this.showTimer
-          || this.view === 'correctAnswer'
-          || this.WEBShowCorrectOption
-        )
+        this.showMultiVote
+        || this.showTimer
+        || this.view === 'correctAnswer'
+        || this.WEBShowCorrectOption
+        || this.votingComplete
+        || this.isTimerEnded
       );
     }
   },
