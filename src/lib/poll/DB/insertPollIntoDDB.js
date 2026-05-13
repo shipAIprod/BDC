@@ -61,6 +61,8 @@ export const insertWebPollIntoDDB = async ({
       poll.poll_setting.WEBBackgroundURI ||
       '/8bcf9a0ef6dfe79c43e8ea8347d4a5b357d87433503cf9.90515299.jpg',
     headerImageURI: poll.poll_setting.WEBHeaderImageURI || null,
+    headerVideoURL: poll.poll_setting.WEBHeaderVideoURL || null,
+    headerMediaType: poll.poll_setting.WEBHeaderMediaType || 'image',
     fontId: poll.poll_setting.fontId || 'Open Sans',
     questionTextColor: poll.poll_setting.questionTextColor || '#FFFFFF',
     answerBackgroundColor: poll.poll_setting.answerBackgroundColor || '#FFFFFF',
