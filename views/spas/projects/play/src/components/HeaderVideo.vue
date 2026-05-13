@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section data-iframe-height="1">
     <div class="swpoll-qvideo" ref="container">
 
       <!-- YouTube / Vimeo embed -->
@@ -136,6 +136,9 @@ export default {
     },
     fsProgressPercent() {
       return this.fsDuration ? (this.fsCurrentTime / this.fsDuration) * 100 : 0;
+    },
+    isMobile() {
+      return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     }
   },
   mounted() {
@@ -337,6 +340,24 @@ export default {
 
     openFullscreen() {
       const v = this.$refs.video;
+
+      // On mobile, use native fullscreen for direct videos (best UX + landscape lock)
+      if (this.isMobile && !this.isEmbed && v) {
+        v.muted = false;
+        v.volume = this.fsVolume;
+        v.playbackRate = this.fsSpeed;
+        const nativeFs = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen;
+        if (nativeFs) {
+          nativeFs.call(v).catch(() => {});
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+          v.addEventListener('fullscreenchange', this._onNativeFsChange, { once: true });
+          v.addEventListener('webkitfullscreenchange', this._onNativeFsChange, { once: true });
+          return;
+        }
+      }
+
       if (this.isEmbed) {
         this.stopEmbedTimer();
         this.embedResumeTime = this.currentTime;
@@ -367,6 +388,19 @@ export default {
         this.updatePlayBtn();
       }
       if (v) v.pause();
+    },
+
+    _onNativeFsChange() {
+      const v = this.$refs.video;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        // Exited native fullscreen — restore muted inline playback
+        if (v) {
+          v.muted = true;
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        }
+      }
     },
 
     closeFullscreen() {
@@ -539,7 +573,8 @@ export default {
 section {
   flex: 0 0 auto;
   margin: 16px auto 0;
-  z-index: 1;
+  position: relative;
+  z-index: 10;
 }
 
 .swpoll-qvideo {
