@@ -34,6 +34,7 @@ const bucketAssoc = {
   'stay-tuned': 'template',
   background: 'template',
   headerImage: 'template',
+  headerVideo: 'poll',
   gameLogo: 'template',
   badgeImage: 'poll',
   presentationBackground: 'poll',
@@ -87,7 +88,7 @@ const imageFileFilter = (req, file, cb) => {
   if (fileTypes.test(file.mimetype)) {
     return cb(null, true);
   }
-  cb('This is not an image');
+  cb('This is not a supported file type');
 };
 
 const getImageName = (req, file, cb) => {
