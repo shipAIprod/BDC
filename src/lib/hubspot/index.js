@@ -21,6 +21,21 @@ const clearUndefinedProperties = (obj) =>
     return newObj;
   }, {});
 
+/**
+ * Maps internal plan_tier.name to HubSpot contact subscription / prev_plan labels.
+ * Legacy tier `Engage Old` (pre-rename Engage) maps to the same HubSpot label as `Engage`.
+ * @param {string|undefined|null} tierName
+ * @returns {string|undefined}
+ */
+export const toHubSpotSubscriptionLabel = (tierName) => {
+  if (tierName == null || tierName === '') return undefined;
+  const s = String(tierName).trim();
+  if (s.startsWith('Digital Joy ')) return s;
+  if (s === 'Engage Old') return 'Digital Joy Engage';
+  if (s === 'Engage' || s.startsWith('Engage ')) return `Digital Joy ${s}`;
+  return s;
+};
+
 export const createCustomer = ({ name, email, plan, expiresAt }) => {
   const [firstname, lastname] = name.split(' ');
   return hubSpotClient.crm.contacts.basicApi.create({
@@ -28,7 +43,9 @@ export const createCustomer = ({ name, email, plan, expiresAt }) => {
       firstname,
       lastname,
       email,
-      subscription: 'Digital Joy Engage',
+      subscription: toHubSpotSubscriptionLabel(
+        plan != null && plan !== '' ? plan : 'Engage'
+      ),
       plan_expiry_date: toHubspotDate(expiresAt),
       sign_up_date: toHubspotDate(Date.now()),
       account_status: 'Active',
@@ -114,12 +131,12 @@ const attachProudctToDeal = async (productId, dealId) => {
  * Update hubspot contact by email
  * @param {String} email
  * @param {Object} params
- * @param {String} params.plan
+ * @param {String} params.plan - Internal tier name; mapped to HubSpot label for Engage family
  * @param {String} params.phone
  * @param {String} params.country
  * @param {String} params.company
  * @param {String} params.planInterval
- * @param {String} params.previousPlan
+ * @param {String} params.previousPlan - Internal tier name; mapped like plan
  * @param {'Active'|'Cancelled'} params.accountStatus
  * @param {Number} params.planStartDate
  * @param {Number} params.planExpiryDate
@@ -156,8 +173,8 @@ export const updateContact = async (
       country,
       company,
       plan_sku: sku,
-      subscription: plan,
-      prev_plan: previousPlan,
+      subscription: plan !== undefined ? toHubSpotSubscriptionLabel(plan) : undefined,
+      prev_plan: previousPlan !== undefined ? toHubSpotSubscriptionLabel(previousPlan) : undefined,
       plan_interval: planInterval === 'year'
         ? 'Yearly'
         : planInterval === 'month' ? 'Month' : undefined,
