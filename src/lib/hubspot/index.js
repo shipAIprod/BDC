@@ -23,6 +23,7 @@ const clearUndefinedProperties = (obj) =>
 
 /**
  * Maps internal plan_tier.name to HubSpot contact subscription / prev_plan labels.
+ * Legacy tier `Engage Old` (pre-rename Engage) maps to the same HubSpot label as `Engage`.
  * @param {string|undefined|null} tierName
  * @returns {string|undefined}
  */
@@ -30,6 +31,7 @@ export const toHubSpotSubscriptionLabel = (tierName) => {
   if (tierName == null || tierName === '') return undefined;
   const s = String(tierName).trim();
   if (s.startsWith('Digital Joy ')) return s;
+  if (s === 'Engage Old') return 'Digital Joy Engage';
   if (s === 'Engage' || s.startsWith('Engage ')) return `Digital Joy ${s}`;
   return s;
 };
