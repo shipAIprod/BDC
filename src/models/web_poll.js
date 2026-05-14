@@ -72,6 +72,8 @@ const WebPoll = database.define(
     },
     votingEnabled: Sequelize.BOOLEAN,
     isActive: Sequelize.BOOLEAN,
+    headerVideoURL: Sequelize.TEXT,
+    headerMediaType: Sequelize.STRING,
   },
   {
     freezeTableName: true,

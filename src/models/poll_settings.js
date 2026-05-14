@@ -188,7 +188,7 @@ let PollSetting = database.define('poll_setting', {
   badgeImage: {
     type: Sequelize.STRING,
     allowNull: true
-  }
+  },
 }, {
   timestamps: false
 });
