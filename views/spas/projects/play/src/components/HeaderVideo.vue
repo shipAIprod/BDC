@@ -231,6 +231,8 @@ export default {
       if (this.isEmbed) {
         const wrap = document.createElement('div');
         wrap.className = 'hv-fs-player';
+        wrap.addEventListener('touchstart', (e) => { this.touchStartY = e.touches[0].clientY; }, { passive: true });
+        wrap.addEventListener('touchend', (e) => { if (e.changedTouches[0].clientY - this.touchStartY > 80) this.closeFullscreen(); });
         const frame = document.createElement('div');
         frame.className = 'hv-fs-video-frame';
         const iframe = document.createElement('iframe');
@@ -241,6 +243,14 @@ export default {
         iframe.className = 'hv-fs-embed-iframe';
         frame.appendChild(iframe);
         wrap.appendChild(frame);
+
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'hv-ctrl-btn hv-embed-close';
+        closeBtn.title = 'Close';
+        closeBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        closeBtn.addEventListener('click', () => this.closeFullscreen());
+        wrap.appendChild(closeBtn);
+
         container.appendChild(wrap);
       } else {
         const player = document.createElement('div');
@@ -341,23 +351,6 @@ export default {
     openFullscreen() {
       const v = this.$refs.video;
 
-      // On mobile, use native fullscreen for direct videos (best UX + landscape lock)
-      if (this.isMobile && !this.isEmbed && v) {
-        v.muted = false;
-        v.volume = this.fsVolume;
-        v.playbackRate = this.fsSpeed;
-        const nativeFs = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen;
-        if (nativeFs) {
-          nativeFs.call(v).catch(() => {});
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-          v.addEventListener('fullscreenchange', this._onNativeFsChange, { once: true });
-          v.addEventListener('webkitfullscreenchange', this._onNativeFsChange, { once: true });
-          return;
-        }
-      }
-
       if (this.isEmbed) {
         this.stopEmbedTimer();
         this.embedResumeTime = this.currentTime;
@@ -388,19 +381,6 @@ export default {
         this.updatePlayBtn();
       }
       if (v) v.pause();
-    },
-
-    _onNativeFsChange() {
-      const v = this.$refs.video;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        // Exited native fullscreen — restore muted inline playback
-        if (v) {
-          v.muted = true;
-          if (screen.orientation && screen.orientation.unlock) {
-            screen.orientation.unlock();
-          }
-        }
-      }
     },
 
     closeFullscreen() {
@@ -719,6 +699,7 @@ section {
 }
 
 .hv-fs-player {
+  position: relative;
   width: 100%;
   max-width: 1280px;
   display: flex;
@@ -864,6 +845,17 @@ section {
   cursor: pointer;
   outline: none;
   option { background: #1a1a1a; }
+}
+
+.hv-embed-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.6);
 }
 
 @media (max-width: 600px) {
