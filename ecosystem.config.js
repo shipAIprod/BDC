@@ -5,6 +5,7 @@ module.exports = {
     {
       name: 'ballot-app',
       script: 'src/index.js',
+      node_args: '--max-http-header-size=65536',
       ignore_watch: [
         'node_modules',
         '.git',
