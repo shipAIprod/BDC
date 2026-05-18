@@ -41,7 +41,7 @@ export default {
     accountName: null,
     voteId: null,
     summary: {
-      detial: [],
+      detail: [],
       quizPosition: 0,
       quizParticipants: 0,
       totalPosition: 0,

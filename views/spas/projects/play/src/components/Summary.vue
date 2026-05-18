@@ -50,42 +50,33 @@
               <dd v-if="!summary.correct">{{ summary.answerText }}</dd>
             </dl>
             <div
-              v-if="summary.answerFeedbackEnabled && feedbackMessage(summary)"
+              v-if="showAnswerFeedback(summary)"
               class="card-q-feedback"
+              :class="summary.correct ? 'card-q-feedback--correct' : 'card-q-feedback--incorrect'"
             >
-              <p>{{ feedbackMessage(summary) }}</p>
-            </div>
-            <div
-              class="card-q-link"
-              v-if="summary.answerFeedbackEnabled && summary.answerFeedbackURL && summary.answerFeedbackURLLabel"
-            >
+              <p v-if="feedbackMessage(summary)">{{ feedbackMessage(summary) }}</p>
               <a
+                v-if="hasFeedbackLink(summary)"
                 :href="formatURL(summary.answerFeedbackURL)"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="link-external"
+                class="card-q-feedback__link"
               >
-                {{ summary.answerFeedbackURLLabel }}
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path
-                    d="M14.9999 1.00001L6.24994 9.75001M14.9999 1.00001L15 6.25M14.9999 1.00001L9.74999 1M6.24999 1.00001H1V15H15V9.75"
-                    stroke="white"
+                    d="M5.5 2.5H3a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1V8.5M8.5 1.5h4m0 0v4m0-4L6 8"
+                    stroke="currentColor"
                     stroke-width="1.5"
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   />
                 </svg>
+                {{ summary.answerFeedbackURLLabel }} →
               </a>
             </div>
             <div
               class="card-q-link"
-              v-else-if="groupArticles && summary.storyLinkURL"
+              v-if="!showAnswerFeedback(summary) && groupArticles && summary.storyLinkURL"
             >
               <a
                 :href="summary.storyLinkURL"
@@ -133,18 +124,37 @@ export default {
       'getSummary'
     ]),
     ...mapState('voter', ['previousView']),
-    ...mapState('pollGroup', ['groupArticles'])
+    ...mapState('poll', {
+      pollGroupIdFromPoll: state => state.pollGroupId
+    }),
+    ...mapState('pollGroup', {
+      groupArticles: state => state.groupArticles,
+      pollGroupIdFromPollGroup: state => state.pollGroupId
+    })
+  },
+  async mounted() {
+    const pollGroupId = this.pollGroupIdFromPoll || this.pollGroupIdFromPollGroup;
+    if (pollGroupId) {
+      await this.loadVoterSummary(pollGroupId);
+    }
   },
   methods: {
-    ...mapActions('voter', ['switchView']),
+    ...mapActions('voter', ['switchView', 'loadVoterSummary']),
     goToPreviousView() {
       this.switchView(this.previousView);
+    },
+    showAnswerFeedback(summary) {
+      if (!summary.answerFeedbackEnabled) return false;
+      return !!(this.feedbackMessage(summary) || this.hasFeedbackLink(summary));
     },
     feedbackMessage(summary) {
       if (summary.correct) {
         return summary.correctAnswerFeedback;
       }
       return summary.incorrectAnswerFeedback;
+    },
+    hasFeedbackLink(summary) {
+      return !!(summary.answerFeedbackURL && summary.answerFeedbackURLLabel);
     },
     formatURL(url) {
       if (!url) return null;
@@ -320,15 +330,36 @@ h5 {
 
 .card-q-feedback {
   margin-top: 12px;
-  padding: 10px 14px;
-  background-color: rgba(255, 255, 255, 0.06);
-  border-radius: 6px;
+  padding: 12px 14px;
+  border-radius: 8px;
   font-size: 0.9rem;
   line-height: 1.4;
 
   p {
-    margin: 0;
-    opacity: 0.85;
+    margin: 0 0 8px;
+    color: rgba(0, 0, 0, 0.85);
+  }
+
+  &--correct {
+    background-color: rgba(58, 214, 127, 0.55);
+  }
+
+  &--incorrect {
+    background-color: rgba(255, 118, 118, 0.55);
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.85rem;
+    color: #3a5bbf;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
