@@ -19,6 +19,7 @@ const PollGroup = database.define('poll_group', {
   groupArticles: Sequelize.BOOLEAN,
   groupResults: Sequelize.BOOLEAN,
   engagementTemplateId: Sequelize.STRING,
+  engagementTypeId: Sequelize.INTEGER,
   isOptInEnabled: Sequelize.BOOLEAN,
   label: Sequelize.STRING,
   labelLowerCase: Sequelize.STRING,

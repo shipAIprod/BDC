@@ -67,7 +67,7 @@ export default {
     followNextLink(e) {
       e.preventDefault();
       if (this.pollGroupModeActive) {
-        this.hasNextPoll ? this.nextPoll() : this.switchView('congratulations');
+        this.hasNextPoll ? this.nextPoll({ force: true }) : this.switchView('congratulations');
       } else if (this.nextLink) {
         window.location.href = this.nextLink;
       }
