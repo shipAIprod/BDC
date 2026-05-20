@@ -21,6 +21,25 @@ export const getAll = async () => {
   }
 };
 
+/** Shared system templates for new users (excludes per-user branded templates). */
+export const getAllForUserAssignment = async () => {
+  try {
+    return await Template.findAll({
+      where: {
+        hidden: false,
+        isBranded: false,
+      },
+      raw: true,
+    });
+  } catch (err) {
+    throw new BallotError({
+      id: 'GET_ASSIGNABLE_TEMPLATES',
+      message: err,
+      statusCode: 500,
+    });
+  }
+};
+
 export const getGeneralTemplateModel = () => ({
   templateName: '',
   basePath: process.env.API_ROOT,
