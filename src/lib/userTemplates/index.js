@@ -3,6 +3,7 @@ import { Op } from 'sequelize';
 import UserTemplate from '../../models/user_template';
 import Template from '../../models/template';
 import BallotError from '../errors/BallotError';
+import { seedDefaultUserTemplateProperties } from './defaults';
 
 export const isUserTemplate = (userId, templateId, cb) => {
   UserTemplate.findOne({
@@ -57,7 +58,9 @@ export const getUserTemplates = async (userId) => {
 
 export const bulkCreate = async (templatesInfo) => {
   try {
-    return await UserTemplate.bulkCreate(templatesInfo);
+    const userTemplates = await UserTemplate.bulkCreate(templatesInfo);
+    await seedDefaultUserTemplateProperties(userTemplates);
+    return userTemplates;
   } catch (err) {
     throw new BallotError({
       id: 'BULK_CREATE_USER_TEMPLATES',

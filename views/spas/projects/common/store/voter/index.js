@@ -4,6 +4,18 @@ import UserToken from '../../classes/UserToken';
 import * as Sentry from '@sentry/vue';
 import { getLocalStorage } from '../../utils/storage';
 const localStorage = getLocalStorage();
+
+const getStoredVoterId = () => {
+  const id = localStorage.getItem('voterId');
+  if (!UserToken.isValidStoredId(id)) {
+    if (id !== null) {
+      localStorage.removeItem('voterId');
+    }
+    return null;
+  }
+  return id;
+};
+
 // @todo: update urls here
 export default {
   namespaced: true,
@@ -18,7 +30,7 @@ export default {
     loginType: null,
     points: 0,
     rank: '',
-    voterId: localStorage.getItem('voterId'),
+    voterId: getStoredVoterId(),
     externalToken: null,
     authorizationToken: localStorage.getItem('authorization_token'),
     resetToken: '',
@@ -41,7 +53,7 @@ export default {
     accountName: null,
     voteId: null,
     summary: {
-      detial: [],
+      detail: [],
       quizPosition: 0,
       quizParticipants: 0,
       totalPosition: 0,
@@ -108,9 +120,13 @@ export default {
       state.resetToken = token;
     },
     setVoterId(state, voterId) {
-      state.voterId = voterId;
-      localStorage.setItem('voterId', voterId);
-      localStorage.removeItem
+      const isValidId = voterId && voterId !== 'null' && voterId !== 'undefined';
+      state.voterId = isValidId ? voterId : null;
+      if (isValidId) {
+        localStorage.setItem('voterId', voterId);
+      } else {
+        localStorage.removeItem('voterId');
+      }
     },
     setName(state, name) {
       state.name = name;

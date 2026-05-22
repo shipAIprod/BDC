@@ -20,6 +20,7 @@ const Poll = database.define('poll', {
   },
   revision: Sequelize.INTEGER,
   label: Sequelize.STRING,
+  engagementTemplateId: Sequelize.STRING,
   pollGroupId: {
     type: Sequelize.STRING,
     references: {

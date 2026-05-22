@@ -353,6 +353,14 @@ const validateTwilioInbound = (event, url) =>
     }
   });
 
+const normalizeSmsPhoneForWhitelist = (phoneNumber) => {
+  if (typeof phoneNumber !== 'string') return '';
+  const digitsOnly = phoneNumber.replace(/\D/g, '');
+  if (!digitsOnly.length) return '';
+  // Treat bare 10-digit numbers as US and normalize to NANP with leading 1.
+  return digitsOnly.length === 10 ? `1${digitsOnly}` : digitsOnly;
+};
+
 const processTwilioSMS = async (event, context, callback) => {
   try {
     let isUsaNumber = false;
@@ -390,7 +398,10 @@ const processTwilioSMS = async (event, context, callback) => {
       const whitelist = await whitelistLib.getById(poll.whitelistId);
       if (whitelist && whitelist.participants) {
         const participants = whitelist.participants;
-        const found = participants.find((p) => p.phone.replace(/^\+/, '') === event.body.From);
+        const normalizedFrom = normalizeSmsPhoneForWhitelist(event.body.From);
+        const found = participants.find(
+          (p) => normalizeSmsPhoneForWhitelist(p.phone) === normalizedFrom
+        );
         if (!found) {
           console.log(
             'From number not match with whitelist participants @ findPoll @processTwilioSMS',
@@ -499,8 +510,14 @@ export const receiveTwilioSMS = async (req, res) => {
       return res.status(200).send('');
     }
   } catch (error) {
-    console.error(`Failed to receive SMS: [${error.message}]`, error);
-    return res.status(200).send('');
+    const msg = error && error.message ? error.message : (typeof error === 'string' ? error : String(error));
+    console.error(`Failed to receive SMS: [${msg}]`, error);
+    res.json(
+      response.failure({
+        status: 400,
+        message: msg,
+      }),
+    );
   }
 };
 
@@ -539,7 +556,13 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
       return res.status(200).send('');
     }
   } catch (error) {
-    console.error(`Failed to receive gated SMS: [${error.message}]`, error);
-    return res.status(200).send('');
+    const msg = error && error.message ? error.message : (typeof error === 'string' ? error : String(error));
+    console.error(`Failed to receive gated SMS: [${msg}]`, error);
+    res.json(
+      response.failure({
+        status: 400,
+        message: msg,
+      }),
+    );
   }
 };

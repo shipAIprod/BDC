@@ -37,7 +37,8 @@
         <Timer v-if="loaded && componentsLoaded && (showTimer || showThankYou)" />
       </transition>
       <transition name="block-2">
-        <HeaderImage v-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
+        <HeaderVideo v-if="loaded && WEBHeaderMediaType === 'video' && WEBHeaderVideoURL" />
+        <HeaderImage v-else-if="loaded && WEBHeaderImageURI && WEBHeaderImageURI !== 'none'" />
       </transition>
       <transition name="block-3">
         <Question v-if="loaded" />
@@ -75,6 +76,7 @@ import Preloader from './components/Preloader';
 import Background from './components/Background';
 import Timer from './components/Timer';
 import HeaderImage from './components/HeaderImage';
+import HeaderVideo from './components/HeaderVideo';
 import Question from './components/Question';
 import Options from './components/Options';
 import Feedback from './components/Feedback';
@@ -89,6 +91,7 @@ import Vue from 'vue';
 import { VueReCaptcha } from 'vue-recaptcha-v3';
 import Congratulations from './components/Congratulations';
 import PoweredBy from './components/PoweredBy.vue';
+import { usesNextGenPlayPortal } from '../../common/store/poll';
 
 export default {
   name: 'App',
@@ -100,6 +103,7 @@ export default {
     Background,
     Timer,
     HeaderImage,
+    HeaderVideo,
     Question,
     Options,
     Feedback,
@@ -163,6 +167,8 @@ export default {
       'showAdmin',
       'showTimer',
       'WEBHeaderImageURI',
+      'WEBHeaderVideoURL',
+      'WEBHeaderMediaType',
       'headerImage',
       // 'showThankYou',
       'loaded',
@@ -246,16 +252,14 @@ export default {
       return !this.stayTunedVisible && (pollBranding || pollGroupBranding);
     },
     showThankYou() {
+      // Timer hosts ThankYou; in poll group mode it must mount after a vote even without timer / multi-select / correct-answer UI.
       return !this.pollGroupModeActive || (
-        (
-          this.votingComplete
-          || this.isTimerEnded
-        ) && (
-          this.showMultiVote
-          || this.showTimer
-          || this.view === 'correctAnswer'
-          || this.WEBShowCorrectOption
-        )
+        this.showMultiVote
+        || this.showTimer
+        || this.view === 'correctAnswer'
+        || this.WEBShowCorrectOption
+        || this.votingComplete
+        || this.isTimerEnded
       );
     }
   },
@@ -321,7 +325,7 @@ export default {
       }
     },
     templateName(name) {
-      if (name !== 'nextGen') {
+      if (!usesNextGenPlayPortal(name)) {
         let searchParams = window.location.search;
         if (!this.stayTunedVisible) {
           // Force reload the page and cloudfront cache
@@ -1075,5 +1079,30 @@ body {
   position: fixed;
   bottom: 0;
   width: 100%;
+}
+
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f1116;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #6b6f76;
+  border-radius: 8px;
+  border: 2px solid #0f1116;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #8a8f98;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6b6f76 #0f1116;
 }
 </style>

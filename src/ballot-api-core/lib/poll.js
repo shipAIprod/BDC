@@ -89,6 +89,7 @@ import * as PollGroup from './pollGroup';
  * @property {Boolean} canSkip
  * @property {Number} timeLimit
  * @property {String} answerBackgroundColor
+ * @property {String} answerBorderColor
  * @property {String} backgroundName
  * @property {String} templateName
  * @property {String|null} correctAnswerText
@@ -215,6 +216,8 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       smsEnabled: poll ? poll.SMS_ON : false,
       WEBBackgroundURI: webPoll.backgroundName,
       WEBHeaderImageURI: webPoll.headerImageURI,
+      WEBHeaderVideoURL: poll && poll.poll_setting ? poll.poll_setting.WEBHeaderVideoURL : null,
+      WEBHeaderMediaType: poll && poll.poll_setting ? poll.poll_setting.WEBHeaderMediaType : 'image',
       WEBShowCorrectOption: webPoll.showCorrectOption,
       WEBCanSkip: webPoll.canSkip,
       WEBTimeLimit: webPoll.timeLimit,
@@ -239,7 +242,10 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       WEBMultiSelect: webPoll.multiSelect,
       questionTextColor: webPoll.questionTextColor,
       answerBackgroundColor: webPoll.answerBackgroundColor,
+      answerBorderColor: webPoll.answerBorderColor,
       answerTextColor: webPoll.answerTextColor,
+      hoverAnswerBackgroundColor: webPoll.hoverAnswerBackgroundColor,
+      hoverAnswerTextColor: webPoll.hoverAnswerTextColor,
       cornerStyle: webPoll.cornerStyle,
       fontProvider: webPoll.fontProvider,
       stayTunedBackground: webPoll.stayTunedBackground,

@@ -115,6 +115,9 @@ export const pollLabel = async (pollId, userId, label) =>
 export const pollWhitelistId = async (pollId, userId, whitelistId) =>
   updateByKeyValues(pollId, userId, ['whitelistId'], [whitelistId]);
 
+export const pollTemplateOrigin = async (pollId, userId, engagementTemplateId) =>
+  updateByKeyValues(pollId, userId, ['engagementTemplateId'], [engagementTemplateId || null]);
+
 export const pollBranding = async (pollId, userId, brandingData) => {
   const { brandingName, brandingImage, brandingLink, logo } = brandingData;
   const keys = [];
@@ -205,6 +208,8 @@ export const pollSettings = async (pollId, data, userId) => {
         WEBAnswerFeedbackURLLabel: WEB.answerFeedbackURLLabel || null,
         WEBNextLinkButtonTitle: WEB.nextLinkButtonTitle,
         WEBHeaderImageURI: WEB.selectedHeaderImage,
+        WEBHeaderVideoURL: WEB.selectedHeaderVideo || null,
+        WEBHeaderMediaType: WEB.headerMediaType || 'image',
         WEBNextPollId: WEB.nextPollId,
         WEBNextType: WEB.nextType,
         WEBResultsEnabled: WEB.resultsEnabled,
@@ -223,7 +228,10 @@ export const pollSettings = async (pollId, data, userId) => {
         WEBCallToActionSelectedBackground: WEB.callToActionSelectedBackground,
         questionTextColor: WEB.questionTextColor,
         answerBackgroundColor: WEB.answerBackgroundColor,
+        answerBorderColor: WEB.answerBorderColor,
         answerTextColor: WEB.answerTextColor,
+        hoverAnswerBackgroundColor: WEB.hoverAnswerBackgroundColor,
+        hoverAnswerTextColor: WEB.hoverAnswerTextColor,
         scheduled,
         scheduledStart: scheduledStart ? new Date(scheduledStart).getTime() : null,
         scheduledStop: scheduledStop ? new Date(scheduledStop).getTime() : null,

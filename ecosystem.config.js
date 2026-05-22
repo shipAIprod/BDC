@@ -5,6 +5,7 @@ module.exports = {
     {
       name: 'ballot-app',
       script: 'src/index.js',
+      node_args: '--max-http-header-size=65536',
       ignore_watch: [
         'node_modules',
         '.git',
@@ -422,8 +423,8 @@ module.exports = {
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
-      instances: 'max',
-      exec_mode: 'cluster',
+      instances: process.env.PM2_INSTANCES || 'max',
+      exec_mode: process.env.PM2_EXEC_MODE || 'cluster',
       log_file: '~/.pm2/logs/ballot-app-combined.log',
       out_file: '~/.pm2/logs/ballot-app-out.log',
       error_file: '~/.pm2/logs/ballot-app-error.log',

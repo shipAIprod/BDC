@@ -50,6 +50,10 @@ const supportedSettings = {
     type: 'string',
     support: null
   },
+  logo: {
+    type: 'string',
+    support: null
+  },
   fontFamily: {
     type: 'string',
     support: null

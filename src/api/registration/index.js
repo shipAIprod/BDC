@@ -426,7 +426,7 @@ const giveInitialPlan = async (req, res, next) => {
 const setDefaultTemplates = async (req, res, next) => {
   try {
     const { userId } = req.data;
-    const templates = await templateLib.getAll();
+    const templates = await templateLib.getAllForUserAssignment();
 
     await userTemplateLib.bulkCreate(templates.map(({ templateId }) => ({ userId, templateId })));
     next();

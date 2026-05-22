@@ -96,7 +96,14 @@ export default {
     }
   },
   actions: {
-    async nextPoll({ state, commit, dispatch }) {
+    async nextPoll({ state, rootState, commit, dispatch }, payload = {}) {
+      const { force = false } = payload;
+      const answerFeedbackPending = rootState.poll
+        && rootState.poll.pollType === 'qa'
+        && rootState.poll.WEBAnswerFeedbackEnabled
+        && rootState.poll.votingComplete;
+      if (answerFeedbackPending && !force) return;
+
       state.nextPollLoading = true;
       commit('setActivePollIndex', state.activePollIdIndex + 1);
       await dispatch('poll/initPoll', state.pollIds[state.activePollIdIndex], { root: true });

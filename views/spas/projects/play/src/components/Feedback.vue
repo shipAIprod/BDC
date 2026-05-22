@@ -33,7 +33,7 @@
         <VoteButton v-if="loaded && (pollGroupModeActive || !resetEnabled)" :onVote="onVote" />
       </transition>
       <ResetButton v-if="votingComplete && resetEnabled" />
-      <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded)" />
+      <NextButton v-if="showNextButton" />
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink'" />
     </div>
   </section>
@@ -76,6 +76,7 @@ export default {
       'fontLoaded',
       'WEBNextType',
       'WEBCanSkip',
+      'WEBAnswerFeedbackEnabled',
       'resetEnabled',
       'pollType'
     ]),
@@ -109,6 +110,18 @@ export default {
     },
     displayNext() {
       return (this.votingComplete || this.isTimerEnded) && this.showTimer;
+    },
+    shouldPauseForAnswerFeedback() {
+      return this.pollGroupModeActive
+        && this.pollType === 'qa'
+        && this.WEBAnswerFeedbackEnabled;
+    },
+    showNextButton() {
+      if (!this.pollGroupModeActive) return false;
+      if (this.pollType === 'qa' && this.WEBAnswerFeedbackEnabled) {
+        return this.votingComplete;
+      }
+      return this.votingComplete || this.WEBCanSkip || this.isTimerEnded;
     }
   },
   methods: {
@@ -133,6 +146,10 @@ export default {
     },
     onVote() {
       if (this.displayNext) {
+        return;
+      }
+
+      if (this.shouldPauseForAnswerFeedback) {
         return;
       }
 
