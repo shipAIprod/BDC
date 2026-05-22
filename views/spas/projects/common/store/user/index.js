@@ -121,16 +121,6 @@ export default {
     },
     async assignAsset({ state }, { assetPath, type, pollId = 0 }) {
       try {
-        if (utils.embedCode()) {
-          await axios.put(
-            `${state.urls.assignAsset}${type}?id=${pollId}&eId=${utils.embedCode()}`,
-            {
-              assetPath
-            }
-          );
-          return;
-        }
-
         await axios.put(
           `${state.urls.assignAsset}${type}?id=${pollId}`,
           {

@@ -134,19 +134,7 @@ export default {
               Authorization: `Bearer ${utils.token()}`
             }
           });
-        const properties = JSON.parse(propertiesString || '{}');
-        commit('setProperties', properties);
-
-        if (properties.backgroundImage) {
-          commit('poll/setPresentationBackground', properties.backgroundImage, { root: true });
-        } else {
-          commit('poll/setPresentationBackground', null, { root: true });
-        }
-
-        if (properties.logo) {
-          commit('setLogo', properties.logo, { root: true });
-        }
-
+        commit('setProperties', JSON.parse(propertiesString));
         typeof state.properties.showInstructions === 'undefined' &&
         commit('setProperty', { key: 'showInstructions', value: true }); // show instruction by default
         commit('setThemeColor');
