@@ -165,6 +165,11 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.BOOLEAN,
     defaultValue: false
   },
+  randomize: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
   authenticationEmail: {
     type: Sequelize.BOOLEAN,
     defaultValue: false

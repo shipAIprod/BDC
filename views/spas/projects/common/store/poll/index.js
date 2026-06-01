@@ -130,7 +130,8 @@ const state = {
     batchesApplied: 0,
     totalVotesApplied: 0,
     lastReceivedAt: null
-  }
+  },
+  randomize: false,
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -348,6 +349,9 @@ export default {
     },
     isTimerEnded(state) {
       return !!state.endedTimers[state.pollId];
+    },
+    randomize(state) {
+      return state.randomize;
     }
   },
   mutations: {
