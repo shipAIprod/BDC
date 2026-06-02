@@ -228,7 +228,8 @@ export default {
       'selectedMaxOptions',
       'captchaEnabled',
       'isTimerEnded',
-      'pollType'
+      'pollType',
+      'randomize'
     ]),
     isRankingPoll() {
       return this.pollType === 'ranking';
@@ -427,7 +428,11 @@ export default {
     initializeRankingOptions() {
       if (this.isRankingPoll && this.options.length > 0) {
         // Shuffle options to hide the correct order
-        this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
+        if (this.randomize) {
+          this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
+        } else {
+          this.availableOptions = this.options.map(option => ({ ...option }));
+        }
         this.rankedOptions = [];
       }
     },
@@ -1230,7 +1235,7 @@ ul {
   .available-options-zone {
     border-radius: 12px;
     padding: 16px;
-    
+
     .available-options {
       display: flex;
       flex-direction: column;

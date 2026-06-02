@@ -28,6 +28,7 @@ const editPollInRDS = async (req, res, next) => {
         logo,
         position,
         engagementTemplateId,
+        randomize,
       },
       user: { id: userId },
     } = req;
