@@ -11,31 +11,33 @@ import * as pollApi from '../../api/poll';
 
 const router = express.Router();
 
-router.post('/createUser', [
-  userApi.create,
-  registrationApi.giveInitialAccountName,
-  userApi.setEventCode,
-  registrationApi.setDefaultTemplates,
-  registrationApi.setInitialTours,
-  registrationApi.giveInitialPlan,
-  planApi.setPlanResponseLimit,
-  userApi.saveUserInfo,
-  registrationApi.insertUserSettings,
-  registrationApi.insertChatSettings,
-  registrationApi.insertEndpointSettings,
-  registrationApi.insertDefaultFeatures,
-  registrationApi.addDefaultView,
-  registrationApi.checkForSpecialCodes,
-  appsumoController.applyAppSumoPlan,
-  pollApi.create.gatherDemoWebPollData,
-  pollApi.create.prepareData,
-  pollApi.create.createPoll,
-  userApi.sendVerificationEmail,
-]);
+// TODO: Uncomment this when we have a way to verify users
+// router.post('/createUser', [
+//   userApi.create,
+//   registrationApi.giveInitialAccountName,
+//   userApi.setEventCode,
+//   registrationApi.setDefaultTemplates,
+//   registrationApi.setInitialTours,
+//   registrationApi.giveInitialPlan,
+//   planApi.setPlanResponseLimit,
+//   userApi.saveUserInfo,
+//   registrationApi.insertUserSettings,
+//   registrationApi.insertChatSettings,
+//   registrationApi.insertEndpointSettings,
+//   registrationApi.insertDefaultFeatures,
+//   registrationApi.addDefaultView,
+//   registrationApi.checkForSpecialCodes,
+//   appsumoController.applyAppSumoPlan,
+//   pollApi.create.gatherDemoWebPollData,
+//   pollApi.create.prepareData,
+//   pollApi.create.createPoll,
+//   userApi.sendVerificationEmail,
+// ]);
 router.get('/signup', templateRendererApi.renderSignUpTemplate);
-router.get('/verify', userApi.verifyUser);
-router.post('/resendValidation', userApi.sendVerificationEmail);
-router.post('/sendVerificationReminder', userApi.sendVerificationReminderEmail);
+// TODO: Uncomment this when we have a way to verify users
+// router.get('/verify', userApi.verifyUser);
+// router.post('/resendValidation', userApi.sendVerificationEmail);
+// router.post('/sendVerificationReminder', userApi.sendVerificationReminderEmail);
 router.get('/appsumo/:code', templateRendererApi.renderAppSumoSignUpTemplate);
 router.get('/signup-plans', templateRendererApi.renderPlansPage);
 router.get('/signup-payment', templateRendererApi.renderPaymentPage);
