@@ -176,6 +176,7 @@ export const pollSettings = async (pollId, data, userId) => {
       isOptInEnabled,
       badgeImage,
       randomize,
+      correctOrder,
     } = data;
 
     const WEBStoryLinkText =
@@ -255,6 +256,7 @@ export const pollSettings = async (pollId, data, userId) => {
         isOptInEnabled,
         badgeImage,
         randomize,
+        correctOrder,
       },
       { where: { pollId } },
     );

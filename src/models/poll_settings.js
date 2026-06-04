@@ -170,6 +170,11 @@ let PollSetting = database.define('poll_setting', {
     allowNull: true,
     defaultValue: false
   },
+  correctOrder: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
   authenticationEmail: {
     type: Sequelize.BOOLEAN,
     defaultValue: false

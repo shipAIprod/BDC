@@ -229,7 +229,8 @@ export default {
       'captchaEnabled',
       'isTimerEnded',
       'pollType',
-      'randomize'
+      'randomize',
+      'correctOrder'
     ]),
     isRankingPoll() {
       return this.pollType === 'ranking';

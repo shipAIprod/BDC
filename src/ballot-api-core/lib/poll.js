@@ -258,6 +258,7 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       WEBAnswerFeedbackURL: poll && poll.poll_setting ? poll.poll_setting.WEBAnswerFeedbackURL : null,
       WEBAnswerFeedbackURLLabel: poll && poll.poll_setting ? poll.poll_setting.WEBAnswerFeedbackURLLabel : null,
       randomize: poll && poll.poll_setting ? poll.poll_setting.randomize : false,
+      correctOrder: poll && poll.poll_setting ? poll.poll_setting.correctOrder : false,
     },
     poll_questions: [
       {

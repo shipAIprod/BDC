@@ -132,6 +132,7 @@ const state = {
     lastReceivedAt: null
   },
   randomize: false,
+  correctOrder: false,
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -352,6 +353,9 @@ export default {
     },
     randomize(state) {
       return state.randomize;
+    },
+    correctOrder(state) {
+      return state.correctOrder;
     }
   },
   mutations: {
