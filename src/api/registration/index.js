@@ -459,7 +459,13 @@ const googleRecaptcha = (token) =>
     )
     .then(({ data }) => data);
 
+const isRecaptchaSkipped = () =>
+  process.env.SKIP_RECAPTCHA === 'true' || process.env.NODE_ENV === 'local';
+
 const reCaptchaVerify = async (req, res, next) => {
+  if (isRecaptchaSkipped()) {
+    return next();
+  }
   const { extra } = req.body;
   try {
     if (!extra || !extra.recaptchaToken) {

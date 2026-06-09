@@ -12,6 +12,7 @@ import * as pollApi from '../../api/poll';
 const router = express.Router();
 
 router.post('/createUser', [
+  registrationApi.reCaptchaVerify,
   userApi.create,
   registrationApi.giveInitialAccountName,
   userApi.setEventCode,
