@@ -101,7 +101,7 @@ export const gatherDemoWebPollData = (req, res, next) => {
 
 const checkIfActivePollExist = async (req, res, next) => {
   try {
-    if (!req.body.isActive) return next();
+    if (!req.body.isActive || (req.data || {}).newUser) return next();
 
     const poll = await pollLib.get.active(req.userId);
 
