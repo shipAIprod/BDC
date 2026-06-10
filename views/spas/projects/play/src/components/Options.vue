@@ -309,7 +309,8 @@ export default {
   methods: {
     ...mapMutations('poll', [
       'toggleSelection',
-      'setOptionActionText'
+      'setOptionActionText',
+      'setLastAnswerCorrect'
     ]),
     ...mapActions('poll', [
       'vote',
@@ -450,6 +451,15 @@ export default {
       }
 
       this.isVotingPoll = true;
+
+      // Check if the ranking order is correct
+      if (this.correctOrder) {
+        const expectedTexts = this.options.map(({ text }) => text);
+        const rankedTexts = this.safeRankedOptions.map(({ text }) => text);
+        const isCorrect = expectedTexts.length === rankedTexts.length
+          && expectedTexts.every((text, index) => text === rankedTexts[index]);
+        this.setLastAnswerCorrect(isCorrect);
+      }
 
       try {
         // Only send the ranked options with their order
