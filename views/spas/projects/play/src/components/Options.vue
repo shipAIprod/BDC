@@ -230,7 +230,9 @@ export default {
       'isTimerEnded',
       'pollType',
       'randomize',
-      'correctOrder'
+      'correctOrder',
+      'restrictedValidationEnabled',
+      'restrictedValidationCount'
     ]),
     isRankingPoll() {
       return this.pollType === 'ranking';
@@ -243,7 +245,13 @@ export default {
       return this.availableOptions.filter(option => option && option.id);
     },
     hasRankedOptions() {
-      return this.safeRankedOptions.length >= 2;
+      return this.safeRankedOptions.length >= this.minimumRankedCount;
+    },
+    minimumRankedCount() {
+      if (this.restrictedValidationEnabled && this.restrictedValidationCount != null) {
+        return this.restrictedValidationCount;
+      }
+      return 1;
     },
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
@@ -439,7 +447,7 @@ export default {
       }
     },
     async submitRankingVote() {
-      if (!this.isRankingPoll || this.safeRankedOptions.length < 2) return;
+      if (!this.isRankingPoll || this.safeRankedOptions.length < this.minimumRankedCount) return;
 
       // Mark as voted to prevent re-initialization from websocket messages
       this.hasVoted = true;

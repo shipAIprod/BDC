@@ -133,6 +133,8 @@ const state = {
   },
   randomize: false,
   correctOrder: false,
+  restrictedValidationEnabled: false,
+  restrictedValidationCount: null,
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -356,6 +358,12 @@ export default {
     },
     correctOrder(state) {
       return state.correctOrder;
+    },
+    restrictedValidationEnabled(state) {
+      return state.restrictedValidationEnabled;
+    },
+    restrictedValidationCount(state) {
+      return state.restrictedValidationCount;
     }
   },
   mutations: {
