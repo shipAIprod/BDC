@@ -177,6 +177,8 @@ export const pollSettings = async (pollId, data, userId) => {
       badgeImage,
       randomize,
       correctOrder,
+      restrictedValidationEnabled,
+      restrictedValidationCount,
     } = data;
 
     const WEBStoryLinkText =
@@ -257,6 +259,8 @@ export const pollSettings = async (pollId, data, userId) => {
         badgeImage,
         randomize,
         correctOrder,
+        restrictedValidationEnabled,
+        restrictedValidationCount,
       },
       { where: { pollId } },
     );

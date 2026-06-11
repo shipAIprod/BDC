@@ -146,6 +146,8 @@ export const pollSettings = async (data, userId) => {
       isOptInEnabled: data.isOptInEnabled,
       randomize: data.randomize,
       correctOrder: data.correctOrder,
+      restrictedValidationEnabled: data.restrictedValidationEnabled,
+      restrictedValidationCount: data.restrictedValidationCount,
       authenticationEmail: (data.authenticationMethods || {}).email,
       authenticationPasswordFree: (data.authenticationMethods || {})
         .passwordFree,
