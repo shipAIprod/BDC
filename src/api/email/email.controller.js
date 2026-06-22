@@ -1,7 +1,7 @@
 const sgMail = require('@sendgrid/mail');
 import config from '../../config/environment';
 
-sgMail.setApiKey(config.SENDGRID_API_KEY);
+sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 const RECIPIENT_EMAILS = { 'leads': process.env.leadsMail, 'sales': process.env.salesMail, };
 
