@@ -104,9 +104,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -196,9 +195,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -269,9 +267,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -343,9 +340,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
         LOG_BROADCAST_VERIFY: '1',
@@ -423,9 +419,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },

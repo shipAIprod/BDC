@@ -25,5 +25,4 @@ module.exports = {
     registrationLink: 'https://engagepre.digitaljoy.media/s/api/v1/registration/signup',
     passwordResetLink: 'http://engagepre.digitaljoy.media/password/reset/',
     passwordResetLinkChat: 'http://chatpre.digitaljoy.media/password/reset/',
-    SENDGRID_API_KEY: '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',
 };
