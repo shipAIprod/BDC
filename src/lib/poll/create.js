@@ -144,6 +144,10 @@ export const pollSettings = async (data, userId) => {
       product: data.product || 'engage',
       optInText: data.optInText,
       isOptInEnabled: data.isOptInEnabled,
+      randomize: data.randomize,
+      correctOrder: data.correctOrder,
+      restrictedValidationEnabled: data.restrictedValidationEnabled,
+      restrictedValidationCount: data.restrictedValidationCount,
       authenticationEmail: (data.authenticationMethods || {}).email,
       authenticationPasswordFree: (data.authenticationMethods || {})
         .passwordFree,

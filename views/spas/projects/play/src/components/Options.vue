@@ -228,7 +228,11 @@ export default {
       'selectedMaxOptions',
       'captchaEnabled',
       'isTimerEnded',
-      'pollType'
+      'pollType',
+      'randomize',
+      'correctOrder',
+      'restrictedValidationEnabled',
+      'restrictedValidationCount'
     ]),
     isRankingPoll() {
       return this.pollType === 'ranking';
@@ -241,7 +245,13 @@ export default {
       return this.availableOptions.filter(option => option && option.id);
     },
     hasRankedOptions() {
-      return this.safeRankedOptions.length >= 2;
+      return this.safeRankedOptions.length >= this.minimumRankedCount;
+    },
+    minimumRankedCount() {
+      if (this.restrictedValidationEnabled && this.restrictedValidationCount != null) {
+        return this.restrictedValidationCount;
+      }
+      return 1;
     },
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
@@ -307,7 +317,8 @@ export default {
   methods: {
     ...mapMutations('poll', [
       'toggleSelection',
-      'setOptionActionText'
+      'setOptionActionText',
+      'setLastAnswerCorrect'
     ]),
     ...mapActions('poll', [
       'vote',
@@ -427,12 +438,16 @@ export default {
     initializeRankingOptions() {
       if (this.isRankingPoll && this.options.length > 0) {
         // Shuffle options to hide the correct order
-        this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
+        if (this.randomize) {
+          this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
+        } else {
+          this.availableOptions = this.options.map(option => ({ ...option }));
+        }
         this.rankedOptions = [];
       }
     },
     async submitRankingVote() {
-      if (!this.isRankingPoll || this.safeRankedOptions.length < 2) return;
+      if (!this.isRankingPoll || this.safeRankedOptions.length < this.minimumRankedCount) return;
 
       // Mark as voted to prevent re-initialization from websocket messages
       this.hasVoted = true;
@@ -444,6 +459,15 @@ export default {
       }
 
       this.isVotingPoll = true;
+
+      // Check if the ranking order is correct
+      if (this.correctOrder) {
+        const expectedTexts = this.options.map(({ text }) => text);
+        const rankedTexts = this.safeRankedOptions.map(({ text }) => text);
+        const isCorrect = expectedTexts.length === rankedTexts.length
+          && expectedTexts.every((text, index) => text === rankedTexts[index]);
+        this.setLastAnswerCorrect(isCorrect);
+      }
 
       try {
         // Only send the ranked options with their order
@@ -1230,7 +1254,7 @@ ul {
   .available-options-zone {
     border-radius: 12px;
     padding: 16px;
-    
+
     .available-options {
       display: flex;
       flex-direction: column;

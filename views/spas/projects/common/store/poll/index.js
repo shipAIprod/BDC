@@ -130,7 +130,11 @@ const state = {
     batchesApplied: 0,
     totalVotesApplied: 0,
     lastReceivedAt: null
-  }
+  },
+  randomize: false,
+  correctOrder: false,
+  restrictedValidationEnabled: false,
+  restrictedValidationCount: null,
 };
 
 const initialStateCopy = JSON.parse(JSON.stringify(state));
@@ -348,6 +352,18 @@ export default {
     },
     isTimerEnded(state) {
       return !!state.endedTimers[state.pollId];
+    },
+    randomize(state) {
+      return state.randomize;
+    },
+    correctOrder(state) {
+      return state.correctOrder;
+    },
+    restrictedValidationEnabled(state) {
+      return state.restrictedValidationEnabled;
+    },
+    restrictedValidationCount(state) {
+      return state.restrictedValidationCount;
     }
   },
   mutations: {

@@ -64,17 +64,26 @@ export default {
       'getFeedback',
       'accountName',
       'nextLink',
-      'options'
+      'options',
+      'restrictedValidationEnabled',
+      'restrictedValidationCount'
     ]),
     ...mapGetters('pollGroup', [
       'hasNextPoll'
     ]),
-    hasRankingOptions() {
-      // Check if parent component has ranked options
-      if (this.pollType === 'ranking' && this.$parent) {
-        return this.$parent.rankedOptions && this.$parent.rankedOptions.length > 0;
+    minimumRankedCount() {
+      if (this.restrictedValidationEnabled && this.restrictedValidationCount != null) {
+        return this.restrictedValidationCount;
       }
-      return false;
+      return 1;
+    },
+    hasRankingOptions() {
+      if (this.pollType !== 'ranking' || !this.$parent) {
+        return false;
+      }
+      const rankedOptions = this.$parent.safeRankedOptions
+        || (this.$parent.rankedOptions || []).filter((option) => option && option.id);
+      return rankedOptions.length >= this.minimumRankedCount;
     }
   },
   methods: {

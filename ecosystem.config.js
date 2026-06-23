@@ -81,8 +81,8 @@ module.exports = {
         MICROSOFT_CLIENT_ID: '445cb3b8-62e6-42f9-80fe-97d8438a5b32',
         MICROSOFT_CLIENT_SECRET: 'DPf8Q~croojps~SJKlICowKHHBug1DtliSKzSaK3',
         MICROSOFT_CALLBACK_URL: 'http://localhost:9000/api/v1/auth/microsoft/callback',
-        GRECAPTCHA_CLIENT_KEY: '6LdGZKUUAAAAAHugZNmUmkjMh5HXtqVq0kfehkTs',
-        GRECAPTCHA_SECRET_KEY: '6LdGZKUUAAAAAMxMAi42I4X7HIMPHV3udTZWxFQs',
+        GRECAPTCHA_CLIENT_KEY: '6LcMBBYtAAAAAPzrNfjUjYVr1syy1iCoGyW8A-ym',
+        GRECAPTCHA_SECRET_KEY: '6LcMBBYtAAAAABk3DODBYy1mWsdXk3j37cymk_JD',
         PUBNUB_PUBLISH_KEY: 'pub-c-bbd9252c-884e-418f-8dc2-d80b60c88bc5',
         PUBNUB_SUBSCRIBE_KEY: 'sub-c-dff5215e-33fd-11eb-9930-aefdff59d667',
         CHAT_S3_BUCKET: 'engage-chat-assets-staging',
@@ -104,9 +104,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -173,8 +172,8 @@ module.exports = {
         MICROSOFT_CLIENT_ID: '445cb3b8-62e6-42f9-80fe-97d8438a5b32',
         MICROSOFT_CLIENT_SECRET: 'DPf8Q~croojps~SJKlICowKHHBug1DtliSKzSaK3',
         MICROSOFT_CALLBACK_URL: 'http://localhost:9000/api/v1/auth/microsoft/callback',
-        GRECAPTCHA_CLIENT_KEY: '6LdGZKUUAAAAAHugZNmUmkjMh5HXtqVq0kfehkTs',
-        GRECAPTCHA_SECRET_KEY: '6LdGZKUUAAAAAMxMAi42I4X7HIMPHV3udTZWxFQs',
+        GRECAPTCHA_CLIENT_KEY: '6LcMBBYtAAAAAPzrNfjUjYVr1syy1iCoGyW8A-ym',
+        GRECAPTCHA_SECRET_KEY: '6LcMBBYtAAAAABk3DODBYy1mWsdXk3j37cymk_JD',
         PUBNUB_PUBLISH_KEY: 'pub-c-bbd9252c-884e-418f-8dc2-d80b60c88bc5',
         PUBNUB_SUBSCRIBE_KEY: 'sub-c-dff5215e-33fd-11eb-9930-aefdff59d667',
         CHAT_S3_BUCKET: 'engage-chat-assets-staging',
@@ -196,9 +195,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -247,6 +245,8 @@ module.exports = {
         MICROSOFT_CLIENT_ID: '445cb3b8-62e6-42f9-80fe-97d8438a5b32',
         MICROSOFT_CLIENT_SECRET: 'DPf8Q~croojps~SJKlICowKHHBug1DtliSKzSaK3',
         MICROSOFT_CALLBACK_URL: 'https://engageqa.digitaljoy.media/s/api/v1/auth/microsoft/callback',
+        GRECAPTCHA_CLIENT_KEY: '6LcMBBYtAAAAAPzrNfjUjYVr1syy1iCoGyW8A-ym',
+        GRECAPTCHA_SECRET_KEY: '6LcMBBYtAAAAABk3DODBYy1mWsdXk3j37cymk_JD',
         PUBNUB_PUBLISH_KEY: 'pub-c-6e8a90b2-8685-4d9f-a4b6-cfefa5a3109c',
         PUBNUB_SUBSCRIBE_KEY: 'sub-c-e6deea04-33fd-11eb-94f6-36d0747ac274',
         CHAT_S3_BUCKET: 'engage-chat-assets-staging',
@@ -267,9 +267,10 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        // staging: existing shared non-prod key, restored unchanged to keep staging working.
+        // NOTE: this key is on the revocation list — give staging a real key BEFORE the old keys are revoked, or staging email will break.
+        SENDGRID_API_KEY: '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',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -320,6 +321,8 @@ module.exports = {
         MICROSOFT_CLIENT_ID: '85fe3da7-dacd-41b5-8506-8ba701acb1b2',
         MICROSOFT_CLIENT_SECRET: 'ZgP8Q~1IHGWc_hutSFeRr-azwq4GkuLRKvSlrcvB',
         MICROSOFT_CALLBACK_URL: 'https://engagepre2.digitaljoy.media/s/api/v1/auth/microsoft/callback',
+        GRECAPTCHA_CLIENT_KEY: '6LcMBBYtAAAAAPzrNfjUjYVr1syy1iCoGyW8A-ym',
+        GRECAPTCHA_SECRET_KEY: '6LcMBBYtAAAAABk3DODBYy1mWsdXk3j37cymk_JD',
         PUBNUB_PUBLISH_KEY: 'pub-c-32411b0e-39eb-4e41-b9bf-6a2d0ff8151a',
         PUBNUB_SUBSCRIBE_KEY: 'sub-c-ed78acce-33fd-11eb-bb60-1afa7ba42f78',
         CHAT_S3_BUCKET: 'engage-chat-assets-preprod',
@@ -339,9 +342,9 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        // BAL-5685: paste the PREPROD SendGrid key. Secrets-migration is a separate planned ticket.
+        SENDGRID_API_KEY: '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',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
         LOG_BROADCAST_VERIFY: '1',
@@ -397,6 +400,8 @@ module.exports = {
         MICROSOFT_CLIENT_ID: '0e559bc7-90f3-4043-b224-f78e56ee5ee8',
         MICROSOFT_CLIENT_SECRET: '0sD8Q~AB5tNSdasevAAa6VIL-0asb.fM0SJR1cru',
         MICROSOFT_CALLBACK_URL: 'https://engage.digitaljoy.media/s/api/v1/auth/microsoft/callback',
+        GRECAPTCHA_CLIENT_KEY: '6LcMBBYtAAAAAPzrNfjUjYVr1syy1iCoGyW8A-ym',
+        GRECAPTCHA_SECRET_KEY: '6LcMBBYtAAAAABk3DODBYy1mWsdXk3j37cymk_JD',
         PUBNUB_PUBLISH_KEY: 'pub-c-d0ea4ce7-0f34-4a9e-b0e0-d4c1db041909',
         PUBNUB_SUBSCRIBE_KEY: 'sub-c-3e2a4c48-1885-11eb-bc34-ce6fd967af95',
         CHAT_S3_BUCKET: 'engage-chat-assets-prod',
@@ -417,9 +422,9 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        // BAL-5685: paste the PROD SendGrid key. Secrets-migration is a separate planned ticket.
+        SENDGRID_API_KEY: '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',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },

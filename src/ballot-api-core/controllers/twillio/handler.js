@@ -252,7 +252,12 @@ export const receiveTwilioCall = async (req, res) => {
       if (error) {
         console.error('processTwilioCall error:', error);
         responseSent = true;
-        return res.status(200).send('');
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing call',
+          }),
+        );
       }
       if (result) {
         responseSent = true;
@@ -262,11 +267,16 @@ export const receiveTwilioCall = async (req, res) => {
     });
 
     if (!responseSent) {
-      return res.status(200).send('');
+      res.json(response.success({ message: 'Call received' }));
     }
   } catch (error) {
     console.error(`Failed to receive call: [${error.message}]`, error);
-    return res.status(200).send('');
+    res.json(
+      response.failure({
+        status: 400,
+        message: error.message,
+      }),
+    );
   }
 };
 
@@ -294,7 +304,12 @@ export const receiveTwilioCallGatedAccess = async (req, res) => {
       if (error) {
         console.error('processTwilioCall error:', error);
         responseSent = true;
-        return res.status(200).send('');
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing gated call',
+          }),
+        );
       }
       if (result) {
         responseSent = true;
@@ -304,11 +319,16 @@ export const receiveTwilioCallGatedAccess = async (req, res) => {
     });
 
     if (!responseSent) {
-      return res.status(200).send('');
+      res.json(response.success({ message: 'Gated call received' }));
     }
   } catch (error) {
     console.error(`Failed to receive gated call: [${error.message}]`, error);
-    return res.status(200).send('');
+    res.json(
+      response.failure({
+        status: 400,
+        message: error.message,
+      }),
+    );
   }
 };
 
@@ -497,7 +517,12 @@ export const receiveTwilioSMS = async (req, res) => {
       if (error) {
         console.error('processTwilioSMS error:', error);
         responseSent = true;
-        return res.status(200).send('');
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing SMS',
+          }),
+        );
       }
       if (result) {
         responseSent = true;
@@ -507,7 +532,7 @@ export const receiveTwilioSMS = async (req, res) => {
     });
 
     if (!responseSent) {
-      return res.status(200).send('');
+      res.json(response.success({ message: 'SMS received' }));
     }
   } catch (error) {
     const msg = error && error.message ? error.message : (typeof error === 'string' ? error : String(error));
@@ -533,7 +558,12 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
 
     if (!(await isClearedPhoneNumber({ recipientNumber, senderNumber, serviceSid }))) {
       await twilioService.sendSMS(recipientNumber, senderNumber, defaultGatingText);
-      return res.status(200).send('');
+      return res.json(
+        response.failure({
+          status: 403,
+          message: 'Gated access denied',
+        }),
+      );
     }
 
     let responseSent = false;
@@ -543,7 +573,12 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
       if (error) {
         console.error('processTwilioSMS error:', error);
         responseSent = true;
-        return res.status(200).send('');
+        return res.json(
+          response.failure({
+            status: 500,
+            message: 'Internal server error processing gated SMS',
+          }),
+        );
       }
       if (result) {
         responseSent = true;
@@ -553,7 +588,7 @@ export const receiveTwilioSMSGatedAccess = async (req, res) => {
     });
 
     if (!responseSent) {
-      return res.status(200).send('');
+      res.json(response.success({ message: 'Gated SMS received' }));
     }
   } catch (error) {
     const msg = error && error.message ? error.message : (typeof error === 'string' ? error : String(error));

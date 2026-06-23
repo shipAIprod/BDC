@@ -165,6 +165,26 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.BOOLEAN,
     defaultValue: false
   },
+  randomize: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
+  correctOrder: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
+  restrictedValidationEnabled: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
+  restrictedValidationCount: {
+    type: Sequelize.INTEGER,
+    allowNull: true,
+    defaultValue: null
+  },
   authenticationEmail: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
