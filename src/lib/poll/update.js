@@ -84,6 +84,10 @@ export const pollPositions = async (userId) => {
 };
 
 export const correctOptionId = async (data) => {
+  if (data.correctOrder) {
+    data.WEB.showCorrectOption = true;
+    return;
+  }
   if (!data.WEB.correctOptionId || data.WEB.correctOptionId === 'none') {
     data.WEB.showCorrectOption = false;
     data.WEB.correctOptionId = null;

@@ -105,9 +105,16 @@ export const registerVote = async (req, res) => {
       {}
     );
 
-    const { gamingScoringAlgorithm } = pollGroupSettingsByPollId[pollId] || {
+    const pollGroupSettings = pollGroupSettingsByPollId[pollId] || {
       gamingScoringAlgorithm: 'none',
     };
+    let { gamingScoringAlgorithm } = pollGroupSettings;
+
+    if (gamingScoringAlgorithm === 'none' && isRankingPoll && correctOrder) {
+      const timeLimit = Number(poll.timeLimit);
+      const hasTimeLimit = Number.isFinite(timeLimit) && timeLimit > 0 && timeLimit !== -1;
+      gamingScoringAlgorithm = hasTimeLimit ? 'pointsAndTiming' : 'points';
+    }
 
     const { accountName, gamingPollGroups = [] } = await userLib.getById(
       poll.userId
@@ -165,6 +172,10 @@ export const registerVote = async (req, res) => {
     //   });
     // }
 
+    const rankingOrderCorrect = isRankingPoll
+      && correctOrder
+      && pointsLib.isRankingOrderCorrect(pollOptions, rankingOptions);
+
     const endTimeStamp = moment().valueOf();
     const earnedPoints = !maxPoints
       ? 0
@@ -215,7 +226,7 @@ export const registerVote = async (req, res) => {
         (correctOptionId
           ? options.find((o) => o.id === correctOptionId).text
           : null),
-      isCorrect: earnedPoints > 0,
+      isCorrect: isRankingPoll && correctOrder ? rankingOrderCorrect : earnedPoints > 0,
       points: earnedPoints || 0,
       pollGroupId,
       question,
@@ -235,7 +246,7 @@ export const registerVote = async (req, res) => {
       );
     }
     const responseObj = {
-      correct: earnedPoints > 0,
+      correct: isRankingPoll && correctOrder ? rankingOrderCorrect : earnedPoints > 0,
       points: earnedPoints || 0,
     };
     if (poll.showCorrectOption) {

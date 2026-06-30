@@ -30,7 +30,11 @@
       <div v-if="voteLimitReached" class="vote-limit-reached">
         You have already voted!
       </div>
-      <div v-if="votingComplete && !voteLimitReached && pollType === 'ranking'" class="thank-you-message">
+      <RankingScoringFeedback v-if="loaded" />
+      <div
+        v-if="votingComplete && !voteLimitReached && pollType === 'ranking' && showRankingThankYou"
+        class="thank-you-message"
+      >
         Thank you for your answer
       </div>
       <transition name="block-1">
@@ -81,6 +85,7 @@ import Question from './components/Question';
 import Options from './components/Options';
 import Feedback from './components/Feedback';
 import AnswerFeedbackCard from './components/AnswerFeedbackCard';
+import RankingScoringFeedback from './components/RankingScoringFeedback';
 import AuthHeader from './components/AuthHeader';
 import Leaderboard from './components/LeaderBoard';
 import Summary from './components/Summary';
@@ -108,6 +113,7 @@ export default {
     Options,
     Feedback,
     AnswerFeedbackCard,
+    RankingScoringFeedback,
     AuthHeader,
     Leaderboard,
     Summary,
@@ -227,7 +233,8 @@ export default {
       'isFeedbackPoll',
       'isPollGroupMode',
       'isTimerEnded',
-      'showMultiVote'
+      'showMultiVote',
+      'correctOrder'
     ]),
     ...mapGetters([
       'websocketConnected'
@@ -250,6 +257,12 @@ export default {
       const pollBranding = this.$store.state.poll.brandingName || this.$store.state.poll.brandingImage;
       const pollGroupBranding = this.$store.state.pollGroup.brandingName || this.$store.state.pollGroup.brandingImage;
       return !this.stayTunedVisible && (pollBranding || pollGroupBranding);
+    },
+    pollGroupScoring() {
+      return this.$store.state.pollGroup.scoring || 'none';
+    },
+    showRankingThankYou() {
+      return this.pollGroupScoring === 'none' || !this.correctOrder;
     },
     showThankYou() {
       // Timer hosts ThankYou; in poll group mode it must mount after a vote even without timer / multi-select / correct-answer UI.

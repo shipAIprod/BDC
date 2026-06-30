@@ -516,10 +516,12 @@ export default {
            image,
            optionImage,
            nextLink,
-           nextLinkType
+           nextLinkType,
+           order
          }) => ({
           id,
           text,
+          order,
           percent,
           image: image || optionImage,
           formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
@@ -777,6 +779,13 @@ export default {
       Vue.set(state.endedTimers, state.pollId, true);
       localStorage.setItem('endedTimers', JSON.stringify(state.endedTimers));
     },
+    clearEndedTimer(state, pollId) {
+      const id = pollId || state.pollId;
+      if (id && state.endedTimers[id]) {
+        Vue.delete(state.endedTimers, id);
+        localStorage.setItem('endedTimers', JSON.stringify(state.endedTimers));
+      }
+    },
   },
   actions: {
     reset({ state }) {
@@ -937,8 +946,23 @@ export default {
           provider: mergedSettings.fontProvider || 'google'
         });
         commit('setLoaded', {isFeedbackType: getters.isFeedbackPoll});
-        if (state.WEBTimeLimit !== -1) {
-          dispatch('voter/setTimeLimit', state.WEBTimeLimit, { root: true });
+        const timeLimit = Number(state.WEBTimeLimit);
+        const hasTimeLimit = Number.isFinite(timeLimit) && timeLimit !== -1 && timeLimit > 0;
+        if (hasTimeLimit) {
+          dispatch('voter/setTimeLimit', timeLimit, { root: true });
+          commit('updatePollSettings', { showTimer: true });
+          if (!rootGetters['pollGroup/pollGroupModeActive'] && !state.votingComplete) {
+            commit('clearEndedTimer', pollId);
+          }
+        } else {
+          commit('updatePollSettings', { showTimer: false });
+        }
+
+        if (!rootGetters['pollGroup/pollGroupModeActive']
+          && state.pollType === 'ranking'
+          && state.correctOrder) {
+          dispatch('pollGroup/setLeaderboardEnabled', true, { root: true });
+          dispatch('pollGroup/setScoring', hasTimeLimit ? 'pointsAndTiming' : 'points', { root: true });
         }
 
         // info: only execute this if the poll is not a poll group
@@ -1078,7 +1102,7 @@ export default {
           dispatch('pollGroup/setBrandingImage', state.previewData.brandingImage, { root: true });
           dispatch('pollGroup/setLogo', state.previewData.logo, { root: true });
           dispatch('pollGroup/setLeaderboardEnabled', state.previewData.leaderboardEnabled, { root: true });
-          dispatch('pollGroup/scoring', state.previewData.scoring, { root: true });
+          dispatch('pollGroup/setScoring', state.previewData.scoring, { root: true });
           commit('setIsFreeAccount', true);
 
           //Is on preview, don´t show opt-in
@@ -1175,7 +1199,9 @@ export default {
           dispatch('voter/setVoteId', voteId, { root: true });
           if (voteExists) {
             commit('setVoteExists', voteExists);
+            state.voteLimitReached = true;
           }
+          await dispatch('checkVoteLimit');
           return [pollInfo.poll_setting.isOptInEnabled, pollInfo.poll_setting.optInText];
         }
       } catch (e) {
@@ -1702,6 +1728,7 @@ export default {
     },
     async initPoll({ state, commit, dispatch }, pollId) {
       try {
+        dispatch('voter/clearLastVoteResult', {}, { root: true });
         pollId && commit('setPollId', pollId);
         dispatch('getGroup');
         dispatch('loadFont', {
@@ -1709,6 +1736,7 @@ export default {
           provider: state.fontProvider
         });
         await dispatch('loadPollSettings');
+        await dispatch('checkVoteLimit');
         dispatch('voter/loadHashSettings', {}, { root: true });
         await dispatch('loadPollResults');
         state.viewType === 'nextPoll' && dispatch('voter/setStartTime', Date.now(), { root: true });
@@ -1724,7 +1752,10 @@ export default {
     },
     setComponentsLoaded({ state, commit, dispatch }, loaded) {
       commit('setComponentsLoaded', loaded);
-      if (state.showTimer) {
+      if (loaded && state.pollType === 'ranking') {
+        commit('voter/setRankingVoteStartedAt', Date.now(), { root: true });
+      }
+      if (state.showTimer && !state.voteLimitReached) {
         dispatch('voter/setStartTimeStamp', {}, { root: true });
       }
     }
