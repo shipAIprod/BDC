@@ -418,7 +418,7 @@ pipelines:
           caches:
             - docker
           script:
-            - export TAG="ballot-app-node12-test-${BITBUCKET_BUILD_NUMBER}"
+            - export TAG="ballot-app-staging-${BITBUCKET_BUILD_NUMBER}"
             - docker build -t dj-engage:${TAG} .
             - pipe: atlassian/aws-ecr-push-image:2.6.0
               variables:
@@ -433,7 +433,7 @@ pipelines:
           size: 4x
           image: atlassian/default-image:5
           script:
-            - export TAG="ballot-app-node12-test-${BITBUCKET_BUILD_NUMBER}"
+            - export TAG="ballot-app-staging-${BITBUCKET_BUILD_NUMBER}"
 
             - git config --global user.email "$EMAIL_USER"
             - git config --global user.name "bitbucket-pipeline"
