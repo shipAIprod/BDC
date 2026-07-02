@@ -377,3 +377,53 @@ pipelines:
                 S3_BUCKET: $S3_BUCKET_PROD
                 VERSION_LABEL: $VERSION_LABEL_PROD
                 WAIT: 'true'
+
+    # Throwaway pipeline for investigating whether preprod's app code runs on
+    # Node 12 (the version this codebase was originally written against) vs
+    # Node 24 (used by build-k8s-staging on feature/k8s-dockerfile). Only
+    # pushes an ECR image -- does NOT touch engage-argocd/staging. Deploy
+    # manually with `kubectl apply -f k8s/test-deployment.yaml` (update the
+    # image tag first) and clean up afterward.
+    build-node12-test:
+      - step:
+          name: Test
+          image: node:12-slim
+          size: 4x
+          script:
+            - apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/lists/*
+            - npm ci
+            - npm test
+
+      - step:
+          name: Build Presentation/Chat SPAs
+          image: node:12-slim
+          size: 4x
+          script:
+            # Node 12 predates OpenSSL 3, so unlike build-k8s-staging this
+            # does NOT need --openssl-legacy-provider (that flag doesn't
+            # exist before Node 17 and would fail here).
+            - cd views/spas && yarn install && npm --prefix projects/presentation run staging && cd ..
+            - cd chat && yarn install && npm run staging && cd ../..
+          artifacts:
+            - public/presentation/**
+            - public/chat/**
+            - views/presentation.ejs
+            - views/chat.ejs
+
+      - step:
+          name: Build & Push to ECR
+          size: 4x
+          services:
+            - docker
+          caches:
+            - docker
+          script:
+            - export TAG="ballot-app-node12-test-${BITBUCKET_BUILD_NUMBER}"
+            - docker build -t dj-engage:${TAG} .
+            - pipe: atlassian/aws-ecr-push-image:2.6.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: 'us-east-2'
+                IMAGE_NAME: 'dj-engage'
+                TAGS: '${TAG}'
