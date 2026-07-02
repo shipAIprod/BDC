@@ -427,3 +427,25 @@ pipelines:
                 AWS_DEFAULT_REGION: 'us-east-2'
                 IMAGE_NAME: 'dj-engage'
                 TAGS: '${TAG}'
+
+      - step:
+          name: Update GitOps repo (ArgoCD)
+          size: 4x
+          image: atlassian/default-image:5
+          script:
+            - export TAG="ballot-app-node12-test-${BITBUCKET_BUILD_NUMBER}"
+
+            - git config --global user.email "$EMAIL_USER"
+            - git config --global user.name "bitbucket-pipeline"
+
+            - git clone https://x-token-auth:${BB_ACCESS_TOKEN}@bitbucket.org/excitem/engage-argocd.git
+            - cd engage-argocd
+
+            - FILE="apps/ballot-app/overlays/staging/kustomization.yaml"
+            - |
+              sed -i "s|newTag:.*|newTag: ${TAG}|" "$FILE"
+            - cat "$FILE"
+            - git add "$FILE"
+            - |
+              git diff --cached --quiet || git commit -m "staging: ballot-app -> ${TAG}"
+            - git push origin main
