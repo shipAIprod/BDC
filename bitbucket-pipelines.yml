@@ -384,7 +384,7 @@ pipelines:
     # pushes an ECR image -- does NOT touch engage-argocd/staging. Deploy
     # manually with `kubectl apply -f k8s/test-deployment.yaml` (update the
     # image tag first) and clean up afterward.
-    build-node12-test:
+    K8S-Staging-Building-App:
       - step:
           name: Test
           image: node:12-slim
