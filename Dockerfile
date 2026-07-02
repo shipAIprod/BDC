@@ -3,7 +3,13 @@ FROM node:12-slim AS builder
 
 WORKDIR /usr/src/app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+
+# node:12-slim's Debian Stretch is EOL; deb.debian.org/security.debian.org no
+# longer serve it, only archive.debian.org does.
+RUN sed -i -e 's|deb.debian.org|archive.debian.org|g' \
+    -e 's|security.debian.org|archive.debian.org|g' \
+    -e '/updates/d' /etc/apt/sources.list \
+    && apt-get -o Acquire::Check-Valid-Until=false update && apt-get install -y --no-install-recommends \
     python3 \
     make \
     g++ \
@@ -23,7 +29,10 @@ FROM node:12-slim
 
 RUN npm install -g pm2
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN sed -i -e 's|deb.debian.org|archive.debian.org|g' \
+    -e 's|security.debian.org|archive.debian.org|g' \
+    -e '/updates/d' /etc/apt/sources.list \
+    && apt-get -o Acquire::Check-Valid-Until=false update && apt-get install -y --no-install-recommends \
     chromium \
     && rm -rf /var/lib/apt/lists/*
 
