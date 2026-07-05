@@ -1,4 +1,4 @@
-image: node:12-alpine
+image: node:18-alpine
 
 pipelines:
   branches:
@@ -7,7 +7,7 @@ pipelines:
           name: '[DEV] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[DEV] Checkout and Zip'
@@ -56,7 +56,7 @@ pipelines:
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run staging
+            - NODE_OPTIONS=--openssl-legacy-provider npm run staging
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
@@ -65,7 +65,7 @@ pipelines:
           name: '[DJA-DEV] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[DJA-DEV] Checkout and Zip'
@@ -114,7 +114,7 @@ pipelines:
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run staging
+            - NODE_OPTIONS=--openssl-legacy-provider npm run staging
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
@@ -123,7 +123,7 @@ pipelines:
           name: '[DJA-PREPROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[DJA-PREPROD] Checkout and Zip'
@@ -172,7 +172,7 @@ pipelines:
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run preprod
+            - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
@@ -181,7 +181,7 @@ pipelines:
           name: '[DJA-PROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[DJA-PROD] Checkout and Zip'
@@ -239,7 +239,7 @@ pipelines:
           name: '[PREPROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[PREPROD] Checkout and Zip'
@@ -288,7 +288,7 @@ pipelines:
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run preprod
+            - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
@@ -297,7 +297,7 @@ pipelines:
           name: '[PROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[PROD] Checkout and Zip'
@@ -387,7 +387,7 @@ pipelines:
     K8S-Staging-Building-App:
       - step:
           name: Test
-          image: node:12-slim
+          image: node:18-slim
           size: 4x
           script:
             - apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/lists/*
@@ -396,14 +396,14 @@ pipelines:
 
       - step:
           name: Build Presentation/Chat SPAs
-          image: node:12-slim
+          image: node:18-slim
           size: 4x
           script:
-            # Node 12 predates OpenSSL 3, so unlike build-k8s-staging this
-            # does NOT need --openssl-legacy-provider (that flag doesn't
-            # exist before Node 17 and would fail here).
-            - cd views/spas && yarn install && npm --prefix projects/presentation run staging && cd ..
-            - cd chat && yarn install && npm run staging && cd ../..
+            # Node 18 (like build-k8s-staging) needs the OpenSSL 3 legacy
+            # provider bridge for webpack 3's use of the OpenSSL 1.x-only
+            # hash APIs -- unlike Node 12, which predates OpenSSL 3.
+            - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run staging && cd ..
+            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run staging && cd ../..
           artifacts:
             - public/presentation/**
             - public/chat/**
