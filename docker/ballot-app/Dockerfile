@@ -1,16 +1,14 @@
-FROM node:12
+FROM node:18
 
 # Install PM2 and sequelize-cli globally
 RUN npm install -g pm2 sequelize-cli
 
-# Update Debian repositories to use archive (Stretch is EOL)
-RUN sed -i 's/deb.debian.org/archive.debian.org/g' /etc/apt/sources.list && \
-    sed -i 's/security.debian.org/archive.debian.org/g' /etc/apt/sources.list && \
-    sed -i '/stretch-updates/d' /etc/apt/sources.list
+# node:18's Debian Bookworm is current/supported -- no archive.debian.org
+# redirect needed (that was only required for node:12's EOL Stretch).
 
 # Install build dependencies for sharp
 RUN apt-get update && apt-get install -y \
-    python \
+    python3 \
     make \
     g++ \
     && rm -rf /var/lib/apt/lists/*
