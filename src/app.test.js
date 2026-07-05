@@ -58,13 +58,15 @@ const config = require('./config/environment');
     callbackURL: 'http://localhost/auth/callback',
   };
 });
-// TODO(bug): config/environment/index.js:33-35 merges the per-env config file
-// (`require('./test.js')`) without unwrapping Babel's `{ default }` interop
-// wrapper, so ALL per-environment overrides (test.js/staging.js/prod.js) are
-// silently nested under a `default` key and never applied. Consequence here:
-// config.port stays at the base default (9000) instead of test.js's 9999. We
-// listen on an ephemeral port (0) to avoid a real port collision rather than
-// fix the app bug (out of scope for this ticket).
+// TODO(bug): config/environment/index.js:36,39 merges the per-env config file
+// via require() without unwrapping Babel's `{ default }` interop wrapper. This
+// only affects test.js — the ONLY env file authored with `export default` (so
+// require() returns `{ default: {...} }` and its overrides get stranded under a
+// `.default` key). prod.js/staging.js/preprod.js/local.js/common.js all use
+// `module.exports` and merge correctly — verified: prod merges fine, no stray
+// `.default`. So this is a TEST-ONLY inconsistency, NOT a prod config issue.
+// Consequence here: config.port stays at base 9000 instead of test.js's 9999.
+// We listen on an ephemeral port (0) rather than fix it (out of scope).
 config.port = 0;
 config.ip = '127.0.0.1';
 
