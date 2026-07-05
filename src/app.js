@@ -55,8 +55,12 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   }
 });
 
-// Start server
-database.sync().then(() => {
+// Start server.
+// Migrations (see migrations/) are the single source of truth for the schema now --
+// this used to call database.sync() at every boot, which had the app inspect/mutate
+// the live schema on startup instead of relying on migrations. authenticate() keeps a
+// connectivity check without touching the schema.
+database.authenticate().then(() => {
   app.mainServer = server.listen(
     config.port, config.ip, () => {
       console.log(
@@ -65,6 +69,9 @@ database.sync().then(() => {
         app.get('env'),
       );
     });
+}).catch((err) => {
+  console.error('Database connection failed:', err);
+  process.exit(1);
 });
 
 // Expose app
