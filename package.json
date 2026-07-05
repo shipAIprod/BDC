@@ -4,8 +4,9 @@
   "description": "Boilerplate for building ExpressJS based REST services.",
   "main": "index.js",
   "scripts": {
-    "test": "NODE_ENV=test mocha --require babel-register --require ./test/setup.js 'src/**/*.test.js' --recursive --exit",
-    "test:watch": "npm test -- --watch"
+    "test": "NODE_ENV=test JWT_SECRET=test-jwt-secret mocha --require babel-register --require ./test/setup.js 'src/**/*.test.js' --recursive --exit",
+    "test:watch": "npm test -- --watch",
+    "coverage": "NODE_ENV=test JWT_SECRET=test-jwt-secret nyc mocha --require babel-register --require ./test/setup.js 'src/**/*.test.js' --recursive --exit"
   },
   "author": "ExM Eng <eng@excitem.tv>",
   "license": "MIT",
@@ -21,6 +22,7 @@
     "chai": "^4.3.7",
     "eslint": "^3.19.0",
     "mocha": "^8.4.0",
+    "nyc": "^15.1.0",
     "sinon": "^9.2.4",
     "sinon-chai": "^3.7.0",
     "sqlite3": "^5.1.6",
