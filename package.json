@@ -9,6 +9,9 @@
   },
   "author": "ExM Eng <eng@excitem.tv>",
   "license": "MIT",
+  "engines": {
+    "node": "18.x"
+  },
   "devDependencies": {
     "@types/stripe": "^8.0.417",
     "babel-plugin-transform-object-rest-spread": "^6.23.0",
@@ -84,8 +87,7 @@
     "twilio-video": "^2.18.1",
     "uuid": "^8.3.2",
     "validator": "^13.7.0",
-    "vue": "^2.6.12",
-    "webpack": "^3.3.0"
+    "vue": "^2.6.12"
   },
   "babel": {
     "presets": [
