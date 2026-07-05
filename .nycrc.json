@@ -16,8 +16,8 @@
   "sourceMap": false,
   "instrument": true,
   "check-coverage": true,
-  "lines": 0,
-  "statements": 0,
-  "functions": 0,
-  "branches": 0
+  "lines": 35,
+  "statements": 32,
+  "functions": 21,
+  "branches": 19
 }
