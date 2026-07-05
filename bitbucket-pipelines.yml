@@ -1,6 +1,19 @@
 image: node:18-alpine
 
 pipelines:
+  pull-requests:
+    '**':
+      - step:
+          name: '[PR] Play SPA build check'
+          script:
+            - apk add --no-cache python3 make g++
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run staging
+            - test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)
   branches:
     staging:
       - step:
@@ -57,6 +70,7 @@ pipelines:
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - NODE_OPTIONS=--openssl-legacy-provider npm run staging
+            - test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
@@ -115,6 +129,7 @@ pipelines:
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - NODE_OPTIONS=--openssl-legacy-provider npm run staging
+            - test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
@@ -173,6 +188,7 @@ pipelines:
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
+            - test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
@@ -289,6 +305,7 @@ pipelines:
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
+            - test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
