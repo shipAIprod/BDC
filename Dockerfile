@@ -13,23 +13,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY package*.json ./
 
-# Puppeteer's bundled Chromium (an old revision pinned by puppeteer@1.x) is no
-# longer reliably downloadable; we install Debian's chromium package in the
-# runtime stage instead and point puppeteer at it via PUPPETEER_EXECUTABLE_PATH.
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
-
 RUN npm install
 
 # ---- Runtime stage ----
 FROM node:18-slim
 
 RUN npm install -g pm2
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    chromium \
-    && rm -rf /var/lib/apt/lists/*
-
-ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 WORKDIR /usr/src/app
 

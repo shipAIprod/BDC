@@ -45,7 +45,6 @@ services:
     environment:
       CACHE_URL: redis
       CACHE_PORT: 6379
-      DISABLE_PUPPETEER: "true"
       PM2_INSTANCES: 1
       PM2_EXEC_MODE: fork
       DATABASE_URL: "mysql://admin:root@database:3306/ballot_local"
