@@ -6,6 +6,7 @@ node_modules
 /models
 npm-debug.log
 coverage
+.nyc_output
 dist
 dev.db
 .vscode
