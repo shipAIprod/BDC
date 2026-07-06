@@ -56,17 +56,19 @@ const uploadFromBuffer = ({ imageData, fileName, type }) => new Promise((y, n) =
   )
 );
 
+export const resizeThumbnail = (buffer) => sharp(buffer)
+  .resize(640, 360, {
+    fit: sharp.fit.inside,
+    withoutEnlargement: true
+  })
+  .toFormat('png')
+  .toBuffer();
+
 const getThumbnail = ({path}, cb) => new Promise ((y, n) =>
   rawReq(path, async (err, response, body) => {
     if (err) return n(err);
     try {
-      y(await sharp(Buffer.from(body))
-      .resize(640, 360, {
-        fit: sharp.fit.inside,
-        withoutEnlargement: true
-      })
-      .toFormat('png')
-      .toBuffer());
+      y(await resizeThumbnail(Buffer.from(body)));
     } catch (e) {
       n(e);
     }
