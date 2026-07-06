@@ -1,6 +1,5 @@
 import MediumToken from '../../models/medium_token';
 import Controller from '../../controllers/twitter/index';
-import { parseTwitterPoll } from '../../controllers/social/HTMLParser';
 import Utils from './utils';
 
 const twitterId = 2;

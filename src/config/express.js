@@ -133,8 +133,6 @@ export default function (app) {
     { url: /\/socket\.io/gi, methods: ['GET'] },
     { url: /\/open/gi, methods: ['GET', 'PUT', 'POST'] },
     { url: /\/ppt\//gi, methods: ['GET'] },
-    { url: /\/facebook\/\w+\/\w+\/html\/votes/gi, methods: ['GET'] },
-    { url: /\/twitter\/\w+\/\w+\/html\/votes/gi, methods: ['GET'] },
   ];
   app.use(
     expressJwt({ secret: config.jwt.secret, requestProperty: 'token' }).unless({
