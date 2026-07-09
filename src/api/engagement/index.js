@@ -7,12 +7,13 @@ import gamificationControls from '../../controllers/gamification';
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
   checkQuery('limit').isInt({ min: 5, max: 50 }),
+  checkQuery('folderId').optional().isString(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
       const {
         user: { id: userId },
-        query: { pageNumber, limit, order = 'des', filter = '' }
+        query: { pageNumber, limit, order = 'des', filter = '', folderId = '' }
       } = req;
 
       const filterMap = {
@@ -144,6 +145,12 @@ export const getAll = [
         );
       } else {
         filteredResults = result;
+      }
+
+      if (folderId) {
+        filteredResults = filteredResults.filter((item) => item.data.folderId === folderId);
+      } else {
+        filteredResults = filteredResults.filter((item) => !item.data.folderId);
       }
 
       // Sort
