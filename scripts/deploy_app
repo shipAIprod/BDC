@@ -1,4 +1,6 @@
 #!/bin/bash
+set -e
+
 # Cargar el perfil de root explícitamente
 source /root/.bashrc
 source /root/.profile 2>/dev/null || true
@@ -26,16 +28,16 @@ if [ -d /etc/nginx/conf.d ]; then
   nginx -t && systemctl reload nginx || echo "nginx reload failed, continuing..."
 fi
 
-nvm use 12
+nvm use 18
 rm -rf node_modules
-yarn install --ignore-engines
-sequelize db:migrate --env $ENVIRONMENT
+yarn install
+sequelize db:migrate --env $ENVIRONMENT || { echo "Migration failed, aborting deploy."; exit 1; }
 cd views/spas
 yarn install
-npm run $ENVIRONMENT
+NODE_OPTIONS=--openssl-legacy-provider npm run $ENVIRONMENT
 cd ../../views/chat
 yarn install
-npm run $ENVIRONMENT
+NODE_OPTIONS=--openssl-legacy-provider npm run $ENVIRONMENT
 cd ../../
 # restart works when PM2 already has the app (existing instance); start when fresh (new ASG instance)
 pm2 restart ecosystem.config.js --env $ENVIRONMENT || pm2 start ecosystem.config.js --env $ENVIRONMENT
