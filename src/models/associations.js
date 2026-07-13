@@ -33,6 +33,7 @@ import Feature from './feature';
 import Limit from './limit';
 import View from './view';
 import PollGroup from './poll_group';
+import EngagementFolder from './engagement_folder';
 import Whitelist from './whitelist';
 import VoteLog from './vote_log';
 import PollVoter from './poll_voter';
@@ -89,6 +90,14 @@ export function initializeAssociations() {
   PollGroup.belongsTo(User, { foreignKey: 'userId' });
   PollGroup.belongsTo(Whitelist, { foreignKey: 'whitelistId' });
   PollGroup.hasMany(Poll, { foreignKey: 'pollGroupId' });
+
+  // Engagement folder associations
+  User.hasMany(EngagementFolder, { foreignKey: 'userId' });
+  EngagementFolder.belongsTo(User, { foreignKey: 'userId' });
+  EngagementFolder.hasMany(Poll, { foreignKey: 'folderId' });
+  EngagementFolder.hasMany(PollGroup, { foreignKey: 'folderId' });
+  Poll.belongsTo(EngagementFolder, { foreignKey: 'folderId' });
+  PollGroup.belongsTo(EngagementFolder, { foreignKey: 'folderId' });
 
   // Stream associations
   User.belongsToMany(Stream, { through: 'event_streams' });

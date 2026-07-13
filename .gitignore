@@ -19,6 +19,8 @@ dump.rdb
 /views/nextGen.ejs
 /views/chat.ejs
 backups/
+ballot_local_export.sql
+ballot_local_export.sql:Zone.Identifier
 DECISIONS.md
 CODEBASE.md
 .claude/
