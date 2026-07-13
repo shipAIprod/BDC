@@ -4,7 +4,7 @@
     "password": "root",
     "database": "ballot_local",
     "host": "localhost",
-    "port": 3306,
+    "port": 3307,
     "dialect": "mysql",
     "AWS_ACCESS_KEY": "AKIA42ZIM2YXATBU6DG7",
     "AWS_SECRET": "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",
