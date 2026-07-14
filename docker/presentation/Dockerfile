@@ -1,4 +1,4 @@
-FROM node:12
+FROM node:18
 
 # Workdir inside the container
 WORKDIR /usr/src/app

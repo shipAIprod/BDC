@@ -3,7 +3,7 @@ services:
     container_name: ballot-app-mysql
     image: mysql:8.0
     ports:
-      - "3306:3306"
+      - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: ballot_local
@@ -45,7 +45,6 @@ services:
     environment:
       CACHE_URL: redis
       CACHE_PORT: 6379
-      DISABLE_PUPPETEER: "true"
       PM2_INSTANCES: 1
       PM2_EXEC_MODE: fork
       DATABASE_URL: "mysql://admin:root@database:3306/ballot_local"

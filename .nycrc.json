@@ -1,0 +1,23 @@
+{
+  "all": false,
+  "include": [
+    "src/**/*.js"
+  ],
+  "exclude": [
+    "src/**/*.test.js"
+  ],
+  "reporter": [
+    "text",
+    "lcov"
+  ],
+  "require": [
+    "babel-register"
+  ],
+  "sourceMap": false,
+  "instrument": true,
+  "check-coverage": true,
+  "lines": 35,
+  "statements": 32,
+  "functions": 21,
+  "branches": 19
+}
