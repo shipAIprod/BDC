@@ -9,6 +9,7 @@ router.post('/folder', folderApi.create);
 router.param('id', folderApi.attachToRequest);
 router.get('/folder/:id', folderApi.getOne);
 router.put('/folder/:id', folderApi.update);
+router.post('/folder/:id/duplicate', folderApi.duplicate);
 router.delete('/folder/:id', folderApi.remove);
 // router.get('/search', api.findByLabel);
 // router.get('/qr-code/', api.qr.getQRCode);
