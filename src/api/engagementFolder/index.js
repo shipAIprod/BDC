@@ -3,6 +3,7 @@ import { isUUID } from 'validator';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import BallotError from '../../lib/errors/BallotError';
 import * as engagementFolderLib from '../../lib/engagementFolder';
+import * as engagementFolderDuplicate from '../../lib/engagementFolder/duplicate';
 
 const engagementValidation = [
   checkBody('engagements').optional().isArray(),
@@ -139,10 +140,34 @@ export const remove = async (req, res, next) => {
     const {
       user: { id: userId },
       params: { id: folderId },
+      query: { deleteEngagements = 'false' },
     } = req;
 
-    await engagementFolderLib.remove({ userId, folderId });
-    res.status(204).end();
+    const shouldDeleteEngagements = deleteEngagements === true
+      || deleteEngagements === 'true'
+      || deleteEngagements === '1';
+
+    const result = await engagementFolderLib.remove({
+      userId,
+      folderId,
+      deleteEngagements: shouldDeleteEngagements,
+    });
+
+    res.status(200).send(result);
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const duplicate = async (req, res, next) => {
+  try {
+    const {
+      user: { id: userId },
+      params: { id: folderId },
+    } = req;
+
+    const folder = await engagementFolderDuplicate.duplicate({ userId, folderId });
+    res.status(201).send(folder);
   } catch (e) {
     next(e);
   }

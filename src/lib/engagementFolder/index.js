@@ -4,6 +4,7 @@ import BallotError from '../errors/BallotError';
 import EngagementFolder from '../../models/engagement_folder';
 import Poll from '../../models/poll';
 import PollGroup from '../../models/poll_group';
+import { deleteFolderEngagements } from './deleteEngagements';
 
 const transformFolder = (folder, engagementCount = 0) => {
   if (!folder) return null;
@@ -296,7 +297,7 @@ export const update = async ({
   }
 };
 
-export const remove = async ({ userId, folderId }) => {
+export const remove = async ({ userId, folderId, deleteEngagements = false }) => {
   try {
     const folder = await EngagementFolder.findOne({
       where: {
@@ -314,26 +315,62 @@ export const remove = async ({ userId, folderId }) => {
       });
     }
 
-    await EngagementFolder.sequelize.transaction(async (transaction) => {
-      await folder.update({ deleted: true }, { transaction });
-
-      await Poll.update(
-        { folderId: null },
-        {
-          where: { folderId, userId: +userId },
-          transaction,
+    const [standalonePolls, pollGroups] = await Promise.all([
+      Poll.findAll({
+        where: {
+          folderId,
+          userId: +userId,
+          isDeleted: false,
+          pollGroupId: null,
         },
-      );
-      await PollGroup.update(
-        { folderId: null },
-        {
-          where: { folderId, userId: +userId },
-          transaction,
+        attributes: ['id'],
+      }),
+      PollGroup.findAll({
+        where: {
+          folderId,
+          userId: +userId,
+          deleted: false,
         },
-      );
-    });
+        attributes: ['id'],
+      }),
+    ]);
 
-    return { success: true };
+    const engagementCount = standalonePolls.length + pollGroups.length;
+
+    if (deleteEngagements) {
+      await deleteFolderEngagements({
+        userId,
+        folderId,
+        standalonePolls,
+        pollGroups,
+      });
+    } else {
+      await EngagementFolder.sequelize.transaction(async (transaction) => {
+        await folder.update({ deleted: true }, { transaction });
+
+        await Poll.update(
+          { folderId: null },
+          {
+            where: { folderId, userId: +userId },
+            transaction,
+          },
+        );
+        await PollGroup.update(
+          { folderId: null },
+          {
+            where: { folderId, userId: +userId },
+            transaction,
+          },
+        );
+      });
+    }
+
+    return {
+      success: true,
+      mode: deleteEngagements ? 'folderAndEngagements' : 'folderOnly',
+      engagementCount,
+      label: folder.label,
+    };
   } catch (err) {
     if (err instanceof BallotError) throw err;
     throw new BallotError({
