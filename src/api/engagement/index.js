@@ -8,13 +8,25 @@ export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
   checkQuery('limit').isInt({ min: 5, max: 50 }),
   checkQuery('folderId').optional().isString(),
+  checkQuery('includeAllFolders').optional().isIn(['true', 'false', '1', '0']),
   handleValidationErrors,
   async (req, res, next) => {
     try {
       const {
         user: { id: userId },
-        query: { pageNumber, limit, order = 'des', filter = '', folderId = '' }
+        query: {
+          pageNumber,
+          limit,
+          order = 'des',
+          filter = '',
+          folderId = '',
+          includeAllFolders = '',
+        }
       } = req;
+
+      const shouldIncludeAllFolders = includeAllFolders === 'true'
+        || includeAllFolders === '1'
+        || includeAllFolders === true;
 
       const filterMap = {
         Live: 'Live',
@@ -166,7 +178,7 @@ export const getAll = [
 
       if (folderId) {
         filteredResults = filteredResults.filter((item) => item.data.folderId === folderId);
-      } else {
+      } else if (!shouldIncludeAllFolders) {
         filteredResults = filteredResults.filter((item) => !item.data.folderId);
       }
 
