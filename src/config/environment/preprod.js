@@ -23,6 +23,6 @@ module.exports = {
       expires: '1d',
     },
     registrationLink: 'https://engagepre.digitaljoy.media/s/api/v1/registration/signup',
-    passwordResetLink: 'http://engagepre.digitaljoy.media/password/reset/',
+    passwordResetLink: 'http://engagepre2.digitaljoy.media/password/reset/',
     passwordResetLinkChat: 'http://chatpre.digitaljoy.media/password/reset/',
 };
