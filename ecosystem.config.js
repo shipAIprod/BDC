@@ -346,6 +346,7 @@ module.exports = {
       env_preprod: {
         NODE_ENV: 'preprod',
         SLS_ENV: 'preprod',
+        SKIP_RECAPTCHA: 'true', // QA signup automation bypass — PREPROD ONLY (do not add to env_prod)
         watch: false,
         CDN_ORIGIN: 'https://epre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
