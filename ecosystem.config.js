@@ -424,7 +424,7 @@ module.exports = {
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
         SENDGRID_API_KEY:
           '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },

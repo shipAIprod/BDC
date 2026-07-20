@@ -1,4 +1,6 @@
 const sgMail = require('@sendgrid/mail');
+import config from '../../../../../config/environment';
+
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 
 const email = ({ to, subject, body, attachment, attachments, headers }) => {
@@ -6,7 +8,10 @@ const email = ({ to, subject, body, attachment, attachments, headers }) => {
     to,
     from: {
       name: 'Digital Joy Support',
-      email: process.env.SENDGRID_FROM_EMAIL
+      // BAL-5685: prefer the baked-in config sender (common.js) so no unset or
+      // stale SENDGRID_FROM_EMAIL env var can leak the old digitaljoy.media
+      // address; env var is only a fallback.
+      email: config.SENDGRID_FROM_EMAIL || process.env.SENDGRID_FROM_EMAIL
     },
     subject,
     html: body,
