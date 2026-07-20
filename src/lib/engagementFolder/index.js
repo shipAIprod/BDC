@@ -380,3 +380,109 @@ export const remove = async ({ userId, folderId, deleteEngagements = false }) =>
     });
   }
 };
+
+export const moveEngagement = async ({
+  userId,
+  type,
+  id,
+  folderId = null,
+}) => {
+  try {
+    if (!['poll', 'pollgroup'].includes(type)) {
+      throw new BallotError({
+        id: 'MOVE_ENGAGEMENT',
+        message: 'Invalid engagement type',
+        statusCode: 400,
+      });
+    }
+
+    let destinationFolder = null;
+    if (folderId) {
+      destinationFolder = await EngagementFolder.findOne({
+        where: {
+          id: folderId,
+          userId: +userId,
+          deleted: false,
+        },
+      });
+
+      if (!destinationFolder) {
+        throw new BallotError({
+          id: 'MOVE_ENGAGEMENT',
+          message: 'Folder not found',
+          statusCode: 404,
+        });
+      }
+    }
+
+    let previousFolderId = null;
+    let engagementLabel = '';
+
+    if (type === 'poll') {
+      const poll = await Poll.findOne({
+        where: {
+          id: +id,
+          userId: +userId,
+          isDeleted: false,
+        },
+      });
+
+      if (!poll) {
+        throw new BallotError({
+          id: 'MOVE_ENGAGEMENT',
+          message: 'Engagement not found',
+          statusCode: 404,
+        });
+      }
+
+      previousFolderId = poll.folderId || null;
+      engagementLabel = poll.label || '';
+
+      await poll.update({ folderId: folderId || null });
+    } else {
+      const pollGroup = await PollGroup.findOne({
+        where: {
+          id,
+          userId: +userId,
+          deleted: false,
+        },
+      });
+
+      if (!pollGroup) {
+        throw new BallotError({
+          id: 'MOVE_ENGAGEMENT',
+          message: 'Engagement not found',
+          statusCode: 404,
+        });
+      }
+
+      previousFolderId = pollGroup.folderId || null;
+      engagementLabel = pollGroup.label || '';
+
+      await pollGroup.update({ folderId: folderId || null });
+    }
+
+    let previousFolderLabel = null;
+    if (previousFolderId) {
+      const previousFolder = await EngagementFolder.findByPk(previousFolderId);
+      previousFolderLabel = previousFolder ? previousFolder.label : null;
+    }
+
+    return {
+      type,
+      id,
+      label: engagementLabel,
+      previousFolderId,
+      previousFolderLabel,
+      folderId: folderId || null,
+      folderLabel: destinationFolder ? destinationFolder.label : null,
+    };
+  } catch (err) {
+    if (err instanceof BallotError) throw err;
+    throw new BallotError({
+      id: 'MOVE_ENGAGEMENT',
+      message: err,
+      statusCode: 500,
+    });
+  }
+};

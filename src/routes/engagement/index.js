@@ -6,6 +6,7 @@ const router = Router();
 router.get('/list', api.getAll);
 router.get('/folders', folderApi.getAll);
 router.post('/folder', folderApi.create);
+router.put('/move', folderApi.moveEngagement);
 router.param('id', folderApi.attachToRequest);
 router.get('/folder/:id', folderApi.getOne);
 router.put('/folder/:id', folderApi.update);

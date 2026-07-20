@@ -172,3 +172,37 @@ export const duplicate = async (req, res, next) => {
     next(e);
   }
 };
+
+export const moveEngagement = [
+  checkBody('type').isIn(['poll', 'pollgroup']),
+  checkBody('id').exists(),
+  checkBody('folderId').optional({ nullable: true }),
+  handleValidationErrors,
+  async (req, res, next) => {
+    try {
+      const {
+        user: { id: userId },
+        body: { type, id, folderId = null },
+      } = req;
+
+      if (folderId !== null && folderId !== undefined && folderId !== '' && !isUUID(String(folderId))) {
+        throw new BallotError({
+          message: 'Invalid folder id',
+          id: 'MOVE_ENGAGEMENT',
+          statusCode: 400,
+        });
+      }
+
+      const result = await engagementFolderLib.moveEngagement({
+        userId,
+        type,
+        id,
+        folderId: folderId || null,
+      });
+
+      res.send(result);
+    } catch (e) {
+      next(e);
+    }
+  },
+];
