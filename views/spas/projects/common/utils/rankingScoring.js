@@ -1,0 +1,123 @@
+const sortByOrder = (items, orderKey = 'order') => {
+  return items.slice().sort((a, b) => (a[orderKey] || 0) - (b[orderKey] || 0));
+};
+
+export const getExpectedRankingOptionIds = (pollOptions) => {
+  return sortByOrder(pollOptions || []).map((option) => +option.id);
+};
+
+export const getRankedOptionIds = (rankingOptions) => {
+  return sortByOrder(rankingOptions || []).map((option) => +option.optionId);
+};
+
+export const isRankingOrderCorrect = (pollOptions, rankingOptions) => {
+  if (!Array.isArray(pollOptions) || !Array.isArray(rankingOptions) || rankingOptions.length < 1) {
+    return false;
+  }
+
+  const expectedIds = getExpectedRankingOptionIds(pollOptions);
+  const rankedIds = getRankedOptionIds(rankingOptions);
+
+  if (expectedIds.length !== rankedIds.length) {
+    return false;
+  }
+
+  return expectedIds.every((id, index) => id === rankedIds[index]);
+};
+
+export const getRankingCorrectAnswerText = (pollOptions) => {
+  return sortByOrder(pollOptions || [])
+    .map((option) => option.text)
+    .filter(Boolean)
+    .join(', ');
+};
+
+export const getEarnedPoints = ({ points, elapsedSeconds, timeLimit }) => {
+  const maxPoints = Number(points);
+  const limit = Number(timeLimit);
+  const diff = Number(elapsedSeconds);
+
+  if (!Number.isFinite(maxPoints) || maxPoints <= 0) {
+    return 0;
+  }
+
+  if (!Number.isFinite(limit) || limit <= 0 || limit === -1) {
+    return maxPoints;
+  }
+
+  if (!Number.isFinite(diff) || diff < 0) {
+    return 0;
+  }
+
+  if (diff >= limit) {
+    return 0;
+  }
+
+  if (diff / limit <= 0.2) {
+    return maxPoints;
+  }
+
+  return Math.round((((-1.25 * maxPoints) / limit) * diff + 1.25 * maxPoints) * 1000) / 1000;
+};
+
+export const resolveRankingVoteResult = ({
+  pollOptions,
+  rankingOptions,
+  scoring,
+  maxPoints,
+  timeLimit,
+  voteStartedAt,
+  voteEndedAt = Date.now(),
+}) => {
+  const orderCorrect = isRankingOrderCorrect(pollOptions, rankingOptions);
+  const correctAnswerText = getRankingCorrectAnswerText(pollOptions);
+  let points = 0;
+
+  if (orderCorrect && maxPoints > 0) {
+    if (scoring === 'points') {
+      points = maxPoints;
+    } else if (scoring === 'pointsAndTiming') {
+      const elapsedSeconds = voteStartedAt
+        ? (voteEndedAt - voteStartedAt) / 1000
+        : 0;
+      points = getEarnedPoints({
+        points: maxPoints,
+        elapsedSeconds,
+        timeLimit,
+      });
+    }
+  }
+
+  return {
+    orderCorrect,
+    points,
+    correctAnswerText,
+  };
+};
+
+export const isSubmitPastTimeLimit = ({
+  scoring,
+  timeLimit,
+  voteStartedAt,
+  voteEndedAt = Date.now(),
+  timerEnded = false,
+}) => {
+  if (scoring !== 'pointsAndTiming') {
+    return false;
+  }
+
+  const limit = Number(timeLimit);
+  if (!Number.isFinite(limit) || limit <= 0 || limit === -1) {
+    return false;
+  }
+
+  if (timerEnded) {
+    return true;
+  }
+
+  if (!voteStartedAt) {
+    return false;
+  }
+
+  return (voteEndedAt - voteStartedAt) / 1000 >= limit;
+};

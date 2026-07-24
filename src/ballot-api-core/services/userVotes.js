@@ -76,6 +76,12 @@ export const registerVote = async (req, res) => {
       });
     }
 
+    const pollData = await pollLib.getById(pollId);
+    const pollType = (poll.poll && poll.poll.type) || (pollData && pollData.type);
+    const isRankingPoll = pollType === 'ranking';
+    const correctOrder = !!(pollData && pollData.poll_setting && pollData.poll_setting.correctOrder);
+    const pollOptions = (poll.questions && poll.questions[0] && poll.questions[0].options) || [];
+
     if (voteLog.pollId !== pollId) {
       throw new BallotError({
         message: 'Invalid vote',
@@ -84,18 +90,11 @@ export const registerVote = async (req, res) => {
       });
     }
 
-    const votes = (
-      await voteLogsLib.getUserVotesByPollId({
-        voterId,
-        pollId: +pollId,
-      })
-    ).filter((log) => log.optionId);
-
     const pollGroups = await pollGroupLib.getPollGroupsByUserId(poll.userId);
     const pollGroupSettingsByPollId = pollGroups.reduce(
       (localValue, pollGroup) => {
-        pollGroup.pollIds.forEach((pollId) => {
-          localValue[pollId] = {
+        pollGroup.pollIds.forEach((groupPollId) => {
+          localValue[groupPollId] = {
             gamingScoringAlgorithm: pollGroup.scoring || 'none',
             leaderboardEnabled: !!pollGroup.leaderboardEnabled,
           };
@@ -106,16 +105,30 @@ export const registerVote = async (req, res) => {
       {}
     );
 
-    const { gamingScoringAlgorithm } = pollGroupSettingsByPollId[pollId] || {
+    const pollGroupSettings = pollGroupSettingsByPollId[pollId] || {
       gamingScoringAlgorithm: 'none',
     };
+    let { gamingScoringAlgorithm } = pollGroupSettings;
+
+    if (gamingScoringAlgorithm === 'none' && isRankingPoll && correctOrder) {
+      const timeLimit = Number(poll.timeLimit);
+      const hasTimeLimit = Number.isFinite(timeLimit) && timeLimit > 0 && timeLimit !== -1;
+      gamingScoringAlgorithm = hasTimeLimit ? 'pointsAndTiming' : 'points';
+    }
 
     const { accountName, gamingPollGroups = [] } = await userLib.getById(
       poll.userId
     );
 
+    const votes = await voteLogsLib.getUserVotesByPollId({
+      voterId,
+      pollId: +pollId,
+    });
+
+    const hasCompletedVote = (votes || []).some((log) => log.endTimeStamp);
+
     if (
-      (votes || []).length &&
+      hasCompletedVote &&
       gamingScoringAlgorithm !== 'none' &&
       !poll.multiSelect
     ) {
@@ -133,6 +146,10 @@ export const registerVote = async (req, res) => {
             pollId,
             optionId,
             answer,
+            rankingOptions,
+            correctOrder,
+            isRankingPoll,
+            pollOptions,
           });
 
     let pollGroupId;
@@ -155,6 +172,10 @@ export const registerVote = async (req, res) => {
     //   });
     // }
 
+    const rankingOrderCorrect = isRankingPoll
+      && correctOrder
+      && pointsLib.isRankingOrderCorrect(pollOptions, rankingOptions);
+
     const endTimeStamp = moment().valueOf();
     const earnedPoints = !maxPoints
       ? 0
@@ -167,11 +188,15 @@ export const registerVote = async (req, res) => {
           timeLimit: poll.timeLimit,
         });
 
+    const rankingVoteAnswer = isRankingPoll
+      ? pointsLib.formatRankingVoteAnswer(pollOptions, rankingOptions)
+      : null;
+
     await voteLogsLib.log({
       voterId,
       voteId,
-      optionId,
-      answer,
+      optionId: isRankingPoll ? null : optionId,
+      answer: answer || rankingVoteAnswer,
       weight,
       endTimeStamp,
       points: earnedPoints,
@@ -185,19 +210,23 @@ export const registerVote = async (req, res) => {
 
     const startTimestamp = moment(voteLog.startTimeStamp).valueOf();
 
+    const rankingCorrectAnswer = isRankingPoll && correctOrder
+      ? pointsLib.getRankingCorrectAnswerText(pollOptions)
+      : null;
+
     /** @type {import('../lib/voterPoints').VoteHistory} */
     const optionFound = options.find((o) => o.id === optionId);
-    const rankingOptionFound = rankingOptions && rankingOptions.length > 0 ? rankingOptions.find((o) => o.optionId === optionId) : null;
-    const someOptionFound = optionFound ? optionFound.text : rankingOptionFound ? rankingOptionFound.order : null;
-    const finalAnswer = answer || someOptionFound;
+    const finalAnswer = isRankingPoll
+      ? rankingVoteAnswer
+      : answer || (optionFound ? optionFound.text : null);
     const voteInfo = {
       answer: finalAnswer,
-      correctAnswer:
+      correctAnswer: rankingCorrectAnswer ||
         correctAnswerText ||
         (correctOptionId
           ? options.find((o) => o.id === correctOptionId).text
           : null),
-      isCorrect: earnedPoints > 0,
+      isCorrect: isRankingPoll && correctOrder ? rankingOrderCorrect : earnedPoints > 0,
       points: earnedPoints || 0,
       pollGroupId,
       question,
@@ -217,13 +246,20 @@ export const registerVote = async (req, res) => {
       );
     }
     const responseObj = {
-      correct: earnedPoints > 0,
+      correct: isRankingPoll && correctOrder ? rankingOrderCorrect : earnedPoints > 0,
+      points: earnedPoints || 0,
     };
     if (poll.showCorrectOption) {
-      responseObj.answer = {
-        optionId: poll.correctOptionId,
-        text: poll.correctAnswerText,
-      };
+      if (isRankingPoll && correctOrder) {
+        responseObj.answer = {
+          text: rankingCorrectAnswer,
+        };
+      } else {
+        responseObj.answer = {
+          optionId: poll.correctOptionId,
+          text: poll.correctAnswerText,
+        };
+      }
     }
     res.json(responseObj);
   } catch (e) {
@@ -282,8 +318,15 @@ export const getUserVotesSummary = async (req, res) => {
           poll.questions.forEach((question) => {
             let correct = false;
             let answerText = '';
+            const isRankingPoll = pollData && pollData.type === 'ranking';
+            const pollOptions = question.options || [];
             if (voteData) {
-              if (voteData.optionId) {
+              if (isRankingPoll) {
+                answerText = voteData.answer || '';
+                if (pollSetting.correctOrder) {
+                  correct = voteData.points > 0;
+                }
+              } else if (voteData.optionId) {
                 const selectedOption = question.options.find(
                   (x) => x.id === voteData.optionId
                 );
@@ -294,8 +337,7 @@ export const getUserVotesSummary = async (req, res) => {
                 ) {
                   correct = true;
                 }
-              }
-              if (voteData.answer) {
+              } else if (voteData.answer) {
                 answerText = voteData.answer;
                 if (
                   poll.correctAnswerText &&
@@ -306,13 +348,16 @@ export const getUserVotesSummary = async (req, res) => {
                 }
               }
             }
+            const correctAnswerText = isRankingPoll && pollSetting.correctOrder
+              ? pointsLib.getRankingCorrectAnswerText(pollOptions)
+              : getCorrectAnswerDisplay(poll, question);
             summary.push({
               pollId: pollId,
               questionId: question.id,
               questionText: question.text,
               answerText: answerText,
               correct: correct,
-              correctAnswerText: getCorrectAnswerDisplay(poll, question),
+              correctAnswerText,
               correctOptionId: poll.correctOptionId,
               storyLinkImage: poll.storyLinkImage,
               storyLinkText: poll.storyLinkText,
