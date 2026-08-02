@@ -143,8 +143,13 @@ const createPollInMedias = async (req, res, next) => {
 };
 
 const insertIntoRDS = async (req, res, next) => {
-  await pollLib.update.pollPositions(req.userId);
-  
+  // Engage list bumps positions so a new poll appears at the top.
+  // Poll-group questions use absolute UI order in `position`; bumping
+  // already-created siblings during create corrupts that order (BAL-5626).
+  if (req.body.product !== 'pollGroup') {
+    await pollLib.update.pollPositions(req.userId);
+  }
+
   const pollId = await pollLib.create.poll(req.userId, req.body);
   req.body.pollId = pollId;
 
