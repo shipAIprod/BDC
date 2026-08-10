@@ -4,6 +4,7 @@ import { Op } from 'sequelize';
 import { UniqueConstraintError } from 'sequelize/lib/errors';
 import User from '../../models/user';
 import UserTemplate from '../../models/user_template';
+import UserTemplateProperties from '../../models/user_template_properties';
 import Template from '../../models/template';
 import UserSettings from '../../models/user_settings';
 import Asset from '../../models/asset';
@@ -31,6 +32,10 @@ import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
 import track from '../../lib/providers/tracking';
 import { sendEmail } from '../../api/email/email.controller';
+import {
+  sendReminderForUser,
+  runVerificationReminderJob,
+} from '../../lib/verificationReminder';
 const jwt = require('jsonwebtoken');
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -43,6 +48,9 @@ const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
 ]);
 const HAS_SPECIAL_CHARACTER_PATTERN = /[~`!#@$%\^&*+=\-\[\]\\';,/{}|\\":<>\?]/;
 const hasSpecialCharacter = (str) => HAS_SPECIAL_CHARACTER_PATTERN.test(str, 'g');
+
+/** Template IDs for which we load `user_template_properties` (Vue store / client config). */
+const TEMPLATE_IDS_WITH_USER_PROPERTIES = new Set([0, 1, 2, 3, 28, 82]);
 export const index = async (req, res, next) => {
   try {
     req.data.users = await userLib.findAll();
@@ -151,92 +159,86 @@ export const sendVerificationEmail = async (req, res, next) => {
 };
 
 /**
- * Send verification reminder email to unverified users
- * This is a different template from the initial verification email
- * Used by the scheduled job to remind users after 5 days
+ * Send verification reminder email to a single unverified user.
+ * Body: { email, name } — name is optional (falls back to stored user name).
  */
 export const sendVerificationReminderEmail = async (req, res, next) => {
   try {
-    const { email, name } = req.body;
-    
-    if (!email || !name) {
+    const { email } = req.body;
+
+    if (!email) {
       throw new BallotError({
-        message: 'Email and name are required',
+        message: 'Email is required',
         id: 'SEND_VERIFICATION_REMINDER_EMAIL_MISSING_PARAMS',
         statusCode: 400,
       });
     }
 
-    // Check if user exists and is still unverified
     const user = await User.findOne({ where: { email } });
-    if (!user) {
-      throw new BallotError({
-        message: 'User not found',
-        id: 'SEND_VERIFICATION_REMINDER_USER_NOT_FOUND',
-        statusCode: 404,
+    const result = await sendReminderForUser(user);
+
+    if (result === 'skipped_verified') {
+      return res.json({
+        status: 'success',
+        message: 'User already verified, reminder not sent',
       });
     }
-
-    // If user is already verified, don't send reminder
-    if (user.verified) {
-      return res.json({ 
-        status: 'success', 
-        message: 'User already verified, reminder not sent' 
+    if (result === 'skipped_already_sent') {
+      return res.json({
+        status: 'success',
+        message: 'Reminder already sent, skipping',
       });
     }
-
-    // If reminder was already sent, don't send again
-    if (user.verificationReminderSent) {
-      return res.json({ 
-        status: 'success', 
-        message: 'Reminder already sent, skipping' 
-      });
-    }
-
-    const token = generateUserToken(email, name);
-    const verifyLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
-    
-    // New reminder email template
-    const body = `
-      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
-        <p>Hello ${name},</p>
-        
-        <p>We noticed you haven't verified your Digital Joy Engage account yet. Verifying only takes a minute and allows you to start creating and engaging with your audience.</p>
-        
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${verifyLink}" 
-             style="display: inline-block; padding: 12px 30px; background-color: #4CAF50; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">
-            Verify Your Account
-          </a>
-        </div>
-        
-        <p>If you didn't create this account, you can ignore this email.</p>
-        
-        <p>Thank you,<br/>Digital Joy Team</p>
-      </div>
-    `;
-
-    await sendEmail({
-      subject: 'Almost There! Verify Your Digital Joy Engage Account to Get Started',
-      body,
-      email,
-    });
-
-    // Mark reminder as sent
-    await User.update(
-      { verificationReminderSent: true },
-      { where: { email } }
-    );
 
     return res.json({ status: 'success' });
   } catch (err) {
-    throw new BallotError({
-      id: 'SEND_VERIFICATION_REMINDER_EMAIL',
-      message: err,
-      statusCode: 500,
-    });
+    next(
+      err instanceof BallotError
+        ? err
+        : new BallotError({
+            id: 'SEND_VERIFICATION_REMINDER_EMAIL',
+            message: err,
+            statusCode: 500,
+          }),
+    );
   }
 };
+
+/**
+ * Cron job: send 5-day verification reminders to eligible unverified users.
+ * Auth: header `token` must match CRON_AUTH_TOKEN_HASH (sha256), same as poll reports.
+ */
+export const runVerificationReminders = async (req, res, next) => {
+  try {
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || 200, 1),
+      1000,
+    );
+    const summary = await runVerificationReminderJob({ limit });
+    return res.json({ status: 'success', ...summary });
+  } catch (err) {
+    next(
+      new BallotError({
+        id: 'RUN_VERIFICATION_REMINDERS',
+        message: err,
+        statusCode: 500,
+      }),
+    );
+  }
+};
+
+export const isCronAuthTokenValid = (req, res, next) => {
+  const raw = req.get('token');
+  if (!raw || !process.env.CRON_AUTH_TOKEN_HASH) {
+    return res.sendStatus(401);
+  }
+  const token = hash.sha256().update(raw).digest('hex');
+  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
+    return next();
+  }
+  return res.sendStatus(401);
+};
+
 const generateUserToken = (email, name) => {
   try {
     const token = jwt.sign(
@@ -399,10 +401,15 @@ export const getUserTemplates = async (req, res, next) => {
         user: { id: userId },
       },
     } = req;
-    const templates = await UserTemplate.findAll({
+    const userTemplates = await UserTemplate.findAll({
       where: {
         userId,
       },
+      attributes: ['id', 'templateId'],
+      include: [{
+        model: UserTemplateProperties,
+        attributes: ['key', 'value'],
+      }],
     });
     const pollTypeToTemplateType = {
       poll: {
@@ -422,6 +429,7 @@ export const getUserTemplates = async (req, res, next) => {
         [Op.in]: [],
       },
       type: 'play',
+      active: true
     };
     if (type && pollTypeToTemplateType[type]) {
       if (pollTypeToTemplateType[type].type) {
@@ -432,7 +440,7 @@ export const getUserTemplates = async (req, res, next) => {
       }
     }
     templateCriteria.templateId = {
-      [Op.in]: templates.map(({ templateId }) => templateId),
+      [Op.in]: userTemplates.map(({ templateId }) => templateId),
     };
     const templatesData = await Template.findAll({
       where: templateCriteria,
@@ -446,16 +454,48 @@ export const getUserTemplates = async (req, res, next) => {
     }
     let count = 0;
     for (const templateData of templatesData) {
-      const asset = await Asset.findOne({
-        where: { id: templateData.assetId },
-      });
-      templateData.dataValues.image = asset.uri;
+      const asset = templateData.assetId
+        ? await Asset.findOne({ where: { id: templateData.assetId } })
+        : null;
+      templateData.dataValues.image = asset ? asset.uri : null;
       if (count === templatesData.length - 1) {
         break;
       }
       count++;
     }
-    res.json(templatesData);
+
+    const templateIdsWithProperties = new Set(TEMPLATE_IDS_WITH_USER_PROPERTIES);
+    for (const templateData of templatesData) {
+      if (templateData.isBranded === true && templateData.active === true) {
+        templateIdsWithProperties.add(Number(templateData.templateId));
+      }
+    }
+
+    const templatePropertiesByTemplateId = {};
+    for (const templateId of templateIdsWithProperties) {
+      const userTemplate = userTemplates.find((ut) => Number(ut.templateId) === Number(templateId));
+      const properties = {};
+      if (userTemplate && userTemplate.user_template_properties) {
+        for (const property of userTemplate.user_template_properties) {
+          properties[property.key] = property.value;
+        }
+      }
+      templatePropertiesByTemplateId[templateId] = properties;
+    }
+
+    const templatesPayload = templatesData.map((templateData) => {
+      const row = templateData.toJSON ? templateData.toJSON() : { ...templateData };
+      row.image = templateData.dataValues.image;
+      const tid = Number(row.templateId);
+      if (templateIdsWithProperties.has(tid)) {
+        row.userTemplateProperties = templatePropertiesByTemplateId[tid] || {};
+      }
+      return row;
+    });
+
+    res.json({
+      templates: templatesPayload
+    });
   } catch (e) {
     next(e);
   }

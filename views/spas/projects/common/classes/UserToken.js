@@ -4,7 +4,19 @@ export default class UserToken {
     this.tokens = JSON.parse(localStorage.getItem('playToken') || '{}');
     this.revisions = JSON.parse(localStorage.getItem('revisions') || '{}');
     this.accountTokens = JSON.parse(localStorage.getItem('audienceQAToken') || '{}');
-    this.voterId = localStorage.getItem('voterId');
+    const storedVoterId = localStorage.getItem('voterId');
+    if (!UserToken.isValidStoredId(storedVoterId)) {
+      this.voterId = null;
+      if (storedVoterId !== null) {
+        localStorage.removeItem('voterId');
+      }
+    } else {
+      this.voterId = storedVoterId;
+    }
+  }
+
+  static isValidStoredId(id) {
+    return !!(id && id !== 'null' && id !== 'undefined' && String(id).trim().length);
   }
 
   uuidv4() {
@@ -31,8 +43,8 @@ export default class UserToken {
   }
 
   getByPollId(pollId, revision = 0) {
-    if (!this.tokens[pollId]) {
-      this.tokens[pollId] = this.voterId || this.uuidv4();
+    if (!UserToken.isValidStoredId(this.tokens[pollId])) {
+      this.tokens[pollId] = UserToken.isValidStoredId(this.voterId) ? this.voterId : this.uuidv4();
       localStorage.setItem('playToken', JSON.stringify(this.tokens));
       this.setRevision(pollId, revision);
     }
@@ -40,8 +52,8 @@ export default class UserToken {
     return this.tokens[pollId];
   }
   getByPollIdIfExists(pollId) {
-    console.log('this.tokens', this.tokens, pollId);
-    return this.tokens[pollId];
+    const token = this.tokens[pollId];
+    return UserToken.isValidStoredId(token) ? token : undefined;
   }
 
   getByAccountName(accountName) {

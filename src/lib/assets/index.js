@@ -15,6 +15,7 @@ const bucketsByType = {
   'stay-tuned': 'static.excitem.com',
   background: 'engage-assets-all.s3.us-east-2.amazonaws.com',
   headerImage: 'engage-assets-all.s3.us-east-2.amazonaws.com',
+  headerVideo: 'engage-uploads',
   gameLogo: 'engage-assets-all.s3.us-east-2.amazonaws.com',
   badgeImage: 'engage-uploads'
 };

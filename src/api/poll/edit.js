@@ -27,11 +27,16 @@ const editPollInRDS = async (req, res, next) => {
         brandingLink,
         logo,
         position,
+        engagementTemplateId,
+        randomize,
+        correctOrder,
+        restrictedValidationEnabled,
+        restrictedValidationCount,
       },
       user: { id: userId },
     } = req;
 
-    await Promise.all([
+    const updates = [
       pollLib.update.pollType(pollId, userId, type),
       pollLib.update.pollLabel(pollId, userId, label),
       pollLib.update.pollWhitelistId(pollId, userId, whitelistId),
@@ -42,7 +47,11 @@ const editPollInRDS = async (req, res, next) => {
         options,
         deletedOptions,
       }),
-    ]);
+    ];
+    if (engagementTemplateId !== undefined) {
+      updates.push(pollLib.update.pollTemplateOrigin(pollId, userId, engagementTemplateId));
+    }
+    await Promise.all(updates);
     if (brandingName !== undefined || brandingImage !== undefined || brandingLink !== undefined || logo !== undefined) {
       await pollLib.update.pollBranding(pollId, userId, { brandingName, brandingImage, brandingLink, logo });
     }

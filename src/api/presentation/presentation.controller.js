@@ -58,6 +58,8 @@ export const getPresentationPageSettings = (req, res) => {
   }
   const idType = typeof req.pollId === 'number' ? 'poll' : 'user';
 
+  // v1.2.1: do not merge branding templates into Presentation/PowerPoint.
+  // Branding templates apply to Play only.
   settings.get({
     id: req.pollId || req.userId,
     idType,
@@ -330,7 +332,13 @@ export const getNextPollId = async (req, res, next) => {
   try {
     if (!req.pollId) throw notFoundError;
 
-    const nextPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, true);
+    const nextPollId = req.query.pollGroupId
+      ? await pollLib.get.getAdjacentPollByPollGroupId({
+          pollId: req.pollId,
+          pollGroupId: req.query.pollGroupId,
+          next: true
+        })
+      : await pollLib.get.getAdjacentPollByPollId(req.pollId, true);
 
     if (!nextPollId) throw notFoundError;
 
@@ -350,7 +358,13 @@ export const getPreviousPollId = async (req, res, next) => {
   try {
     if (!req.pollId) throw notFoundError;
 
-    const prevPollId = await pollLib.get.getAdjacentPollByPollId(req.pollId, false);
+    const prevPollId = req.query.pollGroupId
+      ? await pollLib.get.getAdjacentPollByPollGroupId({
+          pollId: req.pollId,
+          pollGroupId: req.query.pollGroupId,
+          next: false
+        })
+      : await pollLib.get.getAdjacentPollByPollId(req.pollId, false);
 
     if (!prevPollId) throw notFoundError;
 

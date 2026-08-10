@@ -22,6 +22,8 @@ cache.on('error', (err) => console.log('Redis error:', err));
 const getAsync = promisify(cache.get).bind(cache);
 const setexAsync = promisify(cache.setex).bind(cache);
 const delAsync = promisify(cache.del).bind(cache);
+const incrAsync = promisify(cache.incr).bind(cache);
+const expireAsync = promisify(cache.expire).bind(cache);
 
 function withTimeout(promise, ms) {
   return Promise.race([
@@ -62,6 +64,20 @@ const getCacheNumber = async (key, timeoutMs = 500) => {
 const setCacheNumber = async (key, value, ttlSeconds) => {
   try {
     await setexAsync(key, ttlSeconds, value.toString());
+  } catch (err) {
+    // Non-fatal
+  }
+};
+
+/**
+ * Atomically increment a numeric cache key. Used to prevent response-limit race
+ * when multiple votes arrive concurrently—each allowed vote increments so the
+ * next request sees the updated count.
+ */
+const incrCacheNumber = async (key, ttlSeconds, timeoutMs = 500) => {
+  try {
+    await withTimeout(incrAsync(key), timeoutMs);
+    await withTimeout(expireAsync(key, ttlSeconds), timeoutMs);
   } catch (err) {
     // Non-fatal
   }
@@ -145,6 +161,7 @@ module.exports = {
   delCache,
   getJsonCache,
   getCacheNumber,
+  incrCacheNumber,
   invalidatePollByPhoneCache,
   setCacheNumber,
   setJsonCache,

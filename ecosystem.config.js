@@ -5,6 +5,7 @@ module.exports = {
     {
       name: 'ballot-app',
       script: 'src/index.js',
+      node_args: '--max-http-header-size=65536',
       ignore_watch: [
         'node_modules',
         '.git',
@@ -103,9 +104,8 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
@@ -195,24 +195,94 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
       env_staging: {
+        NODE_ENV: process.env.NODE_ENV,
+        SLS_ENV: process.env.SLS_ENV,
+        watch: false,
+        CDN_ORIGIN: process.env.CDN_ORIGIN,
+        SERVER_ORIGIN: process.env.SERVER_ORIGIN,
+        FRONTEND_ORIGIN: process.env.FRONTEND_ORIGIN,
+        CACHE_URL: process.env.CACHE_URL,
+        CACHE_PORT: process.env.CACHE_PORT,
+        JWT_SECRET: process.env.JWT_SECRET,
+        AWS_API_GW_CTRL_API_URL: process.env.AWS_API_GW_CTRL_API_URL,
+        AUTH_API_URL: process.env.AUTH_API_URL,
+        SERVERLESS_REGION: process.env.SERVERLESS_REGION,
+        AWS_SERVERLESS_STAGE: process.env.AWS_SERVERLESS_STAGE,
+        WSS_BROADCAST_SNS_TOPIC: process.env.WSS_BROADCAST_SNS_TOPIC,
+        WSS_URL: process.env.WSS_URL,
+        DATABASE_URL: process.env.DATABASE_URL,
+        DATABASE_NAME: process.env.DATABASE_NAME,
+        DATABASE_USER: process.env.DATABASE_USER,
+        DATABASE_PASSWORD: process.env.DATABASE_PASSWORD,
+        API_ROOT: process.env.API_ROOT,
+        NEXTGEN_CDN_ORIGIN: process.env.NEXTGEN_CDN_ORIGIN,
+        supportMail: process.env.supportMail,
+        DDB_THROUGHPUT: process.env.DDB_THROUGHPUT,
+        MASTER_PASSWORD_HASH: process.env.MASTER_PASSWORD_HASH,
+        CRON_AUTH_TOKEN_HASH: process.env.CRON_AUTH_TOKEN_HASH,
+        twitterAuthCallback: process.env.twitterAuthCallback,
+        TWILIO_ACCOUNT_SID: process.env.TWILIO_ACCOUNT_SID,
+        TWILIO_AUTH_TOKEN: process.env.TWILIO_AUTH_TOKEN,
+        FACEBOOK_CLIENT_ID: process.env.FACEBOOK_CLIENT_ID,
+        FACEBOOK_CLIENT_SECRET: process.env.FACEBOOK_CLIENT_SECRET,
+        FACEBOOK_CALLBACK_URL: process.env.FACEBOOK_CALLBACK_URL,
+        GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+        GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+        GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
+        MICROSOFT_CLIENT_ID: process.env.MICROSOFT_CLIENT_ID,
+        MICROSOFT_CLIENT_SECRET: process.env.MICROSOFT_CLIENT_SECRET,
+        MICROSOFT_CALLBACK_URL: process.env.MICROSOFT_CALLBACK_URL,
+        GRECAPTCHA_CLIENT_KEY: process.env.GRECAPTCHA_CLIENT_KEY,
+        GRECAPTCHA_SECRET_KEY: process.env.GRECAPTCHA_SECRET_KEY,
+        PUBNUB_PUBLISH_KEY: process.env.PUBNUB_PUBLISH_KEY,
+        PUBNUB_SUBSCRIBE_KEY: process.env.PUBNUB_SUBSCRIBE_KEY,
+        CHAT_S3_BUCKET: process.env.CHAT_S3_BUCKET,
+        CHAT_S3_URL: process.env.CHAT_S3_URL,
+        RELEASE_DATE: now,
+        HUBSPOT_API_KEY: process.env.HUBSPOT_API_KEY,
+        TWILIO_MESSAGING_SID: process.env.TWILIO_MESSAGING_SID,
+        AWS_ACCOUNT_ID: process.env.AWS_ACCOUNT_ID,
+        ENCRYPTION_SECRET_KEY: process.env.ENCRYPTION_SECRET_KEY,
+        APP_USER_JWT_SECRET: process.env.APP_USER_JWT_SECRET,
+        VOTER_JWT_SECRET: process.env.VOTER_JWT_SECRET,
+        JWT_EXPIRATION_TIME: process.env.JWT_EXPIRATION_TIME,
+        B_CACHE_TTL: process.env.B_CACHE_TTL,
+        DAX_URL: process.env.DAX_URL,
+        API_URL: process.env.API_URL,
+        SALT_ROUNDS: process.env.SALT_ROUNDS,
+        SENTRY_URL: process.env.SENTRY_URL,
+        SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+        SENDGRID_FROM_EMAIL: process.env.SENDGRID_FROM_EMAIL,
+        SENDGRID_FROM_LABEL: process.env.SENDGRID_FROM_LABEL,
+        INFO_EMAIL: process.env.INFO_EMAIL,
+      },
+      // Throwaway copy of env_staging for testing ballot-app in the k8s cluster.
+      // Only CACHE_URL/CACHE_PORT differ (point at a test-only Redis in the EKS
+      // VPC, since the real staging Redis isn't reachable from there). Delete
+      // this block once testing is done.
+      env_k8s_test: {
         NODE_ENV: 'staging',
         SLS_ENV: 'staging',
         watch: false,
+        // CDN_ORIGIN/NEXTGEN_CDN_ORIGIN intentionally left pointing at the real
+        // "play"/voter-facing app -- it isn't deployed in this k8s test.
         CDN_ORIGIN: 'https://eq.digitaljoy.media',
-        SERVER_ORIGIN: 'https://engageqa.digitaljoy.media',
-        FRONTEND_ORIGIN: 'https://engageqa.digitaljoy.media',
-        CACHE_URL:
-          'master.engage-redis-staging.qmg9c3.use2.cache.amazonaws.com',
+        // SERVER_ORIGIN/FRONTEND_ORIGIN/AWS_API_GW_CTRL_API_URL/API_ROOT point at
+        // ballot-app/ballot-client directly (no shared reverse proxy in this k8s
+        // setup, unlike real staging, so no "/s" prefix -- see routes.js, which
+        // mounts everything at /api/v1, /api, /static directly).
+        SERVER_ORIGIN: 'http://k8s-default-ballotap-953c90ddef-76db50dc40f4bbb7.elb.us-east-2.amazonaws.com',
+        FRONTEND_ORIGIN: 'http://k8s-default-ballotcl-2a9afd1195-0c20f9879330371b.elb.us-east-2.amazonaws.com',
+        CACHE_URL: 'engage-redis-k8s-staging.qmg9c3.0001.use2.cache.amazonaws.com',
         CACHE_PORT: 6379,
         JWT_SECRET: 'QEpLm4@DrTNHlXCzMN!VpHG8a86LQ$vUijs4&%V$76BsVR*uo%',
-        AWS_API_GW_CTRL_API_URL: 'https://engageqa.digitaljoy.media/s',
+        AWS_API_GW_CTRL_API_URL: 'https://engageqa.digitaljoy.media',
         AUTH_API_URL: 'https://authqa.digitaljoy.media',
         SERVERLESS_REGION: 'us-east-2',
         AWS_SERVERLESS_STAGE: 'staging',
@@ -224,7 +294,7 @@ module.exports = {
         DATABASE_NAME: 'ballot_staging',
         DATABASE_USER: 'admin',
         DATABASE_PASSWORD: 'WapFC0wCETlWFJ2bDunt',
-        API_ROOT: '/s/',
+        API_ROOT: '/',
         NEXTGEN_CDN_ORIGIN: 'https://playqa.digitaljoy.media',
         supportMail: 'eng@excitem.tv',
         DDB_THROUGHPUT: 7,
@@ -268,15 +338,15 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        SENDGRID_API_KEY: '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',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
       env_preprod: {
         NODE_ENV: 'preprod',
         SLS_ENV: 'preprod',
+        SKIP_RECAPTCHA: 'true', // QA signup automation bypass — PREPROD ONLY (do not add to env_prod)
         watch: false,
         CDN_ORIGIN: 'https://epre2.digitaljoy.media',
         SERVER_ORIGIN: 'https://engagepre2.digitaljoy.media',
@@ -342,9 +412,9 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
-        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoy.media',
+        // BAL-5685: paste the PREPROD SendGrid key. Secrets-migration is a separate planned ticket.
+        SENDGRID_API_KEY: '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',
+        SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
         LOG_BROADCAST_VERIFY: '1',
@@ -422,14 +492,14 @@ module.exports = {
         SALT_ROUNDS: 12,
         SENTRY_URL:
           'https://0d89b189875240fe8797b0fa88eb0ed0@o109565.ingest.sentry.io/5339130',
-        SENDGRID_API_KEY:
-          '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',
+        // BAL-5685: paste the PROD SendGrid key. Secrets-migration is a separate planned ticket.
+        SENDGRID_API_KEY: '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',
         SENDGRID_FROM_EMAIL: 'supportdesk@digitaljoytechsupport.com',
         SENDGRID_FROM_LABEL: 'Digital Joy Support',
         INFO_EMAIL: 'hello@digitaljoy.media',
       },
-      instances: 'max',
-      exec_mode: 'cluster',
+      instances: process.env.PM2_INSTANCES || 'max',
+      exec_mode: process.env.PM2_EXEC_MODE || 'cluster',
       log_file: '~/.pm2/logs/ballot-app-combined.log',
       out_file: '~/.pm2/logs/ballot-app-out.log',
       error_file: '~/.pm2/logs/ballot-app-error.log',

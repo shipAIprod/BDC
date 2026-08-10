@@ -4,6 +4,34 @@ import { get as getUserInfo, update as updateUserInfo } from '../userInfo';
 import { Op } from 'sequelize';
 import PollGroup from '../../models/poll_group';
 import Poll from '../../models/poll';
+import PollSettings from '../../models/poll_settings';
+
+const setPollGroupProductOnPollIds = async (pollIds, transaction) => {
+  if (!pollIds || !pollIds.length) return;
+  await PollSettings.update(
+    { product: 'pollGroup' },
+    {
+      where: { pollId: { [Op.in]: pollIds } },
+      transaction,
+    },
+  );
+};
+
+/** Persist display order from pollIds array index (1-based). */
+const applyPollGroupPositions = async (pollIds, transaction) => {
+  if (!pollIds || !pollIds.length) return;
+
+  await Promise.all(
+    pollIds.map((pollId, index) => Poll.update(
+      { position: index + 1 },
+      {
+        where: { id: pollId },
+        transaction,
+        silent: true,
+      },
+    )),
+  );
+};
 
 // Helper function to transform poll group data
 const transformPollGroup = (pollGroup, includeVoteCounts = false) => {
@@ -36,6 +64,8 @@ export const create = async ({
   showCongrats,
   optInText = '',
   isOptInEnabled = false,
+  engagementTemplateId = null,
+  engagementTypeId = null,
   whitelistId,
   gameLogo,
   leaderboardEnabled = false,
@@ -61,6 +91,8 @@ export const create = async ({
           groupArticles,
           timingContext,
           showCongrats,
+          engagementTemplateId,
+          engagementTypeId,
           isOptInEnabled,
           optInText,
           whitelistId,
@@ -83,6 +115,8 @@ export const create = async ({
             transaction: t,
           },
         );
+        await setPollGroupProductOnPollIds(pollIds, t);
+        await applyPollGroupPositions(pollIds, t);
       }
 
       return pollGroup;
@@ -265,6 +299,9 @@ export const update = async ({ pollGroupId, pollIds, ...settings }) => {
             },
           );
         }
+
+        await setPollGroupProductOnPollIds(pollIds, t);
+        await applyPollGroupPositions(pollIds, t);
       }
 
       // Fetch the updated poll group with its polls

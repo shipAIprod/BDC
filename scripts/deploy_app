@@ -19,6 +19,13 @@ rm /tmp/ballot-app.zip
 echo "Deployment of ballot-app.zip to $DEST_DIR completed successfully."
 
 cd /var/www/html/ballot-app
+
+# Install nginx config for video uploads (large body + header size)
+if [ -d /etc/nginx/conf.d ]; then
+  cp nginx/video-upload.conf /etc/nginx/conf.d/video-upload.conf
+  nginx -t && systemctl reload nginx || echo "nginx reload failed, continuing..."
+fi
+
 nvm use 12
 rm -rf node_modules
 yarn install --ignore-engines

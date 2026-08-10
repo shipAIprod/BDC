@@ -213,6 +213,7 @@ export default {
       'getLeaderBoardByPollGroup',
       'getVoterData',
       'getVoterRank',
+      'loadVoterSummary',
       'switchView'
     ]),
     setTab(tabName) {
@@ -227,7 +228,8 @@ export default {
       const pollGroupId = this.pollGroupId || this.pollGroupIdFromPollGroupStore;
       [this.allTimeList, this.topScoresList] = await Promise.all([
         this.getLeaderboard({ group: this.group, limit: 10 }),
-        this.getLeaderBoardByPollGroup({ pollGroupId })
+        this.getLeaderBoardByPollGroup({ pollGroupId }),
+        this.loadVoterSummary(pollGroupId)
       ]);
 
       this.activeList = this.activeTab === 'topScorers' ? this.topScoresList : this.allTimeList; 

@@ -8,6 +8,10 @@ import * as webPollLib from '../lib/webPoll';
 import * as pollLib from '../lib/poll';
 import * as voterLib from '../lib/voter';
 import * as gameVoter from '../controllers/game/voter';
+import {
+  buildSummaryFeedbackFields,
+  getCorrectAnswerDisplay,
+} from '../lib/userVotesSummary';
 import moment from 'moment';
 
 import errorHandler from '../lib/errorHandler';
@@ -280,9 +284,10 @@ export const getUserVotesSummary = async (req, res) => {
             let answerText = '';
             if (voteData) {
               if (voteData.optionId) {
-                answerText = question.options.find(
+                const selectedOption = question.options.find(
                   (x) => x.id === voteData.optionId
-                ).text;
+                );
+                answerText = selectedOption ? selectedOption.text : '';
                 if (
                   poll.correctOptionId &&
                   voteData.optionId === poll.correctOptionId
@@ -307,16 +312,12 @@ export const getUserVotesSummary = async (req, res) => {
               questionText: question.text,
               answerText: answerText,
               correct: correct,
-              correctAnswerText: poll.correctAnswerText,
+              correctAnswerText: getCorrectAnswerDisplay(poll, question),
               correctOptionId: poll.correctOptionId,
               storyLinkImage: poll.storyLinkImage,
               storyLinkText: poll.storyLinkText,
               storyLinkURL: poll.storyLinkURL,
-              answerFeedbackEnabled: !!pollSetting.WEBAnswerFeedbackEnabled,
-              correctAnswerFeedback: pollSetting.WEBCorrectAnswerFeedback || null,
-              incorrectAnswerFeedback: pollSetting.WEBIncorrectAnswerFeedback || null,
-              answerFeedbackURL: pollSetting.WEBAnswerFeedbackURL || null,
-              answerFeedbackURLLabel: pollSetting.WEBAnswerFeedbackURLLabel || null,
+              ...buildSummaryFeedbackFields(pollSetting),
             });
           });
         }

@@ -24,6 +24,11 @@ let PollSetting = database.define('poll_setting', {
   WEBTemplateName: Sequelize.STRING,
   WEBBackgroundURI: Sequelize.STRING,
   WEBHeaderImageURI: Sequelize.STRING,
+  WEBHeaderVideoURL: Sequelize.STRING,
+  WEBHeaderMediaType: {
+    type: Sequelize.STRING,
+    defaultValue: 'image'
+  },
   WEBOnPollClosing: Sequelize.STRING,
   stayTunedTemplate: Sequelize.STRING,
   stayTunedBackground: Sequelize.STRING,
@@ -100,10 +105,23 @@ let PollSetting = database.define('poll_setting', {
     allowNull: false,
     defaultValue: '#FFFFFF'
   },
+  answerBorderColor: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: '#FFFFFF'
+  },
   answerTextColor: {
     type: Sequelize.STRING,
     allowNull: false,
     defaultValue: '#FFFFFF'
+  },
+  hoverAnswerBackgroundColor: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  hoverAnswerTextColor: {
+    type: Sequelize.STRING,
+    allowNull: true
   },
   cornerStyle: {
     type: Sequelize.STRING,
@@ -147,6 +165,26 @@ let PollSetting = database.define('poll_setting', {
     type: Sequelize.BOOLEAN,
     defaultValue: false
   },
+  randomize: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
+  correctOrder: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
+  restrictedValidationEnabled: {
+    type: Sequelize.BOOLEAN,
+    allowNull: true,
+    defaultValue: false
+  },
+  restrictedValidationCount: {
+    type: Sequelize.INTEGER,
+    allowNull: true,
+    defaultValue: null
+  },
   authenticationEmail: {
     type: Sequelize.BOOLEAN,
     defaultValue: false
@@ -170,7 +208,7 @@ let PollSetting = database.define('poll_setting', {
   badgeImage: {
     type: Sequelize.STRING,
     allowNull: true
-  }
+  },
 }, {
   timestamps: false
 });
