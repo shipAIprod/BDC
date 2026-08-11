@@ -7,6 +7,7 @@ import UserTemplateProperties from '../../models/user_template_properties.js';
 import * as assetLib from '../assets/index';
 import BallotError from '../errors/BallotError.js';
 import { BRANDING_KEYS, ALL_KEYS } from './keys.js';
+import { getTemplateDefaults } from '../userTemplates/defaults.js';
 
 const BRANDING_KEY_SET = new Set(ALL_KEYS);
 // Product rule: branding templates must always use this asset.
@@ -305,8 +306,6 @@ export const getTemplateBrandingConfig = async (templateId, userId) => {
       raw: true
     });
 
-    if (!props.length) return null;
-
     const config = {};
     for (const { key, value } of props) {
       if (BRANDING_KEY_SET.has(key)) {
@@ -317,6 +316,19 @@ export const getTemplateBrandingConfig = async (templateId, userId) => {
         }
       }
     }
+
+    // BAL-5702 AC1: read-time fallback. A templateId present in TEMPLATE_DEFAULTS may
+    // have zero (or partial) properties rows. Fill only the keys not already present
+    // — a persisted/customised value always wins over the default.
+    const templateDefaults = getTemplateDefaults(templateId);
+    if (templateDefaults) {
+      for (const [key, value] of Object.entries(templateDefaults)) {
+        if (config[key] === undefined) {
+          config[key] = value;
+        }
+      }
+    }
+
     if (!Object.keys(config).length) return null;
     config.active = active;
     return config;
