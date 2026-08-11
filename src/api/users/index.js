@@ -16,6 +16,7 @@ import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import BallotError from '../../lib/errors/BallotError';
 import * as userLib from '../../lib/users';
 import * as userTourLib from '../../lib/userTours';
+import { getTemplateDefaults } from '../../lib/userTemplates/defaults';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
@@ -478,6 +479,18 @@ export const getUserTemplates = async (req, res, next) => {
       if (userTemplate && userTemplate.user_template_properties) {
         for (const property of userTemplate.user_template_properties) {
           properties[property.key] = property.value;
+        }
+      }
+      // BAL-5702 AC1: read-time fallback. A user_templates row for a templateId
+      // present in TEMPLATE_DEFAULTS may have zero (or partial) properties rows
+      // (e.g. the NextGen/82 creation-path gap). Fill only the keys the user hasn't
+      // already customised — persisted values ALWAYS win over defaults.
+      const templateDefaults = getTemplateDefaults(templateId);
+      if (templateDefaults) {
+        for (const [key, value] of Object.entries(templateDefaults)) {
+          if (properties[key] === undefined) {
+            properties[key] = value;
+          }
         }
       }
       templatePropertiesByTemplateId[templateId] = properties;
