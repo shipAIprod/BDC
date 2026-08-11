@@ -351,6 +351,62 @@ pipelines:
       #       - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
       #       - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
   custom:
+    # BAL-5702 — one-off, manually-triggered Play SPA deploy to PRODUCTION.
+    #
+    # WHY THIS EXISTS: the automatic '[PROD] Deploy Play Project' step was commented
+    # out on 2026-04-02 by 6de0f2c22 ("comment play deploy so the pipeline doesn't
+    # fail") and never restored, so prod has been serving April's Play bundle while
+    # backend/admin SPA deployed normally. That is the root cause of BAL-5702's
+    # NextGen branding symptom (the NextGen *preview* is served by this same player
+    # via NEXTGEN_CDN_ORIGIN, so a stale player breaks preview AND play).
+    #
+    # DIFFERENCES FROM THE COMMENTED-OUT AUTOMATIC STEP — both deliberate:
+    #  1. NO `--delete` on either sync. The automatic step uses it; if that step
+    #     fails partway it can remove prod Play files and leave a partial upload,
+    #     i.e. worse than stale. Omitting it means old hashed bundles linger
+    #     harmlessly (index.html points at the new ones) and nothing can be lost.
+    #  2. Credential/bucket/distribution access is proven FIRST, before the ~5min
+    #     build, so if the April failure was permissions we find out in seconds and
+    #     nothing has been touched.
+    #
+    # Run it against a branch whose code equals `production` so the bundle matches
+    # what is actually deployed there.
+    #
+    # Once this is proven to work, restore the automatic step (uncomment lines
+    # ~334-353) so prod stops drifting — see tasks/BAL-5702.md.
+    deploy-play-prod:
+      - step:
+          name: '[PROD] Deploy Play Project (manual, no --delete)'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_PROD=${PLAY_S3_BUCKET_PROD:-play.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PROD=${PLAY_CLOUDFRONT_DIST_PROD:-EF9FZSEVWJQY6}
+            # --- prove access BEFORE building (fail fast, change nothing) ---
+            - echo "bucket=$PLAY_S3_BUCKET_PROD dist=$PLAY_CLOUDFRONT_DIST_PROD"
+            - aws sts get-caller-identity
+            - aws s3 ls "s3://$PLAY_S3_BUCKET_PROD/" | head -20
+            - aws cloudfront get-distribution --id "$PLAY_CLOUDFRONT_DIST_PROD" --query 'Distribution.DomainName' --output text
+            # --- record what is live now, so we can prove the hash changed ---
+            - aws s3 cp "s3://$PLAY_S3_BUCKET_PROD/index.html" - | grep -oE 'app\.[a-f0-9]+\.js' | head -1 || echo "could not read current index.html"
+            # --- build ---
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - npm run prod
+            - ls -la dist | head -20
+            - grep -oE 'app\.[a-f0-9]+\.js' dist/index.html | head -1
+            # --- upload (NO --delete) ---
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
+            - echo "Done. Verify the hash served by play.digitaljoy.media changed, then retest NextGen branding."
+
     manual-production-deploy:
       - variables:
           - name: GIT_TAG
