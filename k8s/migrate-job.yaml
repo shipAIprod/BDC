@@ -1,0 +1,76 @@
+# One-off migration Job for ballot-app.
+#
+# Why this exists: a failed migration must FAIL the deploy instead of shipping
+# code against a stale schema (see .claude/rules/decisions.md, 2026-06-24 --
+# the EC2 path's `scripts/deploy_app` runs `sequelize db:migrate` with no
+# `set -e`, so a failed migration didn't stop the deploy and pm2 restarted
+# against the old schema anyway, causing 500s on every poll read/write).
+# This is the k8s-path equivalent of that gate: `backoffLimit: 0` +
+# `restartPolicy: Never` mean a non-zero exit from the migration command
+# fails the Job outright, with no retry masking the failure.
+#
+# *** Wiring (not done in this manifest) ***
+# The ballot-app Deployment rollout (the real GitOps-managed Deployment for
+# staging/preprod/prod lives outside this repo -- see the
+# K8S-Staging-Building-App note in bitbucket-pipelines.yml; k8s/test-deployment.yaml
+# here is throwaway/manual-apply only) MUST depend on this Job completing
+# successfully BEFORE the new image is rolled out, e.g.:
+#   - a pre-deploy pipeline step: `kubectl apply -f k8s/migrate-job.yaml && \
+#     kubectl wait --for=condition=complete --timeout=5m job/<job-name>`, or
+#   - an ArgoCD PreSync hook / a sync-wave on this Job lower than the
+#     Deployment's, so ArgoCD applies + waits on the Job before the rollout.
+#
+# Env: injected from Vault the same way the Deployment does. The image's
+# ENTRYPOINT (entrypoint.sh) sources Vault Agent Injector secrets from
+# /vault/secrets/config.env before exec'ing pm2-runtime (see Dockerfile
+# comment "Secrets are injected at runtime via Vault Agent sidecar"). This
+# Job overrides the container command to run the migration instead of
+# starting the server, so it replicates that same source-then-run pattern.
+# The `vault.hashicorp.com/*` annotations below must match whatever
+# role/secret-path the ballot-app Deployment uses -- keep them in sync.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  # The pipeline/GitOps tooling should suffix this (e.g. with the build
+  # number or image tag) so re-running a migration after a fix doesn't
+  # collide with a previous run -- Jobs are immutable once created.
+  name: ballot-app-migrate
+  labels:
+    app: ballot-app
+    role: migrate
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        app: ballot-app
+        role: migrate
+      annotations:
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/role: "ballot-app"
+        vault.hashicorp.com/agent-inject-secret-config.env: "secret/data/ballot-app/<env>"
+        vault.hashicorp.com/agent-inject-template-config.env: |
+          {{- with secret "secret/data/ballot-app/<env>" -}}
+          {{- range $k, $v := .Data.data }}
+          export {{ $k }}="{{ $v }}"
+          {{- end }}
+          {{- end }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: ballot-app-migrate
+          image: 816768290796.dkr.ecr.us-east-2.amazonaws.com/dj-engage:ballot-app
+          imagePullPolicy: Always
+          # Override the image's ENTRYPOINT (entrypoint.sh always execs
+          # pm2-runtime) -- source the Vault-injected env the same way
+          # entrypoint.sh does, then run the migration instead of starting
+          # the server. `set -e` ensures a failed migrate exits non-zero.
+          # $NODE_ENV is expected to come from the sourced Vault secrets
+          # (config.json's env keys: staging/preprod/prod -- see scripts/deploy_app's
+          # `sequelize db:migrate --env $ENVIRONMENT` for the equivalent EC2-path value).
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              if [ -f /vault/secrets/config.env ]; then . /vault/secrets/config.env; fi
+              npx sequelize-cli db:migrate --env "$NODE_ENV"

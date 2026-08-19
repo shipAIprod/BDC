@@ -1,77 +1,46 @@
-image: node:12-alpine
+image: node:18-alpine
 
 pipelines:
-  branches:
-    staging:
+  pull-requests:
+    '**':
       - step:
-          name: '[DEV] Run Backend Tests'
+          name: '[PR] Play SPA build check'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
-            - yarn test
-      - step:
-          name: '[DEV] Checkout and Zip'
-          script:
-            - apk add --no-cache git zip python3 py3-pip
-            - pip3 install awscli
-
-            # Create config file
-            - echo "S3_BUCKET=$S3_BUCKET_DEV_DJA" > deploy_config.env
-            - echo "ENVIRONMENT=staging" >> deploy_config.env
-
-            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
-            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
-            - export AWS_DEFAULT_REGION=us-east-2
-
-            - git fetch --all
-            - git checkout staging
-            - zip -r ballot-app.zip . -x ".git/*"
-            - aws s3 cp ballot-app.zip s3://$S3_BUCKET_DEV_DJA/ballot-app.zip
-      - step:
-          name: '[DEV] Deploy'
-          script:
-            - pipe: atlassian/aws-code-deploy:0.2.10
-              variables:
-                AWS_DEFAULT_REGION: 'us-east-2'
-                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
-                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
-                COMMAND: 'deploy'
-                APPLICATION_NAME: $APPLICATION_NAME_DEV_DJA
-                DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_DEV_DJA
-                S3_BUCKET: $S3_BUCKET_DEV_DJA
-                VERSION_LABEL: $VERSION_LABEL_DEV_DJA
-                WAIT: 'true'
-      - step:
-          name: '[DEV] Deploy Play Project'
-          script:
-            - apk add --no-cache python3 py3-pip
-            - pip3 install awscli
-            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
-            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
-            - export AWS_DEFAULT_REGION=us-east-2
-            - export PLAY_S3_BUCKET_STAGING=${PLAY_S3_BUCKET_STAGING:-playqa2.digitaljoy.media}
-            - export PLAY_CLOUDFRONT_DIST_STAGING=${PLAY_CLOUDFRONT_DIST_STAGING:-E3NDV4DUOKWH8Q}
             - cd views/spas
             - yarn install
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run staging
-            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
-            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
-            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
+            - NODE_OPTIONS=--openssl-legacy-provider npm run staging
+            - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
+  branches:
+    staging:
+      # CI only. Staging is deployed to EKS via ArgoCD, and that deploy is
+      # currently MANUAL (run the custom: K8S-Staging-Building-App pipeline).
+      # So a staging merge runs backend tests and deploys NOTHING.
+      # Removed on 2026-07-13: the legacy CodeDeploy road (Checkout/Zip ->
+      # aws-code-deploy on the Node-12 EC2 box) and the play S3/CloudFront
+      # deploy. That road was retired (staging serves from k8s) but its
+      # auto-trigger kept firing on every merge and failing (HEALTH_CONSTRAINTS).
+      - step:
+          name: '[DEV] Run Backend Tests'
+          script:
+            - apk add --no-cache python3 make g++
+            - yarn install
+            - yarn test
     DJA-staging:
       - step:
           name: '[DJA-DEV] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[DJA-DEV] Checkout and Zip'
           script:
             - apk add --no-cache git zip python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
 
             # Create config file
             - echo "S3_BUCKET=$S3_BUCKET_DEV_DJA" > deploy_config.env
@@ -103,7 +72,7 @@ pipelines:
           name: '[DJA-DEV] Deploy Play Project'
           script:
             - apk add --no-cache python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
             - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
@@ -114,7 +83,8 @@ pipelines:
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run staging
+            - NODE_OPTIONS=--openssl-legacy-provider npm run staging
+            - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
@@ -123,13 +93,13 @@ pipelines:
           name: '[DJA-PREPROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[DJA-PREPROD] Checkout and Zip'
           script:
             - apk add --no-cache git zip python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
 
             # Create config file
             - echo "S3_BUCKET=$S3_BUCKET_PREPROD_DJA" > deploy_config.env
@@ -161,7 +131,7 @@ pipelines:
           name: '[DJA-PREPROD] Deploy Play Project'
           script:
             - apk add --no-cache python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
             - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
@@ -172,7 +142,8 @@ pipelines:
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run preprod
+            - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
+            - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
@@ -181,13 +152,13 @@ pipelines:
           name: '[DJA-PROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[DJA-PROD] Checkout and Zip'
           script:
             - apk add --no-cache git zip python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
 
             # Create config file
             - echo "S3_BUCKET=$S3_BUCKET_PROD_DJA" > deploy_config.env
@@ -230,7 +201,7 @@ pipelines:
       #       - cd projects/play
       #       - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
       #       - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-      #       - npm run prod
+      #       - NODE_OPTIONS=--openssl-legacy-provider npm run prod
       #       - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
       #       - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
       #       - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
@@ -239,13 +210,13 @@ pipelines:
           name: '[PREPROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[PREPROD] Checkout and Zip'
           script:
             - apk add --no-cache git zip python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
 
             # Create config file
             - echo "S3_BUCKET=$S3_BUCKET_PREPROD_DJA" > deploy_config.env
@@ -277,7 +248,7 @@ pipelines:
           name: '[PREPROD] Deploy Play Project'
           script:
             - apk add --no-cache python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
             - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
@@ -288,7 +259,8 @@ pipelines:
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - npm run preprod
+            - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
+            - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
             - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
             - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
@@ -297,13 +269,13 @@ pipelines:
           name: '[PROD] Run Backend Tests'
           script:
             - apk add --no-cache python3 make g++
-            - yarn install --ignore-engines
+            - yarn install
             - yarn test
       - step:
           name: '[PROD] Checkout and Zip'
           script:
             - apk add --no-cache git zip python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
 
             # Create config file
             - echo "S3_BUCKET=$S3_BUCKET_PROD_DJA" > deploy_config.env
@@ -346,7 +318,7 @@ pipelines:
       #       - cd projects/play
       #       - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
       #       - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-      #       - npm run prod
+      #       - NODE_OPTIONS=--openssl-legacy-provider npm run prod
       #       - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
       #       - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
       #       - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
@@ -358,7 +330,7 @@ pipelines:
           name: '[PROD] Checkout and Zip'
           script:
             - apk add --no-cache git zip python3 py3-pip
-            - pip3 install awscli
+            - pip3 install --break-system-packages awscli
             - git fetch --all --tags
             - git checkout $GIT_TAG
             - zip -r $GIT_TAG.zip .
@@ -427,3 +399,138 @@ pipelines:
                 AWS_DEFAULT_REGION: 'us-east-2'
                 IMAGE_NAME: 'dj-engage'
                 TAGS: '${TAG}'
+
+    # Builds ballot-app for the preprod k8s namespace, mirroring
+    # K8S-Staging-Building-App on the staging branch.
+    K8S-Preprod-Building-App:
+      - step:
+          name: Test
+          image: node:18-slim
+          size: 4x
+          script:
+            - apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/lists/*
+            - npm ci
+            - npm test
+
+      - step:
+          name: Build Presentation/Chat SPAs
+          image: node:18-slim
+          size: 4x
+          script:
+            # BAL-5707: these MUST be the preprod builds, not staging. Building them with
+            # `run staging` bakes https://engageqa.digitaljoy.media/s and wss://.../staging/
+            # into the chat/presentation bundles, so preprod served QA-pointed artefacts
+            # ("Chat Disabled" -> chat asks QA whether the account has chat -> 404).
+            - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run preprod && cd ..
+            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run preprod && cd ../..
+          artifacts:
+            - public/presentation/**
+            - public/chat/**
+            - views/presentation.ejs
+            - views/chat.ejs
+
+      - step:
+          name: Build & Push to ECR
+          size: 4x
+          services:
+            - docker
+          caches:
+            - docker
+          script:
+            - export TAG="ballot-app-preprod-${BITBUCKET_BUILD_NUMBER}"
+            - docker build -t dj-engage:${TAG} .
+            - pipe: atlassian/aws-ecr-push-image:2.6.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: 'us-east-2'
+                IMAGE_NAME: 'dj-engage'
+                TAGS: '${TAG}'
+
+      - step:
+          name: Update GitOps repo (ArgoCD)
+          size: 4x
+          image: atlassian/default-image:5
+          script:
+            - export TAG="ballot-app-preprod-${BITBUCKET_BUILD_NUMBER}"
+
+            - git config --global user.email "$EMAIL_USER"
+            - git config --global user.name "bitbucket-pipeline"
+
+            - git clone https://x-token-auth:${BB_ACCESS_TOKEN}@bitbucket.org/excitem/engage-argocd.git
+            - cd engage-argocd
+
+            - FILE="apps/ballot-app/overlays/preprod/kustomization.yaml"
+            - |
+              sed -i "s|newTag:.*|newTag: ${TAG}|" "$FILE"
+            - cat "$FILE"
+            - git add "$FILE"
+            - |
+              git diff --cached --quiet || git commit -m "preprod: ballot-app -> ${TAG}"
+            - git push origin main
+
+    K8S-Staging-Building-App:
+      - step:
+          name: Test
+          image: node:18-slim
+          size: 4x
+          script:
+            - apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/lists/*
+            - npm ci
+            - npm test
+
+      - step:
+          name: Build Presentation/Chat SPAs
+          image: node:18-slim
+          size: 4x
+          script:
+            # Node 18 (like build-k8s-staging) needs the OpenSSL 3 legacy
+            # provider bridge for webpack 3's use of the OpenSSL 1.x-only
+            # hash APIs -- unlike Node 12, which predates OpenSSL 3.
+            - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run staging && cd ..
+            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run staging && cd ../..
+          artifacts:
+            - public/presentation/**
+            - public/chat/**
+            - views/presentation.ejs
+            - views/chat.ejs
+
+      - step:
+          name: Build & Push to ECR
+          size: 4x
+          services:
+            - docker
+          caches:
+            - docker
+          script:
+            - export TAG="ballot-app-staging-${BITBUCKET_BUILD_NUMBER}"
+            - docker build -t dj-engage:${TAG} .
+            - pipe: atlassian/aws-ecr-push-image:2.6.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: 'us-east-2'
+                IMAGE_NAME: 'dj-engage'
+                TAGS: '${TAG}'
+
+      - step:
+          name: Update GitOps repo (ArgoCD)
+          size: 4x
+          image: atlassian/default-image:5
+          script:
+            - export TAG="ballot-app-staging-${BITBUCKET_BUILD_NUMBER}"
+
+            - git config --global user.email "$EMAIL_USER"
+            - git config --global user.name "bitbucket-pipeline"
+
+            - git clone https://x-token-auth:${BB_ACCESS_TOKEN}@bitbucket.org/excitem/engage-argocd.git
+            - cd engage-argocd
+
+            - FILE="apps/ballot-app/overlays/staging/kustomization.yaml"
+            - |
+              sed -i "s|newTag:.*|newTag: ${TAG}|" "$FILE"
+            - cat "$FILE"
+            - git add "$FILE"
+            - |
+              git diff --cached --quiet || git commit -m "staging: ballot-app -> ${TAG}"
+            - git push origin main
