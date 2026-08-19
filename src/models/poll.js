@@ -28,13 +28,6 @@ const Poll = database.define('poll', {
       key: 'id',
     },
   },
-  folderId: {
-    type: Sequelize.STRING,
-    references: {
-      model: 'engagement_folder',
-      key: 'id',
-    },
-  },
   whitelistId: {
     type: Sequelize.STRING,
     references: {

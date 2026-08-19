@@ -7,30 +7,23 @@ import gamificationControls from '../../controllers/gamification';
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
   checkQuery('limit').isInt({ min: 5, max: 50 }),
-  checkQuery('folderId').optional().isString(),
   handleValidationErrors,
   async (req, res, next) => {
     try {
       const {
         user: { id: userId },
-        query: { pageNumber, limit, order = 'des', filter = '', folderId = '' }
+        query: { pageNumber, limit, order = 'des', filter = '' }
       } = req;
 
       const filterMap = {
         Live: 'Live',
         Standard: 'Standard',
         Active: 'Active',
-        Inactive: 'Inactive',
-        SMS: 'SMS',
-        Web: 'Web',
-        Facebook: 'Facebook',
-        Twitter: 'Twitter',
+        Inactive: 'Inactive'
       };
 
       const filters = filter ? filter.split(',') : [];
-      const typeFilters = filters.filter((f) => ['Live', 'Standard'].includes(f));
-      const statusFilters = filters.filter((f) => ['Active', 'Inactive'].includes(f));
-      const votingFilters = filters.filter((f) => ['SMS', 'Web', 'Facebook', 'Twitter'].includes(f));
+      const filterMapped = filters.map((f) => filterMap[f]).filter(Boolean);
       const searchTerms = filters.filter((f) => !filterMap[f]);
 
       // Parallel fetch of active poll groups, poll groups and polls
@@ -132,47 +125,30 @@ export const getAll = [
         });
       }
 
-      const filtersMapped = {
-        Live: (item) => item.type === 'poll',
-        Standard: (item) => item.type === 'pollgroup',
-        Active: (item) => (item.type === 'pollgroup'
-          ? activePollGroups.includes(item.id)
-          : item.data.isActive),
-        Inactive: (item) => (item.type === 'pollgroup'
-          ? !activePollGroups.includes(item.id)
-          : !item.data.isActive),
-        SMS: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.smsEnabled,
-        Web: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.WEBVotingEnabled,
-        Facebook: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.facebookEnabled,
-        Twitter: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.twitterEnabled,
-      };
+      // Apply filters
+      let filteredResults = [];
 
-      let filteredResults = result;
+      if (filterMapped.length > 0) {
+        const filtersMapped = {
+          'Live': (item) => item.type === 'poll',
+          'Standard': (item) => item.type === 'pollgroup',
+          'Active': (item) => item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive,
+          'Inactive': (item) => item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive
+        };
 
-      if (typeFilters.length) {
-        filteredResults = filteredResults.filter((item) =>
-          typeFilters.some((filterName) => filtersMapped[filterName](item)));
-      }
-
-      if (statusFilters.length) {
-        filteredResults = filteredResults.filter((item) =>
-          statusFilters.some((filterName) => filtersMapped[filterName](item)));
-      }
-
-      if (votingFilters.length) {
-        filteredResults = filteredResults.filter((item) =>
-          votingFilters.some((filterName) => filtersMapped[filterName](item)));
-      }
-
-      if (folderId) {
-        filteredResults = filteredResults.filter((item) => item.data.folderId === folderId);
+        filteredResults = result.filter((item) =>
+          filterMapped.some((filterName) => {
+            const filterFn = filtersMapped[filterName];
+            return filterFn && filterFn(item);
+          })
+        );
       } else {
-        filteredResults = filteredResults.filter((item) => !item.data.folderId);
+        filteredResults = result;
       }
 
       // Sort
       // Algorithm complexity: O(n log n)
-      if (!typeFilters.includes('Live')) {
+      if (!filterMapped.includes('Live')) {
         filteredResults.sort((a, b) => (
           order === 'des'
             ? new Date(b.dateModified) - new Date(a.dateModified)
