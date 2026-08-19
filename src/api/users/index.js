@@ -16,6 +16,7 @@ import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import BallotError from '../../lib/errors/BallotError';
 import * as userLib from '../../lib/users';
 import * as userTourLib from '../../lib/userTours';
+import { getTemplateDefaults } from '../../lib/userTemplates/defaults';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
@@ -32,6 +33,10 @@ import * as userController from '../../controllers/admin/userControls';
 import clients from '../event/clients';
 import track from '../../lib/providers/tracking';
 import { sendEmail } from '../../api/email/email.controller';
+import {
+  sendReminderForUser,
+  runVerificationReminderJob,
+} from '../../lib/verificationReminder';
 const jwt = require('jsonwebtoken');
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -155,92 +160,86 @@ export const sendVerificationEmail = async (req, res, next) => {
 };
 
 /**
- * Send verification reminder email to unverified users
- * This is a different template from the initial verification email
- * Used by the scheduled job to remind users after 5 days
+ * Send verification reminder email to a single unverified user.
+ * Body: { email, name } — name is optional (falls back to stored user name).
  */
 export const sendVerificationReminderEmail = async (req, res, next) => {
   try {
-    const { email, name } = req.body;
-    
-    if (!email || !name) {
+    const { email } = req.body;
+
+    if (!email) {
       throw new BallotError({
-        message: 'Email and name are required',
+        message: 'Email is required',
         id: 'SEND_VERIFICATION_REMINDER_EMAIL_MISSING_PARAMS',
         statusCode: 400,
       });
     }
 
-    // Check if user exists and is still unverified
     const user = await User.findOne({ where: { email } });
-    if (!user) {
-      throw new BallotError({
-        message: 'User not found',
-        id: 'SEND_VERIFICATION_REMINDER_USER_NOT_FOUND',
-        statusCode: 404,
+    const result = await sendReminderForUser(user);
+
+    if (result === 'skipped_verified') {
+      return res.json({
+        status: 'success',
+        message: 'User already verified, reminder not sent',
       });
     }
-
-    // If user is already verified, don't send reminder
-    if (user.verified) {
-      return res.json({ 
-        status: 'success', 
-        message: 'User already verified, reminder not sent' 
+    if (result === 'skipped_already_sent') {
+      return res.json({
+        status: 'success',
+        message: 'Reminder already sent, skipping',
       });
     }
-
-    // If reminder was already sent, don't send again
-    if (user.verificationReminderSent) {
-      return res.json({ 
-        status: 'success', 
-        message: 'Reminder already sent, skipping' 
-      });
-    }
-
-    const token = generateUserToken(email, name);
-    const verifyLink = `${process.env.SERVER_ORIGIN}${process.env.API_ROOT}api/v1/registration/verify?token=${token}`;
-    
-    // New reminder email template
-    const body = `
-      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto;">
-        <p>Hello ${name},</p>
-        
-        <p>We noticed you haven't verified your Digital Joy Engage account yet. Verifying only takes a minute and allows you to start creating and engaging with your audience.</p>
-        
-        <div style="text-align: center; margin: 30px 0;">
-          <a href="${verifyLink}" 
-             style="display: inline-block; padding: 12px 30px; background-color: #4CAF50; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">
-            Verify Your Account
-          </a>
-        </div>
-        
-        <p>If you didn't create this account, you can ignore this email.</p>
-        
-        <p>Thank you,<br/>Digital Joy Team</p>
-      </div>
-    `;
-
-    await sendEmail({
-      subject: 'Almost There! Verify Your Digital Joy Engage Account to Get Started',
-      body,
-      email,
-    });
-
-    // Mark reminder as sent
-    await User.update(
-      { verificationReminderSent: true },
-      { where: { email } }
-    );
 
     return res.json({ status: 'success' });
   } catch (err) {
-    throw new BallotError({
-      id: 'SEND_VERIFICATION_REMINDER_EMAIL',
-      message: err,
-      statusCode: 500,
-    });
+    next(
+      err instanceof BallotError
+        ? err
+        : new BallotError({
+            id: 'SEND_VERIFICATION_REMINDER_EMAIL',
+            message: err,
+            statusCode: 500,
+          }),
+    );
   }
 };
+
+/**
+ * Cron job: send 5-day verification reminders to eligible unverified users.
+ * Auth: header `token` must match CRON_AUTH_TOKEN_HASH (sha256), same as poll reports.
+ */
+export const runVerificationReminders = async (req, res, next) => {
+  try {
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || 200, 1),
+      1000,
+    );
+    const summary = await runVerificationReminderJob({ limit });
+    return res.json({ status: 'success', ...summary });
+  } catch (err) {
+    next(
+      new BallotError({
+        id: 'RUN_VERIFICATION_REMINDERS',
+        message: err,
+        statusCode: 500,
+      }),
+    );
+  }
+};
+
+export const isCronAuthTokenValid = (req, res, next) => {
+  const raw = req.get('token');
+  if (!raw || !process.env.CRON_AUTH_TOKEN_HASH) {
+    return res.sendStatus(401);
+  }
+  const token = hash.sha256().update(raw).digest('hex');
+  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
+    return next();
+  }
+  return res.sendStatus(401);
+};
+
 const generateUserToken = (email, name) => {
   try {
     const token = jwt.sign(
@@ -480,6 +479,18 @@ export const getUserTemplates = async (req, res, next) => {
       if (userTemplate && userTemplate.user_template_properties) {
         for (const property of userTemplate.user_template_properties) {
           properties[property.key] = property.value;
+        }
+      }
+      // BAL-5702 AC1: read-time fallback. A user_templates row for a templateId
+      // present in TEMPLATE_DEFAULTS may have zero (or partial) properties rows
+      // (e.g. the NextGen/82 creation-path gap). Fill only the keys the user hasn't
+      // already customised — persisted values ALWAYS win over defaults.
+      const templateDefaults = getTemplateDefaults(templateId);
+      if (templateDefaults) {
+        for (const [key, value] of Object.entries(templateDefaults)) {
+          if (properties[key] === undefined) {
+            properties[key] = value;
+          }
         }
       }
       templatePropertiesByTemplateId[templateId] = properties;

@@ -417,8 +417,12 @@ pipelines:
           image: node:18-slim
           size: 4x
           script:
-            - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run staging && cd ..
-            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run staging && cd ../..
+            # BAL-5707: these MUST be the preprod builds, not staging. Building them with
+            # `run staging` bakes https://engageqa.digitaljoy.media/s and wss://.../staging/
+            # into the chat/presentation bundles, so preprod served QA-pointed artefacts
+            # ("Chat Disabled" -> chat asks QA whether the account has chat -> 404).
+            - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run preprod && cd ..
+            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run preprod && cd ../..
           artifacts:
             - public/presentation/**
             - public/chat/**
