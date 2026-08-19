@@ -17,6 +17,22 @@ const setPollGroupProductOnPollIds = async (pollIds, transaction) => {
   );
 };
 
+/** Persist display order from pollIds array index (1-based). */
+const applyPollGroupPositions = async (pollIds, transaction) => {
+  if (!pollIds || !pollIds.length) return;
+
+  await Promise.all(
+    pollIds.map((pollId, index) => Poll.update(
+      { position: index + 1 },
+      {
+        where: { id: pollId },
+        transaction,
+        silent: true,
+      },
+    )),
+  );
+};
+
 // Helper function to transform poll group data
 const transformPollGroup = (pollGroup, includeVoteCounts = false) => {
   if (!pollGroup) return null;
@@ -100,6 +116,7 @@ export const create = async ({
           },
         );
         await setPollGroupProductOnPollIds(pollIds, t);
+        await applyPollGroupPositions(pollIds, t);
       }
 
       return pollGroup;
@@ -284,6 +301,7 @@ export const update = async ({ pollGroupId, pollIds, ...settings }) => {
         }
 
         await setPollGroupProductOnPollIds(pollIds, t);
+        await applyPollGroupPositions(pollIds, t);
       }
 
       // Fetch the updated poll group with its polls

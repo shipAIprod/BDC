@@ -346,6 +346,7 @@ module.exports = {
       env_preprod: {
         NODE_ENV: process.env.NODE_ENV,
         SLS_ENV: process.env.SLS_ENV,
+        SKIP_RECAPTCHA: 'true', // QA signup automation bypass — PREPROD ONLY (do not add to env_prod)
         watch: false,
         CDN_ORIGIN: process.env.CDN_ORIGIN,
         SERVER_ORIGIN: process.env.SERVER_ORIGIN,
