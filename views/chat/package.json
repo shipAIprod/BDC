@@ -9,6 +9,7 @@
     "staging": "vue-cli-service build --mode staging",
     "preprod": "cross-env NODE_ENV=production vue-cli-service build --mode preprod",
     "preprodnomin": "vue-cli-service build --mode preprod",
+    "prod-k8s": "cross-env NODE_ENV=production vue-cli-service build --mode k8s-prod",
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
