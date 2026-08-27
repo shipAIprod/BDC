@@ -485,12 +485,11 @@ pipelines:
                 TAGS: '${TAG}'
 
     # Builds ballot-app for the production k8s namespace, mirroring
-    # K8S-Preprod-Building-App on new-preprod-infra. Points at
-    # production.digitaljoy.media (TEMPORARY, pre-cutover test domain -- see
-    # views/chat/.env.k8s-prod) rather than the real engage.digitaljoy.media,
-    # so the chat SPA build uses `prod-k8s`, not the standard `prod` target.
-    # The presentation SPA build can stay on `prod` -- its .env.production has
-    # no hardcoded domain (only a relative VUE_APP_PUBLIC_PATH).
+    # K8S-Preprod-Building-App on new-preprod-infra. Real cutover build: both
+    # SPAs use the standard `prod` target, which correctly hardcodes the real
+    # engage.digitaljoy.media. (Earlier this used a temporary `prod-k8s` chat
+    # target pointed at production.digitaljoy.media for pre-cutover testing
+    # under a domain that wouldn't affect real traffic -- no longer needed.)
     K8S-Production-Building-App:
       - step:
           name: Test
@@ -507,7 +506,7 @@ pipelines:
           size: 4x
           script:
             - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run prod && cd ..
-            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run prod-k8s && cd ../..
+            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run prod && cd ../..
           artifacts:
             - public/presentation/**
             - public/chat/**
