@@ -549,6 +549,80 @@ export const calculateVoteCounts = (percentages) => {
   return voteCounts;
 };
 
+/**
+ * Unique participant keys per poll (voterId for MC/ranking, author for QA/word cloud).
+ * @param {Array<number>} pollIds
+ * @returns {Promise<Object<string, string[]>>}
+ */
+export const getUniqueParticipantIdsByPollIds = async (pollIds) => {
+  const results = {};
+  if (!pollIds || !pollIds.length) {
+    return results;
+  }
+
+  pollIds.forEach((pollId) => {
+    results[pollId] = [];
+  });
+
+  try {
+    const polls = await Poll.findAll({
+      where: {
+        id: { [Op.in]: pollIds },
+      },
+      attributes: ['id', 'type'],
+    });
+
+    const oePollIds = polls
+      .filter((poll) => poll.type === 'qa' || poll.type === 'wordCloud')
+      .map((poll) => poll.id);
+    const votePollIds = polls
+      .filter((poll) => poll.type !== 'qa' && poll.type !== 'wordCloud')
+      .map((poll) => poll.id);
+
+    if (votePollIds.length > 0) {
+      const rows = await sequelize.query(
+        `SELECT pollId, voterId
+         FROM poll_voters
+         WHERE pollId IN (:pollIds) AND voterId IS NOT NULL AND voterId != ''
+         GROUP BY pollId, voterId`,
+        {
+          replacements: { pollIds: votePollIds },
+          type: sequelize.QueryTypes.SELECT,
+        }
+      );
+      rows.forEach((row) => {
+        if (!results[row.pollId]) {
+          results[row.pollId] = [];
+        }
+        results[row.pollId].push(String(row.voterId));
+      });
+    }
+
+    if (oePollIds.length > 0) {
+      const rows = await sequelize.query(
+        `SELECT pollId, author
+         FROM feedback
+         WHERE pollId IN (:pollIds) AND author IS NOT NULL AND author != ''
+         GROUP BY pollId, author`,
+        {
+          replacements: { pollIds: oePollIds },
+          type: sequelize.QueryTypes.SELECT,
+        }
+      );
+      rows.forEach((row) => {
+        if (!results[row.pollId]) {
+          results[row.pollId] = [];
+        }
+        results[row.pollId].push(String(row.author));
+      });
+    }
+
+    return results;
+  } catch (err) {
+    throw new BallotError({ id: 'GET_UNIQUE_PARTICIPANTS_BY_POLL_IDS', message: err });
+  }
+};
+
 export const publicList = async ({ lowerLimit, upperLimit }) => {
   try {
     return await User.findAll({
