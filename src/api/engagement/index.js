@@ -85,27 +85,41 @@ export const getAll = [
 
       const pollIdsInPollGroups = new Set(allPollGroupPollIds);
 
+      const getGroupPollIds = (group) => {
+        if (group.pollIds && group.pollIds.length > 0) {
+          return group.pollIds;
+        }
+        if (group.polls && Array.isArray(group.polls)) {
+          return group.polls.map((poll) => poll.id).filter((id) => id != null);
+        }
+        return [];
+      };
+
       // Get vote counts for all polls in poll groups
       const pollGroupVoteCounts = {};
+      const pollGroupParticipantCounts = {};
       if (allPollGroupPollIds.length > 0) {
         const percentages = await pollLib.get.batchGetVotePercentages(allPollGroupPollIds);
         const voteCounts = pollLib.get.calculateVoteCounts(percentages);
+        const participantsByPollId = await pollLib.get.getUniqueParticipantIdsByPollIds(
+          allPollGroupPollIds
+        );
 
         // Map vote counts back to poll groups
         pollGroups.forEach((group) => {
-          // Use pollIds if available, otherwise extract from polls array
-          let groupPollIds = group.pollIds || [];
-          if (!groupPollIds || groupPollIds.length === 0) {
-            // Fallback: extract poll IDs from polls array if pollIds is not set
-            if (group.polls && Array.isArray(group.polls)) {
-              groupPollIds = group.polls.map((poll) => poll.id).filter((id) => id != null);
-            }
-          }
+          const groupPollIds = getGroupPollIds(group);
           const groupVoteCount = groupPollIds.reduce((sum, pollId) => {
             const voteCount = voteCounts[pollId] || 0;
             return sum + voteCount;
           }, 0);
+          const uniqueParticipants = new Set();
+          groupPollIds.forEach((pollId) => {
+            (participantsByPollId[pollId] || []).forEach((participantId) => {
+              uniqueParticipants.add(participantId);
+            });
+          });
           pollGroupVoteCounts[group.pollGroupId] = groupVoteCount;
+          pollGroupParticipantCounts[group.pollGroupId] = uniqueParticipants.size;
         });
       }
 
@@ -120,7 +134,8 @@ export const getAll = [
           type: 'pollgroup',
           data: {
             ...item,
-            voteCount: pollGroupVoteCounts[item.pollGroupId] || 0
+            voteCount: pollGroupVoteCounts[item.pollGroupId] || 0,
+            participantCount: pollGroupParticipantCounts[item.pollGroupId] || 0
           },
           position: item.polls && item.polls.length ? item.polls[0].position : null
         })),
