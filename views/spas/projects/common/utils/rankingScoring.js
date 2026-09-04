@@ -2,8 +2,16 @@ const sortByOrder = (items, orderKey = 'order') => {
   return items.slice().sort((a, b) => (a[orderKey] || 0) - (b[orderKey] || 0));
 };
 
+const getRankingSortKey = (options) => {
+  if ((options || []).some(option => option.correctRank != null)) {
+    return 'correctRank';
+  }
+  return 'order';
+};
+
 export const getExpectedRankingOptionIds = (pollOptions) => {
-  return sortByOrder(pollOptions || []).map((option) => +option.id);
+  const options = pollOptions || [];
+  return sortByOrder(options, getRankingSortKey(options)).map(option => +option.id);
 };
 
 export const getRankedOptionIds = (rankingOptions) => {
@@ -26,8 +34,9 @@ export const isRankingOrderCorrect = (pollOptions, rankingOptions) => {
 };
 
 export const getRankingCorrectAnswerText = (pollOptions) => {
-  return sortByOrder(pollOptions || [])
-    .map((option) => option.text)
+  const options = pollOptions || [];
+  return sortByOrder(options, getRankingSortKey(options))
+    .map(option => option.text)
     .filter(Boolean)
     .join(', ');
 };

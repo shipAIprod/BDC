@@ -6,9 +6,16 @@ const sortByOrder = (items, orderKey) => {
   return items.slice().sort((a, b) => (a[key] || 0) - (b[key] || 0));
 };
 
+const getRankingSortKey = (options) => {
+  if ((options || []).some((option) => option.correctRank != null)) {
+    return 'correctRank';
+  }
+  return 'order';
+};
+
 export const getExpectedRankingOptionIds = (pollOptions) => {
   const options = pollOptions || [];
-  return sortByOrder(options).map((option) => +option.id);
+  return sortByOrder(options, getRankingSortKey(options)).map((option) => +option.id);
 };
 
 export const getRankedOptionIds = (rankingOptions) => {
@@ -33,7 +40,7 @@ export const isRankingOrderCorrect = (pollOptions, rankingOptions) => {
 
 export const getRankingCorrectAnswerText = (pollOptions) => {
   const options = pollOptions || [];
-  return sortByOrder(options)
+  return sortByOrder(options, getRankingSortKey(options))
     .map((option) => option.text)
     .filter(Boolean)
     .join(', ');

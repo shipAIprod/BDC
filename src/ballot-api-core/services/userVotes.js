@@ -16,6 +16,7 @@ import moment from 'moment';
 
 import errorHandler from '../lib/errorHandler';
 import { getByPollId } from '../lib/webPoll';
+import PollOption from '../../models/poll_option';
 
 export const votedPolls = async (req, res) => {
   try {
@@ -80,7 +81,28 @@ export const registerVote = async (req, res) => {
     const pollType = (poll.poll && poll.poll.type) || (pollData && pollData.type);
     const isRankingPoll = pollType === 'ranking';
     const correctOrder = !!(pollData && pollData.poll_setting && pollData.poll_setting.correctOrder);
-    const pollOptions = (poll.questions && poll.questions[0] && poll.questions[0].options) || [];
+    let pollOptions = (poll.questions && poll.questions[0] && poll.questions[0].options) || [];
+    const questionId = poll.questions && poll.questions[0] && poll.questions[0].id;
+    if (isRankingPoll && questionId) {
+      try {
+        const rdsOptions = await PollOption.findAll({
+          where: { questionId: +questionId },
+          raw: true,
+        });
+        const rankById = (rdsOptions || []).reduce((acc, option) => {
+          if (option.correctRank != null) {
+            acc[+option.id] = option.correctRank;
+          }
+          return acc;
+        }, {});
+        pollOptions = pollOptions.map((option) => ({
+          ...option,
+          correctRank: option.correctRank != null ? option.correctRank : rankById[+option.id],
+        }));
+      } catch (e) {
+        // Keep DDB options if RDS correctRank cannot be loaded.
+      }
+    }
 
     if (voteLog.pollId !== pollId) {
       throw new BallotError({

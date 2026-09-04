@@ -51,6 +51,7 @@ export const insertWebPollIntoDDB = async ({
         nextLinkType: o.nextLinkType || null,
         id: +o.id,
         order: +o.order,
+        correctRank: o.correctRank != null ? +o.correctRank : null,
       })),
     })),
     isActive: !!makePollActive,

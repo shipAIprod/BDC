@@ -115,7 +115,11 @@ export default {
       if (!this.options || !this.options.length) {
         return '';
       }
-      const sorted = [...this.options].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const sorted = [...this.options].sort((a, b) => {
+        const aRank = a.correctRank != null ? a.correctRank : a.order;
+        const bRank = b.correctRank != null ? b.correctRank : b.order;
+        return (aRank || 0) - (bRank || 0);
+      });
       return sorted.map((option) => option.text).filter(Boolean).join(', ');
     }
   }

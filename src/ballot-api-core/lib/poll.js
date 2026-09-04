@@ -7,6 +7,7 @@ import Poll from '../../models/poll';
 import WebPoll from '../../models/web_poll';
 import PollSetting from '../../models/poll_settings';
 import * as PollGroup from './pollGroup';
+import PollOption from '../../models/poll_option';
 
 /**
  * @typedef {Object} Poll
@@ -206,6 +207,26 @@ export const getById = async (pollId) => {
 
 const formatPollInfo = async ({ poll, webPoll, keywords }) => {
   const pollSetting = poll && poll.poll_setting ? poll.poll_setting : {};
+  const questionId = webPoll && webPoll.questions && webPoll.questions[0] && webPoll.questions[0].id;
+  let correctRankById = {};
+  if (questionId) {
+    try {
+      const rdsOptions = await PollOption.findAll({
+        where: {
+          questionId: +questionId,
+        },
+        raw: true,
+      });
+      correctRankById = (rdsOptions || []).reduce((acc, option) => {
+        if (option.correctRank != null) {
+          acc[+option.id] = option.correctRank;
+        }
+        return acc;
+      }, {});
+    } catch (e) {
+      correctRankById = {};
+    }
+  }
 
   const resolveTimeLimit = () => {
     const fromWeb = Number(webPoll.timeLimit);
@@ -289,7 +310,9 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
       WEBIncorrectAnswerFeedback: poll && poll.poll_setting ? poll.poll_setting.WEBIncorrectAnswerFeedback : null,
       WEBAnswerFeedbackURL: poll && poll.poll_setting ? poll.poll_setting.WEBAnswerFeedbackURL : null,
       WEBAnswerFeedbackURLLabel: poll && poll.poll_setting ? poll.poll_setting.WEBAnswerFeedbackURLLabel : null,
-      randomize: poll && poll.poll_setting ? poll.poll_setting.randomize : false,
+      randomize: poll && poll.poll_setting && poll.poll_setting.randomize != null
+        ? poll.poll_setting.randomize
+        : true,
       correctOrder: poll && poll.poll_setting ? poll.poll_setting.correctOrder : false,
       restrictedValidationEnabled: poll && poll.poll_setting ? poll.poll_setting.restrictedValidationEnabled : false,
       restrictedValidationCount: poll && poll.poll_setting ? poll.poll_setting.restrictedValidationCount : null,
@@ -299,7 +322,7 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
         question: webPoll.questions[0].text,
         description: webPoll.questions[0].description,
         poll_options: webPoll.questions[0].options.map(
-          ({ id, text, image, nextLink, nextLinkType, order }) => ({
+          ({ id, text, image, nextLink, nextLinkType, order, correctRank }) => ({
             id,
             optionText: text,
             percentage: 0,
@@ -307,6 +330,7 @@ const formatPollInfo = async ({ poll, webPoll, keywords }) => {
             nextLink,
             nextLinkType,
             order,
+            correctRank: correctRank != null ? correctRank : correctRankById[+id],
           }),
         ),
       },

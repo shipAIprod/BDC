@@ -13,6 +13,7 @@ const PollOption = database.define(
     nextLinkType: Sequelize.STRING,
     userOptionId: Sequelize.INTEGER,
     order: Sequelize.INTEGER,
+    correctRank: Sequelize.INTEGER,
     isDeleted: Sequelize.BOOLEAN,
   },
   {

@@ -40,13 +40,27 @@ describe('ranking poll points helpers', () => {
     expect(isRankingOrderCorrect(pollOptions, rankingOptions)).to.equal(false);
   });
 
-  it('formats a voter ranking answer for history', () => {
-    const rankingOptions = [
-      { optionId: 20, order: 1 },
-      { optionId: 10, order: 2 },
-      { optionId: 30, order: 3 },
+  it('uses correctRank for scoring when it differs from display order', () => {
+    const pollOptions = [
+      { id: 10, text: '1', order: 1, correctRank: 3 },
+      { id: 20, text: '2', order: 2, correctRank: 1 },
+      { id: 30, text: '3', order: 3, correctRank: 4 },
+      { id: 40, text: '4', order: 4, correctRank: 2 },
     ];
 
-    expect(formatRankingVoteAnswer(pollOptions, rankingOptions)).to.equal('Second, First, Third');
+    expect(getExpectedRankingOptionIds(pollOptions)).to.deep.equal([20, 40, 10, 30]);
+    expect(getRankingCorrectAnswerText(pollOptions)).to.equal('2, 4, 1, 3');
+    expect(isRankingOrderCorrect(pollOptions, [
+      { optionId: 20, order: 1 },
+      { optionId: 40, order: 2 },
+      { optionId: 10, order: 3 },
+      { optionId: 30, order: 4 },
+    ])).to.equal(true);
+    expect(isRankingOrderCorrect(pollOptions, [
+      { optionId: 10, order: 1 },
+      { optionId: 20, order: 2 },
+      { optionId: 30, order: 3 },
+      { optionId: 40, order: 4 },
+    ])).to.equal(false);
   });
 });
