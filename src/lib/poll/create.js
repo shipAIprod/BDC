@@ -144,7 +144,7 @@ export const pollSettings = async (data, userId) => {
       product: data.product || 'engage',
       optInText: data.optInText,
       isOptInEnabled: data.isOptInEnabled,
-      randomize: data.randomize,
+      randomize: data.randomize != null ? data.randomize : true,
       correctOrder: data.correctOrder,
       restrictedValidationEnabled: data.restrictedValidationEnabled,
       restrictedValidationCount: data.restrictedValidationCount,
@@ -174,7 +174,8 @@ const collectOptionsDataToInsert = (data) => {
       optionImage: option.optionImage || null,
       TWHashtag: option.TWHashtag || null,
       isDeleted: false,
-      order: option.order || (i + 1), // Use provided order or fallback to index + 1
+      order: option.order != null ? option.order : (i + 1),
+      correctRank: option.correctRank != null ? option.correctRank : null,
       nextLink: option.nextLink || null,
       nextLinkType: option.nextLinkType || null,
     });

@@ -478,28 +478,34 @@ export const updateOptions = async ({ questionId, options: dataOptions, deletedO
       },
     });
 
-    const optionsToUpdate = options.map((optionFromDB, key) => {
-      return (
-        dataOptions[key] &&
-        PollOption.update(
-          {
-            optionText: dataOptions[key].text,
-            optionImage: dataOptions[key].optionImage || null,
-            optionImageId: dataOptions[key].optionImageId || null,
-            TWHashtag: dataOptions[key].TWHashtag,
-            nextLink: dataOptions[key].nextLink,
-            nextLinkType: dataOptions[key].nextLinkType,
+    const optionsToUpdate = dataOptions.map((incoming, key) => {
+      const incomingId = incoming && incoming.id;
+      const optionFromDB = incomingId
+        ? options.find(option => Number(option.id) === Number(incomingId))
+        : options[key];
+      if (!optionFromDB) {
+        return null;
+      }
+      return PollOption.update(
+        {
+          optionText: incoming.text,
+          optionImage: incoming.optionImage || null,
+          optionImageId: incoming.optionImageId || null,
+          TWHashtag: incoming.TWHashtag,
+          nextLink: incoming.nextLink,
+          nextLinkType: incoming.nextLinkType,
+          order: incoming.order != null ? incoming.order : (key + 1),
+          correctRank: incoming.correctRank != null ? incoming.correctRank : null,
+        },
+        {
+          where: {
+            id: optionFromDB.id,
           },
-          {
-            where: {
-              id: optionFromDB.id,
-            },
-          },
-        )
+        },
       );
     });
 
-    return Promise.all(optionsToUpdate);
+    return Promise.all(optionsToUpdate.filter(Boolean));
   };
 
   const addOptions = async (questionId, options, existingOptions) => {

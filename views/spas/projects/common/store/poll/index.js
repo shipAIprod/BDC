@@ -131,7 +131,7 @@ const state = {
     totalVotesApplied: 0,
     lastReceivedAt: null
   },
-  randomize: false,
+  randomize: true,
   correctOrder: false,
   restrictedValidationEnabled: false,
   restrictedValidationCount: null,
@@ -354,7 +354,7 @@ export default {
       return !!state.endedTimers[state.pollId];
     },
     randomize(state) {
-      return state.randomize;
+      return state.randomize != null ? state.randomize : true;
     },
     correctOrder(state) {
       return state.correctOrder;
@@ -517,11 +517,13 @@ export default {
            optionImage,
            nextLink,
            nextLinkType,
-           order
+           order,
+           correctRank
          }) => ({
           id,
           text,
           order,
+          correctRank,
           percent,
           image: image || optionImage,
           formattedImage: (image || optionImage) ? `${state.assetsLink}${image || optionImage}` : null,
@@ -1090,7 +1092,13 @@ export default {
               answerTextColor: state.previewData.poll_setting.answerTextColor,
               hoverAnswerBackgroundColor: state.previewData.poll_setting.hoverAnswerBackgroundColor,
               hoverAnswerTextColor: state.previewData.poll_setting.hoverAnswerTextColor,
-              cornerStyle: state.previewData.poll_setting.cornerStyle
+              cornerStyle: state.previewData.poll_setting.cornerStyle,
+              randomize: state.previewData.poll_setting.randomize != null
+                ? state.previewData.poll_setting.randomize
+                : (state.previewData.randomize != null ? state.previewData.randomize : true),
+              correctOrder: state.previewData.poll_setting.correctOrder || false,
+              restrictedValidationEnabled: state.previewData.poll_setting.restrictedValidationEnabled || false,
+              restrictedValidationCount: state.previewData.poll_setting.restrictedValidationCount
             },
             poll_questions: [{
               question: state.previewData.poll_questions[0].question,

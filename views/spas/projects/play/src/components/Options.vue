@@ -375,7 +375,8 @@ export default {
 
       this.setLastAnswerCorrect(orderCorrect);
       this.$store.commit('voter/setLastVotePoints', points);
-      this.$store.commit('voter/setLastVoteCorrectAnswer', result.correctAnswerText);
+      const serverAnswer = serverResult && serverResult.answer && serverResult.answer.text;
+      this.$store.commit('voter/setLastVoteCorrectAnswer', serverAnswer || result.correctAnswerText);
       this.$store.commit(
         'voter/setLastVoteSubmittedLate',
         orderCorrect && submittedLate && this.scoring === 'pointsAndTiming'
@@ -497,11 +498,14 @@ export default {
     },
     initializeRankingOptions() {
       if (this.isRankingPoll && this.options.length > 0) {
-        // Shuffle options to hide the correct order
+        const orderedOptions = [...this.options]
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map(option => ({ ...option }));
+
         if (this.randomize) {
-          this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
+          this.availableOptions = this.shuffleArray(orderedOptions);
         } else {
-          this.availableOptions = this.options.map(option => ({ ...option }));
+          this.availableOptions = orderedOptions;
         }
         this.rankedOptions = [];
         this.$nextTick(() => this.notifyOptionsLoaded());
