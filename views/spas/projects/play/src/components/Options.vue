@@ -322,6 +322,12 @@ export default {
         }
       },
       immediate: true
+    },
+    randomize() {
+      if (!this.isRankingPoll || this.votingComplete || this.hasVoted) {
+        return;
+      }
+      this.initializeRankingOptions();
     }
   },
   methods: {
@@ -496,6 +502,23 @@ export default {
       }
       return shuffled;
     },
+    optionIdsKey(options) {
+      return options.map(option => option.id).join(',');
+    },
+    shuffleAwayFromOrder(options) {
+      if (options.length < 2) {
+        return [...options];
+      }
+      const originalKey = this.optionIdsKey(options);
+      let shuffled = this.shuffleArray(options);
+      for (let attempt = 0; attempt < 12; attempt++) {
+        if (this.optionIdsKey(shuffled) !== originalKey) {
+          break;
+        }
+        shuffled = this.shuffleArray(options);
+      }
+      return shuffled;
+    },
     initializeRankingOptions() {
       if (this.isRankingPoll && this.options.length > 0) {
         const orderedOptions = [...this.options]
@@ -503,7 +526,7 @@ export default {
           .map(option => ({ ...option }));
 
         if (this.randomize) {
-          this.availableOptions = this.shuffleArray(orderedOptions);
+          this.availableOptions = this.shuffleAwayFromOrder(orderedOptions);
         } else {
           this.availableOptions = orderedOptions;
         }
