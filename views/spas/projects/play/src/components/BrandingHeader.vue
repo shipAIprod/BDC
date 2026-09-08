@@ -40,6 +40,35 @@ export default {
 </script>
 
 <style scoped lang="scss">
+// Must match ImageCropModal .banner-mobile-safe { left: 33%; width: 34%; }
+$banner-mobile-safe-fraction: 0.34;
+
+@mixin banner-mobile-safe-frame {
+  overflow: hidden;
+
+  a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  img {
+    width: calc(100% / #{$banner-mobile-safe-fraction});
+    max-width: none;
+    height: 100%;
+    min-height: 5rem;
+    max-height: none;
+    flex-shrink: 0;
+    object-fit: fill;
+    object-position: center;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    display: block;
+  }
+}
+
 .swpoll-brandingbar {
   z-index: 10;
   display: flex;
@@ -110,31 +139,14 @@ export default {
     &:not(.has-branding-name) .banner {
       min-height: 5rem;
       height: 5rem;
-      overflow: hidden;
-
-      img {
-        width: 100%;
-        height: 100%;
-        min-height: 5rem;
-        object-fit: cover;
-        object-position: center;
-      }
+      @include banner-mobile-safe-frame;
     }
     &.has-branding-name {
       max-height: 130px;
       .banner {
         min-height: 5rem;
         height: 5rem;
-        overflow: hidden;
-
-        img {
-          width: 100%;
-          height: 100%;
-          min-height: 5rem;
-          max-height: none;
-          object-fit: cover;
-          object-position: center;
-        }
+        @include banner-mobile-safe-frame;
       }
       .branding-name a {
         font-size: 12px;
@@ -142,38 +154,8 @@ export default {
     }
   }
   @media (max-width: 480px) {
-    &:not(.has-branding-name) .banner {
-      min-height: 5rem;
-      height: 5rem;
-      overflow: hidden;
-
-      img {
-        width: 100%;
-        height: 100%;
-        min-height: 5rem;
-        object-fit: cover;
-        object-position: center;
-      }
-    }
-    &.has-branding-name {
-      max-height: 130px;
-      .banner {
-        min-height: 5rem;
-        height: 5rem;
-        overflow: hidden;
-
-        img {
-          width: 100%;
-          height: 100%;
-          min-height: 5rem;
-          max-height: none;
-          object-fit: cover;
-          object-position: center;
-        }
-      }
-      .branding-name a {
-        font-size: 11px;
-      }
+    &.has-branding-name .branding-name a {
+      font-size: 11px;
     }
   }
 }
