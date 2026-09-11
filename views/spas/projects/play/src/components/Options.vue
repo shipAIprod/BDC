@@ -159,7 +159,10 @@
       <VoteButton v-if="loaded && (showMultiVote || (isRankingPoll && hasRankedOptions))" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded) " :isVoting="isVotingPoll" />
+      <NextButton
+        v-if="pollGroupModeActive && (votingComplete || (!isRankingPoll && (WEBCanSkip || isTimerEnded)))"
+        :isVoting="isVotingPoll"
+      />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -237,9 +240,7 @@ export default {
       'isTimerEnded',
       'pollType',
       'randomize',
-      'correctOrder',
-      'restrictedValidationEnabled',
-      'restrictedValidationCount'
+      'correctOrder'
     ]),
     isRankingPoll() {
       return this.pollType === 'ranking';
@@ -255,13 +256,8 @@ export default {
       return this.availableOptions.filter(option => option && option.id);
     },
     hasRankedOptions() {
-      return this.safeRankedOptions.length >= this.minimumRankedCount;
-    },
-    minimumRankedCount() {
-      if (this.restrictedValidationEnabled && this.restrictedValidationCount != null) {
-        return this.restrictedValidationCount;
-      }
-      return 1;
+      return this.options.length > 0
+        && this.safeRankedOptions.length === this.options.length;
     },
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
@@ -512,7 +508,7 @@ export default {
       }
     },
     async submitRankingVote() {
-      if (!this.isRankingPoll || this.safeRankedOptions.length < this.minimumRankedCount) return;
+      if (!this.isRankingPoll || !this.hasRankedOptions) return;
 
       // Mark as voted to prevent re-initialization from websocket messages
       this.hasVoted = true;
