@@ -36,7 +36,7 @@ export const toHubSpotSubscriptionLabel = (tierName) => {
   return s;
 };
 
-export const createCustomer = ({ name, email, plan, expiresAt }) => {
+export const createCustomer = ({ name, email, plan, expiresAt, createdAt }) => {
   const [firstname, lastname] = name.split(' ');
   return hubSpotClient.crm.contacts.basicApi.create({
     properties: {
@@ -47,41 +47,86 @@ export const createCustomer = ({ name, email, plan, expiresAt }) => {
         plan != null && plan !== '' ? plan : 'Engage'
       ),
       plan_expiry_date: toHubspotDate(expiresAt),
-      sign_up_date: toHubspotDate(Date.now()),
+      // Real signup time, not onboarding completion — Welcome workflow must not enroll on this.
+      sign_up_date: toHubspotDate(createdAt || Date.now()),
       account_status: 'Active',
       environment: NODE_ENV
     },
   });
 };
 
-export const findContactByEmail = async (email) => {
-  try {
-    const {
-      results: [contact],
-    } = await hubSpotClient.crm.contacts.searchApi.doSearch({
-      filterGroups: [
-        {
-          filters: [
-            {
-              propertyName: 'email',
-              operator: 'EQ',
-              value: email,
-            },
-            {
-              propertyName: 'environment',
-              operator: 'EQ',
-              value: NODE_ENV
-            }
-          ],
-        },
-      ],
-    });
+const searchContacts = async (filters) => {
+  const {
+    results: [contact],
+  } = await hubSpotClient.crm.contacts.searchApi.doSearch({
+    filterGroups: [{ filters }],
+    properties: [
+      'email',
+      'environment',
+      'onboarding_completed_at',
+      'onboarding_synced_at',
+      'sign_up_date',
+    ],
+  });
+  return contact || null;
+};
 
-    return contact;
+export const findContactByEmail = async (email) => {
+  const emailFilter = {
+    propertyName: 'email',
+    operator: 'EQ',
+    value: email,
+  };
+
+  try {
+    const withEnv = await searchContacts([
+      emailFilter,
+      {
+        propertyName: 'environment',
+        operator: 'EQ',
+        value: NODE_ENV,
+      },
+    ]);
+    if (withEnv) return withEnv;
+
+    // Tracking-script contacts may lack `environment`. Reuse them instead of creating a duplicate.
+    const any = await searchContacts([emailFilter]);
+    if (!any) return null;
+    const env = any.properties && any.properties.environment;
+    if (env && env !== NODE_ENV) return null;
+    return any;
   } catch (err) {
     console.error('[findContactByEmail] Error searching for contact:', err);
     return null;
   }
+};
+
+export const hasOnboardingCompletionSignal = (contact) => {
+  const properties = contact && contact.properties;
+  if (!properties) return false;
+  return !!(properties.onboarding_completed_at || properties.onboarding_synced_at);
+};
+
+export const buildOnboardingHubSpotProperties = ({
+  industry,
+  usage,
+  goals,
+  completedAt,
+}) => {
+  const industryLabel = industry ? getIndustryLabel(industry) : undefined;
+  const usageLabels = usage && usage.length ? getUsageLabels(usage) : [];
+  const goalsLabels = goals && goals.length ? getGoalsLabels(goals) : [];
+  const completionDate = toHubspotDate(completedAt || Date.now());
+
+  return clearUndefinedProperties({
+    industry_sector: industryLabel,
+    engage_usage: usageLabels.length ? usageLabels.join(';') : undefined,
+    achieve_with_engage: goalsLabels.length ? goalsLabels.join(';') : undefined,
+    environment: NODE_ENV,
+    // Welcome Onboarding workflow should enroll on this, not contact create / sign_up_date.
+    onboarding_completed_at: completionDate,
+    onboarding_synced_at: completionDate,
+  });
 };
 
 export const addDeal = async ({ email, amount, plan, paymentDate, length, externalId }) => {
@@ -315,33 +360,28 @@ export const sendOnboardingToHubspot = async ({
   usage,
   goals,
   contact,
+  completedAt,
 }) => {
-  // Use provided contact or find by email
   let contactToUpdate = contact;
   if (!contactToUpdate) {
     contactToUpdate = await findContactByEmail(email);
   }
 
-  if (!contactToUpdate){
+  if (!contactToUpdate) {
     console.log('[sendOnboardingToHubspot] Contact not found');
     return;
   }
 
-  // Guard clause: already synced
-  if (contactToUpdate.properties && contactToUpdate.properties.onboarding_synced_at){
+  if (hasOnboardingCompletionSignal(contactToUpdate)) {
     console.log('[sendOnboardingToHubspot] Already synced');
     return;
   }
 
-  // Convert IDs to labels
-  const industryLabel = industry ? getIndustryLabel(industry) : undefined;
-  const usageLabels = usage && usage.length ? getUsageLabels(usage) : [];
-  const goalsLabels = goals && goals.length ? getGoalsLabels(goals) : [];
-
-  const properties = clearUndefinedProperties({
-    industry_sector: industryLabel,
-    engage_usage: usageLabels.length ? usageLabels.join(';') : undefined,
-    achieve_with_engage: goalsLabels.length ? goalsLabels.join(';') : undefined,
+  const properties = buildOnboardingHubSpotProperties({
+    industry,
+    usage,
+    goals,
+    completedAt,
   });
 
   await hubSpotClient.crm.contacts.basicApi.update(contactToUpdate.id, {

@@ -220,6 +220,7 @@ export const save = async (userId, data) => {
           usage: usageIds,
           goals: goalsIds,
           contact: hubspotContact,
+          completedAt: onboarding.completedAt,
         });
         onboarding.onboardingSyncedAt = new Date();
         await onboarding.save();
