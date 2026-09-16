@@ -1,7 +1,11 @@
 import * as hubspotLib from '../../lib/hubspot';
 import * as userSettingsLib from '../../lib/userSettings';
 
-/** @type {import('express').RequestHandler} */
+/**
+ * Do not attach this to registration /createUser.
+ * Welcome Onboarding emails enroll from onboarding completion (Get Started), not signup.
+ * @type {import('express').RequestHandler}
+ */
 export const createHubspotContact = async (req, res, next) => {
   try {
     const { name, email } = req.body;
