@@ -240,23 +240,11 @@ export const routeByEventCode = async (req, res, next) => {
     const { accountName, userId } = await userLib.getByEventCode(eventCode);
     if (!accountName || !userId) return res.sendStatus(400);
 
-    const audienceQaEnabled = await isAudienceQaEnabled(userId);
-    const activePoll = await pollLib.get.hasActivePoll(userId);
     const appOrigin = process.env.SERVER_ORIGIN || process.env.CDN_ORIGIN;
     const extraQuery = eId ? `&eId=${eId}` : '';
-    let redirectLink;
-
-    if (!activePoll && audienceQaEnabled) {
-      redirectLink = `${appOrigin}${
-        process.env.API_ROOT
-      }play/${accountName}/audienceQa${eId ? `?eId=${eId}` : ''}`;
-    } else if (process.env.NEXTGEN_CDN_ORIGIN) {
-      redirectLink = `${process.env.NEXTGEN_CDN_ORIGIN}/poll/${accountName}?h=1${extraQuery}`;
-    } else {
-      redirectLink = `${appOrigin}${
-        process.env.API_ROOT
-      }play/${accountName}?h=1${extraQuery}`;
-    }
+    const redirectLink = process.env.NEXTGEN_CDN_ORIGIN
+      ? `${process.env.NEXTGEN_CDN_ORIGIN}/poll/${accountName}?h=1${extraQuery}`
+      : `${appOrigin}${process.env.API_ROOT}play/${accountName}?h=1${extraQuery}`;
 
     res.redirect(redirectLink);
   } catch (err) {

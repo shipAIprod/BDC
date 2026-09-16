@@ -64,26 +64,18 @@ export default {
       'getFeedback',
       'accountName',
       'nextLink',
-      'options',
-      'restrictedValidationEnabled',
-      'restrictedValidationCount'
+      'options'
     ]),
     ...mapGetters('pollGroup', [
       'hasNextPoll'
     ]),
-    minimumRankedCount() {
-      if (this.restrictedValidationEnabled && this.restrictedValidationCount != null) {
-        return this.restrictedValidationCount;
-      }
-      return 1;
-    },
     hasRankingOptions() {
       if (this.pollType !== 'ranking' || !this.$parent) {
         return false;
       }
       const rankedOptions = this.$parent.safeRankedOptions
         || (this.$parent.rankedOptions || []).filter((option) => option && option.id);
-      return rankedOptions.length >= this.minimumRankedCount;
+      return this.options.length > 0 && rankedOptions.length === this.options.length;
     }
   },
   methods: {
