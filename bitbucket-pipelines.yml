@@ -471,6 +471,42 @@ pipelines:
               git diff --cached --quiet || git commit -m "preprod: ballot-app -> ${TAG}"
             - git push origin main
 
+    # Revived 2026-09-17: same '[DJA-PREPROD] Deploy Play Project' step that
+    # used to auto-fire on the old preprod branch pipeline before that whole
+    # automatic pipeline was disabled. Play isn't deployed by
+    # K8S-Preprod-Building-App above (that only ships ballot-app/ballot-client
+    # to K8s), so any change under views/spas/projects/play needs this run
+    # manually, on demand. Mirrors Update-PlayQA on the staging branch --
+    # BAL-5707's note above about `run preprod` vs `run staging` for the
+    # presentation/chat SPAs applies here too, hence the preprod build target.
+    Update-PlayPreprod:
+      - step:
+          name: '[PREPROD] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install --break-system-packages awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpre2.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PREPROD=${PLAY_CLOUDFRONT_DIST_PREPROD:-E3SX12F212VA6V}
+            # --- prove access BEFORE building (fail fast, change nothing) ---
+            - aws sts get-caller-identity
+            - aws s3 ls "s3://$PLAY_S3_BUCKET_PREPROD/" | head -20
+            - aws cloudfront get-distribution --id "$PLAY_CLOUDFRONT_DIST_PREPROD" --query 'Distribution.DomainName' --output text
+            # --- build ---
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
+            - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
+            # --- upload ---
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
+
     K8S-Staging-Building-App:
       - step:
           name: Test
