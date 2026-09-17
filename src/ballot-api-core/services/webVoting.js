@@ -3,6 +3,8 @@ import BallotError from '../lib/BallotError';
 import * as recaptchaLib from '../lib/recaptcha';
 import * as featureLib from '../lib/feature';
 import * as webPollLib from '../lib/webPoll';
+import PollSetting from '../../models/poll_settings';
+import { isRankingCountSatisfied } from '../../lib/poll/restrictedRanking';
 import * as pollVoterLib from '../lib/pollVoters';
 import * as feedbackLib from '../lib/feedback';
 import * as userLib from '../lib/user';
@@ -163,7 +165,32 @@ async function processVoteAsync({ requestId, pollId, optionId, rankingOptions, u
     };
 
     if (isRankingPoll) {
-      const rankingOptionsInvalid = !rankingOptions || !Array.isArray(rankingOptions) || rankingOptions.length < 2;
+      const optionCount = (
+        poll.questions
+        && poll.questions[0]
+        && Array.isArray(poll.questions[0].options)
+      )
+        ? poll.questions[0].options.length
+        : 0;
+
+      let restrictedValidationEnabled = false;
+      let restrictedValidationCount = null;
+      try {
+        const settings = await PollSetting.findOne({ where: { pollId } });
+        if (settings) {
+          restrictedValidationEnabled = !!settings.restrictedValidationEnabled;
+          restrictedValidationCount = settings.restrictedValidationCount;
+        }
+      } catch (settingsErr) {
+        console.warn(`[${requestId}] Could not load ranking restriction settings:`, settingsErr.message);
+      }
+
+      const rankingOptionsInvalid = !isRankingCountSatisfied({
+        rankedCount: Array.isArray(rankingOptions) ? rankingOptions.length : 0,
+        restrictedValidationEnabled,
+        restrictedValidationCount,
+        optionCount,
+      });
 
       // Validate ranking poll vote
       if (rankingOptionsInvalid) {

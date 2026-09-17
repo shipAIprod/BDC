@@ -175,7 +175,7 @@ import { mapState, mapGetters, mapMutations, mapActions } from 'vuex';
 import draggable from 'vuedraggable';
 import axios from 'axios';
 import UserToken from '../../../common/classes/UserToken';
-import { resolveRankingVoteResult, isSubmitPastTimeLimit } from '../../../common/utils/rankingScoring';
+import { resolveRankingVoteResult, isSubmitPastTimeLimit, isRankingCountSatisfied } from '../../../common/utils/rankingScoring';
 
 import VoteButton from './VoteButton';
 import NextButton from './NextButton';
@@ -240,7 +240,9 @@ export default {
       'isTimerEnded',
       'pollType',
       'randomize',
-      'correctOrder'
+      'correctOrder',
+      'restrictedValidationEnabled',
+      'restrictedValidationCount'
     ]),
     isRankingPoll() {
       return this.pollType === 'ranking';
@@ -256,8 +258,12 @@ export default {
       return this.availableOptions.filter(option => option && option.id);
     },
     hasRankedOptions() {
-      return this.options.length > 0
-        && this.safeRankedOptions.length === this.options.length;
+      return isRankingCountSatisfied({
+        rankedCount: this.safeRankedOptions.length,
+        restrictedValidationEnabled: this.restrictedValidationEnabled,
+        restrictedValidationCount: this.restrictedValidationCount,
+        optionCount: this.options.length,
+      });
     },
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
