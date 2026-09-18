@@ -73,9 +73,7 @@ export default {
       if (this.pollType !== 'ranking' || !this.$parent) {
         return false;
       }
-      const rankedOptions = this.$parent.safeRankedOptions
-        || (this.$parent.rankedOptions || []).filter((option) => option && option.id);
-      return this.options.length > 0 && rankedOptions.length === this.options.length;
+      return !!this.$parent.hasRankedOptions;
     }
   },
   methods: {

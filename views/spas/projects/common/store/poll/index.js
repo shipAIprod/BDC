@@ -351,10 +351,7 @@ export default {
       return state.presentationBackground;
     },
     isTimerEnded(state) {
-      if (state.pollId == null || state.endedTimers[state.pollId] === undefined) {
-        return false;
-      }
-      return Number(state.endedTimers[state.pollId]) === Number(state.revision);
+      return !!state.endedTimers[state.pollId];
     },
     randomize(state) {
       return state.randomize != null ? state.randomize : true;
@@ -444,11 +441,6 @@ export default {
       const userToken = new UserToken();
       if (revision !== userToken.getRevision(lastWebPollId)) {
         userToken.clearTokens(lastWebPollId);
-      }
-      if (lastWebPollId && state.endedTimers[lastWebPollId] !== undefined
-        && Number(state.endedTimers[lastWebPollId]) !== Number(revision)) {
-        Vue.delete(state.endedTimers, lastWebPollId);
-        localStorage.setItem('endedTimers', JSON.stringify(state.endedTimers));
       }
     },
     setWebsocketSetup(state) {
@@ -786,12 +778,12 @@ export default {
       state.vizualizationType = vizualizationType;
     },
     endTimer(state) {
-      Vue.set(state.endedTimers, state.pollId, state.revision);
+      Vue.set(state.endedTimers, state.pollId, true);
       localStorage.setItem('endedTimers', JSON.stringify(state.endedTimers));
     },
     clearEndedTimer(state, pollId) {
       const id = pollId || state.pollId;
-      if (id && state.endedTimers[id] !== undefined) {
+      if (id && state.endedTimers[id]) {
         Vue.delete(state.endedTimers, id);
         localStorage.setItem('endedTimers', JSON.stringify(state.endedTimers));
       }
@@ -961,8 +953,7 @@ export default {
         if (hasTimeLimit) {
           dispatch('voter/setTimeLimit', timeLimit, { root: true });
           commit('updatePollSettings', { showTimer: true });
-          if (state.endedTimers[pollId] !== undefined
-            && Number(state.endedTimers[pollId]) !== Number(state.revision)) {
+          if (!rootGetters['pollGroup/pollGroupModeActive'] && !state.votingComplete) {
             commit('clearEndedTimer', pollId);
           }
         } else {
