@@ -5,6 +5,7 @@ import User from '../models/user';
 import * as EmailController from '../api/email/email.controller';
 
 export const REMINDER_DELAY_DAYS = 5;
+export const REMINDER_MAX_AGE_DAYS = 30;
 export const VERIFICATION_REMINDER_SUBJECT =
   'Almost There! Verify Your Digital Joy Engage Account to Get Started';
 
@@ -39,14 +40,13 @@ export const buildReminderEmailBody = (name, verifyLink) => {
 
 export const findUsersDueForVerificationReminder = (now = new Date()) => {
   const cutoff = moment(now).subtract(REMINDER_DELAY_DAYS, 'days').toDate();
+  const floor = moment(now).subtract(REMINDER_MAX_AGE_DAYS, 'days').toDate();
 
   return User.findAll({
     where: {
       verified: false,
       verificationReminderSent: false,
-      createdAt: {
-        [Op.lte]: cutoff,
-      },
+      createdAt: { [Op.lte]: cutoff, [Op.gte]: floor },
     },
     attributes: ['id', 'email', 'name', 'verified', 'verificationReminderSent'],
   });
@@ -105,7 +105,7 @@ export const runVerificationReminderJob = async () => {
   };
 
   console.log(
-    `[verificationReminder] ${users.length} unverified user(s) created ${REMINDER_DELAY_DAYS}+ days ago`,
+    `[verificationReminder] ${users.length} unverified user(s) created ${REMINDER_DELAY_DAYS}–${REMINDER_MAX_AGE_DAYS} days ago`,
   );
 
   for (const user of users) {

@@ -10,6 +10,7 @@ import User from '../models/user';
 import * as EmailController from '../api/email/email.controller';
 import {
   REMINDER_DELAY_DAYS,
+  REMINDER_MAX_AGE_DAYS,
   VERIFICATION_REMINDER_SUBJECT,
   buildReminderEmailBody,
   buildVerificationLink,
@@ -129,7 +130,7 @@ describe('jobs/verificationReminder', () => {
   });
 
   describe('runVerificationReminderJob', () => {
-    it(`selects unverified users created ${REMINDER_DELAY_DAYS}+ days ago and skips verified or already-reminded users`, async () => {
+    it(`selects unverified users created ${REMINDER_DELAY_DAYS}–${REMINDER_MAX_AGE_DAYS} days ago and skips verified or already-reminded users`, async () => {
       const dueUser = unverifiedUser({ id: 10, email: 'due@example.com', name: 'Due' });
       sandbox.stub(User, 'findAll').resolves([dueUser]);
       sandbox.stub(User, 'findOne').resolves(dueUser);
@@ -143,6 +144,7 @@ describe('jobs/verificationReminder', () => {
       expect(where.verified).to.equal(false);
       expect(where.verificationReminderSent).to.equal(false);
       expect(where.createdAt[Op.lte]).to.be.instanceOf(Date);
+      expect(where.createdAt[Op.gte]).to.be.instanceOf(Date);
       expect(result.sent).to.equal(1);
       expect(result.skipped).to.equal(0);
       expect(result.failed).to.equal(0);
