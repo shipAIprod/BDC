@@ -23,16 +23,10 @@
         </span>
         <span class="ranking-scoring-feedback__label">{{ feedbackLabel }}</span>
       </div>
-      <p v-if="isLateCorrect" class="ranking-scoring-feedback__late">
-        So no score.
-      </p>
-      <p v-else-if="showPointsEarned" class="ranking-scoring-feedback__points">
-        You earned <strong>{{ formattedPoints }}</strong> points
-      </p>
       <p v-if="showCorrectOrder" class="ranking-scoring-feedback__correct-order">
         Correct order: {{ correctOrderText }}
       </p>
-      <p v-if="!showPointsEarned && !showCorrectOrder && !isLateCorrect" class="ranking-scoring-feedback__thanks">
+      <p v-if="!isCorrect && !showCorrectOrder" class="ranking-scoring-feedback__thanks">
         Thank you for your answer
       </p>
     </div>
@@ -54,7 +48,6 @@ export default {
       'scoring'
     ]),
     ...mapState('voter', [
-      'lastVotePoints',
       'lastVoteCorrectAnswer',
       'lastVoteSubmittedLate'
     ]),
@@ -95,15 +88,6 @@ export default {
         return 'Correct';
       }
       return 'Incorrect';
-    },
-    showPointsEarned() {
-      return (this.scoring === 'points' || this.scoring === 'pointsAndTiming')
-        && this.formattedPoints > 0
-        && !this.isLateCorrect;
-    },
-    formattedPoints() {
-      const points = this.lastVotePoints != null ? this.lastVotePoints : 0;
-      return Number.isInteger(points) ? points : Math.round(points * 1000) / 1000;
     },
     showCorrectOrder() {
       return !this.isCorrect && !!this.correctOrderText;
@@ -152,8 +136,7 @@ export default {
     background-color: rgba(255, 193, 77, 0.55);
 
     .ranking-scoring-feedback__header,
-    .ranking-scoring-feedback__icon,
-    .ranking-scoring-feedback__late {
+    .ranking-scoring-feedback__icon {
       color: #9a6200;
     }
   }
@@ -182,29 +165,21 @@ export default {
     align-items: center;
   }
 
-  &__points,
   &__correct-order,
-  &__thanks,
-  &__late {
+  &__thanks {
     margin: 0 0 8px;
     font-size: 14px;
     color: rgba(0, 0, 0, 0.85);
     line-height: 1.5;
   }
 
-  &__points:last-child,
   &__correct-order:last-child,
-  &__thanks:last-child,
-  &__late:last-child {
+  &__thanks:last-child {
     margin-bottom: 0;
   }
 
   &__correct-order {
     font-weight: 500;
-  }
-
-  &__late {
-    font-weight: 600;
   }
 }
 
@@ -218,10 +193,8 @@ export default {
       gap: 6px;
     }
 
-    &__points,
     &__correct-order,
-    &__thanks,
-    &__late {
+    &__thanks {
       font-size: 13px;
     }
   }
