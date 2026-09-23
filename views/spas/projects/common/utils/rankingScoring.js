@@ -22,6 +22,7 @@ export const getRankedOptionIds = (rankingOptions) => {
  * Minimum number of options a participant must rank to submit.
  * Toggle off: any number (>= 1).
  * Toggle on: clamp restrictedValidationCount between 2 and optionCount.
+ * Missing count with toggle on defaults to all options.
  */
 export const getMinimumRankingCount = ({
   restrictedValidationEnabled,
@@ -36,8 +37,9 @@ export const getMinimumRankingCount = ({
   if (!restrictedValidationEnabled) {
     return 1;
   }
+  const hasCount = restrictedValidationCount != null && restrictedValidationCount !== '';
   const required = Number(restrictedValidationCount);
-  const value = Number.isInteger(required) ? required : safeTotal;
+  const value = hasCount && Number.isInteger(required) ? required : safeTotal;
   return Math.min(Math.max(value, 2), safeTotal);
 };
 

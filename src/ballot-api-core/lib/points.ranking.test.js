@@ -4,6 +4,7 @@ import {
   getExpectedRankingOptionIds,
   getRankingCorrectAnswerText,
   getRankedOptionIds,
+  isRankingAnswerCorrect,
   isRankingOrderCorrect,
 } from './points';
 
@@ -62,5 +63,40 @@ describe('ranking poll points helpers', () => {
       { optionId: 30, order: 3 },
       { optionId: 40, order: 4 },
     ])).to.equal(false);
+  });
+
+  describe('isRankingAnswerCorrect (answers summary)', () => {
+    const storedAnswer = (options, rankedIds) => formatRankingVoteAnswer(
+      options,
+      rankedIds.map((optionId, index) => ({ optionId, order: index + 1 })),
+    );
+
+    it('accepts a stored answer in the exact correct order', () => {
+      expect(isRankingAnswerCorrect(pollOptions, storedAnswer(pollOptions, [10, 20, 30]))).to.equal(true);
+    });
+
+    it('rejects a stored answer in a different order', () => {
+      expect(isRankingAnswerCorrect(pollOptions, storedAnswer(pollOptions, [20, 10, 30]))).to.equal(false);
+    });
+
+    it('rejects a partial ranking', () => {
+      expect(isRankingAnswerCorrect(pollOptions, storedAnswer(pollOptions, [10, 20]))).to.equal(false);
+    });
+
+    it('rejects an empty or missing answer', () => {
+      expect(isRankingAnswerCorrect(pollOptions, '')).to.equal(false);
+      expect(isRankingAnswerCorrect(pollOptions, null)).to.equal(false);
+      expect(isRankingAnswerCorrect([], '')).to.equal(false);
+    });
+
+    it('uses correctRank when it differs from display order', () => {
+      const rankedOptions = [
+        { id: 10, text: '1', order: 1, correctRank: 2 },
+        { id: 20, text: '2', order: 2, correctRank: 1 },
+      ];
+
+      expect(isRankingAnswerCorrect(rankedOptions, storedAnswer(rankedOptions, [20, 10]))).to.equal(true);
+      expect(isRankingAnswerCorrect(rankedOptions, storedAnswer(rankedOptions, [10, 20]))).to.equal(false);
+    });
   });
 });
