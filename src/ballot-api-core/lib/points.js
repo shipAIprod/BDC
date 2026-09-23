@@ -46,6 +46,12 @@ export const getRankingCorrectAnswerText = (pollOptions) => {
     .join(', ');
 };
 
+// answerText is the stored vote answer built by formatRankingVoteAnswer.
+export const isRankingAnswerCorrect = (pollOptions, answerText) => {
+  const expected = getRankingCorrectAnswerText(pollOptions);
+  return !!answerText && !!expected && answerText === expected;
+};
+
 export const formatRankingVoteAnswer = (pollOptions, rankingOptions) => {
   if (!Array.isArray(rankingOptions) || !rankingOptions.length) {
     return '';

@@ -346,7 +346,7 @@ export const getUserVotesSummary = async (req, res) => {
               if (isRankingPoll) {
                 answerText = voteData.answer || '';
                 if (pollSetting.correctOrder) {
-                  correct = voteData.points > 0;
+                  correct = pointsLib.isRankingAnswerCorrect(pollOptions, voteData.answer);
                 }
               } else if (voteData.optionId) {
                 const selectedOption = question.options.find(
