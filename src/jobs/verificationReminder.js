@@ -46,7 +46,7 @@ export const findUsersDueForVerificationReminder = (now = new Date()) => {
     where: {
       verified: false,
       verificationReminderSent: false,
-      createdAt: { [Op.lte]: cutoff, [Op.gte]: floor },
+      date_created: { [Op.lte]: cutoff, [Op.gte]: floor },
     },
     attributes: ['id', 'email', 'name', 'verified', 'verificationReminderSent'],
   });
