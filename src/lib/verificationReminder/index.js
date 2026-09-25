@@ -89,11 +89,11 @@ export const findUsersDueForVerificationReminder = async ({
     where: {
       verified: false,
       verificationReminderSent: false,
-      createdAt: {
+      date_created: {
         [Op.lte]: cutoff,
       },
     },
-    order: [['createdAt', 'ASC']],
+    order: [['date_created', 'ASC']],
     limit,
   });
 };
