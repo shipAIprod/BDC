@@ -143,8 +143,8 @@ describe('jobs/verificationReminder', () => {
       const where = User.findAll.getCall(0).args[0].where;
       expect(where.verified).to.equal(false);
       expect(where.verificationReminderSent).to.equal(false);
-      expect(where.createdAt[Op.lte]).to.be.instanceOf(Date);
-      expect(where.createdAt[Op.gte]).to.be.instanceOf(Date);
+      expect(where.date_created[Op.lte]).to.be.instanceOf(Date);
+      expect(where.date_created[Op.gte]).to.be.instanceOf(Date);
       expect(result.sent).to.equal(1);
       expect(result.skipped).to.equal(0);
       expect(result.failed).to.equal(0);
