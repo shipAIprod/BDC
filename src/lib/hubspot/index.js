@@ -112,13 +112,32 @@ export const buildOnboardingHubSpotProperties = ({
   usage,
   goals,
   completedAt,
+  name,
+  plan,
+  expiresAt,
+  createdAt,
 }) => {
   const industryLabel = industry ? getIndustryLabel(industry) : undefined;
   const usageLabels = usage && usage.length ? getUsageLabels(usage) : [];
   const goalsLabels = goals && goals.length ? getGoalsLabels(goals) : [];
   const completionDate = toHubspotDate(completedAt || Date.now());
 
+  // Split name the same way createCustomer does
+  const [firstname, lastname] = name ? name.split(' ') : [undefined, undefined];
+
   return clearUndefinedProperties({
+    // Properties that createCustomer sets but were missing on reused contacts
+    firstname,
+    lastname,
+    subscription: toHubSpotSubscriptionLabel(
+      plan != null && plan !== '' ? plan : 'Engage'
+    ),
+    plan_expiry_date: toHubspotDate(expiresAt),
+    sign_up_date: toHubspotDate(createdAt),
+    account_status: 'Active',
+    // Boolean flag the HubSpot workflow depends on
+    onboarding_completed: true,
+    // Original onboarding properties
     industry_sector: industryLabel,
     engage_usage: usageLabels.length ? usageLabels.join(';') : undefined,
     achieve_with_engage: goalsLabels.length ? goalsLabels.join(';') : undefined,
@@ -361,6 +380,10 @@ export const sendOnboardingToHubspot = async ({
   goals,
   contact,
   completedAt,
+  name,
+  plan,
+  expiresAt,
+  createdAt,
 }) => {
   let contactToUpdate = contact;
   if (!contactToUpdate) {
@@ -382,11 +405,21 @@ export const sendOnboardingToHubspot = async ({
     usage,
     goals,
     completedAt,
+    name,
+    plan,
+    expiresAt,
+    createdAt,
   });
 
-  await hubSpotClient.crm.contacts.basicApi.update(contactToUpdate.id, {
-    properties,
-  });
+  try {
+    await hubSpotClient.crm.contacts.basicApi.update(contactToUpdate.id, {
+      properties,
+    });
+  } catch (err) {
+    const body = err?.response?.body || err?.body || err?.message;
+    console.error('[sendOnboardingToHubspot] HubSpot update failed:', body);
+    throw err;
+  }
 };
 
 /**

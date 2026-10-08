@@ -216,6 +216,10 @@ export const save = async (userId, data) => {
         // Use the contact we just created, or let sendOnboardingToHubspot find it by email
         await hubspotLib.sendOnboardingToHubspot({
           email: user.email,
+          name: user.name,
+          plan: plan.name,
+          expiresAt: userSettings?.expiresAt,
+          createdAt: user.date_created,
           industry: industryId,
           usage: usageIds,
           goals: goalsIds,
