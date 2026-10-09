@@ -247,6 +247,25 @@ async function isPaidPlan(planId, cache) {
   return paid;
 }
 
+async function loadOwners(ids) {
+  const keyed = await User.findAll({ where: { id: { [Op.in]: ids } } });
+  if (keyed.length || sequelize.getDialect() !== 'sqlite') return keyed;
+  // Invite.hasOne(User, { foreignKey: 'userId' }) collides with the primary
+  // key column. sequelize.sync then creates auth_user.userId as a nullable
+  // FK, so the id Sequelize returns is the sqlite rowid and the column is
+  // null. MySQL migrations are unaffected.
+  const rows = await sequelize.query(
+    'SELECT rowid AS id, name, email, planId FROM auth_user WHERE rowid IN (:ids) AND deletedAt IS NULL',
+    { replacements: { ids }, type: sequelize.QueryTypes.SELECT }
+  );
+  return rows.map((row) => ({
+    id: Number(row.id),
+    name: row.name,
+    email: row.email,
+    planId: row.planId,
+  }));
+}
+
 async function claimSend(userId, windowEnd) {
   try {
     return await DailyVoteSummarySend.create({ userId, windowEnd });
@@ -267,7 +286,7 @@ export async function runDailyVoteSummary({
   const byUser = await engagementsByUser(maps, dashboardOrigin);
   if (!byUser.size) return;
 
-  const users = await User.findAll({ where: { id: { [Op.in]: [...byUser.keys()] } } });
+  const users = await loadOwners([...byUser.keys()]);
   const deliver = sendEmail || defaultSend;
   const paidCache = new Map();
 
