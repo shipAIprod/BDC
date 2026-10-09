@@ -6,6 +6,7 @@ process.env.CRON_AUTH_TOKEN_HASH = process.env.CRON_AUTH_TOKEN_HASH
 
 import fs from 'fs';
 import path from 'path';
+import sinon from 'sinon';
 import { expect } from '../../../test/setup';
 import sequelize from '../database';
 import User from '../../models/user';
@@ -494,5 +495,45 @@ describe('BAL-5722 daily vote summary', () => {
       },
     });
     expect(calls).to.have.length(0);
+  });
+
+  it('counts mysql votes one source at a time so the date index can be used', async () => {
+    expect(loadError, loadError && (loadError.stack || loadError.message)).to.equal(undefined);
+    expect(jobModule.countVotersByPoll).to.be.a('function');
+
+    const query = sinon.stub(sequelize, 'query');
+    const dialect = sinon.stub(sequelize, 'getDialect').returns('mysql');
+    query.callsFake((sql) => {
+      if (String(sql).includes('DISTINCT `source`')) {
+        return Promise.resolve([{ source: 'WEB' }, { source: 'SMS' }, { source: null }]);
+      }
+      return Promise.resolve([{ pollId: 5, voteCount: '2' }]);
+    });
+    try {
+      const rows = await jobModule.countVotersByPoll(
+        new Date('2026-10-08T12:00:00.000Z'),
+        new Date('2026-10-09T12:00:00.000Z'),
+        { requireOption: true }
+      );
+      const calls = query.getCalls();
+      expect(calls[0].args[0]).to.include('DISTINCT `source`');
+      expect(calls[0].args[0]).to.include('poll_voters');
+      const counts = calls.slice(1);
+      expect(counts).to.have.length(3);
+      const web = counts.find((call) => call.args[1].replacements.source === 'WEB');
+      const missing = counts.find((call) => call.args[1].replacements.source == null);
+      expect(web.args[0]).to.include('`source` = :source');
+      expect(web.args[0]).to.include('`dateTime` >= :start');
+      expect(web.args[0]).to.include('`dateTime` < :end');
+      expect(web.args[0]).to.include('`optionId` IS NOT NULL');
+      expect(web.args[0]).to.include('GROUP BY `pollId`');
+      expect(web.args[1].replacements.start).to.equal('2026-10-08 12:00:00');
+      expect(web.args[1].replacements.end).to.equal('2026-10-09 12:00:00');
+      expect(missing.args[0]).to.include('`source` IS NULL');
+      expect(rows).to.deep.equal([{ pollId: 5, voteCount: 6 }]);
+    } finally {
+      query.restore();
+      dialect.restore();
+    }
   });
 });

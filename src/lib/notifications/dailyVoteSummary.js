@@ -181,18 +181,70 @@ function countFor(poll, maps) {
   return maps.withOption.get(id) || 0;
 }
 
-async function loadVoteMaps(start, end) {
-  const inWindow = { [Op.gte]: start, [Op.lt]: end };
-  const counted = (model, field, where) => model.findAll({
+function utcSqlDate(value) {
+  return new Date(value).toISOString().slice(0, 19).replace('T', ' ');
+}
+
+function mergeVoteCounts(groups) {
+  const totals = new Map();
+  groups.forEach((row) => {
+    const pollId = Number(row.pollId);
+    totals.set(pollId, (totals.get(pollId) || 0) + (Number(row.voteCount) || 0));
+  });
+  return [...totals.entries()].map(([pollId, voteCount]) => ({ pollId, voteCount }));
+}
+
+function countModelByPoll(model, field, where) {
+  return model.findAll({
     attributes: ['pollId', [sequelize.fn('COUNT', sequelize.col(field)), 'voteCount']],
     where,
     group: ['pollId'],
     raw: true,
   });
+}
+
+export async function countVotersByPoll(start, end, { requireOption = false } = {}) {
+  if (sequelize.getDialect() !== 'mysql') {
+    const where = { dateTime: { [Op.gte]: start, [Op.lt]: end } };
+    if (requireOption) where.optionId = { [Op.ne]: null };
+    return countModelByPoll(PollVoter, 'voteId', where);
+  }
+
+  // GROUP BY pollId alone makes MySQL scan the pollId index across all of
+  // poll_voters. source leads idx_pv_source_datetime_pollId, so one range
+  // per source reads that day's votes.
+  const sources = await sequelize.query(
+    'SELECT DISTINCT `source` FROM `poll_voters`',
+    { type: sequelize.QueryTypes.SELECT }
+  );
+  const optionSql = requireOption ? ' AND `optionId` IS NOT NULL' : '';
+  const groups = await Promise.all(sources.map((row) => {
+    const sourceIsNull = row.source == null;
+    return sequelize.query(
+      `SELECT \`pollId\`, COUNT(\`voteId\`) AS \`voteCount\`
+       FROM \`poll_voters\`
+       WHERE ${sourceIsNull ? '`source` IS NULL' : '`source` = :source'}
+         AND \`dateTime\` >= :start AND \`dateTime\` < :end${optionSql}
+       GROUP BY \`pollId\``,
+      {
+        replacements: {
+          source: row.source,
+          start: utcSqlDate(start),
+          end: utcSqlDate(end),
+        },
+        type: sequelize.QueryTypes.SELECT,
+      }
+    );
+  }));
+  return mergeVoteCounts([].concat(...groups));
+}
+
+async function loadVoteMaps(start, end) {
+  const inWindow = { [Op.gte]: start, [Op.lt]: end };
   const [allVoters, optionVoters, feedback] = await Promise.all([
-    counted(PollVoter, 'voteId', { dateTime: inWindow }),
-    counted(PollVoter, 'voteId', { dateTime: inWindow, optionId: { [Op.ne]: null } }),
-    counted(Feedback, 'feedbackId', { receivedTimeStamp: inWindow }),
+    countVotersByPoll(start, end),
+    countVotersByPoll(start, end, { requireOption: true }),
+    countModelByPoll(Feedback, 'feedbackId', { receivedTimeStamp: inWindow }),
   ]);
   return {
     voters: toMap(allVoters),
