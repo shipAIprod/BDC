@@ -163,7 +163,7 @@ describe('BAL-5722 daily vote summary', () => {
     expect(calls[0].body).to.include("Here's your daily recap — new votes came in on your engagements over the last 24 hours.");
     expect(calls[0].body).to.include("If you have any questions, we're happy to help.");
     expect(calls[0].body).to.include('The Digital Joy Engage Team');
-    expect(calls[0].body).to.include('/static/img/engage-logo-email.png');
+    expect(calls[0].body).to.include(`${DASHBOARD}/s/static/img/engage-logo-email.png`);
     expect(calls[0].body).to.not.include('Quiet poll');
   });
 
