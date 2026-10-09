@@ -399,7 +399,7 @@ export async function runDailyVoteSummary({
     try {
       await deliver({
         subject: SUBJECT,
-        body: renderBody(user.name, engagements, `${origin}/static/img/engage-logo-email.png`),
+        body: renderBody(user.name, engagements, `${origin}/s/static/img/engage-logo-email.png`),
         email: user.email,
       });
     } catch (err) {
