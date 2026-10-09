@@ -104,6 +104,7 @@ export default function (app) {
     { url: /\/poll\/scheduled\/start/gi, methods: ['POST'] },
     { url: /\/poll\/scheduled\/stop/gi, methods: ['POST'] },
     { url: /\/poll\/scheduled\/report\/\w+$/gi, methods: ['GET'] },
+    { url: new RegExp('/poll/scheduled/daily-vote-summary', 'i'), methods: ['GET'] },
     { url: /\/poll\/stopL/gi, methods: ['PUT'] },
     { url: /\/poll\/activateL/gi, methods: ['PUT'] },
     { url: /\/poll\/activateS/gi, methods: ['PUT'] },

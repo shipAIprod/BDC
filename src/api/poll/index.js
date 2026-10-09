@@ -14,6 +14,7 @@ import * as update from './update';
 import * as active from './active';
 import * as next from './next';
 import * as report from './report';
+import * as dailyVoteSummary from './dailyVoteSummary';
 import * as qr from './qr-code';
 import * as phone from './phone';
 import * as voters from './voters';
@@ -36,6 +37,7 @@ export {
   active,
   next,
   report,
+  dailyVoteSummary,
   qr,
   phone,
   voters,
