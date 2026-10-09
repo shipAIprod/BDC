@@ -86,12 +86,6 @@ export function voteWindow(now) {
   return { start: eightAmEt(startParts.year, startParts.month, startParts.day), end };
 }
 
-function formatAnchor(date) {
-  const month = new Intl.DateTimeFormat('en-US', { timeZone: ET, month: 'short' }).format(date);
-  const parts = etParts(date);
-  return `${month} ${parts.day}, ${parts.year}, 8:00 AM ET`;
-}
-
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, '&amp;')
@@ -104,20 +98,72 @@ function voteLabel(count) {
   return count === 1 ? '1 new vote' : `${count} new votes`;
 }
 
-function renderBody(userName, start, end, engagements) {
-  const blocks = engagements.map((item) => (
-    `<p><strong>${escapeHtml(item.name)}</strong><br>`
-    + `${voteLabel(item.count)}<br>`
-    + `→ <a href="${escapeHtml(item.url)}">View Results</a></p>`
-  )).join('\n');
-  return [
-    `<p>Hi ${escapeHtml(userName)},</p>`,
-    '<p>Here\'s your daily recap - new votes came in on your engagements over the last 24 hours.</p>',
-    blocks,
-    `<p>${formatAnchor(start)} – ${formatAnchor(end)}</p>`,
-    '<p>If you have any questions, we are available to assist.</p>',
-    '<p>Sincerely,<br>The Digital Joy Engage Team.</p>',
-  ].join('\n');
+function engagementCard(item, first) {
+  const padding = first ? '20px 32px 0 32px' : '14px 32px 0 32px';
+  return `<tr>
+            <td style="padding:${padding};">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5E7EB; border-radius:10px;">
+                <tr>
+                  <td valign="middle" style="padding:20px 16px 20px 20px;">
+                    <p style="margin:0; font-size:16px; font-weight:700; color:#111827;">${escapeHtml(item.name)}</p>
+                    <p style="margin:6px 0 0 0; font-size:15px; color:#4B5563;">${voteLabel(item.count)}</p>
+                  </td>
+                  <td width="120" valign="middle" align="right" style="padding:20px 20px 20px 0;">
+                    <a href="${escapeHtml(item.url)}" style="display:inline-block; font-size:13px; font-weight:700; color:#FFFFFF; text-decoration:none; background-color:#2563EB; border-radius:6px; padding:10px 16px; white-space:nowrap;">View Results</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>`;
+}
+
+function renderBody(userName, engagements, logoUrl) {
+  const cards = engagements.map((item, index) => engagementCard(item, index === 0)).join('\n');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New votes on Engage - check it out</title>
+</head>
+<body style="margin:0; padding:0; background-color:#EEF1F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+    New votes coming on your engagement — check out!
+  </div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#EEF1F5; padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px; width:100%; background-color:#FFFFFF; border-radius:10px; overflow:hidden; border:1px solid #E2E6EC;">
+          <tr>
+            <td align="center" style="padding:28px 32px 20px 32px; background-color:#EEF1F5;">
+              <img src="${escapeHtml(logoUrl)}" width="180" alt="Digital Joy Engage" style="display:block; width:180px; height:auto;">
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 32px 4px 32px;">
+              <p style="margin:0; font-size:15px; line-height:1.6; color:#111827;">Hi ${escapeHtml(userName)},</p>
+              <p style="margin:12px 0 0 0; font-size:15px; line-height:1.6; color:#111827;">Here's your daily recap — new votes came in on your engagements over the last 24 hours.</p>
+            </td>
+          </tr>
+          ${cards}
+          <tr>
+            <td style="padding:24px 32px 4px 32px;">
+              <p style="margin:0; font-size:14px; line-height:1.6; color:#4B5563;">If you have any questions, we're happy to help.</p>
+              <p style="margin:16px 0 0 0; font-size:14px; line-height:1.6; color:#111827;">Sincerely,<br>The Digital Joy Engage Team</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 32px 28px 32px;">
+              <hr style="border:none; border-top:1px solid #EDEFF3; margin:0 0 16px 0;">
+              <p style="margin:0; font-size:11px; line-height:1.5; color:#9CA3AF;">You're receiving this because you own an engagement with new activity. We'll only email you when there's something new.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 }
 
 function toMap(rows) {
@@ -282,6 +328,7 @@ export async function runDailyVoteSummary({
 } = {}) {
   const when = now instanceof Date ? now : new Date(now);
   const { start, end } = voteWindow(when);
+  const origin = String(dashboardOrigin || '').replace(/\/$/, '');
   const maps = await loadVoteMaps(start, end);
   const byUser = await engagementsByUser(maps, dashboardOrigin);
   if (!byUser.size) return;
@@ -300,7 +347,7 @@ export async function runDailyVoteSummary({
     try {
       await deliver({
         subject: SUBJECT,
-        body: renderBody(user.name, start, end, engagements),
+        body: renderBody(user.name, engagements, `${origin}/static/img/engage-logo-email.png`),
         email: user.email,
       });
     } catch (err) {

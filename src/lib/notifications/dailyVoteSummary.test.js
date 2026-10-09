@@ -158,10 +158,11 @@ describe('BAL-5722 daily vote summary', () => {
     expect(calls[0].body).to.include('2 new votes');
     expect(calls[0].body).to.include(`${DASHBOARD}/poll/details/${noisy.id}`);
     expect(calls[0].body).to.include('View Results');
-    expect(calls[0].body).to.include('Oct 7, 2026, 8:00 AM ET');
-    expect(calls[0].body).to.include('Oct 8, 2026, 8:00 AM ET');
-    expect(calls[0].body).to.include("Here's your daily recap - new votes came in on your engagements over the last 24 hours.");
+    expect(calls[0].body).to.include('background-color:#2563EB');
+    expect(calls[0].body).to.include("Here's your daily recap — new votes came in on your engagements over the last 24 hours.");
+    expect(calls[0].body).to.include("If you have any questions, we're happy to help.");
     expect(calls[0].body).to.include('The Digital Joy Engage Team');
+    expect(calls[0].body).to.include('/static/img/engage-logo-email.png');
     expect(calls[0].body).to.not.include('Quiet poll');
   });
 
@@ -323,7 +324,6 @@ describe('BAL-5722 daily vote summary', () => {
     });
     expect(lateCalls).to.have.length(1);
     expect(lateCalls[0].body).to.include('1 new vote');
-    expect(lateCalls[0].body).to.include('Oct 8, 2026, 8:00 AM ET');
 
     const earlyCalls = [];
     await runJob({
@@ -354,8 +354,6 @@ describe('BAL-5722 daily vote summary', () => {
     });
     expect(calls).to.have.length(1);
     expect(calls[0].body).to.include('1 new vote');
-    expect(calls[0].body).to.include('Jan 14, 2026, 8:00 AM ET');
-    expect(calls[0].body).to.include('Jan 15, 2026, 8:00 AM ET');
   });
 
   it('counts qa and wordCloud from feedback, and ranking from every poll_voter row', async () => {
