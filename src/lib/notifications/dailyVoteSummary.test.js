@@ -45,11 +45,15 @@ const runJob = (overrides = {}) => {
   });
 };
 
-const createPlan = async (attrs) => Plan.create({
-  price: 2900,
-  recurringPrice: 2900,
-  ...attrs,
-});
+const createPlan = async (attrs) => {
+  planSeq += 1;
+  return Plan.create({
+    id: planSeq,
+    price: 2900,
+    recurringPrice: 2900,
+    ...attrs,
+  });
+};
 
 const createUser = async ({ planId, name, email }) => User.create({
   email,
@@ -83,6 +87,9 @@ const createPoll = async ({ userId, label, type = 'poll', pollGroupId = null, is
 };
 
 let voteSeq = 0;
+// Plan ids 1 and 8 are free no matter what the row says. A fresh sqlite
+// database would hand Plan.create() id 1, so paid fixtures start above that.
+let planSeq = 20;
 const addVote = async (pollId, when, { optionId = 11 } = {}) => {
   voteSeq += 1;
   return PollVoter.create({
@@ -115,6 +122,7 @@ describe('BAL-5722 daily vote summary', () => {
 
   beforeEach(async () => {
     voteSeq = 0;
+    planSeq = 20;
     // paranoid models soft-delete, and a soft-deleted row still holds unique
     // keys. Rebuilding the schema is the reset that actually frees them.
     await sequelize.sync({ force: true });
