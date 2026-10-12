@@ -215,6 +215,39 @@ describe('BAL-5722 daily vote summary', () => {
     expect(calls).to.have.length(0);
   });
 
+  it('does not email the free Engage plan and still emails a priced plan', async () => {
+    const tier = await PlanTier.create({ name: 'Engage', displayName: 'Engage' });
+    const freePlan = await createPlan({
+      tierId: tier.id,
+      SKU: 'DJ-Engage-F',
+      price: null,
+      recurringPrice: 0,
+    });
+    const freeUser = await createUser({
+      planId: freePlan.id,
+      name: 'Free Engage',
+      email: 'engage-free@example.com',
+    });
+    const freePoll = await createPoll({ userId: freeUser.id, label: 'Free engage poll' });
+    await addVote(freePoll.id, new Date('2026-10-07T15:00:00.000Z'));
+
+    const paid = await paidOwner('Paid Engage', 'engage-paid@example.com');
+    const paidPoll = await createPoll({ userId: paid.id, label: 'Paid engage poll' });
+    await addVote(paidPoll.id, new Date('2026-10-07T15:00:00.000Z'));
+
+    const calls = [];
+    await runJob({
+      now: OCT8_8AM,
+      sendEmail: (msg) => {
+        calls.push(msg);
+        return { statusCode: 202 };
+      },
+    });
+    expect(calls.map((call) => call.email)).to.deep.equal(['engage-paid@example.com']);
+    expect(calls[0].body).to.include('Paid engage poll');
+    expect(calls[0].body).to.not.include('Free engage poll');
+  });
+
   it('sends one email per paid owner and does not include another owner\'s engagements', async () => {
     const ada = await paidOwner('Ada', 'ada2@example.com');
     const grace = await paidOwner('Grace', 'grace2@example.com');
