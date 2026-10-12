@@ -1,8 +1,8 @@
 import hash from 'hash.js';
 import { Op } from 'sequelize';
 import sequelize from '../database';
-import { isFreePlan } from '../plans';
 import User from '../../models/user';
+import Plan from '../../models/plan';
 import Poll from '../../models/poll';
 import PollGroup from '../../models/poll_group';
 import PollQuestion from '../../models/poll_question';
@@ -337,10 +337,23 @@ function defaultSend(message) {
   return email.sendEmail(message);
 }
 
+function positiveAmount(value) {
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0;
+}
+
 async function isPaidPlan(planId, cache) {
   if (!planId) return false;
   if (cache.has(planId)) return cache.get(planId);
-  const paid = !(await isFreePlan(planId));
+  // isFreePlan only treats plan ids 1 and 8, plus ChatFree, as free.
+  // The Engage free plan (DJ-Engage-F) has a zero recurring price and was mailed.
+  let paid = false;
+  try {
+    const plan = await Plan.findByPk(planId, { attributes: ['price', 'recurringPrice'] });
+    paid = !!plan && (positiveAmount(plan.price) || positiveAmount(plan.recurringPrice));
+  } catch (err) {
+    paid = false;
+  }
   cache.set(planId, paid);
   return paid;
 }
