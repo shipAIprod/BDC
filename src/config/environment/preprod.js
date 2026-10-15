@@ -22,7 +22,7 @@ module.exports = {
       secret: process.env.JWT_SECRET,
       expires: '1d',
     },
-    registrationLink: 'https://engagepre.digitaljoy.media/s/api/v1/registration/signup',
-    passwordResetLink: 'http://engagepre.digitaljoy.media/password/reset/',
-    passwordResetLinkChat: 'http://chatpre.digitaljoy.media/password/reset/',
+    registrationLink: 'https://engagepre2.digitaljoy.media/s/api/v1/registration/signup',
+    passwordResetLink: 'https://engagepre2.digitaljoy.media/password/reset/',
+    passwordResetLinkChat: 'https://chatpre2.digitaljoy.media/password/reset/',
 };

@@ -16,6 +16,7 @@ import { INVALID_PASSWORD_ERROR_MESSAGE } from '../../helpers/password.helper';
 import BallotError from '../../lib/errors/BallotError';
 import * as userLib from '../../lib/users';
 import * as userTourLib from '../../lib/userTours';
+import { getTemplateDefaults } from '../../lib/userTemplates/defaults';
 import handleValidationErrors from '../../lib/handleValidationErrors';
 import * as stripePaymentProviderLib from '../../lib/providers/payment/stripe';
 import * as assetLib from '../../lib/assets';
@@ -33,9 +34,9 @@ import clients from '../event/clients';
 import track from '../../lib/providers/tracking';
 import { sendEmail } from '../../api/email/email.controller';
 import {
+  sendReminderForUser,
   runVerificationReminderJob,
-  sendVerificationReminderToUser,
-} from '../../jobs/verificationReminder';
+} from '../../lib/verificationReminder';
 const jwt = require('jsonwebtoken');
 const SET_PROPERTY_ALLOWED_KEYS = Object.freeze([
   'audienceQa',
@@ -160,59 +161,83 @@ export const sendVerificationEmail = async (req, res, next) => {
 
 /**
  * Send verification reminder email to a single unverified user.
- * Used for manual/testing sends. The daily job uses sendScheduledVerificationReminders.
+ * Body: { email, name } — name is optional (falls back to stored user name).
  */
 export const sendVerificationReminderEmail = async (req, res, next) => {
   try {
-    const { email, name } = req.body;
+    const { email } = req.body;
 
-    if (!email || !name) {
+    if (!email) {
       throw new BallotError({
-        message: 'Email and name are required',
+        message: 'Email is required',
         id: 'SEND_VERIFICATION_REMINDER_EMAIL_MISSING_PARAMS',
         statusCode: 400,
       });
     }
 
-    const result = await sendVerificationReminderToUser({ email, name });
-    if (result.status === 'skipped') {
+    const user = await User.findOne({ where: { email } });
+    const result = await sendReminderForUser(user);
+
+    if (result === 'skipped_verified') {
       return res.json({
         status: 'success',
-        message: result.reason,
+        message: 'User already verified, reminder not sent',
+      });
+    }
+    if (result === 'skipped_already_sent') {
+      return res.json({
+        status: 'success',
+        message: 'Reminder already sent, skipping',
       });
     }
 
     return res.json({ status: 'success' });
   } catch (err) {
-    if (err && err.code === 'USER_NOT_FOUND') {
-      throw new BallotError({
-        message: 'User not found',
-        id: 'SEND_VERIFICATION_REMINDER_USER_NOT_FOUND',
-        statusCode: 404,
-      });
-    }
-    if (err && err.id && err.status) {
-      throw err;
-    }
-    throw new BallotError({
-      id: 'SEND_VERIFICATION_REMINDER_EMAIL',
-      message: err,
-      statusCode: 500,
-    });
+    next(
+      err instanceof BallotError
+        ? err
+        : new BallotError({
+            id: 'SEND_VERIFICATION_REMINDER_EMAIL',
+            message: err,
+            statusCode: 500,
+          }),
+    );
   }
 };
 
 /**
- * Daily cron: find unverified users 5+ days after signup and send the reminder once.
- * Auth: `token` header, SHA-256 must match CRON_AUTH_TOKEN_HASH.
+ * Cron job: send 5-day verification reminders to eligible unverified users.
+ * Auth: header `token` must match CRON_AUTH_TOKEN_HASH (sha256), same as poll reports.
  */
-export const sendScheduledVerificationReminders = async (req, res, next) => {
+export const runVerificationReminders = async (req, res, next) => {
   try {
-    const result = await runVerificationReminderJob();
-    return res.json({ status: 'success', ...result });
+    const limit = Math.min(
+      Math.max(parseInt(req.query.limit, 10) || 200, 1),
+      1000,
+    );
+    const summary = await runVerificationReminderJob({ limit });
+    return res.json({ status: 'success', ...summary });
   } catch (err) {
-    next(err);
+    next(
+      new BallotError({
+        id: 'RUN_VERIFICATION_REMINDERS',
+        message: err,
+        statusCode: 500,
+      }),
+    );
   }
+};
+
+export const isCronAuthTokenValid = (req, res, next) => {
+  const raw = req.get('token');
+  if (!raw || !process.env.CRON_AUTH_TOKEN_HASH) {
+    return res.sendStatus(401);
+  }
+  const token = hash.sha256().update(raw).digest('hex');
+  if (token === process.env.CRON_AUTH_TOKEN_HASH) {
+    return next();
+  }
+  return res.sendStatus(401);
 };
 
 const generateUserToken = (email, name) => {
@@ -454,6 +479,18 @@ export const getUserTemplates = async (req, res, next) => {
       if (userTemplate && userTemplate.user_template_properties) {
         for (const property of userTemplate.user_template_properties) {
           properties[property.key] = property.value;
+        }
+      }
+      // BAL-5702 AC1: read-time fallback. A user_templates row for a templateId
+      // present in TEMPLATE_DEFAULTS may have zero (or partial) properties rows
+      // (e.g. the NextGen/82 creation-path gap). Fill only the keys the user hasn't
+      // already customised — persisted values ALWAYS win over defaults.
+      const templateDefaults = getTemplateDefaults(templateId);
+      if (templateDefaults) {
+        for (const [key, value] of Object.entries(templateDefaults)) {
+          if (properties[key] === undefined) {
+            properties[key] = value;
+          }
         }
       }
       templatePropertiesByTemplateId[templateId] = properties;
@@ -776,11 +813,7 @@ export const changeAccountEmail = async (req, res) => {
   });
 };
 export const isUserDeletionAuthTokenValid = (req, res, next) => {
-  const raw = req.get('token') || (req.query && req.query.token);
-  if (!raw) {
-    return res.status(401).end();
-  }
-  const token = hash.sha256().update(raw).digest('hex');
+  const token = hash.sha256().update(req.get('token')).digest('hex');
   if (token === process.env.CRON_AUTH_TOKEN_HASH) {
     return next();
   }

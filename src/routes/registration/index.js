@@ -38,14 +38,9 @@ router.get('/verify', userApi.verifyUser);
 router.post('/resendValidation', userApi.sendVerificationEmail);
 router.post('/sendVerificationReminder', userApi.sendVerificationReminderEmail);
 router.post(
-  '/scheduled/sendVerificationReminders',
-  userApi.isUserDeletionAuthTokenValid,
-  userApi.sendScheduledVerificationReminders,
-);
-router.get(
-  '/scheduled/sendVerificationReminders',
-  userApi.isUserDeletionAuthTokenValid,
-  userApi.sendScheduledVerificationReminders,
+  '/runVerificationReminders',
+  userApi.isCronAuthTokenValid,
+  userApi.runVerificationReminders,
 );
 router.get('/appsumo/:code', templateRendererApi.renderAppSumoSignUpTemplate);
 router.get('/signup-plans', templateRendererApi.renderPlansPage);

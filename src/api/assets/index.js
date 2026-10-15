@@ -39,8 +39,7 @@ const bucketAssoc = {
   badgeImage: 'poll',
   presentationBackground: 'poll',
   brandingImage: 'poll',
-  questionVideo: 'poll',
-  folderImage: 'template',
+  questionVideo: 'poll'
 };
 
 const needThumbnail = ['presentationBackground', 'logo', 'gameLogo', 'stay-tuned', 'background', 'headerImage'];
@@ -88,7 +87,7 @@ const imageFileFilter = (req, file, cb) => {
     }
     return cb('Only MP4, WebM, and MOV videos are allowed');
   }
-  const fileTypes = /jpeg|jpg|png|gif|svg\+xml|svg/;
+  const fileTypes = /jpeg|jpg|png|gif/;
   if (fileTypes.test(file.mimetype)) {
     return cb(null, true);
   }

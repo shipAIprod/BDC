@@ -14,11 +14,7 @@ pipelines:
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
             - NODE_OPTIONS=--openssl-legacy-provider npm run staging
             - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
-  # --- branches: block disabled 2026-09-14 ---
-  # Staging deploys to K8s only via the manual custom pipeline below
-  # (K8S-Staging-Building-App). All automatic branch-triggered pipelines
-  # (including the staging backend-test-only step) were causing confusion
-  # in the pipeline list vs. real deploys, so they're commented out below.
+  # --- branches: block disabled 2026-09-14 (see staging for same change) ---
 #   branches:
 #     staging:
 #       # CI only. Staging is deployed to EKS via ArgoCD, and that deploy is
@@ -328,41 +324,189 @@ pipelines:
 #       #       - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
 #       #       - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
   custom:
-    # manual-production-deploy: disabled 2026-09-14 -- legacy EC2/CodeDeploy
-    # path to old prod, superseded by the K8s deploy (new-prod-infra branch).
-    # manual-production-deploy:
-    #   - variables:
-    #       - name: GIT_TAG
-    #   - step:
-    #       name: '[PROD] Checkout and Zip'
-    #       script:
-    #         - apk add --no-cache git zip python3 py3-pip
-    #         - pip3 install --break-system-packages awscli
-    #         - git fetch --all --tags
-    #         - git checkout $GIT_TAG
-    #         - zip -r $GIT_TAG.zip .
-    #         - aws s3 cp $GIT_TAG.zip s3://$S3_BUCKET_PROD/$GIT_TAG.zip
-    #   - step:
-    #       name: '[PROD] Deploy'
-    #       script:
-    #         - pipe: atlassian/aws-code-deploy:0.2.10
-    #           variables:
-    #             AWS_DEFAULT_REGION: 'us-east-1'
-    #             AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
-    #             AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
-    #             COMMAND: 'deploy'
-    #             APPLICATION_NAME: $APPLICATION_NAME_PROD
-    #             DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PROD
-    #             S3_BUCKET: $S3_BUCKET_PROD
-    #             VERSION_LABEL: $VERSION_LABEL_PROD
-    #             WAIT: 'true'
+#     manual-production-deploy:
+#       - variables:
+#           - name: GIT_TAG
+#       - step:
+#           name: '[PROD] Checkout and Zip'
+#           script:
+#             - apk add --no-cache git zip python3 py3-pip
+#             - pip3 install --break-system-packages awscli
+#             - git fetch --all --tags
+#             - git checkout $GIT_TAG
+#             - zip -r $GIT_TAG.zip .
+#             - aws s3 cp $GIT_TAG.zip s3://$S3_BUCKET_PROD/$GIT_TAG.zip
+#       - step:
+#           name: '[PROD] Deploy'
+#           script:
+#             - pipe: atlassian/aws-code-deploy:0.2.10
+#               variables:
+#                 AWS_DEFAULT_REGION: 'us-east-1'
+#                 AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID
+#                 AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY
+#                 COMMAND: 'deploy'
+#                 APPLICATION_NAME: $APPLICATION_NAME_PROD
+#                 DEPLOYMENT_GROUP: $DEPLOYMENT_GROUP_PROD
+#                 S3_BUCKET: $S3_BUCKET_PROD
+#                 VERSION_LABEL: $VERSION_LABEL_PROD
+#                 WAIT: 'true'
+# 
 
-    # Throwaway pipeline for investigating whether preprod's app code runs on
-    # Node 12 (the version this codebase was originally written against) vs
-    # Node 24 (used by build-k8s-staging on feature/k8s-dockerfile). Only
-    # pushes an ECR image -- does NOT touch engage-argocd/staging. Deploy
-    # manually with `kubectl apply -f k8s/test-deployment.yaml` (update the
-    # image tag first) and clean up afterward.
+#     # Node 12 (the version this codebase was originally written against) vs
+#     # Node 24 (used by build-k8s-staging on feature/k8s-dockerfile). Only
+#     # pushes an ECR image -- does NOT touch engage-argocd/staging. Deploy
+#     # manually with `kubectl apply -f k8s/test-deployment.yaml` (update the
+#     # image tag first) and clean up afterward.
+#     build-node12-test:
+#       - step:
+#           name: Test
+#           image: node:12-slim
+#           size: 4x
+#           script:
+#             - apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/lists/*
+#             - npm ci
+#             - npm test
+# 
+#       - step:
+#           name: Build Presentation/Chat SPAs
+#           image: node:12-slim
+#           size: 4x
+#           script:
+#             # Node 12 predates OpenSSL 3, so unlike build-k8s-staging this
+#             # does NOT need --openssl-legacy-provider (that flag doesn't
+#             # exist before Node 17 and would fail here).
+#             - cd views/spas && yarn install && npm --prefix projects/presentation run staging && cd ..
+#             - cd chat && yarn install && npm run staging && cd ../..
+#           artifacts:
+#             - public/presentation/**
+#             - public/chat/**
+#             - views/presentation.ejs
+#             - views/chat.ejs
+# 
+#       - step:
+#           name: Build & Push to ECR
+#           size: 4x
+#           services:
+#             - docker
+#           caches:
+#             - docker
+#           script:
+#             - export TAG="ballot-app-node12-test-${BITBUCKET_BUILD_NUMBER}"
+#             - docker build -t dj-engage:${TAG} .
+#             - pipe: atlassian/aws-ecr-push-image:2.6.0
+#               variables:
+#                 AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+#                 AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+#                 AWS_DEFAULT_REGION: 'us-east-2'
+#                 IMAGE_NAME: 'dj-engage'
+#                 TAGS: '${TAG}'
+# 
+
+    # Builds ballot-app for the preprod k8s namespace, mirroring
+    # K8S-Staging-Building-App on the staging branch.
+    K8S-Preprod-Building-App:
+      - step:
+          name: Test
+          image: node:18-slim
+          size: 4x
+          script:
+            - apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/lists/*
+            - npm ci
+            - npm test
+
+      - step:
+          name: Build Presentation/Chat SPAs
+          image: node:18-slim
+          size: 4x
+          script:
+            # BAL-5707: these MUST be the preprod builds, not staging. Building them with
+            # `run staging` bakes https://engageqa.digitaljoy.media/s and wss://.../staging/
+            # into the chat/presentation bundles, so preprod served QA-pointed artefacts
+            # ("Chat Disabled" -> chat asks QA whether the account has chat -> 404).
+            - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run preprod && cd ..
+            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run preprod && cd ../..
+          artifacts:
+            - public/presentation/**
+            - public/chat/**
+            - views/presentation.ejs
+            - views/chat.ejs
+
+      - step:
+          name: Build & Push to ECR
+          size: 4x
+          services:
+            - docker
+          caches:
+            - docker
+          script:
+            - export TAG="ballot-app-preprod-${BITBUCKET_BUILD_NUMBER}"
+            - docker build -t dj-engage:${TAG} .
+            - pipe: atlassian/aws-ecr-push-image:2.6.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: 'us-east-2'
+                IMAGE_NAME: 'dj-engage'
+                TAGS: '${TAG}'
+
+      - step:
+          name: Update GitOps repo (ArgoCD)
+          size: 4x
+          image: atlassian/default-image:5
+          script:
+            - export TAG="ballot-app-preprod-${BITBUCKET_BUILD_NUMBER}"
+
+            - git config --global user.email "$EMAIL_USER"
+            - git config --global user.name "bitbucket-pipeline"
+
+            - git clone https://x-token-auth:${BB_ACCESS_TOKEN}@bitbucket.org/excitem/engage-argocd.git
+            - cd engage-argocd
+
+            - FILE="apps/ballot-app/overlays/preprod/kustomization.yaml"
+            - |
+              sed -i "s|newTag:.*|newTag: ${TAG}|" "$FILE"
+            - cat "$FILE"
+            - git add "$FILE"
+            - |
+              git diff --cached --quiet || git commit -m "preprod: ballot-app -> ${TAG}"
+            - git push origin main
+
+    # Revived 2026-09-17: same '[DJA-PREPROD] Deploy Play Project' step that
+    # used to auto-fire on the old preprod branch pipeline before that whole
+    # automatic pipeline was disabled. Play isn't deployed by
+    # K8S-Preprod-Building-App above (that only ships ballot-app/ballot-client
+    # to K8s), so any change under views/spas/projects/play needs this run
+    # manually, on demand. Mirrors Update-PlayQA on the staging branch --
+    # BAL-5707's note above about `run preprod` vs `run staging` for the
+    # presentation/chat SPAs applies here too, hence the preprod build target.
+    Update-PlayPreprod:
+      - step:
+          name: '[PREPROD] Deploy Play Project'
+          script:
+            - apk add --no-cache python3 py3-pip
+            - pip3 install --break-system-packages awscli
+            - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
+            - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
+            - export AWS_DEFAULT_REGION=us-east-2
+            - export PLAY_S3_BUCKET_PREPROD=${PLAY_S3_BUCKET_PREPROD:-playpre2.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PREPROD=${PLAY_CLOUDFRONT_DIST_PREPROD:-E3SX12F212VA6V}
+            # --- prove access BEFORE building (fail fast, change nothing) ---
+            - aws sts get-caller-identity
+            - aws s3 ls "s3://$PLAY_S3_BUCKET_PREPROD/" | head -20
+            - aws cloudfront get-distribution --id "$PLAY_CLOUDFRONT_DIST_PREPROD" --query 'Distribution.DomainName' --output text
+            # --- build ---
+            - cd views/spas
+            - yarn install
+            - cd projects/play
+            - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
+            - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
+            - NODE_OPTIONS=--openssl-legacy-provider npm run preprod
+            - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
+            # --- upload ---
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PREPROD/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PREPROD" --paths "/*"
+
     K8S-Staging-Building-App:
       - step:
           name: Test
@@ -429,37 +573,127 @@ pipelines:
               git diff --cached --quiet || git commit -m "staging: ballot-app -> ${TAG}"
             - git push origin main
 
-    # Revived 2026-09-17: this is the same '[DJA-DEV] Deploy Play Project'
-    # step that used to auto-fire on the old staging branch pipeline, before
-    # that whole automatic pipeline was disabled 2026-09-14. Play isn't
-    # deployed by K8S-Staging-Building-App above (that only ships
-    # ballot-app/ballot-client to K8s), so any change under
-    # views/spas/projects/play needs this run manually, on demand -- named
-    # so it's unambiguous in the pipeline list, unlike the old auto-run.
-    Update-PlayQA:
+    # BAL-5702 — one-off, manually-triggered Play SPA deploy to PRODUCTION.
+    #
+    # WHY THIS EXISTS: the automatic '[PROD] Deploy Play Project' step was commented
+    # out on 2026-04-02 by 6de0f2c22 ("comment play deploy so the pipeline doesn't
+    # fail") and never restored, so prod has been serving April's Play bundle while
+    # backend/admin SPA deployed normally. That is the root cause of BAL-5702's
+    # NextGen branding symptom (the NextGen *preview* is served by this same player
+    # via NEXTGEN_CDN_ORIGIN, so a stale player breaks preview AND play).
+    #
+    # DIFFERENCES FROM THE COMMENTED-OUT AUTOMATIC STEP — both deliberate:
+    #  1. NO `--delete` on either sync. The automatic step uses it; if that step
+    #     fails partway it can remove prod Play files and leave a partial upload,
+    #     i.e. worse than stale. Omitting it means old hashed bundles linger
+    #     harmlessly (index.html points at the new ones) and nothing can be lost.
+    #  2. Credential/bucket/distribution access is proven FIRST, before the ~5min
+    #     build, so if the April failure was permissions we find out in seconds and
+    #     nothing has been touched.
+    #
+    # Run it against a branch whose code equals `production` so the bundle matches
+    # what is actually deployed there.
+    #
+    # Once this is proven to work, restore the automatic step (uncomment lines
+    # ~334-353) so prod stops drifting — see tasks/BAL-5702.md.
+    deploy-play-prod:
       - step:
-          name: '[STAGING] Deploy Play Project'
+          name: '[PROD] Deploy Play Project (manual, no --delete)'
           script:
             - apk add --no-cache python3 py3-pip
             - pip3 install --break-system-packages awscli
             - export AWS_ACCESS_KEY_ID=$AWS_ENGAGE_ACCESS_KEY_ID
             - export AWS_SECRET_ACCESS_KEY=$AWS_ENGAGE_SECRET_ACCESS_KEY
             - export AWS_DEFAULT_REGION=us-east-2
-            - export PLAY_S3_BUCKET_STAGING=${PLAY_S3_BUCKET_STAGING:-playqa2.digitaljoy.media}
-            - export PLAY_CLOUDFRONT_DIST_STAGING=${PLAY_CLOUDFRONT_DIST_STAGING:-E3NDV4DUOKWH8Q}
+            - export PLAY_S3_BUCKET_PROD=${PLAY_S3_BUCKET_PROD:-play.digitaljoy.media}
+            - export PLAY_CLOUDFRONT_DIST_PROD=${PLAY_CLOUDFRONT_DIST_PROD:-EF9FZSEVWJQY6}
             # --- prove access BEFORE building (fail fast, change nothing) ---
+            - echo "bucket=$PLAY_S3_BUCKET_PROD dist=$PLAY_CLOUDFRONT_DIST_PROD"
             - aws sts get-caller-identity
-            - aws s3 ls "s3://$PLAY_S3_BUCKET_STAGING/" | head -20
-            - aws cloudfront get-distribution --id "$PLAY_CLOUDFRONT_DIST_STAGING" --query 'Distribution.DomainName' --output text
+            - aws s3 ls "s3://$PLAY_S3_BUCKET_PROD/" | head -20
+            - aws cloudfront get-distribution --id "$PLAY_CLOUDFRONT_DIST_PROD" --query 'Distribution.DomainName' --output text
+            # --- record what is live now, so we can prove the hash changed ---
+            - aws s3 cp "s3://$PLAY_S3_BUCKET_PROD/index.html" - | grep -oE 'app\.[a-f0-9]+\.js' | head -1 || echo "could not read current index.html"
             # --- build ---
             - cd views/spas
             - yarn install
             - cd projects/play
             - sed -i 's/^[[:space:]]*outputDir:/  \/\/ outputDir:/' vue.config.js || true
             - sed -i 's/^[[:space:]]*indexPath:/  \/\/ indexPath:/' vue.config.js || true
-            - NODE_OPTIONS=--openssl-legacy-provider npm run staging
-            - 'test -f dist/index.html || (echo "Play SPA build failed: dist/index.html was not produced" && exit 1)'
-            # --- upload ---
-            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
-            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_STAGING/" --delete --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
-            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_STAGING" --paths "/*"
+            - NODE_OPTIONS=--openssl-legacy-provider npm run prod
+            - ls -la dist | head -20
+            - grep -oE 'app\.[a-f0-9]+\.js' dist/index.html | head -1
+            # --- upload (NO --delete) ---
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --cache-control "public, max-age=31536000, immutable" --exclude "*.html" --exclude "*.json"
+            - aws s3 sync dist/ "s3://$PLAY_S3_BUCKET_PROD/" --cache-control "public, max-age=0, must-revalidate" --exclude "*" --include "*.html" --include "*.json"
+            - aws cloudfront create-invalidation --distribution-id "$PLAY_CLOUDFRONT_DIST_PROD" --paths "/*"
+            - echo "Done. Verify the hash served by play.digitaljoy.media changed, then retest NextGen branding."
+
+    # Builds ballot-app for the production k8s namespace, mirroring
+    # K8S-Preprod-Building-App on new-preprod-infra. Real cutover build: both
+    # SPAs use the standard `prod` target, which correctly hardcodes the real
+    # engage.digitaljoy.media. (Earlier this used a temporary `prod-k8s` chat
+    # target pointed at production.digitaljoy.media for pre-cutover testing
+    # under a domain that wouldn't affect real traffic -- no longer needed.)
+    K8S-Production-Building-App:
+      - step:
+          name: Test
+          image: node:18-slim
+          size: 4x
+          script:
+            - apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/lists/*
+            - npm ci
+            - npm test
+
+      - step:
+          name: Build Presentation/Chat SPAs
+          image: node:18-slim
+          size: 4x
+          script:
+            - cd views/spas && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm --prefix projects/presentation run prod && cd ..
+            - cd chat && yarn install && NODE_OPTIONS=--openssl-legacy-provider npm run prod && cd ../..
+          artifacts:
+            - public/presentation/**
+            - public/chat/**
+            - views/presentation.ejs
+            - views/chat.ejs
+
+      - step:
+          name: Build & Push to ECR
+          size: 4x
+          services:
+            - docker
+          caches:
+            - docker
+          script:
+            - export TAG="ballot-app-prod-${BITBUCKET_BUILD_NUMBER}"
+            - docker build -t dj-engage:${TAG} .
+            - pipe: atlassian/aws-ecr-push-image:2.6.0
+              variables:
+                AWS_ACCESS_KEY_ID: $AWS_ENGAGE_ACCESS_KEY_ID
+                AWS_SECRET_ACCESS_KEY: $AWS_ENGAGE_SECRET_ACCESS_KEY
+                AWS_DEFAULT_REGION: 'us-east-2'
+                IMAGE_NAME: 'dj-engage'
+                TAGS: '${TAG}'
+
+      - step:
+          name: Update GitOps repo (ArgoCD)
+          size: 4x
+          image: atlassian/default-image:5
+          script:
+            - export TAG="ballot-app-prod-${BITBUCKET_BUILD_NUMBER}"
+
+            - git config --global user.email "$EMAIL_USER"
+            - git config --global user.name "bitbucket-pipeline"
+
+            - git clone https://x-token-auth:${BB_ACCESS_TOKEN}@bitbucket.org/excitem/engage-argocd.git
+            - cd engage-argocd
+
+            - FILE="apps/ballot-app/overlays/production/kustomization.yaml"
+            - |
+              sed -i "s|newTag:.*|newTag: ${TAG}|" "$FILE"
+            - cat "$FILE"
+            - git add "$FILE"
+            - |
+              git diff --cached --quiet || git commit -m "production: ballot-app -> ${TAG}"
+            - git push origin main

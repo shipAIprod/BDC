@@ -249,6 +249,7 @@ module.exports = {
       env_preprod: {
         NODE_ENV: process.env.NODE_ENV,
         SLS_ENV: process.env.SLS_ENV,
+        SKIP_RECAPTCHA: process.env.SKIP_RECAPTCHA, // QA signup automation bypass — PREPROD ONLY (do not add to env_prod)
         watch: false,
         CDN_ORIGIN: process.env.CDN_ORIGIN,
         SERVER_ORIGIN: process.env.SERVER_ORIGIN,
@@ -379,7 +380,6 @@ module.exports = {
         API_URL: process.env.API_URL,
         SALT_ROUNDS: process.env.SALT_ROUNDS,
         SENTRY_URL: process.env.SENTRY_URL,
-        // BAL-5685: paste the PROD SendGrid key. Secrets-migration is a separate planned ticket.
         SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
         SENDGRID_FROM_EMAIL: process.env.SENDGRID_FROM_EMAIL,
         SENDGRID_FROM_LABEL: process.env.SENDGRID_FROM_LABEL,
