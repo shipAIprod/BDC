@@ -416,7 +416,7 @@ export const sendOnboardingToHubspot = async ({
       properties,
     });
   } catch (err) {
-    const body = err?.response?.body || err?.body || err?.message;
+    const body = (err && err.response && err.response.body) || (err && err.body) || (err && err.message);
     console.error('[sendOnboardingToHubspot] HubSpot update failed:', body);
     throw err;
   }
