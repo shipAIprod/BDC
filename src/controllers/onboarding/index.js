@@ -218,7 +218,7 @@ export const save = async (userId, data) => {
           email: user.email,
           name: user.name,
           plan: plan.name,
-          expiresAt: userSettings?.expiresAt,
+          expiresAt: userSettings ? userSettings.expiresAt : undefined,
           createdAt: user.date_created,
           industry: industryId,
           usage: usageIds,
