@@ -3,7 +3,7 @@
     fontLoaded,
     hidden: !(showTimer || votingComplete)
   }">
-    <svg v-if="showTimer && !isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <svg v-if="showCountdown" class="base-timer__svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <g class="base-timer__circle">
         <circle class="base-timer__path-elapsed" cx="50" cy="50" r="45"></circle>
         <path
@@ -19,8 +19,8 @@
         ></path>
       </g>
     </svg>
-    <span v-if="showTimer && !isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__label">{{ formattedTimeLeft }}</span>
-    <span v-if="showTimer && isTimerEnded && !votingComplete && scoring === 'pointsAndTiming'" class="base-timer__times-up">Time's up!</span>
+    <span v-if="showCountdown" class="base-timer__label">{{ formattedTimeLeft }}</span>
+    <span v-if="showTimer && isTimerEnded && !votingComplete && !voteLimitReached && scoring === 'pointsAndTiming'" class="base-timer__times-up">Time's up!</span>
     <ThankYou v-if="votingComplete" />
   </section>
 </template>
@@ -30,6 +30,7 @@ import {
   mapState,
   mapMutations,
   mapGetters,
+  mapActions,
 } from 'vuex';
 
 import ThankYou from './ThankYou';
@@ -69,13 +70,32 @@ export default {
       'fontLoaded',
       'pollId',
       'oldPollId',
-      'isTimerEnded',
+      'WEBTimeLimit',
+      'voteLimitReached',
     ]),
     ...mapState('voter', [
       'showTimer',
       'timerLimit',
+      'period',
     ]),
     ...mapState('pollGroup', ['scoring']),
+    ...mapGetters('poll', ['isTimerEnded', 'pollType']),
+    showCountdown() {
+      return this.showTimer
+        && !this.isTimerEnded
+        && !this.votingComplete
+        && !this.voteLimitReached
+        && this.scoring === 'pointsAndTiming';
+    },
+    effectiveTimerLimit() {
+      for (const value of [this.timerLimit, this.period, this.WEBTimeLimit]) {
+        const limit = Number(value);
+        if (Number.isFinite(limit) && limit > 0) {
+          return limit;
+        }
+      }
+      return 30;
+    },
     circleDasharray() {
       return `${(this.timeFraction * FULL_DASH_ARRAY).toFixed(0)} 283`;
     },
@@ -86,11 +106,12 @@ export default {
       return `${minutes}:${seconds}`;
     },
     timeLeft() {
-      return this.timerLimit - this.timePassed;
+      return this.effectiveTimerLimit - this.timePassed;
     },
     timeFraction() {
-      const rawTimeFraction = this.timeLeft / this.timerLimit;
-      return rawTimeFraction - (1 / this.timerLimit) * (1 - rawTimeFraction);
+      const limit = this.effectiveTimerLimit;
+      const rawTimeFraction = this.timeLeft / limit;
+      return rawTimeFraction - (1 / limit) * (1 - rawTimeFraction);
     },
     remainingPathColor() {
       const { alert, warning, info } = COLOR_CODES;
@@ -111,36 +132,67 @@ export default {
       }
     },
     showTimer(newValue) {
-      if (newValue && !this.votingComplete) {
+      if (newValue && !this.votingComplete && !this.voteLimitReached) {
+        this.ensureTimerLimit();
         this.startTimer();
       } else {
         this.abortTimer();
       }
     },
+    WEBTimeLimit(newValue) {
+      const limit = Number(newValue);
+      if (this.showTimer && Number.isFinite(limit) && limit > 0) {
+        this.setTimeLimit(limit);
+      }
+    },
     votingComplete(newValue) {
       newValue ? this.abortTimer() : this.resetStart();
+    },
+    voteLimitReached(newValue) {
+      if (newValue) {
+        this.abortTimer();
+      } else if (this.showTimer && !this.votingComplete) {
+        this.resetStart();
+      }
     },
     timeLeft(newValue) {
       (newValue === 0) && this.onTimesUp();
     }
   },
   mounted() {
-    this.showTimer && this.startTimer();
+    this.ensureTimerLimit();
+    if (this.showTimer && !this.voteLimitReached) {
+      this.startTimer();
+    }
   },
   beforeDestroy() {
     this.abortTimer()
   },
   methods: {
+    ...mapActions('voter', ['setTimeLimit']),
     ...mapMutations('poll', [
       'disableVoting',
       'endTimer',
     ]),
+    ensureTimerLimit() {
+      const limit = Number(this.timerLimit);
+      if (Number.isFinite(limit) && limit > 0) {
+        return;
+      }
+      const fromPoll = Number(this.WEBTimeLimit);
+      if (Number.isFinite(fromPoll) && fromPoll > 0 && this.showTimer) {
+        this.setTimeLimit(fromPoll);
+      }
+    },
     abortTimer() {
       clearInterval(this.timerInterval);
     },
     onTimesUp() {
       this.abortTimer();
-      this.disableVoting();
+      // Ranking polls with scoring: allow submit after time expires (0/reduced points).
+      if (this.pollType !== 'ranking') {
+        this.disableVoting();
+      }
       this.endTimer();
     },
     startTimer() {
@@ -148,7 +200,7 @@ export default {
     },
     resetStart() {
       this.abortTimer();
-      if (this.showTimer) {
+      if (this.showTimer && !this.voteLimitReached) {
         this.timePassed = 0;
         this.startTimer();
       }

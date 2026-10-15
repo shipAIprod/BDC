@@ -45,6 +45,13 @@ const PollGroup = database.define('poll_group', {
       key: 'id',
     },
   },
+  folderId: {
+    type: Sequelize.STRING,
+    references: {
+      model: 'engagement_folder',
+      key: 'id',
+    },
+  },
 });
 
 export default PollGroup;

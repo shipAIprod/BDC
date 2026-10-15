@@ -63,7 +63,11 @@ export default {
     optInText: '',
     optIn: true,
     isPreview: false,
-    authenticationMethods: {}
+    authenticationMethods: {},
+    lastVotePoints: null,
+    lastVoteCorrectAnswer: null,
+    lastVoteSubmittedLate: false,
+    rankingVoteStartedAt: null
   },
   getters: {
     isAuthenticationEnabled: (state) => {
@@ -217,8 +221,13 @@ export default {
       }
     },
     setTimer(state, timerLimit) {
+      const limit = Number(timerLimit);
+      if (!Number.isFinite(limit) || limit <= 0) {
+        return;
+      }
       state.showTimer = true;
-      state.timerLimit = timerLimit || 30;
+      state.timerLimit = limit;
+      state.period = limit;
     },
     setStartTime(state, date) {
       state.startTime = date;
@@ -236,7 +245,29 @@ export default {
       state.accountName = accountName;
     },
     setVoteId(state, voteId) {
+      if (state.voteId !== voteId) {
+        state.lastVotePoints = null;
+        state.lastVoteCorrectAnswer = null;
+        state.lastVoteSubmittedLate = false;
+      }
       state.voteId = voteId;
+    },
+    setLastVotePoints(state, points) {
+      state.lastVotePoints = points;
+    },
+    setLastVoteCorrectAnswer(state, text) {
+      state.lastVoteCorrectAnswer = text || null;
+    },
+    setLastVoteSubmittedLate(state, value) {
+      state.lastVoteSubmittedLate = !!value;
+    },
+    setRankingVoteStartedAt(state, timestamp) {
+      state.rankingVoteStartedAt = timestamp || null;
+    },
+    clearLastVoteResult(state) {
+      state.lastVotePoints = null;
+      state.lastVoteCorrectAnswer = null;
+      state.lastVoteSubmittedLate = false;
     },
     setSummary(state, summary) {
       state.summary = summary;
@@ -681,31 +712,54 @@ export default {
       );
       return data;
     },
-    async registerVote({ state, getters }, data) {
+    async registerVote({ state, commit }, data) {
       if (!state.authorizationToken) {
         console.log('common store voter/index.js registerVote: NO AUTHORIZATION TOKEN');
-        return;
-      };
+        return null;
+      }
       if (!state.voteId) {
         console.log('common store voter/index.js registerVote: voteId is null');
-        return;
+        return null;
       }
 
-      // @todo: if we don't have a token, don't hit this endpoint
       try {
-        await axios.post(`${state.gamificationLinks.userVote}${state.voteId}`, {...data, ...{
-          startTime: state.startTime,
-          endTime: Date.now(),
-          period: state.showTimer ? state.period : undefined
-        }}, {
-          headers: {
-            Authorization: state.authorizationToken
+        const { data: responseData } = await axios.post(
+          `${state.gamificationLinks.userVote}${state.voteId}`,
+          {
+            ...data,
+            startTime: state.startTime,
+            endTime: Date.now(),
+            period: state.showTimer ? state.period : undefined
+          },
+          {
+            headers: {
+              Authorization: state.authorizationToken
+            }
           }
-        });
+        );
+
+        if (responseData && typeof responseData === 'object') {
+          if (typeof responseData.correct === 'boolean') {
+            commit('poll/setLastAnswerCorrect', responseData.correct, { root: true });
+          }
+          if (responseData.points != null) {
+            commit('setLastVotePoints', responseData.points);
+          }
+          const correctAnswerText = responseData.answer && responseData.answer.text;
+          if (correctAnswerText) {
+            commit('setLastVoteCorrectAnswer', correctAnswerText);
+          }
+        }
+
+        return responseData;
       } catch (err) {
         console.error('common store voter/index.js registerVote: ERROR', err);
         console.error(err);
+        return null;
       }
+    },
+    clearLastVoteResult({ commit }) {
+      commit('clearLastVoteResult');
     },
     loadHashSettingsView({ commit, state}) {
       commit('setHashSettings');

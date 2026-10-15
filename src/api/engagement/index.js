@@ -7,23 +7,42 @@ import gamificationControls from '../../controllers/gamification';
 export const getAll = [
   checkQuery('pageNumber').isInt({ min: 1 }),
   checkQuery('limit').isInt({ min: 5, max: 50 }),
+  checkQuery('folderId').optional().isString(),
+  checkQuery('includeAllFolders').optional().isIn(['true', 'false', '1', '0']),
   handleValidationErrors,
   async (req, res, next) => {
     try {
       const {
         user: { id: userId },
-        query: { pageNumber, limit, order = 'des', filter = '' }
+        query: {
+          pageNumber,
+          limit,
+          order = 'des',
+          filter = '',
+          folderId = '',
+          includeAllFolders = '',
+        }
       } = req;
+
+      const shouldIncludeAllFolders = includeAllFolders === 'true'
+        || includeAllFolders === '1'
+        || includeAllFolders === true;
 
       const filterMap = {
         Live: 'Live',
         Standard: 'Standard',
         Active: 'Active',
-        Inactive: 'Inactive'
+        Inactive: 'Inactive',
+        SMS: 'SMS',
+        Web: 'Web',
+        Facebook: 'Facebook',
+        Twitter: 'Twitter',
       };
 
       const filters = filter ? filter.split(',') : [];
-      const filterMapped = filters.map((f) => filterMap[f]).filter(Boolean);
+      const typeFilters = filters.filter((f) => ['Live', 'Standard'].includes(f));
+      const statusFilters = filters.filter((f) => ['Active', 'Inactive'].includes(f));
+      const votingFilters = filters.filter((f) => ['SMS', 'Web', 'Facebook', 'Twitter'].includes(f));
       const searchTerms = filters.filter((f) => !filterMap[f]);
 
       // Parallel fetch of active poll groups, poll groups and polls
@@ -66,27 +85,41 @@ export const getAll = [
 
       const pollIdsInPollGroups = new Set(allPollGroupPollIds);
 
+      const getGroupPollIds = (group) => {
+        if (group.pollIds && group.pollIds.length > 0) {
+          return group.pollIds;
+        }
+        if (group.polls && Array.isArray(group.polls)) {
+          return group.polls.map((poll) => poll.id).filter((id) => id != null);
+        }
+        return [];
+      };
+
       // Get vote counts for all polls in poll groups
       const pollGroupVoteCounts = {};
+      const pollGroupParticipantCounts = {};
       if (allPollGroupPollIds.length > 0) {
         const percentages = await pollLib.get.batchGetVotePercentages(allPollGroupPollIds);
         const voteCounts = pollLib.get.calculateVoteCounts(percentages);
+        const participantsByPollId = await pollLib.get.getUniqueParticipantIdsByPollIds(
+          allPollGroupPollIds
+        );
 
         // Map vote counts back to poll groups
         pollGroups.forEach((group) => {
-          // Use pollIds if available, otherwise extract from polls array
-          let groupPollIds = group.pollIds || [];
-          if (!groupPollIds || groupPollIds.length === 0) {
-            // Fallback: extract poll IDs from polls array if pollIds is not set
-            if (group.polls && Array.isArray(group.polls)) {
-              groupPollIds = group.polls.map((poll) => poll.id).filter((id) => id != null);
-            }
-          }
+          const groupPollIds = getGroupPollIds(group);
           const groupVoteCount = groupPollIds.reduce((sum, pollId) => {
             const voteCount = voteCounts[pollId] || 0;
             return sum + voteCount;
           }, 0);
+          const uniqueParticipants = new Set();
+          groupPollIds.forEach((pollId) => {
+            (participantsByPollId[pollId] || []).forEach((participantId) => {
+              uniqueParticipants.add(participantId);
+            });
+          });
           pollGroupVoteCounts[group.pollGroupId] = groupVoteCount;
+          pollGroupParticipantCounts[group.pollGroupId] = uniqueParticipants.size;
         });
       }
 
@@ -101,7 +134,8 @@ export const getAll = [
           type: 'pollgroup',
           data: {
             ...item,
-            voteCount: pollGroupVoteCounts[item.pollGroupId] || 0
+            voteCount: pollGroupVoteCounts[item.pollGroupId] || 0,
+            participantCount: pollGroupParticipantCounts[item.pollGroupId] || 0
           },
           position: item.polls && item.polls.length ? item.polls[0].position : null
         })),
@@ -125,30 +159,47 @@ export const getAll = [
         });
       }
 
-      // Apply filters
-      let filteredResults = [];
+      const filtersMapped = {
+        Live: (item) => item.type === 'poll',
+        Standard: (item) => item.type === 'pollgroup',
+        Active: (item) => (item.type === 'pollgroup'
+          ? activePollGroups.includes(item.id)
+          : item.data.isActive),
+        Inactive: (item) => (item.type === 'pollgroup'
+          ? !activePollGroups.includes(item.id)
+          : !item.data.isActive),
+        SMS: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.smsEnabled,
+        Web: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.WEBVotingEnabled,
+        Facebook: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.facebookEnabled,
+        Twitter: (item) => item.type === 'poll' && item.data.poll_setting && item.data.poll_setting.twitterEnabled,
+      };
 
-      if (filterMapped.length > 0) {
-        const filtersMapped = {
-          'Live': (item) => item.type === 'poll',
-          'Standard': (item) => item.type === 'pollgroup',
-          'Active': (item) => item.type === 'pollgroup' ? activePollGroups.includes(item.id) : item.data.isActive,
-          'Inactive': (item) => item.type === 'pollgroup' ? !activePollGroups.includes(item.id) : !item.data.isActive
-        };
+      let filteredResults = result;
 
-        filteredResults = result.filter((item) =>
-          filterMapped.some((filterName) => {
-            const filterFn = filtersMapped[filterName];
-            return filterFn && filterFn(item);
-          })
-        );
-      } else {
-        filteredResults = result;
+      if (typeFilters.length) {
+        filteredResults = filteredResults.filter((item) =>
+          typeFilters.some((filterName) => filtersMapped[filterName](item)));
+      }
+
+      if (statusFilters.length) {
+        filteredResults = filteredResults.filter((item) =>
+          statusFilters.some((filterName) => filtersMapped[filterName](item)));
+      }
+
+      if (votingFilters.length) {
+        filteredResults = filteredResults.filter((item) =>
+          votingFilters.some((filterName) => filtersMapped[filterName](item)));
+      }
+
+      if (folderId) {
+        filteredResults = filteredResults.filter((item) => item.data.folderId === folderId);
+      } else if (!shouldIncludeAllFolders) {
+        filteredResults = filteredResults.filter((item) => !item.data.folderId);
       }
 
       // Sort
       // Algorithm complexity: O(n log n)
-      if (!filterMapped.includes('Live')) {
+      if (!typeFilters.includes('Live')) {
         filteredResults.sort((a, b) => (
           order === 'des'
             ? new Date(b.dateModified) - new Date(a.dateModified)

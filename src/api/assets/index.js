@@ -80,11 +80,12 @@ const VIDEO_MAX_SIZE = 100 * 1024 * 1024; // 100 MB
 
 const imageFileFilter = (req, file, cb) => {
   if (videoTypes.has(req.params.type)) {
-    const allowed = /mp4|webm/;
-    if (allowed.test(file.mimetype)) {
+    const allowedMime = /mp4|webm|quicktime/;
+    const allowedExt = /\.(mp4|webm|mov)$/i;
+    if (allowedMime.test(file.mimetype) || allowedExt.test(file.originalname || '')) {
       return cb(null, true);
     }
-    return cb('Only MP4 and WebM videos are allowed');
+    return cb('Only MP4, WebM, and MOV videos are allowed');
   }
   const fileTypes = /jpeg|jpg|png|gif/;
   if (fileTypes.test(file.mimetype)) {

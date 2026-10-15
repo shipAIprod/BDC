@@ -62,51 +62,47 @@ export const createHubSpotCustomer = async ({ user, plan, userSettings }) => {
   const activatingDate = userSettings && userSettings.activatingDate
     ? new Date(userSettings.activatingDate)
     : new Date();
-  
+
   const expiryDate = calculatePlanExpiryDate(plan, activatingDate);
   const expiresAt = expiryDate.getTime();
+  const signupAt = user.createdAt || user.date_created || activatingDate;
 
   const contact = await hubspotLib.createCustomer({
     name: user.name,
     email: user.email,
     plan: plan.name,
-    createdAt: activatingDate,
-    expiresAt: expiresAt,
+    createdAt: signupAt,
+    expiresAt,
   });
-  
+
   return contact;
 };
 
 /**
- * Get or create HubSpot customer
- * Tries to create a new contact, if it already exists, finds and returns it
- * @param {Object} params - Parameters object
- * @param {Object} params.user - User object
- * @param {Object} params.plan - Plan object
- * @param {Object} params.userSettings - User settings object
- * @returns {Promise<Object|null>} Found or created HubSpot contact, or null if error
+ * Find an existing HubSpot contact by email, or create one if none exists.
+ * Never creates a second contact for the same email.
  */
 export const getOrCreateHubSpotCustomer = async ({ user, plan, userSettings }) => {
   try {
-    // Try to create new contact
-    const newContact = await createHubSpotCustomer({ user, plan, userSettings });
-    return newContact;
+    const existing = await hubspotLib.findContactByEmail(user.email);
+    if (existing) {
+      return existing;
+    }
+
+    return await createHubSpotCustomer({ user, plan, userSettings });
   } catch (err) {
-    // If creation fails with HTTP 409 (Conflict), contact likely already exists - try to find it
-    if (err.code === 409) {
+    const status = err && (err.code || err.statusCode);
+    if (status === 409) {
       console.log('[getOrCreateHubSpotCustomer] Conflict (409), contact may already exist - searching');
       try {
-        const contact = await hubspotLib.findContactByEmail(user.email);
-        if (contact) {
-          return contact;
-        }
+        return await hubspotLib.findContactByEmail(user.email);
       } catch (findErr) {
         console.error('[getOrCreateHubSpotCustomer] Failed to find existing contact:', findErr);
       }
     } else {
-      console.error('[getOrCreateHubSpotCustomer] Failed to create customer:', err);
+      console.error('[getOrCreateHubSpotCustomer] Failed to get or create customer:', err);
     }
-    
+
     return null;
   }
 };

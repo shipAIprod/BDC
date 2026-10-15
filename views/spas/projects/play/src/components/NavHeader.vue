@@ -1,7 +1,7 @@
 <template>
   <div class="grid-head">
     <div class="topnav">
-      <a class="nav-link active" :href="`${basePath}play/${accountName}?${activeLinkParams}`">
+      <a class="nav-link active" :href="`/poll/${accountName}?${activeLinkParams}`">
         <i class="exicon-bar-chart"></i>
         Polls
       </a>

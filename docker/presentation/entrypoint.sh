@@ -11,12 +11,6 @@ if [ ! -d "node_modules" ] || [ ! -d "node_modules/@sentry" ]; then
   echo "Dependencies installed successfully!"
 fi
 
-# Fix Sentry internal dependencies if missing (workaround for Sentry 6.x peer deps)
-if [ -d "node_modules/@sentry/vue" ] && [ ! -d "node_modules/@sentry-internal/browser-utils" ]; then
-  echo "Installing Sentry internal dependencies..."
-  yarn add -W @sentry-internal/browser-utils @sentry-internal/feedback @sentry-internal/replay @sentry-internal/replay-canvas --ignore-workspace-root-check || true
-fi
-
 # Navigate to presentation project
 cd projects/presentation
 

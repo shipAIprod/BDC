@@ -3,7 +3,7 @@
     :style="answerSurfaceCssVars"
     v-bind:class="[{
     fontLoaded,
-    'voting-disabled': !votingEnabled || !isVoteable || voteLimitReached || isTimerEnded || votingComplete,
+    'voting-disabled': !votingEnabled || !isVoteable || voteLimitReached || (isTimerEnded && !isRankingPoll) || votingComplete,
     'has-voted': votingComplete || view === 'correctAnswer',
     'show-results': (view === 'correctAnswer' && WEBResultsEnabled === true) || (isVoteable && votingComplete && WEBResultsEnabled === true) || (!isVoteable && WEBOnPollClosing === 'results'),
     'style-round': cornerStyle === 'round',
@@ -14,7 +14,7 @@
     'has-hover-answer-text': hasHoverAnswerText
   }]">
     <!-- Ranking Poll Interface -->
-    <div v-if="isRankingPoll" class="ranking-poll-container" :class="{ 'voting-disabled': votingComplete }">
+    <div v-if="isRankingPoll" class="ranking-poll-container" :class="{ 'voting-disabled': rankingLocked }">
       <!-- Ranking Drop Zone -->
       <div class="ranking-drop-zone">
         <div v-if="safeRankedOptions.length === 0 && !votingComplete" class="ranking-placeholder">
@@ -22,10 +22,10 @@
         </div>
         <draggable
           v-model="rankedOptions"
-          :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
+          :group="{ name: 'ranking', pull: !rankingLocked, put: !rankingLocked }"
           @start="onDragStart"
           @end="onDragEnd"
-          :disabled="votingComplete"
+          :disabled="rankingLocked"
           class="ranking-options"
           :class="{ 'is-empty': safeRankedOptions.length === 0 }"
           :animation="0"
@@ -74,13 +74,14 @@
         </div>
         <draggable
           v-model="availableOptions"
-          :group="{ name: 'ranking', pull: !votingComplete, put: !votingComplete }"
+          :group="{ name: 'ranking', pull: !rankingLocked, put: !rankingLocked }"
           class="available-options"
           :class="{ 'is-empty': safeAvailableOptions.length === 0 }"
           :style="safeAvailableOptions.length === 0 ? { position: 'relative', bottom: '10px' } : {}"
           :animation="0"
           ghostClass="ghost"
           chooseClass="choose"
+          :disabled="rankingLocked"
         >
           <transition-group name="flip-list" tag="div" style="display: flex; flex-direction: column; gap: 10px; min-height: 60px;">
             <div
@@ -158,7 +159,10 @@
       <VoteButton v-if="loaded && (showMultiVote || (isRankingPoll && hasRankedOptions))" />
     </transition>
     <transition appear name="next-button">
-      <NextButton v-if="pollGroupModeActive && (votingComplete || WEBCanSkip || isTimerEnded) " :isVoting="isVotingPoll" />
+      <NextButton
+        v-if="pollGroupModeActive && (votingComplete || (!isRankingPoll && (WEBCanSkip || isTimerEnded)))"
+        :isVoting="isVotingPoll"
+      />
     </transition>
     <transition appear name="story-button">
       <StoryButton v-if="votingComplete && WEBNextType === 'storyLink' && WEBResultsEnabled" />
@@ -171,6 +175,7 @@ import { mapState, mapGetters, mapMutations, mapActions } from 'vuex';
 import draggable from 'vuedraggable';
 import axios from 'axios';
 import UserToken from '../../../common/classes/UserToken';
+import { resolveRankingVoteResult, isSubmitPastTimeLimit, isRankingCountSatisfied } from '../../../common/utils/rankingScoring';
 
 import VoteButton from './VoteButton';
 import NextButton from './NextButton';
@@ -191,7 +196,8 @@ export default {
       rankedOptions: [],
       availableOptions: [],
       hasVoted: false,
-      showResetLabel: false
+      showResetLabel: false,
+      optionsLoadedNotified: false
     };
   },
   computed: {
@@ -217,10 +223,14 @@ export default {
       'WEBShowCorrectOption',
       'pollId',
       'revision',
-      'templateLinks'
+      'templateLinks',
+      'WEBTimeLimit',
+      'WEBCorrectOptionPoints'
     ]),
+    ...mapState('pollGroup', ['scoring']),
     ...mapState('voter', [
       'view',
+      'rankingVoteStartedAt'
     ]),
     ...mapGetters('poll', [
       'isVoteable',
@@ -237,6 +247,9 @@ export default {
     isRankingPoll() {
       return this.pollType === 'ranking';
     },
+    rankingLocked() {
+      return this.votingComplete || this.voteLimitReached;
+    },
     // Safe filtered arrays for rendering only (not for v-model binding)
     safeRankedOptions() {
       return this.rankedOptions.filter(option => option && option.id);
@@ -245,13 +258,12 @@ export default {
       return this.availableOptions.filter(option => option && option.id);
     },
     hasRankedOptions() {
-      return this.safeRankedOptions.length >= this.minimumRankedCount;
-    },
-    minimumRankedCount() {
-      if (this.restrictedValidationEnabled && this.restrictedValidationCount != null) {
-        return this.restrictedValidationCount;
-      }
-      return 1;
+      return isRankingCountSatisfied({
+        rankedCount: this.safeRankedOptions.length,
+        restrictedValidationEnabled: this.restrictedValidationEnabled,
+        restrictedValidationCount: this.restrictedValidationCount,
+        optionCount: this.options.length,
+      });
     },
     ...mapGetters('pollGroup', [
       'pollGroupModeActive',
@@ -312,6 +324,12 @@ export default {
         }
       },
       immediate: true
+    },
+    randomize() {
+      if (!this.isRankingPoll || this.votingComplete || this.hasVoted) {
+        return;
+      }
+      this.initializeRankingOptions();
     }
   },
   methods: {
@@ -328,6 +346,50 @@ export default {
       'registerVote',
       'switchView'
     ]),
+    applyRankingScoringResult(rankingData, serverResult) {
+      if (!this.correctOrder || this.scoring === 'none') {
+        return;
+      }
+
+      const maxPoints = Number(this.WEBCorrectOptionPoints);
+      const voteEndedAt = Date.now();
+      const submittedLate = isSubmitPastTimeLimit({
+        scoring: this.scoring,
+        timeLimit: this.WEBTimeLimit,
+        voteStartedAt: this.rankingVoteStartedAt,
+        voteEndedAt,
+        timerEnded: this.isTimerEnded,
+      });
+      const result = resolveRankingVoteResult({
+        pollOptions: this.options,
+        rankingOptions: rankingData,
+        scoring: this.scoring,
+        maxPoints: Number.isFinite(maxPoints) ? maxPoints : 0,
+        timeLimit: Number(this.WEBTimeLimit),
+        voteStartedAt: this.rankingVoteStartedAt,
+        voteEndedAt,
+      });
+
+      const orderCorrect = serverResult && typeof serverResult.correct === 'boolean'
+        ? serverResult.correct
+        : result.orderCorrect;
+      let points = serverResult && serverResult.points != null
+        ? serverResult.points
+        : result.points;
+
+      if (orderCorrect && submittedLate && this.scoring === 'pointsAndTiming') {
+        points = 0;
+      }
+
+      this.setLastAnswerCorrect(orderCorrect);
+      this.$store.commit('voter/setLastVotePoints', points);
+      const serverAnswer = serverResult && serverResult.answer && serverResult.answer.text;
+      this.$store.commit('voter/setLastVoteCorrectAnswer', serverAnswer || result.correctAnswerText);
+      this.$store.commit(
+        'voter/setLastVoteSubmittedLate',
+        orderCorrect && submittedLate && this.scoring === 'pointsAndTiming'
+      );
+    },
     ...mapActions('pollGroup', [
       'nextPoll'
     ]),
@@ -392,9 +454,16 @@ export default {
         window.location.href = `${process.env.VUE_APP_API_URL}${this.WEBStoryLinkURL}`;
       }
     },
+    notifyOptionsLoaded() {
+      if (this.optionsLoadedNotified) {
+        return;
+      }
+      this.optionsLoadedNotified = true;
+      this.$emit('on-options-loaded');
+    },
     onAfterEnter(el) {
       if (+el.getAttribute('data-index') === this.options.length - 1) {
-        this.$emit('on-options-loaded');
+        this.notifyOptionsLoaded();
       }
     },
     onDragStart() {
@@ -410,7 +479,7 @@ export default {
       this.showResetLabel = false;
     },
     onAvailableOptionClick(option) {
-      if (this.votingComplete) return;
+      if (this.rankingLocked) return;
       if (!option || !option.id) return;
 
       // If already ranked, do nothing
@@ -435,19 +504,40 @@ export default {
       }
       return shuffled;
     },
+    optionIdsKey(options) {
+      return options.map(option => option.id).join(',');
+    },
+    shuffleAwayFromOrder(options) {
+      if (options.length < 2) {
+        return [...options];
+      }
+      const originalKey = this.optionIdsKey(options);
+      let shuffled = this.shuffleArray(options);
+      for (let attempt = 0; attempt < 12; attempt++) {
+        if (this.optionIdsKey(shuffled) !== originalKey) {
+          break;
+        }
+        shuffled = this.shuffleArray(options);
+      }
+      return shuffled;
+    },
     initializeRankingOptions() {
       if (this.isRankingPoll && this.options.length > 0) {
-        // Shuffle options to hide the correct order
+        const orderedOptions = [...this.options]
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map(option => ({ ...option }));
+
         if (this.randomize) {
-          this.availableOptions = this.shuffleArray(this.options.map(option => ({ ...option })));
+          this.availableOptions = this.shuffleAwayFromOrder(orderedOptions);
         } else {
-          this.availableOptions = this.options.map(option => ({ ...option }));
+          this.availableOptions = orderedOptions;
         }
         this.rankedOptions = [];
+        this.$nextTick(() => this.notifyOptionsLoaded());
       }
     },
     async submitRankingVote() {
-      if (!this.isRankingPoll || this.safeRankedOptions.length < this.minimumRankedCount) return;
+      if (!this.isRankingPoll || !this.hasRankedOptions) return;
 
       // Mark as voted to prevent re-initialization from websocket messages
       this.hasVoted = true;
@@ -459,15 +549,6 @@ export default {
       }
 
       this.isVotingPoll = true;
-
-      // Check if the ranking order is correct
-      if (this.correctOrder) {
-        const expectedTexts = this.options.map(({ text }) => text);
-        const rankedTexts = this.safeRankedOptions.map(({ text }) => text);
-        const isCorrect = expectedTexts.length === rankedTexts.length
-          && expectedTexts.every((text, index) => text === rankedTexts[index]);
-        this.setLastAnswerCorrect(isCorrect);
-      }
 
       try {
         // Only send the ranked options with their order
@@ -493,7 +574,8 @@ export default {
         // Mark voting as complete BEFORE registerVote to prevent options watcher from re-initializing
         await this.completeVoting();
 
-        await this.registerVote(data);
+        const serverResult = await this.registerVote(data);
+        this.applyRankingScoringResult(rankingData, serverResult);
 
         this.isVotingPoll = false;
       } catch (e) {

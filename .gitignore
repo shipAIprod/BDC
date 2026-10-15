@@ -3,6 +3,7 @@ node_modules
 .tmp
 .idea
 .publish
+/docker/mysql/initdb
 /models
 npm-debug.log
 coverage

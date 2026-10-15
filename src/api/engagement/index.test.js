@@ -61,6 +61,10 @@ describe('Engagement API - getAll', () => {
       9666: 1,
       9667: 1
     });
+    sandbox.stub(pollLib.get, 'getUniqueParticipantIdsByPollIds').resolves({
+      9666: ['voter-1'],
+      9667: ['voter-1']
+    });
 
     const req = {
       user: { id: 3474 },
@@ -91,5 +95,9 @@ describe('Engagement API - getAll', () => {
       .filter((item) => item.type === 'pollgroup')
       .map((item) => item.id);
     expect(pollGroupIds).to.deep.equal(['group-1']);
+
+    const pollGroup = payload.data.find((item) => item.type === 'pollgroup');
+    expect(pollGroup.data.voteCount).to.equal(2);
+    expect(pollGroup.data.participantCount).to.equal(1);
   });
 });

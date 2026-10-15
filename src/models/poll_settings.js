@@ -168,7 +168,7 @@ let PollSetting = database.define('poll_setting', {
   randomize: {
     type: Sequelize.BOOLEAN,
     allowNull: true,
-    defaultValue: false
+    defaultValue: true
   },
   correctOrder: {
     type: Sequelize.BOOLEAN,

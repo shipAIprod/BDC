@@ -5,6 +5,7 @@ import { Op } from 'sequelize';
 import PollGroup from '../../models/poll_group';
 import Poll from '../../models/poll';
 import PollSettings from '../../models/poll_settings';
+import PollQuestion from '../../models/poll_question';
 
 const setPollGroupProductOnPollIds = async (pollIds, transaction) => {
   if (!pollIds || !pollIds.length) return;
@@ -143,13 +144,19 @@ export const getAll = async ({ userId, pageNumber = 1, limit = 15, includeVoteCo
       include: [
         {
           model: Poll,
-          attributes: ['id', 'position'],
+          attributes: ['id', 'position', 'label', 'type', 'isActive'],
           where: {
             isDeleted: false,
           },
           order: [['isActive', 'DESC'], ['position', 'ASC']],
           required: false,
           separate: true,
+          include: [
+            {
+              model: PollQuestion,
+              attributes: ['id', 'question'],
+            },
+          ],
         },
       ],
       order: [['dateCreated', 'DESC']],
