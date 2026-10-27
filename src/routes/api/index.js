@@ -22,6 +22,10 @@ import * as domainHandler from '../../ballot-api-core/controllers/domain/handler
 
 import authorize from '../../ballot-api-core/controllers/auth/handler';
 import { authorizeCustomer } from '../../ballot-api-core/controllers/auth/handler';
+import {
+  requireAccountOwner,
+  requireUserTokenOfAccount,
+} from '../../ballot-api-core/controllers/auth/accountOwnership';
 
 const {
   voterHandler: authorizeVoter,
@@ -149,9 +153,26 @@ router.get('/user/:accountName/poll/:pollId/qa', feedbackHandler.getQuestionAnsw
 router.get('/users/:accountName/qa/count', userHandler.getFeedbackCount);
 router.get('/user/:accountName/voter/:voterId/qa/count', userHandler.getVoterQuestionCount);
 router.get('/user/:accountName/features', userHandler.getUserFeatures);
-router.post('/user/:accountName/token', userHandler.generateUserToken);
-router.get('/user/:accountName/token', userHandler.getTokenByAccountName);
-router.delete('/user/:accountName/token/:userTokenId', userHandler.deleteUserToken);
+// Producer-mode link tokens: only the logged-in owner of :accountName.
+router.post(
+  '/user/:accountName/token',
+  authorizeAppUser,
+  requireAccountOwner,
+  userHandler.generateUserToken,
+);
+router.get(
+  '/user/:accountName/token',
+  authorizeAppUser,
+  requireAccountOwner,
+  userHandler.getTokenByAccountName,
+);
+router.delete(
+  '/user/:accountName/token/:userTokenId',
+  authorizeAppUser,
+  requireAccountOwner,
+  requireUserTokenOfAccount,
+  userHandler.deleteUserToken,
+);
 router.get('/user/:accountName/game/settings', userHandler.getUserGamingSettings);
 router.get('/user/:accountName/leaderboard', userHandler.getLeaderboard);
 router.get(

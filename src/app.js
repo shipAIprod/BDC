@@ -6,6 +6,7 @@ import config from './config/environment';
 import database from './lib/database';
 import { initializeAssociations } from './models/associations';
 import { engagementQueue } from './jobs/engagementCalculation';
+import { checkJwtSecrets } from './lib/startupChecks';
 
 // Setup server
 const app = express();
@@ -19,6 +20,9 @@ if (process.env.NODE_ENV !== 'local') {
   app.use(Sentry.Handlers.requestHandler());
   app.use(Sentry.Handlers.errorHandler());
 }
+
+// Logs an error (never throws) if the app-user and dashboard JWT secrets differ.
+checkJwtSecrets();
 
 require('./config/express').default(app);
 require('./config/routes').default(app);

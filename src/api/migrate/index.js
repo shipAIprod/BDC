@@ -12,8 +12,12 @@ import pollService from './poll';
 import * as pollLib from '../../lib/poll';
 import fillShowRepliesFeature from './fillShowRepliesFeature';
 import getListPhoneNumbers from '../../controllers/twilio/getListPhoneNumbers';
+import * as permissionApi from '../permissions';
 
 const router = express.Router();
+
+// Data-migration jobs: admins only (same check as src/api/admin/index.js).
+router.use(permissionApi.isAdmin);
 
 router.get('/addGeneralLimits', pollLib.db.addGeneralLimits);
 router.get('/setPhoneSIds', setPhoneSIds);
