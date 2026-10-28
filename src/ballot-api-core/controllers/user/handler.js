@@ -237,8 +237,9 @@ export const generateUserToken = async (req, res) => {
     const permissions = {
       producerMode: true,
     };
+    // getByAccountName returns the model's `id` attribute; there is no `userId` key.
     const userToken = await userTokenLib.generateUserToken(
-      +user.userId,
+      +user.id,
       permissions
     );
     res.send(
@@ -265,7 +266,8 @@ export const getTokenByAccountName = async (req, res) => {
         statusCode: 404,
       });
     }
-    const userToken = await userTokenLib.getTokenByUser(+user.userId);
+    // getByAccountName returns the model's `id` attribute; there is no `userId` key.
+    const userToken = await userTokenLib.getTokenByUser(+user.id);
     res.send(
       response.success(
         !userToken
@@ -316,11 +318,15 @@ export const deleteUserToken = async (req, res) => {
         statusCode: 404,
       });
     }
-    res.send(
-      response.success(
-        await userTokenLib.deleteUserToken(+user.userId, userToken.token)
-      )
-    );
+    // getByAccountName returns the model's `id` attribute; there is no `userId` key.
+    const deleted = await userTokenLib.deleteUserToken(+user.id, userToken.token);
+    if (!deleted) {
+      // The token was found above but nothing was deleted (e.g. a concurrent delete).
+      return res.status(404).json({ error: 'Token not found' });
+    }
+    // Send an object, never the bare row count: Express 4 treats res.send(<number>)
+    // as a status code, and the request then never gets a response.
+    return res.send(response.success({ deleted }));
   } catch (e) {
     await errorHandler(e);
     res.send(response.failure(e));
