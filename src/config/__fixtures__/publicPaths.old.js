@@ -1,0 +1,57 @@
+/**
+ * Pre-F1 publicPaths configuration.
+ *
+ * This is the original publicPaths array from before the F1 security fix.
+ * It's kept here as a fixture for the snapshot comparison test that verifies
+ * exactly which routes changed from public to protected.
+ *
+ * DO NOT MODIFY this file - it represents the historical state.
+ */
+
+export const oldPublicPaths = [
+  { url: /\/favicon\.ico/gi, methods: ['GET'] },
+  { url: /\/play\//gi, methods: ['GET'] },
+  { url: /\/api\/(?!v1\/).*/i, methods: ['GET', 'POST', 'PUT', 'DELETE'] },
+  { url: /\/questionAnswer\//gi, methods: ['GET'] },
+  { url: /\/presentation\/(poll|user|login|custom|qr-code)/gi, methods: ['GET', 'POST', 'PUT'] },
+  { url: /\/auth\//gi, methods: ['POST', 'GET'] },
+  { url: /\/admin\/migration/gi, methods: ['GET'] },
+  { url: /^\/static\//gi, methods: ['GET'] },
+  { url: /\/users\/?$/gi, methods: ['POST'] },
+  { url: /\/users\/scheduled\/\d+$/gi, methods: ['DELETE'] },
+  { url: /\/stripe\//gi, methods: ['POST'] },
+  { url: /\/plan\//gi, methods: ['GET'] },
+  { url: /\/poll\/t\//gi, methods: ['GET'] },
+  { url: /\/poll\/scheduled\/start/gi, methods: ['POST'] },
+  { url: /\/poll\/scheduled\/stop/gi, methods: ['POST'] },
+  { url: /\/poll\/scheduled\/report\/\w+$/gi, methods: ['GET'] },
+  { url: new RegExp('/poll/scheduled/daily-vote-summary', 'i'), methods: ['GET'] },
+  { url: /\/poll\/stopL/gi, methods: ['PUT'] },
+  { url: /\/poll\/activateL/gi, methods: ['PUT'] },
+  { url: /\/poll\/activateS/gi, methods: ['PUT'] },
+  { url: /\/poll\/stopS/gi, methods: ['PUT'] },
+  { url: /\/poll\/resetS/gi, methods: ['PUT'] },
+  { url: /\/poll\/\w+\/active/gi, methods: ['GET'] },
+  { url: /\/poll\/[\w-]+\/active/gi, methods: ['GET'] },
+  { url: /\/poll\/\w+\/activePollId/gi, methods: ['GET'] },
+  { url: /\/poll\/\d+$/gi, methods: ['GET'] },
+  { url: /\/poll\/data/gi, methods: ['GET'] },
+  { url: /\/poll\/vote\/percentages/gi, methods: ['GET'] },
+  { url: /\/poll\/vote\/submit/gi, methods: ['POST'] },
+  { url: /\/registration/gi, methods: ['GET', 'POST'] },
+  { url: /\/poll\/list\/public/gi, methods: ['GET'] },
+  { url: /\/password\/\w+\/?$/gi, methods: ['POST'] },
+  { url: /\/password\/reset\/?$/gi, methods: ['PUT'] },
+  { url: /\/password\/validate-reset-code\/?$/gi, methods: ['GET'] },
+  { url: /\/response\/insert\/limits/gi, methods: ['GET'] },
+  { url: /\/feedback\/open/gi, methods: ['GET'] },
+  { url: /\/auth\/social\/token/gi, methods: ['GET', 'PUT', 'POST'] },
+  { url: /\/email\/list/gi, methods: ['POST'] },
+  { url: /\/on-air\/static/gi, methods: ['GET'] },
+  { url: /\/on-air\/producer/gi, methods: ['GET'] },
+  { url: /\/on-air\/t\//gi, methods: ['GET', 'PATCH'] },
+  { url: /\/on-air\/dynamic/gi, methods: ['GET'] },
+  { url: /\/socket\.io/gi, methods: ['GET'] },
+  { url: /\/open/gi, methods: ['GET', 'PUT', 'POST'] },
+  { url: /\/ppt\//gi, methods: ['GET'] },
+];

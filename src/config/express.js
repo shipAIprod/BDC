@@ -9,54 +9,193 @@ import BallotError from '../../src/lib/errors/BallotError';
 import requestRateMonitor from '../../monitoring/requestRateMonitor';
 
 // Paths exempt from the dashboard JWT check below. Exported so tests can inspect it.
-// The /migrate entry was removed on purpose: those data-migration jobs now require
-// a JWT, and the routers serving them also require an admin.
+//
+// F1 SECURITY FIX: Changed from catch-all /api/(?!v1/) to explicit allowlist.
+// All patterns are anchored with ^ and do not use the 'g' flag (causes lastIndex issues).
+// See F1-api-route-inventory-v2.md for the route classification.
+//
+// IMPORTANT: Routes under /api/v1/ use the full path (e.g. ^\/api\/v1\/auth\/).
+// Routes under /api/ (non-v1) use ^\/api\/ prefix.
+// Routes at root level use ^\/path.
 export const publicPaths = [
-  { url: /\/favicon\.ico/gi, methods: ['GET'] },
-  { url: /\/play\//gi, methods: ['GET'] },
-  { url: /\/api\/(?!v1\/).*/i, methods: ['GET', 'POST', 'PUT', 'DELETE'] },
-  { url: /\/questionAnswer\//gi, methods: ['GET'] },
-  { url: /\/presentation\/(poll|user|login|custom|qr-code)/gi, methods: ['GET', 'POST', 'PUT'] },
-  { url: /\/auth\//gi, methods: ['POST', 'GET'] },
-  { url: /\/admin\/migration/gi, methods: ['GET'] },
-  { url: /^\/static\//gi, methods: ['GET'] },
-  { url: /\/users\/?$/gi, methods: ['POST'] },
-  { url: /\/users\/scheduled\/\d+$/gi, methods: ['DELETE'] },
-  { url: /\/stripe\//gi, methods: ['POST'] },
-  { url: /\/plan\//gi, methods: ['GET'] },
-  { url: /\/poll\/t\//gi, methods: ['GET'] },
-  { url: /\/poll\/scheduled\/start/gi, methods: ['POST'] },
-  { url: /\/poll\/scheduled\/stop/gi, methods: ['POST'] },
-  { url: /\/poll\/scheduled\/report\/\w+$/gi, methods: ['GET'] },
-  { url: new RegExp('/poll/scheduled/daily-vote-summary', 'i'), methods: ['GET'] },
-  { url: /\/poll\/stopL/gi, methods: ['PUT'] },
-  { url: /\/poll\/activateL/gi, methods: ['PUT'] },
-  { url: /\/poll\/activateS/gi, methods: ['PUT'] },
-  { url: /\/poll\/stopS/gi, methods: ['PUT'] },
-  { url: /\/poll\/resetS/gi, methods: ['PUT'] },
-  { url: /\/poll\/\w+\/active/gi, methods: ['GET'] },
-  { url: /\/poll\/[\w-]+\/active/gi, methods: ['GET'] },
-  { url: /\/poll\/\w+\/activePollId/gi, methods: ['GET'] },
-  { url: /\/poll\/\d+$/gi, methods: ['GET'] },
-  { url: /\/poll\/data/gi, methods: ['GET'] },
-  { url: /\/poll\/vote\/percentages/gi, methods: ['GET'] },
-  { url: /\/poll\/vote\/submit/gi, methods: ['POST'] },
-  { url: /\/registration/gi, methods: ['GET', 'POST'] },
-  { url: /\/poll\/list\/public/gi, methods: ['GET'] },
-  { url: /\/password\/\w+\/?$/gi, methods: ['POST'] },
-  { url: /\/password\/reset\/?$/gi, methods: ['PUT'] },
-  { url: /\/password\/validate-reset-code\/?$/gi, methods: ['GET'] },
-  { url: /\/response\/insert\/limits/gi, methods: ['GET'] },
-  { url: /\/feedback\/open/gi, methods: ['GET'] },
-  { url: /\/auth\/social\/token/gi, methods: ['GET', 'PUT', 'POST'] },
-  { url: /\/email\/list/gi, methods: ['POST'] },
-  { url: /\/on-air\/static/gi, methods: ['GET'] },
-  { url: /\/on-air\/producer/gi, methods: ['GET'] },
-  { url: /\/on-air\/t\//gi, methods: ['GET', 'PATCH'] },
-  { url: /\/on-air\/dynamic/gi, methods: ['GET'] },
-  { url: /\/socket\.io/gi, methods: ['GET'] },
-  { url: /\/open/gi, methods: ['GET', 'PUT', 'POST'] },
-  { url: /\/ppt\//gi, methods: ['GET'] },
+  // ===== Static assets =====
+  { url: /^\/favicon\.ico$/i, methods: ['GET'] },
+  { url: /^\/static\//i, methods: ['GET'] },
+
+  // ===== Play/Presentation (participant views) =====
+  { url: /^\/play\//i, methods: ['GET'] },
+  { url: /^\/questionAnswer\//i, methods: ['GET'] },
+  { url: /^\/presentation\/(poll|user|login|custom|qr-code)/i, methods: ['GET', 'POST', 'PUT'] },
+  { url: /^\/registration/i, methods: ['GET', 'POST'] },
+  { url: /^\/on-air\/static/i, methods: ['GET'] },
+  { url: /^\/on-air\/producer/i, methods: ['GET'] },
+  { url: /^\/on-air\/t\//i, methods: ['GET', 'PATCH'] },
+  { url: /^\/on-air\/dynamic/i, methods: ['GET'] },
+  { url: /^\/socket\.io/i, methods: ['GET'] },
+  { url: /^\/ppt\//i, methods: ['GET'] },
+
+  // ===== /api/v1/ routes that must stay public =====
+
+  // Auth (dashboard login, social auth)
+  { url: /^\/api\/v1\/auth\//i, methods: ['POST', 'GET'] },
+  { url: /^\/api\/v1\/auth\/social\/token$/i, methods: ['GET', 'PUT', 'POST'] },
+
+  // User management (sign-up, scheduled deletion)
+  { url: /^\/api\/v1\/users?\/?$/i, methods: ['POST'] },
+  { url: /^\/api\/v1\/users\/scheduled\/\d+$/i, methods: ['DELETE'] },
+
+  // Password reset
+  { url: /^\/api\/v1\/password\/\w+\/?$/i, methods: ['POST'] },
+  { url: /^\/api\/v1\/password\/reset\/?$/i, methods: ['PUT'] },
+  { url: /^\/api\/v1\/password\/validate-reset-code\/?$/i, methods: ['GET'] },
+
+  // Registration (sign-up flow, plans, payments)
+  { url: /^\/api\/v1\/registration/i, methods: ['GET', 'POST'] },
+
+  // Plans (public read)
+  { url: /^\/api\/v1\/plans?\//i, methods: ['GET'] },
+
+  // Stripe webhooks
+  { url: /^\/api\/v1\/stripe\//i, methods: ['POST'] },
+
+  // Poll (scheduler routes, public reads)
+  { url: /^\/api\/v1\/poll\/t\//i, methods: ['GET'] },
+  { url: /^\/api\/v1\/poll\/scheduled\/start$/i, methods: ['POST'] },
+  { url: /^\/api\/v1\/poll\/scheduled\/stop$/i, methods: ['POST'] },
+  { url: /^\/api\/v1\/poll\/scheduled\/report\/\w+$/i, methods: ['GET'] },
+  { url: new RegExp('^/api/v1/poll/scheduled/daily-vote-summary$', 'i'), methods: ['GET'] },
+  { url: /^\/api\/v1\/poll\/stopL$/i, methods: ['PUT'] },
+  { url: /^\/api\/v1\/poll\/activateL$/i, methods: ['PUT'] },
+  { url: /^\/api\/v1\/poll\/activateS$/i, methods: ['PUT'] },
+  { url: /^\/api\/v1\/poll\/stopS$/i, methods: ['PUT'] },
+  { url: /^\/api\/v1\/poll\/resetS$/i, methods: ['PUT'] },
+  { url: /^\/api\/v1\/poll\/[\w-]+\/active$/i, methods: ['GET'] },
+  { url: /^\/api\/v1\/poll\/[\w-]+\/activePollId$/i, methods: ['GET'] },
+  { url: /^\/api\/v1\/poll\/\d+$/i, methods: ['GET'] },
+  { url: /^\/api\/v1\/poll\/data$/i, methods: ['GET'] },
+  { url: /^\/api\/v1\/poll\/vote\/percentages$/i, methods: ['GET'] },
+  { url: /^\/api\/v1\/poll\/vote\/submit$/i, methods: ['POST'] },
+  { url: /^\/api\/v1\/poll\/list\/public/i, methods: ['GET'] },
+
+  // Response limits (public read)
+  { url: /^\/api\/v1\/response\/insert\/limits$/i, methods: ['GET'] },
+
+  // Feedback open (public read)
+  { url: /^\/api\/v1\/feedback\/open$/i, methods: ['GET'] },
+
+  // Email list (public)
+  { url: /^\/api\/v1\/email\/list$/i, methods: ['POST'] },
+
+  // Customer API (uses its own token auth via authoriseWithToken)
+  { url: /^\/api\/v1\/open\//i, methods: ['GET', 'PUT', 'POST'] },
+
+  // PPT add-in (public pages)
+  { url: /^\/api\/v1\/ppt\//i, methods: ['GET'] },
+
+  // Question/Answer count (public read)
+  { url: /^\/api\/v1\/questionAnswer\/count\/[\w-]+$/i, methods: ['GET'] },
+
+  // Event open routes (stream metadata)
+  { url: /^\/api\/v1\/event\/open\/[\w-]+\/stream\/[\w-]+\/metadata\/preset\/[\w-]+$/i, methods: ['GET'] },
+
+  // V2 registration (special route)
+  { url: /^\/api\/v2\/registration\/signup$/i, methods: ['GET'] },
+
+  // Admin migration page (read-only)
+  { url: /^\/admin\/migration$/i, methods: ['GET'] },
+
+  // ===== /api/ non-v1 routes: explicit allowlist (F1 security fix) =====
+
+  // Voting endpoints (public)
+  { url: /^\/api\/vote-allowed$/i, methods: ['POST'] },
+  { url: /^\/api\/receiveWebVote$/i, methods: ['POST'] },
+  { url: /^\/api\/poll\/vote$/i, methods: ['POST'] },
+
+  // Participant authentication
+  { url: /^\/api\/user\/signup$/i, methods: ['POST'] },
+  { url: /^\/api\/user\/signup\/token$/i, methods: ['POST'] },
+  { url: /^\/api\/user\/signin$/i, methods: ['POST'] },
+  { url: /^\/api\/user\/signin\/token$/i, methods: ['POST'] },
+  { url: /^\/api\/user\/[\w-]+\/signin\/[\w-]+$/i, methods: ['POST'] },
+
+  // Password reset
+  { url: /^\/api\/password\/forgot$/i, methods: ['POST'] },
+  { url: /^\/api\/password\/reset$/i, methods: ['PUT'] },
+
+  // Feedback and Q&A (participant actions)
+  { url: /^\/api\/logWebFeedback$/i, methods: ['POST'] },
+  { url: /^\/api\/logAudienceQuestion$/i, methods: ['POST'] },
+  { url: /^\/api\/feedback\/[\w-]+\/reply$/i, methods: ['GET'] },
+  { url: /^\/api\/feedback\/vote$/i, methods: ['PUT'] },
+  { url: /^\/api\/feedbacks\/voted\/[\w-]+$/i, methods: ['GET'] },
+
+  // Poll reads (Play uses these)
+  { url: /^\/api\/poll\/active\/[\w-]+$/i, methods: ['GET'] },
+  { url: /^\/api\/poll\/\d+\/results$/i, methods: ['GET'] },
+  { url: /^\/api\/poll\/\d+\/settings$/i, methods: ['GET'] },
+  { url: /^\/api\/poll\/\d+\/features$/i, methods: ['GET'] },
+  { url: /^\/api\/poll\/streaming\/[\w-]+\/duration\/\d+$/i, methods: ['GET'] },
+
+  // Poll group reads
+  { url: /^\/api\/pollGroup\/\d+\/settings$/i, methods: ['GET'] },
+  { url: /^\/api\/pollGroup\/active\/[\w-]+$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/poll\/active\/settings$/i, methods: ['GET'] },
+
+  // Account public reads
+  { url: /^\/api\/public\/qa\/[\w-]+$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/features$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/game\/settings$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/leaderboard$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/pollgroup\/\d+\/leaderboard$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/poll\/\d+\/wordcloud$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/poll\/\d+\/qa$/i, methods: ['GET'] },
+  { url: /^\/api\/users\/[\w-]+\/qa\/count$/i, methods: ['GET'] },
+  { url: /^\/api\/domains\/trusted$/i, methods: ['GET'] },
+
+  // Chat participant endpoints
+  { url: /^\/api\/user\/[\w-]+\/chat\/channels$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/chat\/settings$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/chat\/guest$/i, methods: ['POST'] },
+  { url: /^\/api\/user\/[\w-]+\/chat\/channel\/[\w-]+\/message\/[\w-]+\/action$/i, methods: ['POST'] },
+
+  // Chat routes called without JWT by the chat app (TODO: add guest token auth in follow-up)
+  { url: /^\/api\/user\/[\w-]+\/video\/token$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/chat\/guests$/i, methods: ['GET'] },
+  { url: /^\/api\/user\/[\w-]+\/chat\/guest\/[\w-]+$/i, methods: ['PUT'] },
+  { url: /^\/api\/user\/[\w-]+\/chat\/channel\/[\w-]+\/message\/[\w-]+\/action\/[\w-]+$/i, methods: ['DELETE'] },
+  { url: /^\/api\/notifications\/chats\/[\w-]+\/channels\/[\w-]+$/i, methods: ['POST'] },
+
+  // Twilio webhooks (public, validated by Twilio signature in handler)
+  { url: /^\/api\/receiveSMS$/i, methods: ['POST'] },
+  { url: /^\/api\/receiveSMSGatedAccess$/i, methods: ['POST'] },
+  { url: /^\/api\/receiveCallGatedAccess$/i, methods: ['POST'] },
+  { url: /^\/api\/receiveCall$/i, methods: ['POST'] },
+
+  // MobileCommons webhook (public, needs provider validation - TODO in handler)
+  { url: /^\/api\/mobileCommons\/receiveSMS$/i, methods: ['POST'] },
+
+  // WebSocket API Gateway callbacks (public here, restricted by shared secret in handler)
+  { url: /^\/api\/websocket\/connect$/i, methods: ['POST'] },
+  { url: /^\/api\/websocket\/join$/i, methods: ['POST'] },
+  { url: /^\/api\/websocket\/leave$/i, methods: ['POST'] },
+  { url: /^\/api\/websocket\/disconnect$/i, methods: ['POST'] },
+
+  // Routes with their own authorizeAppUser/authorizeVoter middleware
+  // (bypass global JWT to let route-level auth handle it)
+  { url: /^\/api\/user\/[\w-]+\/token$/i, methods: ['GET', 'POST'] },
+  { url: /^\/api\/user\/[\w-]+\/token\/[\w-]+$/i, methods: ['DELETE'] },
+  { url: /^\/api\/voter$/i, methods: ['GET'] },
+  { url: /^\/api\/voter\/rank$/i, methods: ['GET'] },
+  { url: /^\/api\/voter\/polls$/i, methods: ['GET'] },
+  { url: /^\/api\/voter\/votes$/i, methods: ['GET'] },
+  { url: /^\/api\/voter\/vote\/[\w-]+$/i, methods: ['POST'] },
+  { url: /^\/api\/voter\/votessummary\/[\w-]+$/i, methods: ['GET'] },
+  { url: /^\/api\/poll\/start$/i, methods: ['PUT'] },
+  { url: /^\/api\/poll\/\d+\/whitelist-access$/i, methods: ['GET'] },
+  { url: /^\/api\/pollgroup\/[\w-]+\/voting-history\/me$/i, methods: ['GET'] },
+  { url: /^\/api\/voters$/i, methods: ['GET'] },
+  { url: /^\/api\/winner$/i, methods: ['GET'] },
+  { url: /^\/api\/open\/qa$/i, methods: ['GET'] },
 ];
 
 export default function (app) {

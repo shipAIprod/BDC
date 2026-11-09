@@ -12,13 +12,14 @@ import * as videoHandler from '../../ballot-api-core/controllers/video/handler';
 import * as chatHandler from '../../ballot-api-core/controllers/chat/handler';
 import * as whitelistService from '../../ballot-api-core/services/whitelistService';
 import * as notificationsHandler from '../../ballot-api-core/controllers/notifications/handler';
-import * as testDb from '../../ballot-api-core/functions/test-db';
+// testDb import removed (F1 security fix: route deleted)
 import * as websocket from '../../ballot-api-core/services/websocket';
 import * as twilioHandler from '../../ballot-api-core/controllers/twillio/handler';
 import * as userHandler from '../../ballot-api-core/controllers/user/handler';
 import * as pollHandler from '../../ballot-api-core/controllers/poll/handler';
 import * as pollGroupHandler from '../../ballot-api-core/controllers/pollGroup/handler';
 import * as domainHandler from '../../ballot-api-core/controllers/domain/handler';
+import { validateWebSocketSecret } from '../../middleware/validateWebSocketSecret';
 
 import authorize from '../../ballot-api-core/controllers/auth/handler';
 import { authorizeCustomer } from '../../ballot-api-core/controllers/auth/handler';
@@ -39,7 +40,7 @@ router.post('/receiveSMS', twilioHandler.receiveTwilioSMS);
 router.post('/receiveSMSGatedAccess', twilioHandler.receiveTwilioSMSGatedAccess);
 router.post('/receiveCallGatedAccess', twilioHandler.receiveTwilioCallGatedAccess);
 router.post('/receiveCall', twilioHandler.receiveTwilioCall);
-router.post('/sendSMS', twilioHandler.sendSMS);
+// sendSMS route deleted (F1 security fix: open SMS relay)
 
 // MobileCommons routes
 router.post('/mobileCommons/receiveSMS', mobileCommonsHandler.receiveShortCodeSMS);
@@ -57,11 +58,12 @@ router.put('/feedback/vote', feedbackHandler.voteForFeedback);
 router.get('/feedbacks/voted/:voterId', feedbackHandler.feedbackListVotedByUser);
 
 
-// WebSocket routes
-router.post('/websocket/connect', websocket.onConnect);
-router.post('/websocket/join', websocket.joinGroup);
-router.post('/websocket/leave', websocket.leaveGroup);
-router.post('/websocket/disconnect', websocket.onDisconnect);
+// WebSocket API Gateway callback routes (restricted by shared secret)
+router.post('/websocket/connect', validateWebSocketSecret, websocket.onConnect);
+router.post('/websocket/join', validateWebSocketSecret, websocket.joinGroup);
+router.post('/websocket/leave', validateWebSocketSecret, websocket.leaveGroup);
+router.post('/websocket/disconnect', validateWebSocketSecret, websocket.onDisconnect);
+// These broadcast/messages routes are not API Gateway callbacks; they require auth (removed from allowlist)
 router.post('/websocket/broadcast', websocket.broadcast);
 router.post('/websocket/messages', websocket.sendMessages);
 
@@ -185,6 +187,6 @@ router.get('/voters', authorizeAppUser, userHandler.getVoterDirectory);
 router.get('/winner', authorizeAppUser, userHandler.getRandomWinner);
 
 // Test routes
-router.get('/test-db', testDb.handler);
+// test-db route deleted (F1 security fix: exposed user data)
 
 export default router;
